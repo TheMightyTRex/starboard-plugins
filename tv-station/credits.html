@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music credits</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="music.css">
+<script src="music.js" defer></script>
+</head>
+<body data-page="credits">
+<p class="desktop-note" role="note">This page is for a computer screen. It is not made for phones.</p>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <div>
+    <h1>Music credits</h1>
+    <p class="lede">The credit lines for the music your channels use. Many licences ask for the credit to be shown where people can find it: copy these into your channel's description, or onto a page you share.</p>
+  </div>
+  <div class="field">
+    <label for="theme">Colours</label>
+    <select id="theme" class="select"><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option></select>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <p id="said" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div id="app"></div>
+</main>
+</body>
+</html>

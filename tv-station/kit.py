@@ -148,6 +148,38 @@ def read_kit_json(raw):
         if isinstance(v, dict) and v.get("origin") in ORIGINS and len(files) < 200:
             files[safe_name(k)] = {"origin": v["origin"], "link": link_of(v.get("link"))}
     out["files"] = files
+    music = read_music(doc.get("music"))
+    if music:
+        out["music"] = music
+    return out
+
+
+def read_music(raw):
+    """kit.json's music key (kit 2): {"own": a path in the pack, "suggested": up to 10 {pool, sha256, title, licence, credit},
+    "uses": up to 40 {pack_file, track, from, to, fit}}. Anything wrong is left out, so an odd file never stops a pack playing."""
+    if not isinstance(raw, dict):
+        return {}
+    out = {}
+    own = raw.get("own")
+    if isinstance(own, str) and re.fullmatch(r"promo/music/[A-Za-z0-9 _.-]{1,60}", own):
+        out["own"] = own
+    if isinstance(raw.get("own_credit"), str) and raw["own_credit"].strip():
+        out["own_credit"] = raw["own_credit"].strip()[:400]
+    sug = []
+    for s in raw.get("suggested") if isinstance(raw.get("suggested"), list) else []:
+        if isinstance(s, dict) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,48}", str(s.get("pool") or "")) and len(sug) < 10:
+            sug.append({"pool": s["pool"], "sha256": str(s.get("sha256") or "")[:64] if re.fullmatch(r"[0-9a-f]{64}", str(s.get("sha256") or "")) else "",
+                        "title": draw.clean_words(s.get("title")), "licence": str(s.get("licence") or "")[:20],
+                        "credit": str(s.get("credit") or "").strip()[:600]})
+    if sug:
+        out["suggested"] = sug
+    uses = []
+    for u in raw.get("uses") if isinstance(raw.get("uses"), list) else []:
+        if isinstance(u, dict) and len(uses) < 40 and isinstance(u.get("from"), int) and isinstance(u.get("to"), int):
+            uses.append({"pack_file": str(u.get("pack_file") or "*")[:80], "track": str(u.get("track") or "")[:80], "from": u["from"], "to": u["to"],
+                         "fit": "repeat" if u.get("fit") == "repeat" else "fade"})
+    if uses:
+        out["uses"] = uses
     return out
 
 
@@ -157,10 +189,12 @@ def link_of(raw):
     return raw[:300] if re.fullmatch(r"https?://[^\s<>\"']+", raw) else ""
 
 
-def kit_json(name, colours, files):
-    return json.dumps({"kit": 1, "name": name, "colours": colours,
-                       "files": {f["name"]: {"origin": f["origin"], "link": f.get("link", "")} for f in files if f.get("role") != "skip"}},
-                      indent=1) + "\n"
+def kit_json(name, colours, files, music=None):
+    doc = {"kit": 2 if music else 1, "name": name, "colours": colours,
+           "files": {f["name"]: {"origin": f["origin"], "link": f.get("link", "")} for f in files if f.get("role") != "skip"}}
+    if music:
+        doc["music"] = music
+    return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
 
 
 # LICENCE.txt ------------------------------------------------------------------------------------------------------

@@ -26,6 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import animate
 import breakgrid
 import breaks
+import credits
 import dog
 import draw
 import explain
@@ -34,8 +35,10 @@ import flash
 import grid
 import guide
 import library
+import musicpage
 import pack
 import played
+import pool
 import promo
 import speak
 import sbplugin
@@ -45,6 +48,7 @@ import stream
 import styles
 import three_d
 import titles
+import trim
 import tv_words
 
 VERSION = "0.13.3"
@@ -653,6 +657,12 @@ def note_lengths(clips):
             pass
 
 
+def musicpage_sound(s, ch, p, ident):
+    """0.20.0: the cut of a track chosen for this short title clip, played in place of the sound inside the clip."""
+    got = musicpage.sound_for(s, ch, p, ident)
+    return {"sound": got} if got else {}
+
+
 def clips_for(s, ch, p=None, cfg=None):
     out = clips_made(s, ch, p, cfg)
     note_lengths(out)
@@ -690,7 +700,8 @@ def clips_made(s, ch, p=None, cfg=None):
                            "has_audio": False} for b in p.get("bumpers") or []]
         if ch.get("idents") != "none" and p.get("idents"):
             out["idents"] = idents + [{"id": f"pk-{i['path']}", "src": f"pack:{name}/{i['path']}", "dur": i["dur"],
-                                       "title": os.path.basename(i["path"]), "has_audio": i.get("has_audio", True), "gain": i.get("gain", 0)}
+                                       "title": os.path.basename(i["path"]), "has_audio": i.get("has_audio", True), "gain": i.get("gain", 0),
+                                       **musicpage_sound(s, ch, p, i)}
                                       for i in p["idents"]]
             out["random_idents"] = True  # a pack's idents always play in a random order
         if p.get("sting"):
@@ -884,8 +895,9 @@ def promo_seconds(cfg):
 
 def music_for(s, ch, design):
     use = s.get("music_use") or "both"
-    return promo.music_pool((design or {}).get("music"), (design or {}).get("folder") or "", music_files(ch.get("music")),
-                            music_files(s.get("music")), use if use in MUSIC_USE else "both")
+    got = promo.music_pool((design or {}).get("music"), (design or {}).get("folder") or "", music_files(ch.get("music")),
+                           music_files(s.get("music")), use if use in MUSIC_USE else "both")
+    return musicpage.trailer_files(s, ch) + got  # 0.20.0: tracks chosen from the music pool come first, as the channel's own do
 
 
 def logo_file(cid, p=None):
@@ -2613,7 +2625,23 @@ def pack_page(said=None):
     if first and address():
         logo["link"] = {"url": f"{address()}/t/{s['token']}/preview/{first['id']}.png", "label": f"Preview a frame of {first['name']} with the logo"}
     items.append(logo)
-    order = ["Branding", "My own branding", "The last pack checked", "The logo in the corner", "Coming-up trailers kept", "Each channel's branding"]
+    # 0.20.0: music for short title clips and trailers, from the pack's tracks or the music pool, on a page of the plug-in's own
+    rows = musicpage.credit_rows()
+    pool_n = len(musicpage.pool_tracks())
+    music = {"id": "music", "title": "Music for your channel", "group": "Music", "state": "ok" if pool_n else "unknown",
+             "state_label": f"{pool_n} in the pool" if pool_n else "No pool yet",
+             "detail": "Choose a track, and the part of it that plays, for short title clips and coming-up trailers. Export a pack with the music you use."}
+    credit = {"id": "music-credits", "title": "Music credits", "group": "Music", "state": "ok" if rows else "unknown",
+              "state_label": f"{sbplugin.plural(len(rows), 'track')} in use" if rows else "None in use",
+              "detail": "The credit lines for the music in use, to copy. Many licences ask for the credit to be shown where people can find it."}
+    page = f"{address()}/t/{s['token']}" if address() else ""
+    if page and first:
+        music["link"] = {"url": f"{page}/music?channel={first['id']}", "label": "Open Music for your channel"}
+        credit["link"] = {"url": f"{page}/music/credits", "label": "Open the Music credits"}
+    elif not page:
+        music["detail"] += " " + NO_ADDRESS
+    items += [music, credit]
+    order = ["Branding", "My own branding", "The last pack checked", "The logo in the corner", "Music", "Coming-up trailers kept", "Each channel's branding"]
     items.sort(key=lambda it: order.index(it["group"]) if it["group"] in order else len(order))
     out = {"type": "list", "title": "Branding", "items": items,
            "intro": ("Your own branding for the channels: the corner logo, short title clips, the logo with music, Coming up next and coming-up trailer backgrounds, "
@@ -2705,6 +2733,33 @@ def pack_file(name, item, length, rfile):
         save(s)
     note = f". {sbplugin.plural(len(got['notes']), 'note')} on this page" if got["notes"] else ""
     return pack_page(f"{got['pack']['name']} is the station's pack: {pack.summary(got['pack']).lower()}{note}")
+
+
+def music_upload(length, rfile):
+    """A pool volume sent to the music page (0.20.0): up to 60 MB, kept in a work file, checked by pool.install, then removed."""
+    if length <= 0 or length > pack.MAX_ZIP:
+        raise ValueError("Choose a zip of up to 60 MB")
+    work = os.path.join(sbplugin.DATA, "music-pool")
+    os.makedirs(work, exist_ok=True)
+    path = os.path.join(work, f"upload-{secrets.token_hex(4)}.zip")
+    try:
+        with sbplugin.working("a music volume being added"):
+            with open(path, "wb") as f:
+                left = length
+                while left > 0:
+                    chunk = rfile.read(min(1 << 20, left))
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    left -= len(chunk)
+            try:
+                got = musicpage.install_volume(path)
+            except pool.PoolError as e:
+                raise ValueError(f"{e}"[:300]) from None
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(path)
+    return {**musicpage.overview(""), "said": f"Added {got['name']}: {sbplugin.plural(got['added'], 'new track')}" + (f", {got['had']} already there" if got["had"] else "")}
 
 
 def download(name, query):
@@ -3526,6 +3581,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._files_get(rest, query)
         if rest == "style" or rest.startswith("style/"):
             return self._style_get(rest, query)
+        if rest == "music" or rest.startswith("music/"):
+            return self._music_get(rest, query)
         m = re.match(r"^download/([a-z-]+\.(png|zip))$", rest)
         if m:
             data, kind, filename = download(m.group(1), query)
@@ -3615,6 +3672,96 @@ class Handler(BaseHTTPRequestHandler):
         if rest == "files/api/state":
             return self._json(200, files_state({k: v[0] for k, v in query.items() if v}))
         return self._json(404, {"error": "Not found"})
+
+    def _music_get(self, rest, query):
+        """The music page (0.20.0): its own page, the Music credits page, their script, styles and font, and the answers they read."""
+        static = {"music": ("music.html", "text/html; charset=utf-8"), "music/credits": ("credits.html", "text/html; charset=utf-8"),
+                  "music/music.js": ("music.js", "text/javascript; charset=utf-8"), "music/music.css": ("music.css", "text/css; charset=utf-8"),
+                  "music/tokens.css": ("ds-tokens.css", "text/css; charset=utf-8"), "music/components.css": ("ds-components.css", "text/css; charset=utf-8"),
+                  "music/font.woff2": ("atkinson-hyperlegible-next.woff2", "font/woff2")}
+        if rest in static:
+            name, kind = static[rest]
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; media-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(data)
+            return None
+        one = {k: (v or [""])[0] for k, v in query.items()}
+        if rest == "music/api/state":
+            return self._json(200, musicpage.overview(one.get("channel", "")))
+        if rest == "music/api/credits":
+            rows = musicpage.credit_rows()
+            return self._json(200, {"rows": rows, "text": credits.plain_text(rows)})
+        if rest == "music/credits.txt":
+            return self._bytes(200, credits.plain_text(musicpage.credit_rows()).encode(), "text/plain; charset=utf-8", "no-cache")
+        if rest == "music/api/audio":
+            s = state()
+            ch = find(s, one.get("channel", "")) or (s["channels"][0] if s["channels"] else {})
+            rec = musicpage.resolve(s, ch, one.get("ref", ""), channel_pack(s, ch) if ch else None)
+            if not rec or not rec.get("path"):
+                return self._json(404, {"error": "That track is not here"})
+            return self._file(rec["path"], "audio/mp4" if rec["path"].endswith(".m4a") else "audio/mpeg")
+        if rest == "music/api/export":
+            m = re.fullmatch(r"[0-9a-f]{8}", one.get("channel", ""))
+            ch = m and find(state(), one["channel"])
+            folder = musicpage.export_dir()
+            name = next((f for f in sorted(os.listdir(folder)) if ch and f.startswith(ch["id"] + "-") and f.endswith(".zip")), None) if os.path.isdir(folder) else None
+            if not name:
+                return self._json(404, {"error": "Make the pack with your music first"})
+            with open(os.path.join(folder, name), "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Content-Disposition", f'attachment; filename="{name.split("-", 1)[1][:-4]}-with-music.zip"')
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+            return None
+        return self._json(404, {"error": "Not found"})
+
+    def _file(self, path, kind):
+        """A file of the plug-in's own, with byte ranges so a player can start part way in (the part of a track is played from From)."""
+        size = os.path.getsize(path)
+        start, end = 0, size - 1
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start = int(m.group(1))
+                end = int(m.group(2)) if m.group(2) else size - 1
+            else:
+                start = max(0, size - int(m.group(2)))
+            if start >= size or end < start:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.end_headers()
+                return None
+            end = min(end, size - 1)
+        partial = (start, end) != (0, size - 1)
+        self.send_response(206 if partial else 200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        if partial:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.send_header("Cache-Control", "max-age=3600")
+        self.end_headers()
+        with open(path, "rb") as f:
+            f.seek(start)
+            left = end - start + 1
+            while left > 0:
+                chunk = f.read(min(1 << 16, left))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                left -= len(chunk)
+        return None
 
     def _style_get(self, rest, query):
         """The style page's own page (0.13.0), its script, styles and font, and the answer it reads."""
@@ -3741,6 +3888,18 @@ class Handler(BaseHTTPRequestHandler):
                 if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
                     return self._json(415, {"error": "Send JSON"})
                 return self._json(200, stylepage.op(self._body()))
+            m = re.match(r"^/t/([A-Za-z0-9_-]+)/music/api/(op|upload)$", p)
+            if m:
+                if not secrets.compare_digest(m.group(1), state()["token"]):
+                    return self._json(404, {"error": "Not found"})
+                if m.group(2) == "upload":
+                    return self._json(200, music_upload(int(self.headers.get("Content-Length") or 0), self.rfile))
+                if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
+                    return self._json(415, {"error": "Send JSON"})
+                try:
+                    return self._json(200, musicpage.op(self._body()))
+                except trim.TrimError as e:
+                    return self._json(400, {"error": str(e)[:300], "fields": e.errors})
             m = re.match(r"^/t/([A-Za-z0-9_-]+)/breaks/api/op$", p)
             if m:
                 if not secrets.compare_digest(m.group(1), state()["token"]):
@@ -3800,6 +3959,8 @@ class Handler(BaseHTTPRequestHandler):
 
 stylepage.bind(state=lambda: state(), save=lambda s: save(s), lock=_lock, pack_dir=lambda n: pack_dir(n),
                drop_pack=lambda n: _packs.pop(n, None), playing=lambda: _streams.playing())
+musicpage.bind(state=lambda: state(), save=lambda s: save(s), lock=_lock, channel_pack=lambda s, ch: channel_pack(s, ch),
+               music_files=lambda tracks: music_files(tracks), data=sbplugin.DATA)
 
 
 def _safe(fn):

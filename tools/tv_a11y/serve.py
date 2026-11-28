@@ -33,6 +33,22 @@ app.later_jellyfin = lambda: None
 app.refresh_soon = lambda cid: None
 if not app.state()["channels"]:
     app.channels_post({"action": "add", "value": "Comedy"})
+# A made-up pack (one short title clip, suggestions) and music volume, so the music page has something to show (0.20.0).
+sys.path.insert(0, os.path.join(ROOT, "tools", "tv_a11y"))
+import fixtures  # noqa: E402
+import musicpage  # noqa: E402
+import pack  # noqa: E402
+work = os.path.join(DATA, "work")
+if not os.path.isdir(os.path.join(DATA, "data", "music-pool", "volumes")):
+    os.makedirs(work, exist_ok=True)
+    tracks = fixtures.volume(os.path.join(work, "vol"))
+    musicpage.install_volume(fixtures.zip_folder(os.path.join(work, "vol"), os.path.join(work, "vol.zip")))
+    fixtures.tiny_pack(os.path.join(work, "pack"), suggested=tracks[:2] + [dict(tracks[0], id="gone", title="Not here", sha256="f" * 64)])
+    os.makedirs(os.path.join(DATA, "data", "packs"), exist_ok=True)
+    pack.install_zip(fixtures.zip_folder(os.path.join(work, "pack"), os.path.join(work, "pack.zip")), app.pack_dir("station"), os.path.join(work, "stage"))
+    st = app.state()
+    st["station_pack"] = "station"
+    app.save(st)
 print("token", app.state()["token"], flush=True)
 from http.server import ThreadingHTTPServer  # noqa: E402
 srv = ThreadingHTTPServer(("127.0.0.1", PORT), app.Handler)

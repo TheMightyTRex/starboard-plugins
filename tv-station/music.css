@@ -1,0 +1,50 @@
+/* Music for your channel (0.20.0): the design system's tokens and components (ds-tokens.css, ds-components.css) with only the layout this page
+   needs. A computer screen only: it is tested at 1280 and 1024 pixels wide and not made for phones. */
+.desktop-note { display: none; margin: 0; padding: .75rem 1rem; border: 2px solid currentColor; font-weight: 600; }
+@media (max-width: 47.99rem) { .desktop-note { display: block; } }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: var(--space-4); top: var(--space-2); background: var(--color-surface-raised); padding: var(--space-3); z-index: 10; min-height: 44px; display: inline-flex; align-items: center; }
+.top, main { max-width: 64rem; margin: 0 auto; padding: 0 var(--space-4); }
+.top { padding-top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: space-between; align-items: flex-start; }
+.top > div:first-child { flex: 1 1 24rem; }
+.lede { color: var(--color-text-muted); margin: var(--space-2) 0 var(--space-4); max-width: 46rem; }
+main { padding-bottom: var(--space-8, 4rem); display: grid; gap: var(--space-4); }
+main:focus { outline: none; }
+.card, .wizard { padding: var(--space-5, 1.5rem); border: 1px solid var(--color-divider); border-radius: var(--radius); background: var(--color-surface); box-shadow: var(--shadow-card); display: grid; gap: var(--space-3); }
+.wizard h2, .card h2 { font-size: var(--text-lg); margin: 0; }
+.wizard h2:focus, .card h2:focus { outline: none; }
+.wizard h2:focus-visible, .card h2:focus-visible { outline: 2px solid var(--color-focus, currentColor); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; }
+.muted, .hint { color: var(--color-text-muted); margin: 0; }
+.field { display: flex; flex-direction: column; gap: var(--space-1); }
+.tracks { display: grid; gap: var(--space-3); border: 0; padding: 0; margin: 0; }
+.tracks > legend { font-weight: 700; padding: 0; margin-bottom: var(--space-2); }
+.track { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: start; }
+.track .option-card { display: grid; gap: var(--space-1); }
+.track--missing .option-card { opacity: .75; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.credit { color: var(--color-text-muted); }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; }
+.check { display: inline-flex; gap: var(--space-2); align-items: center; font-weight: normal; min-height: 44px; }
+.check input { width: 1.25rem; height: 1.25rem; }
+canvas#wave { width: 100%; height: 7.5rem; border: 1px solid var(--color-divider); border-radius: var(--radius); background: var(--color-surface-raised); }
+.times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.range { width: 100%; min-height: 44px; }
+input[type=text], .input, .select, .btn { min-height: 44px; }
+.error-summary { border: 4px solid var(--status-danger-fg); padding: var(--space-3) var(--space-4); }
+.error-summary h3 { margin: 0 0 var(--space-2); }
+.error-summary ul { margin: 0; padding-left: var(--space-5, 1.5rem); }
+.error-summary a { color: var(--status-danger-fg); font-weight: 700; }
+.field--error { border-left: 4px solid var(--status-danger-fg); padding-left: var(--space-3); }
+.field-error { color: var(--status-danger-fg); font-weight: 700; margin: 0; }
+.answers { display: grid; gap: 0; margin: 0; }
+.answers__row { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-divider); }
+.answers dt { font-weight: 700; }
+.answers dd { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; align-items: center; }
+.credit-box { padding: var(--space-3) var(--space-4); border: 1px solid var(--color-divider); border-radius: var(--radius); background: var(--color-surface-raised); }
+.credit-lines { white-space: pre-line; margin: 0; }
+.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.plain li:not(.card) { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-divider); border-radius: var(--radius); background: var(--color-surface); }
+.notes { margin: var(--space-2) 0 0; padding-left: var(--space-5, 1.5rem); }
+@media (forced-colors: active) { .card, .wizard, canvas#wave, .credit-box { border: 1px solid CanvasText; } .error-summary { border-color: CanvasText; } }
