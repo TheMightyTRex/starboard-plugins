@@ -10,10 +10,12 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 
 def build(name):
+    """name is a folder here, or drafts/<name> for a private draft (not in the catalogue; its zip is in drafts/zips)."""
     out = io.BytesIO()
+    top = name.split("/")[-1]
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for n in sorted(os.listdir(os.path.join(ROOT, name))):
-            info = zipfile.ZipInfo(f"{name}/{n}", date_time=(2026, 1, 1, 0, 0, 0))
+            info = zipfile.ZipInfo(f"{top}/{n}", date_time=(2026, 1, 1, 0, 0, 0))
             info.external_attr = (0o755 if n.endswith(".py") else 0o644) << 16
             with open(os.path.join(ROOT, name, n), "rb") as f:
                 z.writestr(info, f.read(), zipfile.ZIP_DEFLATED)
@@ -23,10 +25,12 @@ def build(name):
 def main():
     check = "--check" in sys.argv
     stale = []
-    for name in sorted(os.listdir(ROOT)):
+    drafts = os.path.join(ROOT, "drafts")
+    names = sorted(os.listdir(ROOT)) + (["drafts/" + d for d in sorted(os.listdir(drafts))] if os.path.isdir(drafts) else [])
+    for name in names:
         if not os.path.isfile(os.path.join(ROOT, name, "starboard-plugin.json")):
             continue
-        path = os.path.join(ROOT, "zips", f"{name}.zip")
+        path = os.path.join(ROOT, "drafts" if name.startswith("drafts/") else "", "zips", f"{name.split('/')[-1]}.zip")
         data = build(name)
         old = open(path, "rb").read() if os.path.exists(path) else None
         if old != data:

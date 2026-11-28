@@ -6,7 +6,7 @@
  "description": "Find free pictures and music on Openverse and Pexels, keep who made them and their licence, use styles from a library, and hand a pack to Create your own TV channel.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
- "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/online-sources",
+ "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/drafts/online-sources",
  "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
  "starboard_api": ">=1.25 <2.0",
  "starboard_tested": "1.25",

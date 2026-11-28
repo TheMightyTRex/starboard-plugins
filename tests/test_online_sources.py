@@ -36,7 +36,7 @@ PEXELS = {"photos": [{"id": 7, "alt": "City at night", "photographer": "Pat", "u
 
 class Online(unittest.TestCase):
     def setUp(self):
-        self.m = load("online-sources", {"pexels_key": "PXKEY", "pack_name": "Rainy night"})
+        self.m = load("drafts/online-sources", {"pexels_key": "PXKEY", "pack_name": "Rainy night"})
         self.addCleanup(self.m._tmp.cleanup)
         self.m.HANDOFF = os.path.join(self.m._tmp.name, "handoff")
         self.calls = []
@@ -80,7 +80,7 @@ class Online(unittest.TestCase):
         self.assertIn("choice", by["ov-au-1"])
         self.assertNotIn("choice", by["ov-au-2"])
         self.assertIn("Starboard may not fetch it", by["ov-au-2"]["detail"])
-        self.assertTrue(all(h in manifest("online-sources")["fetch"] for h in self.m.MUSIC_HOSTS))
+        self.assertTrue(all(h in manifest("drafts/online-sources")["fetch"] for h in self.m.MUSIC_HOSTS))
 
     def test_a_short_search_and_a_missing_key_are_said_in_words(self):
         with self.assertRaises(ValueError):
@@ -193,7 +193,7 @@ class Online(unittest.TestCase):
         self.assertTrue(all(i["link"]["url"].startswith("https://") and i["state_label"] == "Link only" for i in page["items"]))
         self.assertEqual({i["group"] for i in page["items"]}, {"Online tools", "Programs on your own computer"})
         self.assertIn("computer screen", page["notices"][0]["title"])
-        text = open(os.path.join(os.path.dirname(__file__), "..", "online-sources", "ai-sources.json")).read().lower()
+        text = open(os.path.join(os.path.dirname(__file__), "..", "drafts", "online-sources", "ai-sources.json")).read().lower()
         self.assertNotIn("made with an ai tool", text)
         self.assertNotIn("\"template\"", text)  # the prompts themselves belong on the TV channel plug-in's page
 
@@ -215,7 +215,7 @@ class Online(unittest.TestCase):
             self.assertEqual(got.get("add"), page.get("add") and got.get("add"))
 
     def test_the_manifest_passes_starboards_check(self):
-        m = manifest("online-sources")
+        m = manifest("drafts/online-sources")
         self.assertEqual(m["permissions"], ["fetch", "handoff:send"])
         self.assertEqual(m["containers"][0]["network"], "default")  # no way out of its own
         self.assertNotIn("jamendo", json.dumps(m).lower())
