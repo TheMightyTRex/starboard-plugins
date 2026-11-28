@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.0 (not released yet)
+
+### Added
+- The music pool format (DASH-666, owner, 28 November 2026): a pool volume is a zip of pool.json (each track's title, maker, length, tags, licence, exact credit line, source link and hash), LICENCE.txt (each credit word for word) and tracks/<hash>.m4a. pool.py checks it (pool.check), installs it into /data/music-pool with each track kept once by its hash, lists it and removes a volume (never while a channel uses one of its tracks).
+- pool.check refuses a track with no credit line, no source link, a licence that is not on the allowed list (the style library's list: MIT, Apache-2.0, BSD, ISC, CC0, Unlicense, CC BY 3.0 and 4.0, OFL), a hash that does not match its file, a length outside 30 to 60 seconds, a credit that is not in LICENCE.txt word for word, or tags outside the fixed words. A volume holds at most 40 tracks and 25 MB; the pool at most 200 tracks and 160 MB.
+- tools/build_music_pool.py builds the volumes from a catalogue of downloaded tracks: a part of 30 to 60 seconds, AAC at 128 kbps, brought to -23 LUFS with a true peak at or below -1 dBTP (measured again after encoding), named by hash, with its tags. It leaves out a licence that is not allowed, an unknown licence and a maker whose licence is in doubt, and says why in build-report.json.
+- Nothing in the plug-in uses the pool yet: the chooser, the part of a track for a short title clip, the export and the Music credits page follow in the next pull requests of 0.20.0.
+
 ## 0.19.0 (not released yet)
 
 ### Added
