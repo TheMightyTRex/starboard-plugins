@@ -136,7 +136,7 @@
       h("label", { class: "option-card", for: id }, h("input", { type: "radio", name: "track", id, value: c.ref, checked: c.ref === S.track, disabled: missing, on: { change: () => { S.track = c.ref; S.peaks = null; S.partKey = ""; } } }),
         h("strong", {}, c.title), h("small", {}, c.maker ? `${c.maker}${c.from_pack ? ", made for " + c.from_pack.replace(/-/g, " ") : ""}` : (c.from_pack ? `Made for ${c.from_pack.replace(/-/g, " ")}` : "")),
         chips(c), h("small", { class: "credit" }, c.credit ? `Credit: ${c.credit.replace(/\n/g, " ")}` : "")),
-      missing ? null : h("button", { class: "btn btn--compact", type: "button", "aria-pressed": on ? "true" : "false", on: { click: () => play(c) } }, on ? "Stop" : "Play", h("span", { class: "visually-hidden" }, ` ${c.title}`)));
+      missing ? null : h("button", { class: "btn btn--compact", type: "button", id: `play-${id}`, on: { click: () => play(c) } }, on ? "Stop" : "Play", h("span", { class: "visually-hidden" }, ` ${c.title}`)));
   }
   function filtered() {
     const f = S.filter, ok = (c) => (!f.mood || (c.mood || []).includes(f.mood)) && (!f.tempo || c.tempo === f.tempo) && (!f.loop || c.loop);

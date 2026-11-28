@@ -98,7 +98,7 @@ for (const [name, path] of pages) {
   await play.focus();
   await page.keyboard.press("Enter");
   await page.waitForTimeout(500);
-  out.walk.push({ step: "music: Play then Stop", pressed: await play.getAttribute("aria-pressed"), said: await said(), at: await label() });
+  out.walk.push({ step: "music: Play then Stop", text: (await play.textContent()).trim(), said: await said(), at: await label() });
   await page.keyboard.press("Enter");
   await page.focus("button.btn--primary");
   await page.keyboard.press("Enter");
