@@ -77,7 +77,7 @@ class App(unittest.TestCase):
 
     def channel(self, name="Comedy", lineup=None):
         page = self.app.channels_post({"action": "add", "value": name}, now=NOW)
-        cid = page["menus"][-1]["id"]
+        cid = [m for m in page["menus"] if not m.get("parent")][-1]["id"]
         if lineup:
             s = self.app.state()
             ch = self.app.find(s, cid)
@@ -94,11 +94,12 @@ class TheGridOpens(App):
 
     def test_the_link_goes_to_the_grid_on_the_plugins_own_port(self):
         cid = self.channel()
-        it = self.app.schedule_page()["items"][0]
+        it = next(i for i in self.app.schedule_page()["items"] if i["id"].startswith("grid-"))
         token = self.app.state()["token"]
         self.assertEqual(it["link"]["url"], f"http://192.0.2.10:8790/t/{token}/grid?channel={cid}")
         self.assertIn("Open the schedule grid", it["link"]["label"])
-        self.assertIn("Open the schedule grid", self.app.schedule_page()["intro"])
+        self.assertIn("Open the set times", self.app.schedule_page()["intro"])
+        self.assertIn("week grid", self.app.schedule_page()["intro"])
 
     def test_with_no_channels_the_grid_has_every_field_its_page_draws(self):
         got = self.app.grid_state("")
@@ -117,12 +118,12 @@ class SavedInPlace(App):
         self.channel("Films")
         full = self.app.channels_post({"action": "choose", "id": f"{one}:dog-corner", "value": "bottom_left"}, now=NOW)
         self.assertNotIn("partial", full)
-        self.assertEqual(len(full["menus"]), 2, "an older Starboard gets the whole list, as before")
+        self.assertEqual(len(full["menus"]), 4, "each channel and its More about breaks; an older Starboard gets the whole list, as before")
         self.can("partial")
         part = self.app.channels_post({"action": "choose", "id": f"{one}:dog-corner", "value": "top_left"}, now=NOW)
-        self.assertEqual(part["partial"], {"menus": [one]})
-        self.assertEqual([m["id"] for m in part["menus"]], [one])
-        self.assertTrue(all(it["menu"] == one for it in part["items"]))
+        self.assertEqual(part["partial"], {"menus": [one, f"{one}~more"]})
+        self.assertEqual([m["id"] for m in part["menus"]], [one, f"{one}~more"])
+        self.assertTrue(all(it["menu"] in (one, f"{one}~more") for it in part["items"]))
         self.assertEqual(part["said"], "Corner: Top left. Saved for Comedy", "it says what was saved")
 
     def test_moving_a_channel_answers_with_every_channel(self):
@@ -140,12 +141,15 @@ class InCards(App):
         self.can("cards", "picker")
         page = self.app.channels_page(now=NOW)
         self.assertEqual(page["layout"], "cards")
-        groups = []
+        groups, more = [], []
         for it in page["items"]:
-            if it["group"] not in groups:
-                groups.append(it["group"])
-        self.assertEqual(groups, ["Name and number", "What it shows", "Breaks", "On-screen logo and branding", "Animation",
-                                  "Holding slide and promos", "Today and tomorrow", "Played on this channel"])
+            into = more if it["menu"].endswith("~more") else groups
+            if it["group"] not in into:
+                into.append(it["group"])
+        self.assertEqual(groups, ["Name and number", "What it shows", "What plays between programmes", "What plays when"], "four cards")
+        self.assertEqual(more, ["Breaks, one by one", "Next 24 hours", "Corner logo and branding", "Animation",
+                                "Waiting screen and coming-up trailers", "Played on this channel"], "and the rest under More")
+        groups += more
         for g in groups:
             self.assertTrue(page["hints"][g].endswith("."), g)
             self.assertLessEqual(len(g), 40)
@@ -306,7 +310,7 @@ class Uploads(App):
             self.app.add_holding(f"ch-{cid}", "big.mp4", 91 * 1024 * 1024, io.BytesIO(b""))
         self.can("partial")
         page = send(clip, f"{cid}:holding-own")
-        self.assertEqual(page["partial"], {"menus": [cid]})
+        self.assertEqual(page["partial"], {"menus": [cid, f"{cid}~more"]})
         s = self.app.state()
         h = self.app.holding_for(s, self.app.find(s, cid))
         self.assertFalse(h["still"])

@@ -1,6 +1,6 @@
 [Help centre](../README.md) · Developers · reference
 <!-- help: dev / build -->
-<!-- plugin-api: 1.24 -->
+<!-- plugin-api: 1.25 -->
 
 # Plug-in API 1.15 for the collection
 
@@ -13,6 +13,11 @@ Starboard's help has the full references.
 - You want to change a plug-in here, or add one, and need to know what it must do.
 - You are bringing a plug-in of your own up to 1.14, 1.15, 1.16 or 1.17.
 
+## What plug-in API 1.25 added
+
+- `fetch`: a manifest list of up to 12 named sites and `POST /api/v1/plugin/fetch`. The plug-in keeps a network with no way out, and Starboard fetches from those sites only. It refuses home network addresses and redirects to other sites, limits size and time, and runs one fetch at a time. The plug-in's page lists each fetch under What it fetched. Online sources uses it. Read [Fetching from named sites](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#fetching-from-named-sites-api-125).
+- `handoff:send` and `handoff:receive`: one shared folder for one kind of thing, such as `tv-pack`. One plug-in puts files in it and another uses them. Read [Handing files to another plug-in](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#handing-files-to-another-plug-in-api-125).
+
 ## What plug-in API 1.24 added
 
 - `power:hold` and `POST /api/v1/plugin/hold`: a plug-in may ask Starboard to hold its heavy automatic jobs, scheduled backups and downloads, for example while the computer runs on battery. The hold ends by itself after 10 minutes unless the plug-in asks again, and what was held starts afterwards. UPS and power 0.2.0 uses it. Read [Holding heavy jobs](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#holding-heavy-jobs-api-124).
@@ -24,7 +29,7 @@ Starboard's help has the full references.
 
 ## What plug-in API 1.21 added
 
-- `needs_plugins` and `switch`: a plug-in may list the plug-ins it needs, and name its own main switch. Deactivating a plug-in, or saving its switch as inactive, asks first when other active plug-ins need it, names them in plain words, and deactivates them too on a yes. Single sign-on 0.1.0 uses `switch`. Read the [manifest reference](https://themightytrex.github.io/starboard/help/developers/plugin-manifest-reference.html#plug-ins-that-need-another-plug-in-needs_plugins-and-switch).
+- `needs_plugins` and `switch`: a plug-in may list the plug-ins it needs, and name its own main switch. Turning off a plug-in, or saving its switch as inactive, asks first when other active plug-ins need it, names them in plain words, and turns them off too on a yes. Single sign-on 0.1.0 uses `switch`. Read the [manifest reference](https://themightytrex.github.io/starboard/help/developers/plugin-manifest-reference.html#plug-ins-that-need-another-plug-in-needs_plugins-and-switch).
 
 ## What plug-in API 1.20 added
 
@@ -48,7 +53,7 @@ Plug-in API 1.16 comes with Starboard 0.23.0. Nothing was taken away: a plug-in 
 | The `disk.changed` event, with `system:read` | Sent when Starboard's disk pool helper finishes a job, however it was asked for: `action` (`add`, `remove` or `balance`), `state`, `disk`, `erased` (the disks it erased) and `result` | Notifications 1.2.0 |
 | `STARBOARD_HOME_ADDRESS` | For a container with `publish` on the `lan` network: its own address on the home network, such as `http://192.0.2.20:8790` | Create your own TV channel 0.1.1 |
 | Plain text boxes | A custom setting's `add` box and an item's `attach` form take plain text, not only a web address: check what you are sent | Create your own TV channel |
-| Activated when installed | Starboard activates a plug-in as soon as it is installed, unless it needs settings first or an app it brings in is on the computer | Every plug-in |
+| Turned on when installed | Starboard turns on a plug-in as soon as it is installed, unless it needs settings first or an app it brings in is on the computer | Every plug-in |
 
 ## What plug-in API 1.15 added
 
@@ -57,7 +62,7 @@ Plug-in API 1.15 came with Starboard 0.19.0. Nothing was taken away: a plug-in m
 | Part | What it is | Used here by |
 |---|---|---|
 | `build` on a container | Its image is built by Starboard from the `Dockerfile` in the plug-in's zip file and tagged `local/<id>:<version>`. It installs only with **Settings**, **Plug-ins**, **Add a plug-in**, **Upload a zip file**, and updates with **Update from a zip file**. A manifest with `build` from an address or a catalogue is refused | None: every plug-in here is published with an image pinned by digest |
-| `jellyfin_libraries` and `jellyfin:libraries` | Jellyfin libraries for folders the plug-in fills, which Starboard adds on each activation with real-time monitoring deactivated unless the plug-in sets `realtime_monitor`. The permission is medium risk | None yet |
+| `jellyfin_libraries` and `jellyfin:libraries` | Jellyfin libraries for folders the plug-in fills, which Starboard adds each time the plug-in is turned on, with real-time monitoring turned off unless the plug-in sets `realtime_monitor`. The permission is medium risk | None yet |
 | `library:holding` and the volume `media:holding` | The media folder, read and write, at `/media`, so a plug-in can move films and series into its holding folder, `media/.holding/<id>/`, keeping the folders each was in, and put them back. The permission is high risk. A container that mounts it may run as `"user": "media"` | Library clean-up |
 | `restore` on a custom setting's item | An action on a row of a custom setting's list, drawn as a **Put back** button and sent as `{"action": "restore", "id"}` | Library clean-up's **Holding folder** |
 
@@ -90,8 +95,8 @@ Plug-in API 1.15 came with Starboard 0.19.0. Nothing was taken away: a plug-in m
   finishing or stopping its work, and `/update/after` by carrying on.
 - **Accessible words.** Labels under 60 characters in sentence case, a hint on every switch and choice, a title on
   every card. Starboard's plug-in tester checks them, and every plug-in here passes it.
-- **The content rules:** British English, sentence case, no em dashes, no contractions; settings are activated or
-  deactivated.
+- **The content rules:** British English, sentence case, no em dashes, no contractions; settings are on or
+  turned off.
 
 ## Older Starboards
 
