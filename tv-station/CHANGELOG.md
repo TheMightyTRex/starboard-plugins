@@ -1,5 +1,129 @@
 # Changelog
 
+## 0.19.0 (not released yet)
+
+### Added
+- Shows at set times (DASH-649, owner, 28 November 2026): a rules list, "Harbour lights, Monday to Friday at 19:00, 2 episodes", on a page of the plug-in's own (times.html, times.js, times.css, at /t/token/times). It adds and removes whole rules: all of a rule or none, and a clash is a sentence naming the show it would run into.
+- The rules are read from the week grid (grid.rules, grid.add_rule, grid.remove_rule) and never stored, so there is nothing to migrate: every grid made before shows as rules, and a grid made by hand and a rule are the same slots.
+- A row "Shows at set times" on each channel's What plays when card and in What plays when, with the rules in words and a link to the page.
+- tools/tv_a11y.sh checks the plug-in's own pages with axe in light, dark and forced colours at 1280 and 1024 wide, and walks Shows at set times by keyboard.
+- The page says "This page is for a computer screen. It is not made for phones." on a narrow screen.
+
+### Changed
+- What plays when lists Shows at set times first. The week grid is under More: plan every slot on a grid, and works as before.
+- The Dockerfile copies styles.py and the new page files. (0.12.0 left styles.py out, which would have stopped the image building. A test now checks every module and page is copied.)
+
+## 0.18.0 (not released yet)
+
+### Changed
+- Branding page (DASH-648, owner, 28 November 2026): one choice, Plain, Example TV or My own branding, then the upload and downloads under My own branding, the last check, the logo in the corner with a preview frame link, the coming-up trailers kept and each channel's branding.
+- Plain is no station pack, Example TV is the example pack, and My own branding is the uploaded zip, which stays in its folder while another is chosen. The pack file format, its schema and the template are unchanged.
+- The Try the example pack row is replaced by the choice. POST /pack with {"action": "toggle", "id": "example"} still answers as before.
+- Migration: nothing is moved. A station on the example shows Example TV, one with an uploaded zip shows My own branding, and one with neither shows Plain.
+- Not done: the corner, size and clock cannot be changed on this page, because Starboard keeps them as plain settings that a plug-in page cannot write. The preview is a link to one frame the plug-in already draws; it makes no video.
+
+## 0.17.1 (not released yet)
+
+### Changed
+- Station and streaming simplified (DASH-647, owner, 28 November 2026): the Station tab leads with Station name, Language, Picture quality, Channels playing at once and Stop a channel when nobody is watching. The rest follow, and each says you can leave it as it is.
+- Plainer labels and hints: Picture quality is Lighter (720p) or Sharper (1080p); the Language hint is shorter. Keys, values and defaults are unchanged.
+- Not done: folding the other six under More. Starboard draws a plug-in's plain settings in the order given and has no way to fold some of them, so this needs a Starboard change (a show-more switch for settings).
+
+## 0.17.0 (not released yet)
+
+### Changed
+- A shorter channel page (DASH-646, owner, 28 November 2026): four cards (Name and number, What it shows, What plays between programmes, What plays when) and a sub menu called More. About 20 rows show on an open channel, down from 76, and the page is about a third as tall.
+- More holds Breaks, one by one (the old break rows), Next 24 hours, Corner logo and branding, Animation, Waiting screen and coming-up trailers, and Played on this channel. The sub menu is channel~more, and replaces channel~breaks from 0.12.0.
+- Plan the week for me moved to What plays when. Every row keeps its id, so nothing a person saved is touched.
+
+## 0.16.0 (not released yet)
+
+### Added
+- Break styles (DASH-644, owner, 28 November 2026): Quiet (1 minute, up to 2), Classic TV (2 minutes, up to 3 and one short video of your own) and Busy (5 minutes, up to 6, a short video of your own and trailers of the channel's films), in styles.py. A style sets only the break values a channel already has, so the plan is made by the code it always used.
+- Station break style in What plays between programmes, and a channel's own style in words: Break style on the card says Uses the station style: Classic TV, a style of its own, or Your own settings.
+- Use the station style is a choice on the channel. A channel that moves off Your own settings keeps its values, and Your own settings brings them back.
+- A new channel uses the station style from the start.
+
+### Changed
+- The old break rows are under More about breaks, a sub menu of the channel (id channel~breaks). A partial answer for a channel now covers that sub menu too.
+- Migration: a channel saved before 0.12.0 has no style. It uses the station style when it never changed a break setting and has Your own settings when it did. Reading a style writes nothing, and no value changes until you choose a style.
+- Tests for the styles, the migration and the sub menu are in tests/test_tv_station_styles.py.
+- The break length of Classic TV is 2 minutes, not about 1 minute: Quiet is 1 minute. A decision for the owner: the numbers are in styles.py.
+
+## 0.15.0 (not released yet)
+
+### Changed
+- Fewer tabs (DASH-643, owner, 28 November 2026): the settings go from 15 tabs to Channels, What plays between programmes, What plays when, Branding and Station, plus one tab of settings for the logo, title bars and trailers, and Actions.
+- Streaming is part of Station. The Guide is a menu in What plays when. Break layouts and File lists are menus in What plays between programmes. Animation is a menu in Branding.
+- The plug-in's own pages answer as before at their old paths, and each change made in a menu is answered with the page that holds it. Row ids in a menu have a prefix (layouts~, files~, guide~ and anim~).
+- The Logo, title bars and trailers tab is not folded into Branding because Starboard draws a plug-in's plain settings as tabs of their own, and a page of the plug-in's cannot change them. This needs a Starboard change to fold.
+- Every setting keeps its key and its saved value, so nothing needs to move. Tests check that no key is lost.
+
+## 0.14.1 (not released yet)
+
+### Changed
+- What plays between programmes (DASH-642, owner, 28 November 2026): the page that was Idents, clips and music lists short title clips, clips, music, the waiting screen, then your own short videos, public messages and background loops, in that order.
+- The group called Add is gone: each group has its own Add row, with the same row ids, and a one-sentence hint.
+- The hint on each upload says what to upload. It no longer says "Choose a file: names are not used here".
+
+### Added
+- Use the example files, on a page with nothing added yet: it uses the example branding (short title clips, a logo with music, a Coming up next card) and can be stopped again.
+- Advanced is called More here, because the content rules do not allow the word advanced.
+
+## 0.14.0 (not released yet)
+
+### Changed
+- Plain words for the television terms (DASH-641, owner, 28 November 2026): Short title clips (idents), Coming-up trailers (promos), Waiting screen (holding slide), Branding (broadcast pack), Title bars (straps), Corner logo (on-screen logo), Public messages (PSAs), Your own short videos (adverts and extra videos), Break layouts (break grids) and Plan the week for me (Create initial schedule).
+- The break layouts' items and their Fit choice have plain names too: Fill the time exactly, and Same time every weekday for Stripe.
+- Settings keys, saved channels and layouts are unchanged: only the words people read changed.
+- The help and README use the same words, and the help checker accepts "waiting screen" as the name of the television picture.
+
+### Added
+- A one-time explainer on each page says what a new word means and what TV people call it (explain.py). Dismiss it once and it stays away on every page, and what was dismissed is kept as a short list in the station's state.
+- Tests for the words in the manifest (no trade word, no em dash, no contraction) and for the explainers (tests/test_tv_station_words.py).
+
+## 0.13.3 (not released yet)
+
+### Added
+- Lottie import (DASH-639): in Import a kit, a Lottie animation (JSON, up to 1 MB) can be a short title clip or a bumper.
+- The JSON is checked before anything is drawn: size, no expressions, no links or embedded files, no pictures, text or sound, shapes only, at most 1920 by 1080, 0.5 to 10 seconds, at most 60 frames a second and 60 layers.
+- The animation's most used colour becomes the main colour and every other colour the second colour. The channel's name is drawn over a short title clip. rlottie draws the frames and FFmpeg (one thread, lowest priority) encodes them.
+- The image now holds Pillow and rlottie-python 1.3.8 (a ready-built wheel only, nothing built; a platform with no wheel says Lottie files are not used in this image). About 8 MB more.
+- Measured in the plug-in's image under the container's limits: a 6 second 1920 by 1080 animation took 12 seconds and 222 MB over a colour (see lottie.py for the figures and the pull request for the table).
+- Tests: tests/test_tv_station_lottie.py.
+
+## 0.13.2 (28 November 2026)
+
+### Changed
+- Turn on and turn off: the text and the help pages now say turn on and turn off. How it works has not changed.
+
+## 0.13.1 (not released yet)
+
+### Added
+- Make a style here (DASH-632): on Choose a style for my channel, the first question is now How do you want to start? with Make a style here (recommended) and Import a kit.
+- Five style recipes (Clean, Evening, Retro, Bold, Plain). A recipe is data in recipes.py: how the name arrives and what is drawn with it.
+- Each style makes 4 short title clips (5 to 6 seconds), 2 bumpers (1.5 seconds, silent), the Coming up next card background and the coming-up trailer background (both pictures), and the on-screen logo, from a name, two colours and an optional logo PNG.
+- A picture of a title clip, the card and a bumper is drawn first and changes with every choice. Only then is video made.
+- The words are black or white, at least 72 pixels tall, inside the title safe area, and a colour they sit on is made darker or lighter in small steps until they reach 7 to 1. Nothing moves faster than a 0.5 second fade or a 1 second slide, so nothing flashes. A Make the clips with no movement choice holds every clip still.
+- One FFmpeg thread with a short look-ahead, one job at a time, the lowest priority, and a stop at once when a channel starts to play.
+- The pack carries LICENCE.txt (MIT, the plug-in's own recipes) and a kit.json that names the style.
+- The copy of the design system's components (ds-components.css) is current, with its new wizard parts.
+- Tests: tests/test_tv_station_recipes.py.
+
+## 0.13.0 (not released yet)
+
+### Added
+- Choose a style for my channel (DASH-631): a page of the plug-in's own, for a computer, in Settings. It is a wizard built from the design system's wizard (ds-components.css).
+- Import a kit: add Canva, Figma, Descript or other exported videos, pictures and sounds, or a zip of them. Say what each file is, and say where each came from.
+- Each file is read with ffprobe, so a picture renamed .mp4 is refused. SVG is refused. Files are copied without their metadata, and nothing in them is run.
+- A still picture used as a short title clip becomes a 5 second clip that fades in and out (2 seconds for a bumper), made with one FFmpeg thread at the lowest priority, one job at a time, and never while a channel is watched.
+- The branding is checked with the same strict pack checks as an uploaded pack. A zip that is already a pack goes straight to the licence step.
+- LICENCE.txt and kit.json are written into the branding. kit.json (a name, two colours and where each file came from) can be added in a zip to fill in the answers. pack.py ignores kit.json, as it does LICENCE.txt.
+- Flash guard (DASH-633): a plain warning when a clip made, added or imported flashes more than 3 times in one second, in the whole picture or in one quarter of it. It never stops a clip being used. It reads the first 90 seconds at 16 by 9 pixels, one thread.
+- It runs in the pack check, on Add on Idents, clips and music, and in the new page. The existing -23 LUFS step is unchanged and has tests.
+- Tests: tests/test_tv_station_flash.py (flash guard, loudness) and tests/test_tv_station_kit.py (import a kit, the page).
+- Not done: Make a style here (DASH-632) and Lottie import (DASH-634), which follow. A waiting screen is not a pack part, so a kit cannot hold one.
+
 ## 0.9.0 (not released yet)
 
 ### Added
