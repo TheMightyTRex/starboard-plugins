@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "online-sources",
  "name": "Online sources",
- "version": "0.1.0",
+ "version": "0.2.0",
  "description": "Find free pictures and music on Openverse and Pexels, keep who made them and their licence, use styles from a library, and hand a pack to Create your own TV channel.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -32,7 +32,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "local/online-sources:0.1.0",
+   "image": "local/online-sources:0.2.0",
    "build": true,
    "port": 8080,
    "network": "default",
@@ -71,7 +71,7 @@
    "label": "Styles from the library",
    "type": "custom",
    "choices": "/styles",
-   "hint": "Styles other people made, each MIT licensed with credits. Use one to send it to Create your own TV channel."
+   "hint": "Styles other people made, each under a licence that allows reuse when credit is given, with its credit line. A style marked Link only is never downloaded, and one with no known licence says: Licence not known. For your own use only. Use one to send it to Create your own TV channel."
   },
   {
    "key": "ai",
@@ -153,6 +153,14 @@
   }
  ],
  "changes": [
+  {
+   "version": "0.2.0",
+   "date": "2026-11-28",
+   "changed": [
+    "Styles from the library: styles under MIT, Apache-2.0, BSD, ISC, CC0, Unlicense, CC BY 3.0 or 4.0 and OFL-1.1 may be listed, each with its credit line, and a pack can mix licences part by part.",
+    "A style with no known licence may be listed as a link only. It says: Licence not known. For your own use only. It is never downloaded."
+   ]
+  },
   {
    "version": "0.1.0",
    "date": "2026-11-28",

@@ -275,33 +275,67 @@ def build_pack(dest=None):
 
 
 # The style library ---------------------------------------------------------------------------------------------------------
-# style-library/index.json in the starboard-plugins repository lists styles other people made, each MIT licensed, with credits, after
-# the owner has read it. A "pack" entry has a zip, its size and sha256; a "link" entry is a name and a link to the author's page and
+# style-library/index.json in the starboard-plugins repository lists styles other people made, each under a licence on the allow list
+# (MIT and others that allow reuse when credit is given), with the credit line, after the owner has read it. A "pack" entry has a zip, its size and sha256; a "link" entry is a name and a link to the author's page and
 # is never hosted. The zip is fetched through Starboard (raw.githubusercontent.com only), checked against the sha256, and handed over.
 LIBRARY = "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/style-library/"
 STYLE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
 MAX_STYLE = 25 * 1024 * 1024
+# Kept in step with ALLOWED and LINK_ONLY in tools/check_style_library.py (a test compares them). Link only: shown with a link, never fetched.
+ALLOWED_LICENCES = ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0", "Unlicense", "CC-BY-3.0", "CC-BY-4.0", "OFL-1.1")
+LINK_ONLY_LICENCES = ("CC-BY-SA-3.0", "CC-BY-SA-4.0", "GPL-2.0", "GPL-3.0", "AGPL-3.0", "LGPL-2.1", "LGPL-3.0")
+UNKNOWN_LICENCE = "Licence not known. For your own use only."
 NOTICE = {"id": "computer", "tone": "info", "title": "This page is for a computer screen", "text": "It is not made for phones."}
 
 
+def _parts(s, link):
+    """The licence parts of an entry: [{part, licence, credit}], or None when any part is not allowed or has no credit line."""
+    if s.get("licences") is not None:
+        got = s["licences"]
+        if s.get("licence") is not None or not isinstance(got, list) or not got or len(got) > 12:
+            return None
+        raw = [(p.get("part"), p.get("licence"), p.get("credit")) if isinstance(p, dict) else (None, None, None) for p in got]
+    else:
+        raw = [("", s.get("licence"), s.get("credits"))]
+    out = []
+    for part, lic, credit in raw:
+        if link and lic in ("Unknown", "", None):  # unknown: a link only, no credit line needed (the page says For your own use only)
+            out.append({"part": _clean(part, 60), "licence": "Unknown", "credit": _clean(credit, 300)})
+            continue
+        if lic not in ALLOWED_LICENCES and not (link and lic in LINK_ONLY_LICENCES):
+            return None
+        part, credit = _clean(part, 60), _clean(credit, 300)
+        if not credit or (len(raw) > 1 and not part):
+            return None
+        out.append({"part": part, "licence": lic, "credit": credit})
+    return out
+
+
 def clean_index(doc):
-    """The styles of an index file Starboard fetched, each checked here again: MIT only, a real id, credits, and for a pack a size
-    and a sha256. Anything else is left out, so a bad entry in the index can never be used."""
+    """The styles of an index file Starboard fetched, each checked here again: only allowed licences (each part's, for a mixed pack), a
+    credit line for each, a real id, and for a pack an https source, a size and a sha256. Anything else is left out, so a bad entry in
+    the index can never be used."""
     out = []
     for s in (doc.get("styles") if isinstance(doc, dict) else None) or []:
-        if not isinstance(s, dict) or not STYLE_ID.match(str(s.get("id", ""))) or s.get("licence") != "MIT" or not str(s.get("credits") or "").strip():
+        if not isinstance(s, dict) or not STYLE_ID.match(str(s.get("id", ""))):
             continue
         kind = s.get("kind", "pack")
-        base = {"id": s["id"], "kind": kind, "name": _clean(s.get("name"), 60), "maker": _clean(s.get("maker"), 60), "licence": "MIT",
-                "credits": _clean(s.get("credits"), 300), "preview": _clean(s.get("preview"), 120)}
-        if not base["name"] or not base["maker"]:
+        parts = _parts(s, kind == "link")
+        if not parts:
+            continue
+        credits = "; ".join(f"{p['part']}: {p['credit']}" if p["part"] else p["credit"] for p in parts)
+        base = {"id": s["id"], "kind": kind, "name": _clean(s.get("name"), 60), "maker": _clean(s.get("maker"), 60),
+                "licences": parts, "licence": parts[0]["licence"] if len(parts) == 1 else "Several licences", "credits": credits,
+                "unknown": any(p["licence"] == "Unknown" for p in parts),
+                "preview": _clean(s.get("preview"), 120)}
+        if not base["name"] or not (base["maker"] or base["unknown"]):
             continue
         if kind == "link":
             if str(s.get("link", "")).startswith("https://"):
                 out.append({**base, "link": _clean(s["link"], 300)})
-        elif kind == "pack" and re.match(r"^packs/[a-z0-9][a-z0-9.-]{1,60}\.zip$", str(s.get("file", ""))) and re.match(r"^[0-9a-f]{64}$", str(s.get("sha256", ""))) \
-                and isinstance(s.get("size"), int) and 0 < s["size"] <= MAX_STYLE:
-            out.append({**base, "file": s["file"], "sha256": s["sha256"], "size": s["size"]})
+        elif kind == "pack" and str(s.get("source", "")).startswith("https://") and re.match(r"^packs/[a-z0-9][a-z0-9.-]{1,60}\.zip$", str(s.get("file", ""))) \
+                and re.match(r"^[0-9a-f]{64}$", str(s.get("sha256", ""))) and isinstance(s.get("size"), int) and 0 < s["size"] <= MAX_STYLE:
+            out.append({**base, "source": _clean(s["source"], 300), "file": s["file"], "sha256": s["sha256"], "size": s["size"]})
     return out
 
 
@@ -329,6 +363,10 @@ def use_style(sid):
             names = z.namelist()
             if "pack.json" not in names or any(n.startswith(("/", "..")) or ".." in n.split("/") for n in names):
                 raise ValueError("That zip is not a broadcast pack, so it was not used")
+            lic_name = next((n for n in names if n in ("LICENCE.txt", "LICENSE.txt", "LICENCE.md", "LICENSE.md", "LICENSE", "LICENCE")), None)
+            text = z.read(lic_name).decode("utf-8", "replace") if lic_name else ""
+            if not lic_name or any(p["credit"] not in text for p in got["licences"]):
+                raise ValueError("That pack's LICENCE.txt does not carry the credit line the library lists, so it was not used")
         os.makedirs(HANDOFF, exist_ok=True)
         final = os.path.join(HANDOFF, f"style-{sid}.zip")
         part = os.path.join(HANDOFF, f".style-{sid}.part")
@@ -347,7 +385,7 @@ def share_style():
     with open(final, "rb") as f:
         data = f.read()
     entry = {"id": re.sub(r"[^a-z0-9]+", "-", pack_name().lower()).strip("-")[:40] or "my-style", "kind": "pack", "name": pack_name(), "maker": "Your name here",
-             "licence": "MIT", "credits": "Say who made each file, as LICENCE.txt in the pack does", "size": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+             "licence": "MIT", "credits": "Say who made each file, as LICENCE.txt in the pack does", "source": "https://where-it-came-from.example", "size": len(data), "sha256": hashlib.sha256(data).hexdigest(),
              "file": "packs/NAME.zip", "preview": "previews/NAME.png"}
     with open(os.path.join(DATA, "share", "index-entry.json"), "w", encoding="utf-8") as f:
         json.dump(entry, f, indent=1)
@@ -358,14 +396,17 @@ def styles_page(said=""):
     data = _read("styles.json", {}) or {}
     rows = []
     for s in data.get("styles", []):
-        row = {"id": s["id"], "title": s["name"], "detail": f"{s['maker']}, {s['licence']}. Credits: {s['credits']}" + (f". {s['size'] // 1024} KB" if s.get("size") else ""),
-               "state": "ok", "state_label": "Link only" if s["kind"] == "link" else "MIT licence", "actions": []}
+        row = {"id": s["id"], "title": s["name"], "detail": (", ".join(x for x in (s["maker"], ", ".join(sorted({p["licence"] for p in s["licences"] if p["licence"] != "Unknown"}))) if x)
+                         + ("." if s["maker"] or not s["unknown"] else "") + (f" {UNKNOWN_LICENCE}" if s["unknown"] else "") + (f" Credits: {s['credits']}" if s["credits"] else "")).strip() + (f". {s['size'] // 1024} KB" if s.get("size") else ""),
+               "state": "ok", "state_label": "Link only" if s["kind"] == "link" else (f"{s['licence']} licence" if len(s["licences"]) == 1 else "Several licences"), "actions": []}
         if s["kind"] == "link":
             row["link"] = {"url": s["link"], "label": f"Open {s['name'][:40]} on its maker's page"}
         else:
             row["choice"] = {"label": "Use this style", "value": "", "options": [["", "Choose"], ["use", "Send to Create your own TV channel"]]}
         rows.append(row)
-    intro = ("Styles other people made. Every one is under the MIT licence with its credits, and the owner of Starboard's plug-ins read it before it was listed. "
+    intro = ("Styles other people made, read by the owner of Starboard's plug-ins before they were listed. A style that is hosted here is under a licence that "
+             "allows reuse when credit is given (MIT, Apache-2.0, BSD, ISC, CC0, Unlicense, CC BY or OFL-1.1) and carries its credit line. "
+             "A style marked Link only is never downloaded. If its licence is not known it says: " + UNKNOWN_LICENCE + " "
              "Last read " + data["at"][:10] + ".") if data.get("at") else "Press Check the style library under Actions to read the list. Starboard fetches it from GitHub, and keeps a record under What it fetched."
     page = {"type": "list", "title": "Styles from the library", "intro": intro, "items": rows, "notices": [NOTICE]}
     # The "Ask an AI tool" slide-out (prompts and free AI sources) goes on this page once its content file exists
@@ -389,7 +430,8 @@ def refresh_action():
 def share_action():
     final, entry = share_style()
     return {"said": f"Made {os.path.basename(final)} in this plug-in's folder, data/plugins/online-sources/data/main/share, with index-entry.json. "
-                    "Share only what you made or have the right to share. A style with an unknown source can be kept here, but the library lists only MIT packs that were read first"}
+                    "Share only what you made or have the right to share. A style with an unknown source can be kept here, but the library hosts only packs under an allowed licence (MIT, Apache-2.0, BSD, ISC, CC0, Unlicense, CC BY 3.0 or 4.0, OFL-1.1), with the credit line in LICENCE.txt, that were read first. "
+                    "A style with no known licence is listed as a link only: " + UNKNOWN_LICENCE}
 
 
 # Ask an AI tool: free AI sources by name and link only (nothing is fetched, hosted or called) ---------------------------------------------

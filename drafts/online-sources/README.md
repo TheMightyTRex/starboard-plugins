@@ -10,8 +10,10 @@ catalogue and not listed in the store: add it with **Upload a zip file** in Sett
   maker, licence and where it came from.
 - **Your pack**: what you saved. **Send your pack to Create your own TV channel** puts a zip with a LICENCE.txt (where each file came
   from) in a shared folder. Create your own TV channel checks it before it uses it.
-- **Styles from the library**: styles other people made, MIT licensed, with credits, listed only after they were read. A style listed as
-  a link only is never downloaded.
+- **Styles from the library**: styles other people made, each under a licence that allows reuse when credit is given (MIT, Apache-2.0, BSD-2-Clause,
+  BSD-3-Clause, ISC, CC0-1.0, Unlicense, CC-BY-3.0, CC-BY-4.0 or OFL-1.1), with the credit line the licence asks for, listed only after they
+  were read. A pack can mix licences part by part. A style listed as link only is never downloaded. Before it sends a style on, the plug-in
+  checks that the pack's LICENCE.txt carries each credit line.
 - **Ask an AI tool**: free AI tools for pictures, video, music, voice and logos, by name and link only. The copy-ready prompts live on Create your own TV channel's page.
 - **This page is for a computer screen. It is not made for phones.**
 
