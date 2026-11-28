@@ -344,7 +344,7 @@ def export(s, ch, p, out_dir):
             if not why and len(listed) >= pack.MOST["music"]:
                 why = f"{rec['title']}: a pack holds {pack.MOST['music']} music files at most"
             if why:
-                left.append(f"{rec['title'] if rec else 'A track'}: not added. {why}")
+                left.append(f"Not added: {why}" if rec else f"A track used for the trailers was not added. {why}")
                 continue
             ext = rec["path"].rpartition(".")[2]
             rel = f"promo/music/{slug(rec['title'])}.{ext}"
