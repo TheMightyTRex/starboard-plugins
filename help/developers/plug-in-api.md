@@ -1,6 +1,6 @@
 [Help centre](../README.md) · Developers · reference
 <!-- help: dev / build -->
-<!-- plugin-api: 1.24 -->
+<!-- plugin-api: 1.25 -->
 
 # Plug-in API 1.15 for the collection
 
@@ -12,6 +12,11 @@ Starboard's help has the full references.
 
 - You want to change a plug-in here, or add one, and need to know what it must do.
 - You are bringing a plug-in of your own up to 1.14, 1.15, 1.16 or 1.17.
+
+## What plug-in API 1.25 added
+
+- `fetch`: a manifest list of up to 12 named sites and `POST /api/v1/plugin/fetch`. The plug-in keeps a network with no way out, and Starboard fetches from those sites only. It refuses home network addresses and redirects to other sites, limits size and time, and runs one fetch at a time. The plug-in's page lists each fetch under What it fetched. Online sources uses it. Read [Fetching from named sites](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#fetching-from-named-sites-api-125).
+- `handoff:send` and `handoff:receive`: one shared folder for one kind of thing, such as `tv-pack`. One plug-in puts files in it and another uses them. Read [Handing files to another plug-in](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#handing-files-to-another-plug-in-api-125).
 
 ## What plug-in API 1.24 added
 
