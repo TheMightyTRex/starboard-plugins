@@ -86,6 +86,11 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
 - **Coming-up trailers.** The plug-in makes them in quiet hours. Each uses a few short clips of a programme coming up, a background music
   you upload or take from the pack, and the title, channel, day and time from the schedule. Each channel keeps 3 unless
   you change it, and replaces old ones after 2 days. They play on their own channel and on your other channels.
+- **Music for your channel (0.20.0).** A page of the plug-in's own, for a computer screen, chooses music for the short title clips from the
+  pack's own tracks and its suggested tracks, or from the music pool (tracks kept once, each with its credit and licence), and the part of
+  a track that plays (From and To, cut once when you save). It also adds pool tracks to the coming-up trailers, lists the credits to
+  copy, and exports a pack with only the music you use. [Choose music for your channel](../help/use/choose-music-for-your-channel.md)
+  says how.
 - **A waiting screen.** This is a picture or short video with a countdown to the next programme or Back soon. It loops at
   the end of each break until the next programme starts, so the channel never shows black.
 - **A schedule grid.** The grid shows a week for each channel in 15 minute steps. You can:

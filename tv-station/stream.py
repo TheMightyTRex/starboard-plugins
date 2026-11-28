@@ -131,7 +131,12 @@ def piece_command(piece, now, ctx):
             args += pace + seek + jellyfin_input(ctx["jf_url"], ctx["jf_key"], src[3:])
         else:
             args += pace + seek + ["-i", ctx["clip_path"](src)]
-        if c.get("has_audio", True):
+        if c.get("sound") and os.path.isfile(c["sound"]) and not still:
+            # 0.20.0: a part of a track chosen for this clip (trim.py), as long as the clip, in place of the sound inside the clip
+            args += pace + (["-ss", f"{into:.3f}"] if into > 0.05 else []) + ["-i", c["sound"]]
+            audio_from = "1:a:0"
+            audio_gain = 0.0
+        elif c.get("has_audio", True):
             audio_from = sound_map(c, lang)
             audio_gain = float(c.get("gain") or 0)
     elif kind == "holding":
@@ -147,7 +152,7 @@ def piece_command(piece, now, ctx):
                         "-i", ctx["art"]]
     else:
         args += pace + ["-f", "lavfi", "-t", f"{most:.3f}", "-i", f"color=c=0x14202e:s={W}x{H}:r={FPS}"]
-    n_inputs = 1
+    n_inputs = 2 if audio_from == "1:a:0" else 1
     if audio_from is None:
         args += ([] if still or to_file else ["-re"]) + ["-f", "lavfi", "-t", f"{most:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
         audio_from = f"{n_inputs}:a"

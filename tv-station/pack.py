@@ -64,6 +64,7 @@ NAMES = [
 # Files a pack may carry for the people making it, which are never used.
 IGNORED = [r"(README|readme|LICENCE|LICENSE)(\.(txt|md))?", r"kit\.json", r"pack\.schema\.json", r"([a-z-]+/)?placement\.png",
            r"([a-z-]+/){0,2}what-goes-here\.txt", r"examples/[^/]{1,80}"]
+KEPT = ("kit.json", "LICENCE.txt", "LICENSE.txt")  # of the files a pack may carry for people, these two are kept when it is installed
 JUNK = re.compile(r"(^|/)(__MACOSX|\.DS_Store|Thumbs\.db|desktop\.ini|\._[^/]*)(/|$)")
 # Lengths in seconds: (shortest, longest).
 LENGTHS = {"sting": (1, 20), "ident": (2, 60), "coming_next": (2, 60), "promo": (2, 60), "music": (5, 300), "transition": (0.2, 5),
@@ -339,6 +340,8 @@ def unpack(zip_path, dest):
                 problems.append(f"{rel[:80]}: not a name a pack uses. The template's README lists every name")
                 continue
             if role == "ignored":
+                if rel in KEPT and info.file_size <= 65536:  # kept beside the pack: its credits and what it suggests (0.20.0)
+                    plan.append((rel, info))
                 continue
             if info.file_size > MAX_FILE:
                 problems.append(f"{rel}: over {MAX_FILE // (1024 * 1024)} MB")
