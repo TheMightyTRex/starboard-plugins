@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "tv-station",
  "name": "Create your own TV channel",
- "version": "0.19.0",
+ "version": "0.20.0",
  "description": "Your own TV channels in Jellyfin's Live TV, made from your films and series. Add your own branding with an corner logo, short title clips, transitions, Coming up next cards and coming-up trailers.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -728,7 +728,7 @@
  },
  "changes": [
   {
-   "version": "0.19.0",
+   "version": "0.20.0",
    "date": "2026-11-28",
    "added": [
     "**Shows at set times** in What plays when: say what plays at what time, such as Harbour lights at 19:00 on weekdays, on a page of the plug-in's own. It is for a computer screen.",
