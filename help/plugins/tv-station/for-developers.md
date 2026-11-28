@@ -49,6 +49,13 @@ A channel is a function from time to programme, an idea from [Clickarr](https://
 - **A pack** is unpacked to a new folder and checked. Only then does it take the place of the one in use, in `/data/packs/station`, `/data/packs/example` or `/data/packs/ch-<channel>`. What the stream uses is kept as `checked.json` beside it. [Make a broadcast pack](../../use/make-a-broadcast-pack.md) has the specification.
 - **Promos** are made by `POST /jobs/promos`, which Starboard calls each hour of its quiet hours. It runs one FFmpeg at a time, at the lowest priority with one thread, and stops at once when a channel starts. They are kept in `/data/promos`.
 
+## The music pool
+
+- **A pool volume** is a zip of `pool.json`, `LICENCE.txt` and `tracks/<first 16 of sha256>.m4a`. `pool.py` checks it (`pool.check`), installs it into `/data/music-pool` with each track kept once by its hash, and removes it, never while a channel uses a track. A track is 30 to 60 seconds, at most 1.5 MB, with a licence id from the allowed list, its exact credit line, a source link and tags from a fixed list. A volume holds up to 40 tracks and 25 MB; the pool holds up to 200 tracks and 160 MB.
+- **The part of a track** for a short title clip is kept in the channel's settings (`music_uses`), never in the pool. `trim.py` checks it and cuts it once, when it is saved: one FFmpeg job, one thread, lowest priority, into `/data/music-pool/cuts` named by a hash. The stream plays that file in place of the sound in the clip.
+- **Credits** are written by `credits.py` into `LICENCE.txt` and `kit.json` when a pack is exported. `pack.json` and its schema do not change.
+- **The builder** is `tools/build_music_pool.py`. It cuts, brings each track to -23 LUFS with a true peak no higher than -1 dBTP, encodes AAC at 128 kbps, names the file by its hash and makes volumes that pass `pool.check`. `tools/add_pack_music.py` writes a pack's suggestions into its `kit.json`.
+
 ## What Starboard and Jellyfin call
 
 | Path | Who | What it is |
@@ -76,7 +83,7 @@ A channel is a function from time to programme, an idea from [Clickarr](https://
 
 ## Tests
 
-`python3 -m unittest tests.test_tv_station tests.test_tv_station_pack tests.test_tv_station_grid`
+`python3 -m unittest tests.test_tv_station tests.test_tv_station_pack tests.test_tv_station_grid tests.test_tv_station_pool tests.test_tv_station_music tests.test_tv_station_pack_music`
 
 The tests cover these parts.
 
@@ -84,6 +91,7 @@ The tests cover these parts.
 - **Other checks:** the guide and channel list, the on-screen logo options and the pages.
 - **A real FFmpeg run,** where FFmpeg is installed. It tunes in part way through a made-up clip and checks the logo is drawn. Then two viewers share one stream that stops after they leave.
 - **Packs:** `pack.json` against its schema. The zip rules (paths outside the folder, links, unknown names, zip bombs, size limits). The example pack made small and checked, and broken copies of it refused. A card drawn from it, the random ident choice, and the logo with music. Both halves of a transition at each cut, and which promos are made and replaced. A real promo made by FFmpeg and stopped when someone watches. Promos on the other channels, the placement guides' marks and the template.
+- **The music pool:** `pool.check` and each reason it refuses a track, each installed track kept once, removing a volume while a track is in use, and the builder on made-up tracks (the loud one and the quiet one both land at -23 LUFS, and a licence that is not allowed is left out). **The part of a track:** every message, the limits at 2 seconds, the clip's length and the track's end, the FFmpeg command (one thread, fades, gain), a real cut, and the cached file. **Export with the music I use:** a round trip through the pack check, the credits word for word, and a track with no known licence left out. **The page:** the answers, a track served in ranges, and an upload.
 - **The grid:** the store, every change and its alternative to dragging, copy a day, stripe, and where a series starts. Also the guide following the grid, the suggester with made-up history, and the page's answers.
 
 ## Find out more

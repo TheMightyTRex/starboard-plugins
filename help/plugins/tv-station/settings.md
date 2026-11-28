@@ -550,6 +550,8 @@ Your own branding for every channel. It can have the corner logo, the logo with 
 | **The logo in the corner** | Says where the logo is and how big. **Preview a frame** opens one frame with the logo in a new tab. Change the corner, size and clock in **Logo, title bars and trailers** | **Top right**, **Medium** |
 | **Coming-up trailers kept** | Each coming-up trailer, with its programme, its day and time and its channel | None yet |
 | **Each channel's branding** | Which branding each channel uses. Change it on the channel's page, under **More** | **The station's branding** |
+| **Music for your channel** | Says how many tracks are in the music pool. **Open Music for your channel** opens the page that chooses music for short title clips and coming-up trailers, and adds or removes music volumes. [Choose music for your channel](../../use/choose-music-for-your-channel.md) says how | **No pool yet** |
+| **Music credits** | Says how many tracks are in use. **Open the Music credits** lists each track's credit line, to copy | **None in use** |
 
 The first time you choose **Example TV**, it takes about 2 minutes to make, while no channel is playing. Then every channel without branding of its own uses it.
 

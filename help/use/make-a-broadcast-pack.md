@@ -68,6 +68,29 @@ What the plug-in draws from a pack, with the example pack:
 
 A README, `pack.schema.json`, `placement.png` files and an `examples` folder may stay in the pack: they are not used. Any other file name is refused, so a misspelt name is found at once.
 
+## Suggesting music from the pool
+
+A pack may carry a `kit.json` file, which the plug-in reads for the names, colours and where each file came from, and now for music. `pack.json` does not change, so the pack is valid on every version of the plug-in. Add a `music` key and set `kit` to 2:
+
+```json
+"music": {
+  "own": "promo/music/music01.m4a",
+  "own_credit": "Neon night music, made by TheMightyTRexUK. Licence: MIT.",
+  "suggested": [
+    {"pool": "m01", "sha256": "<64 letters and numbers>", "title": "Morning", "licence": "CC-BY-4.0",
+     "credit": "Morning Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"}
+  ]
+}
+```
+
+- Up to 10 suggestions, best fit first. Each names a track in the music pool by its id and hash. It is a reference only: the track is not in the pack.
+- Repeat the track's exact credit line. A reader then knows where the credit comes from, even when the track is not installed.
+- Add the same lines to `LICENCE.txt`, under a heading **Suggested music (not included)**.
+- Only use tracks whose licence is on the allowed list: MIT, Apache 2.0, BSD, ISC, CC0, Unlicense, CC BY 3.0 and 4.0, and OFL.
+- A mistake in the `music` key is never a problem: the pack still plays, and the plug-in leaves the key out.
+
+[Choose music for your channel](choose-music-for-your-channel.md) says how a person picks one.
+
 ## Sizes, lengths and sound
 
 - **Pictures** are 1920 by 1080 pixels at 25 frames a second. Another 16:9 size is scaled to fit; a picture that is not 16:9 is fitted inside with black bars, and the check says so. Under 320 by 180 or over 3840 by 2160 is refused.

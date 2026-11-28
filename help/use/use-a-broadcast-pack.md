@@ -52,6 +52,12 @@ A channel's **Branding** has two other choices. **The station's pack** is the on
 
 A channel's own logo, added with **Add logo** on the same card, takes the place of the pack's logo. The channel keeps the rest of the pack.
 
+## Music a pack suggests
+
+A pack can suggest tracks from the music pool besides its own music. They are not inside the pack: the pack lists each track and the credit it needs, so the credit is known even when the track is not installed. In [Choose music for your channel](choose-music-for-your-channel.md), the pack's own music comes first and then its suggestions. A suggestion whose track is not in your pool says **Not installed**. Add the music volume that holds it, and it can be chosen.
+
+To share a pack with the music you chose, use **Export with the music I use** on the same page.
+
 ## Replace a pack
 
 Upload the new zip in the same place: **Upload a pack** for the station, or **Upload its own pack** for a channel. The plug-in checks the new pack first. It takes the old one's place only when it passes, so a pack with a problem never leaves the channels with nothing.
@@ -87,6 +93,7 @@ To change one file, such as a new short title clip, change it in your copy of th
 
 ## Find out more
 
+- [Choose music for your channel](choose-music-for-your-channel.md)
 - [Make branding](make-a-broadcast-pack.md)
 - [Create your own TV channel: Settings](../plugins/tv-station/settings.md#broadcast-pack)
 - [Create your own TV channel: Problems](../plugins/tv-station/problems.md)
