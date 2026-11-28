@@ -29,6 +29,7 @@
   const say = (t) => { said.textContent = ""; setTimeout(() => { said.textContent = t; }, 30); };
   const mmss = (s) => { s = Math.round(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
   const parse = (t) => { const m = /^\s*(\d{1,3}):([0-5]\d)\s*$/.exec(String(t)); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+  const matches = (n) => `${n} track${n === 1 ? "" : "s"} match${n === 1 ? "es" : ""}.`;
   const secs = (s) => `${Math.round(s)} second${Math.round(s) === 1 ? "" : "s"}`;
   const notice = (tone, title, lines) => h("div", { class: "notice", "data-tone": tone, role: tone === "danger" ? "alert" : null }, h("span", { "aria-hidden": "true" }),
     h("div", { class: "notice__body" }, title ? h("p", { class: "notice__title" }, title) : null, lines.map((l) => (typeof l === "string" ? h("p", {}, l) : l))));
@@ -145,13 +146,13 @@
     const d = S.data, own = d.pack_tracks.length;
     const f = S.filter;
     const sel = (key, label, options) => h("div", { class: "field" }, h("label", { for: `f-${key}` }, label),
-      h("select", { class: "select", id: `f-${key}`, on: { change: (e) => { f[key] = e.target.value; render(false, true, `f-${key}`); say(`${filtered().length} tracks match.`); } } },
+      h("select", { class: "select", id: `f-${key}`, on: { change: (e) => { f[key] = e.target.value; render(false, true, `f-${key}`); say(matches(filtered().length)); } } },
         h("option", { value: "" }, "Any"), options.map(([v, t]) => h("option", { value: v, selected: f[key] === v }, t))));
     const list = filtered();
     const browse = S.browse ? h("div", { id: "browse", class: "stack-3" },
       h("div", { class: "filters" }, sel("mood", "Mood", d.moods.map((m) => [m, m[0].toUpperCase() + m.slice(1)])), sel("tempo", "Tempo", d.tempos.map((m) => [m, m[0].toUpperCase() + m.slice(1)])),
-        h("label", { class: "check" }, h("input", { type: "checkbox", id: "f-loop", checked: f.loop, on: { change: (e) => { f.loop = e.target.checked; render(false, true, "f-loop"); say(`${filtered().length} tracks match.`); } } }), "Only tracks that loop")),
-      h("p", { id: "count" }, `${list.length} track${list.length === 1 ? "" : "s"} match${list.length === 1 ? "es" : ""}.`),
+        h("label", { class: "check" }, h("input", { type: "checkbox", id: "f-loop", checked: f.loop, on: { change: (e) => { f.loop = e.target.checked; render(false, true, "f-loop"); say(matches(filtered().length)); } } }), "Only tracks that loop")),
+      h("p", { id: "count" }, matches(list.length)),
       h("fieldset", { class: "tracks" }, h("legend", {}, "All tracks"), list.length ? list.map(trackCard) : h("p", { class: "muted" }, "No track matches. Turn off a filter."))) : null;
     const body = [
       d.pack ? null : notice("info", "This channel has no branding", ["You can still choose music for the coming-up trailers, from the pool or your own."]),

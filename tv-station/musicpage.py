@@ -144,8 +144,9 @@ def shortest(p, pack_file):
     return min((c["dur"] for c in clips), default=0.0), clips
 
 
-def save_use(s, ch, p, body):
-    """Checks and keeps one use, and cuts the sound for each clip it covers. Raises trim.TrimError (messages for the fields) or ValueError."""
+def prepare_use(s, ch, p, body):
+    """Checks one use and cuts the sound for each clip it covers, without changing anything kept. Returns the use.
+    Raises trim.TrimError (messages for the fields) or ValueError."""
     if not p or not p.get("idents"):
         raise ValueError("This channel's branding has no short title clips to put music on")
     pack_file = str(body.get("pack_file") or "*")
@@ -155,21 +156,20 @@ def save_use(s, ch, p, body):
     if not rec or not rec.get("path"):
         raise ValueError("That track is not installed. Add its volume first")
     short, clips = shortest(p, pack_file)
-    track_len = length_of(rec)
-    start, end = trim.validate(body.get("from"), body.get("to"), track_len, short)
+    start, end = trim.validate(body.get("from"), body.get("to"), length_of(rec), short)
     fit = "repeat" if body.get("fit") == "repeat" else "fade"
-    try:
-        trim.fit_for(end - start, short, fit)
-    except trim.TrimError:
-        raise
+    trim.fit_for(end - start, short, fit)
     for c in clips:  # one cut for each clip, so a clip of another length ends with its picture
         trim.render(root(), rec["path"], sha_of(rec), start, end, c["dur"], fit)
-    use = {"pack_file": pack_file, "track": rec["ref"], "from": start, "to": end, "fit": fit}
-    uses = [u for u in ch.get("music_uses") or [] if u.get("pack_file") != pack_file]
+    return {"pack_file": pack_file, "track": rec["ref"], "from": start, "to": end, "fit": fit}
+
+
+def keep_use(ch, use):
+    """Keeps a use on the channel, in place of any for the same clip."""
+    uses = [u for u in ch.get("music_uses") or [] if u.get("pack_file") != use["pack_file"]]
     if len(uses) >= MOST_USES:
         raise ValueError("There are too many parts chosen. Clear one first")
     ch["music_uses"] = uses + [use]
-    return use
 
 
 def sound_for(s, ch, p, ident):
@@ -407,51 +407,54 @@ def clean_exports(keep_seconds=86400):
 
 # Changes ----------------------------------------------------------------------------------------------------------------
 def op(body, base=""):
-    """One change from the page. Returns the page's state with what was said. trim.TrimError carries messages for the fields."""
+    """One change from the page. Returns the page's state with what was said. trim.TrimError carries messages for the fields.
+    The slow parts, cutting a part of a track and making an export, run without the station's lock, so a channel being watched is never held up."""
     action = str(body.get("action") or "")
     lock = _ctx["lock"]
-    with lock:
-        s = _ctx["state"]()
-        ch = next((c for c in s["channels"] if c["id"] == str(body.get("cid") or "")), None)
-        said = ""
-        extra = {}
-        if action in ("save_ident", "clear_ident", "add_trailer", "remove_trailer", "export"):
-            if not ch:
-                raise ValueError("That channel is not here any more")
-            p = _ctx["channel_pack"](s, ch)
-        if action == "save_ident":
-            use = save_use(s, ch, p, body)
+    s = _ctx["state"]()
+    cid = str(body.get("cid") or "")
+    ch = next((c for c in s["channels"] if c["id"] == cid), None)
+    said, extra = "", {}
+    if action in ("save_ident", "clear_ident", "add_trailer", "remove_trailer", "export") and not ch:
+        raise ValueError("That channel is not here any more")
+    p = _ctx["channel_pack"](s, ch) if ch else None
+    if action == "save_ident":
+        use = prepare_use(s, ch, p, body)
+        with lock:
+            s = _ctx["state"]()
+            keep_use(next(c for c in s["channels"] if c["id"] == cid), use)
             _ctx["save"](s)
-            said = (f"Saved. {'Every short title clip' if use['pack_file'] == '*' else use['pack_file']} plays the part from "
-                    f"{trim.words(use['from'])} to {trim.words(use['to'])}")
-        elif action == "clear_ident":
-            ch["music_uses"] = [u for u in ch.get("music_uses") or [] if u.get("pack_file") != str(body.get("pack_file") or "*")]
+        said = (f"Saved. {'Every short title clip' if use['pack_file'] == '*' else use['pack_file']} plays the part from "
+                f"{trim.words(use['from'])} to {trim.words(use['to'])}")
+    elif action == "export":
+        got = export(s, ch, p, export_dir())
+        extra = {"export": {"link": f"music/api/export?channel={ch['id']}", "name": got["name"], "left_out": got["left_out"],
+                            "embedded": got["embedded"], "baked": got["baked"]}}
+        said = (f"The pack with the music you use is ready: {got['embedded']} track{'s' if got['embedded'] != 1 else ''} added, "
+                f"{got['baked']} short title clip{'s' if got['baked'] != 1 else ''} with a part of a track")
+    elif action == "remove_volume":
+        gone = remove_volume(str(body.get("volume") or ""))
+        said = f"Removed the volume and {gone} track file{'s' if gone != 1 else ''}"
+    elif action in ("clear_ident", "add_trailer", "remove_trailer"):
+        with lock:
+            s = _ctx["state"]()
+            ch = next(c for c in s["channels"] if c["id"] == cid)
+            if action == "clear_ident":
+                ch["music_uses"] = [u for u in ch.get("music_uses") or [] if u.get("pack_file") != str(body.get("pack_file") or "*")]
+                said = "The short title clips play their own sound again"
+            elif action == "add_trailer":
+                rec = resolve(s, ch, body.get("track"), p)
+                if not rec or rec["kind"] == "own":
+                    raise ValueError("Choose a track from the pool or your own music")
+                if rec["ref"] not in (ch.get("pool_music") or []):
+                    if len(ch.get("pool_music") or []) >= MOST_TRAILER:
+                        raise ValueError(f"There are {MOST_TRAILER} tracks for the trailers already, the most. Remove one first")
+                    ch["pool_music"] = (ch.get("pool_music") or []) + [rec["ref"]]
+                said = f"{rec['title']} is now used for the coming-up trailers"
+            else:
+                ch["pool_music"] = [r for r in ch.get("pool_music") or [] if r != body.get("track")]
+                said = "That track is no longer used for the coming-up trailers"
             _ctx["save"](s)
-            said = "The short title clips play their own sound again"
-        elif action == "add_trailer":
-            rec = resolve(s, ch, body.get("track"), p)
-            if not rec or rec["kind"] == "own":
-                raise ValueError("Choose a track from the pool or your own music")
-            ref = rec["ref"]
-            if ref not in (ch.get("pool_music") or []):
-                if len(ch.get("pool_music") or []) >= MOST_TRAILER:
-                    raise ValueError(f"There are {MOST_TRAILER} tracks for the trailers already, the most. Remove one first")
-                ch["pool_music"] = (ch.get("pool_music") or []) + [ref]
-            _ctx["save"](s)
-            said = f"{rec['title']} is now used for the coming-up trailers"
-        elif action == "remove_trailer":
-            ch["pool_music"] = [r for r in ch.get("pool_music") or [] if r != body.get("track")]
-            _ctx["save"](s)
-            said = "That track is no longer used for the coming-up trailers"
-        elif action == "remove_volume":
-            vid = str(body.get("volume") or "")
-            gone = remove_volume(vid)
-            said = f"Removed the volume and {gone} track file{'s' if gone != 1 else ''}"
-        elif action == "export":
-            got = export(s, ch, p, export_dir())
-            extra = {"export": {"link": f"music/api/export?channel={ch['id']}", "name": got["name"], "left_out": got["left_out"],
-                                "embedded": got["embedded"], "baked": got["baked"]}}
-            said = f"The pack with the music you use is ready: {got['embedded']} track{'s' if got['embedded'] != 1 else ''} added, {got['baked']} short title clip{'s' if got['baked'] != 1 else ''} with a part of a track"
-        else:
-            raise ValueError("That is not something this page does")
-        return {**overview(ch["id"] if ch else str(body.get("cid") or ""), base), "said": said, **extra}
+    else:
+        raise ValueError("That is not something this page does")
+    return {**overview(cid, base), "said": said, **extra}
