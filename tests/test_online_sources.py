@@ -134,25 +134,36 @@ class Online(unittest.TestCase):
         self.assertEqual(len(self.m._read("items.json", [])), 1)
         self.assertEqual(len(os.listdir(self.m.FILES)), 1)
 
-    def test_the_style_library_lists_only_mit_packs_with_credits_and_checks_the_checksum(self):
+    def test_the_style_library_lists_only_allowed_licences_with_credit_lines_and_checks_the_checksum(self):
         import hashlib
         import io
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as z:
             z.writestr("pack.json", '{"pack":1,"name":"Sample"}')
+            z.writestr("LICENCE.txt", "MIT. Sam made all of it\nMusic: CC-BY-4.0. Track by Lee")
         zdata = buf.getvalue()
         good = {"id": "sample-one", "kind": "pack", "name": "Sample one", "maker": "Sam", "licence": "MIT", "credits": "Sam made all of it", "preview": "previews/sample-one.png",
-                "file": "packs/sample-one.zip", "size": len(zdata), "sha256": hashlib.sha256(zdata).hexdigest()}
+                "source": "https://example.org/sam", "file": "packs/sample-one.zip", "size": len(zdata), "sha256": hashlib.sha256(zdata).hexdigest()}
         index = {"styles": [good, {**good, "id": "cc-by", "licence": "CC BY 4.0"}, {**good, "id": "no-credits", "credits": ""}, {**good, "id": "Bad Id"},
-                            {**good, "id": "huge", "size": 10 ** 9}, {**good, "id": "bad-sum", "sha256": "z"},
+                            {**good, "id": "huge", "size": 10 ** 9}, {**good, "id": "bad-sum", "sha256": "z"}, {**good, "id": "no-source", "source": ""},
+                            {**good, "id": "nc", "licence": "CC-BY-NC-4.0"}, {**good, "id": "sa-pack", "licence": "CC-BY-SA-4.0"}, {**good, "id": "none", "licence": None},
+                            {**good, "id": "mixed", "licence": None, "licences": [{"part": "Pictures", "licence": "MIT", "credit": "Sam made all of it"}, {"part": "Music", "licence": "CC-BY-4.0", "credit": "Track by Lee"}]},
+                            {**good, "id": "mixed-bad", "licence": None, "licences": [{"part": "Pictures", "licence": "MIT", "credit": "Sam"}, {"part": "Music", "licence": "CC-BY-ND-4.0", "credit": "Lee"}]},
+                            {**good, "id": "mixed-nocredit", "licence": None, "licences": [{"part": "Pictures", "licence": "MIT", "credit": ""}]},
+                            {"id": "sa-link", "kind": "link", "name": "A share-alike style", "maker": "Sal", "licence": "CC-BY-SA-4.0", "credits": "Sal", "link": "https://example.org/sal"},
+                            {"id": "unk-link", "kind": "link", "name": "A personal kit", "licence": "Unknown", "link": "https://example.org/kit"},
+                            {"id": "unk-pack", "licence": "Unknown", "credits": ""}, {"id": "none-pack", "licence": None},
+                            {"id": "nc-link", "kind": "link", "name": "x", "maker": "y", "licence": "CC-BY-NC-4.0", "credits": "y", "link": "https://example.org/y"},
                             {"id": "some-lottie", "kind": "link", "name": "A Lottie", "maker": "Lee", "licence": "MIT", "credits": "Lee", "link": "https://example.org/lee"},
                             {"id": "http-link", "kind": "link", "name": "x", "maker": "y", "licence": "MIT", "credits": "y", "link": "http://example.org"}]}
-        self.assertEqual([s["id"] for s in self.m.clean_index(index)], ["sample-one", "some-lottie"])
+        self.assertEqual([s["id"] for s in self.m.clean_index(index)], ["sample-one", "mixed", "sa-link", "unk-link", "some-lottie"])
         with mock.patch.object(self.m, "starboard_fetch", return_value=answer(index)) as f:
             self.m.refresh_library()
         self.assertIn("raw.githubusercontent.com", f.call_args[0][0])
         page = self.m.styles_page()
-        self.assertEqual([r["state_label"] for r in page["items"]], ["MIT licence", "Link only"])
+        self.assertEqual([r["state_label"] for r in page["items"]], ["MIT licence", "Several licences", "Link only", "Link only", "Link only"])
+        self.assertIn("Licence not known. For your own use only.", page["items"][3]["detail"])
+        self.assertIn("Licence not known. For your own use only.", page["intro"])
         self.assertIn("This page is for a computer screen", page["notices"][0]["title"])
 
         def served(data):
@@ -166,6 +177,19 @@ class Online(unittest.TestCase):
             self.m.use_style("sample-one")
         self.assertTrue(os.path.exists(os.path.join(self.m.HANDOFF, "style-sample-one.zip")))
         os.unlink(os.path.join(self.m.HANDOFF, "style-sample-one.zip"))
+        with served(zdata):
+            self.m.use_style("mixed")  # each part's credit line is in LICENCE.txt
+        os.unlink(os.path.join(self.m.HANDOFF, "style-mixed.zip"))
+        with served(zdata):
+            # a listed credit line that LICENCE.txt does not carry is refused
+            styles = self.m._read("styles.json", {})
+            styles["styles"][0]["licences"][0]["credit"] = "Somebody else"
+            self.m._write("styles.json", styles)
+            with self.assertRaises(ValueError):
+                self.m.use_style("sample-one")
+            styles["styles"][0]["licences"][0]["credit"] = "Sam made all of it"
+            self.m._write("styles.json", styles)
+        self.assertEqual(os.listdir(self.m.INBOX), [])
         with served(zdata + b"x"):  # not what was read and listed
             with self.assertRaises(ValueError):
                 self.m.use_style("sample-one")
@@ -173,6 +197,14 @@ class Online(unittest.TestCase):
         self.assertEqual(os.listdir(self.m.INBOX), [])
         with self.assertRaises(ValueError):
             self.m.use_style("some-lottie")  # a link is never fetched
+
+    def test_the_plug_in_and_the_checker_agree_on_the_allowed_licences(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("check_style_library", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "check_style_library.py"))
+        chk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(chk)
+        self.assertEqual(set(self.m.ALLOWED_LICENCES), set(chk.ALLOWED))
+        self.assertEqual(set(self.m.LINK_ONLY_LICENCES), set(chk.LINK_ONLY))
 
     def test_sharing_makes_a_zip_and_an_index_entry_and_posts_nothing(self):
         with self.fake():
