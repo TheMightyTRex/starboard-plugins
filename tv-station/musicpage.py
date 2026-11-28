@@ -311,7 +311,7 @@ def export(s, ch, p, out_dir):
             if not use:
                 continue
             rec = resolve(s, ch, use["track"], p)
-            why = credits.exportable(rec) if rec and rec["kind"] != "own" else ("" if rec else "A track used for a short title clip is not installed")
+            why = credits.exportable(rec) if rec and rec["kind"] != "own" else ("" if rec else "Its track is no longer installed")
             if why:
                 left.append(f"{ident['path']}: left with its own sound. {why}")
                 continue
@@ -338,13 +338,13 @@ def export(s, ch, p, out_dir):
         embedded = 0
         for ref in ch.get("pool_music") or []:
             rec = resolve(s, ch, ref)
-            why = credits.exportable(rec) if rec else "A track used for the trailers is not installed"
+            why = credits.exportable(rec) if rec else "It is no longer installed. Add its volume again, or remove it from the trailers"
             if not why and not promo:
                 why = f"{rec['title']}: this branding has no coming-up trailer to put music on"
             if not why and len(listed) >= pack.MOST["music"]:
                 why = f"{rec['title']}: a pack holds {pack.MOST['music']} music files at most"
             if why:
-                left.append(f"{(rec or {}).get('title') or ref}: not added. {why}")
+                left.append(f"{rec['title'] if rec else 'A track'}: not added. {why}")
                 continue
             ext = rec["path"].rpartition(".")[2]
             rel = f"promo/music/{slug(rec['title'])}.{ext}"
