@@ -2641,7 +2641,7 @@ def pack_page(said=None):
     elif not page:
         music["detail"] += " " + NO_ADDRESS
     items += [music, credit]
-    order = ["Branding", "My own branding", "Music", "The last pack checked", "The logo in the corner", "Coming-up trailers kept", "Each channel's branding"]
+    order = ["Branding", "My own branding", "The last pack checked", "The logo in the corner", "Music", "Coming-up trailers kept", "Each channel's branding"]
     items.sort(key=lambda it: order.index(it["group"]) if it["group"] in order else len(order))
     out = {"type": "list", "title": "Branding", "items": items,
            "intro": ("Your own branding for the channels: the corner logo, short title clips, the logo with music, Coming up next and coming-up trailer backgrounds, "

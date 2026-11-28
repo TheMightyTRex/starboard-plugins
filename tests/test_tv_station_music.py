@@ -272,6 +272,25 @@ class TheChooser(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(folder, "LICENCE.txt")))
         self.assertTrue(pack.check(folder)["ok"])  # and the pack is as valid with them as without
 
+    def test_the_branding_page_has_a_music_group_after_the_logo(self):
+        self.mp.install_volume(self.vzip)
+        os.environ["STARBOARD_HOME_ADDRESS"] = "http://tv.local:8790"
+        try:
+            page = self.app.pack_page()
+        finally:
+            del os.environ["STARBOARD_HOME_ADDRESS"]
+        groups = []
+        for it in page["items"]:
+            if "menu" not in it and it["group"] not in groups:
+                groups.append(it["group"])
+        self.assertLess(groups.index("The logo in the corner"), groups.index("Music"))
+        music = next(i for i in page["items"] if i["id"] == "music")
+        credit = next(i for i in page["items"] if i["id"] == "music-credits")
+        self.assertEqual(music["state_label"], "3 in the pool")
+        self.assertTrue(music["link"]["url"].endswith("/music?channel=" + self.cid))
+        self.assertTrue(credit["link"]["url"].endswith("/music/credits"))
+        self.assertEqual(credit["state_label"], "1 track in use")  # the pack's own music is the one in use
+
     def test_the_pack_zip_still_passes_the_upload_check_with_suggestions(self):
         got = pack.check(self.app.pack_dir("station"))
         self.assertTrue(got["ok"], got["problems"])
