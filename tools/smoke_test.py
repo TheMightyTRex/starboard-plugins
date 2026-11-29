@@ -18,11 +18,14 @@ helper runs as Starboard runs it, against stand-ins for the app's own API, and i
 import atexit
 import json
 import os
+import random
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import wave
@@ -32,7 +35,83 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.environ.get("STARBOARD_SRC", os.path.expanduser("~/src/starboard")))
 from starboard import plugin_cards, plugin_custom, plugin_update  # noqa: E402
 
-STUB = int(os.environ.get("SMOKE_STUB_PORT", "39999"))  # several runs at once each give their own (13 November 2026)
+
+
+def _os_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def _is_free(p):
+    with socket.socket() as sock:
+        try:
+            sock.bind(("0.0.0.0", p))
+            return True
+        except OSError:
+            return False
+
+
+# DASH-685: several runs at once (other agents, other branches) used to share the port range 40100 and the container
+# names smoke-<id>, so one run's "docker rm -f" removed another run's container and the other run saw "Connection
+# refused" on a different plug-in each time. Now every run has its own stand-in port, its own ports (each tried first
+# for being free) and its own container names. SMOKE_STUB_PORT and SMOKE_FIRST_PORT still choose them by hand.
+STUB = int(os.environ.get("SMOKE_STUB_PORT") or 0) or _os_port()
+RUN = f"{os.getpid()}-{random.randrange(10000, 99999)}"
+READY_SECONDS = int(os.environ.get("SMOKE_READY_SECONDS", "60"))  # how long a container may take to answer (it returns at once when it does)
+_NEXT = [int(os.environ.get("SMOKE_FIRST_PORT") or 0) or random.randrange(20000, 30000)]
+
+
+def cname(pid):
+    return f"smoke-{pid}-{RUN}"
+
+
+def next_port():
+    """The next port nothing is listening on."""
+    while True:
+        _NEXT[0] += 1
+        if _is_free(_NEXT[0]):
+            return _NEXT[0]
+
+
+def fetch(req, timeout=20, tries=3):
+    """urlopen that tries again after a refused connection (a container just started, or a busy computer), then says which address."""
+    for n in range(tries):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout)
+        except urllib.error.HTTPError:
+            raise
+        except (ConnectionRefusedError, urllib.error.URLError) as e:
+            refused = isinstance(e, ConnectionRefusedError) or isinstance(getattr(e, "reason", None), ConnectionRefusedError)
+            if not refused or n == tries - 1:
+                if refused:
+                    raise OSError(f"connection refused on {getattr(req, 'full_url', req)} after {tries} tries, 2 seconds apart: nothing was listening") from e
+                raise
+            time.sleep(2)
+
+
+def wait_ready(base, name, wait):
+    """Seconds until the container answers at all (any HTTP answer on /health counts), or why it did not, as a sentence."""
+    began = time.monotonic()
+    n = 0
+    while time.monotonic() - began < wait:
+        try:
+            urllib.request.urlopen(base + "/health", timeout=2)
+            return round(time.monotonic() - began, 1), ""
+        except urllib.error.HTTPError:
+            return round(time.monotonic() - began, 1), ""
+        except OSError:
+            pass
+        n += 1
+        if n % 8 == 0:  # about every 2 seconds: has the container already stopped? then waiting longer is no use
+            state = subprocess.run(["docker", "inspect", "-f", "{{.State.Status}} exit {{.State.ExitCode}}", name], capture_output=True, text=True).stdout.strip()
+            if not state.startswith(("running", "created")):
+                break
+        time.sleep(0.25)
+    state = subprocess.run(["docker", "inspect", "-f", "{{.State.Status}} exit {{.State.ExitCode}}", name], capture_output=True, text=True).stdout.strip()
+    said = subprocess.run(["docker", "logs", "--tail", "5", name], capture_output=True, text=True)
+    return None, (f"container {name} did not answer {base}/health (port {base.rsplit(':', 1)[-1]}) within {wait} seconds; "
+                  f"it is {state or 'not there'}; it said: {(said.stdout + said.stderr).strip()[-300:] or 'nothing'}")
 NOW = time.strftime("%Y-%m-%dT%H:%M:%S.0000000Z", time.gmtime(time.time() - 3600))
 ANSWERS = {
     "/Sessions": [{"UserName": "Sam", "DeviceName": "Lounge TV", "PlayState": {"PositionTicks": 40, "IsPaused": False},
@@ -337,7 +416,7 @@ def lc_check(run, base):
     for want in (("PUT", "/movies/7"), ("PUT", "/series/30"), ("POST", "/Library/Media/Updated")):
         if want not in told:
             raise ValueError(f"{want} was not called")
-    held = json.loads(urllib.request.urlopen(base + "/held", timeout=20).read())
+    held = json.loads(fetch(base + "/held", timeout=20).read())
     film = next(i for i in held["items"] if i["title"].startswith("Old Film"))
     out = post(base, "/held", {"action": "restore", "id": film["id"]})
     if not os.path.isfile(f"{media}/movies/Old Film (2001)/Old Film (2001).mkv") or ("PUT", "/movies/7", {"monitored": True}) not in LC_TOLD:
@@ -354,7 +433,7 @@ def image_for(pid, m):
 
 
 def start(pid, m, run, port, image, extra=()):
-    name = f"smoke-{pid}"
+    name = cname(pid)
     subprocess.run(["docker", "rm", "-f", name], capture_output=True)
     subprocess.run(["docker", "run", "-d", "--name", name, "--network", "host", "--read-only", "--tmpfs", "/tmp",
                     "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--pids-limit", "64", "--memory", "512m",
@@ -382,7 +461,7 @@ def healthy(base, wait):
 
 
 def post(base, path, body=None, timeout=60):
-    r = urllib.request.urlopen(urllib.request.Request(base + path, method="POST", data=json.dumps(body).encode() if body is not None else b"",
+    r = fetch(urllib.request.Request(base + path, method="POST", data=json.dumps(body).encode() if body is not None else b"",
                                                       headers={"Content-Type": "application/json"}), timeout=timeout)
     return json.loads(r.read() or b"{}")
 
@@ -401,7 +480,7 @@ def update_pass(port, only=()):
             continue  # an app plug-in: tools/app_check.py
         old = json.loads(subprocess.run(["git", "-C", ROOT, "show", f"{prev['commit']}:{pid}/starboard-plugin.json"],
                                         capture_output=True, check=True).stdout)
-        port += 1
+        port = next_port()
         run = tempfile.mkdtemp(prefix=f"sb-up-{pid}-")
         os.makedirs(f"{run}/data")
         os.chmod(f"{run}/data", 0o777)
@@ -444,7 +523,7 @@ def update_pass(port, only=()):
                 words.append(f"after: {said.get('said')}")
             time.sleep(2)
             for c in new.get("cards") or []:
-                ans = plugin_cards.clean(c["type"], json.loads(urllib.request.urlopen(base + c["path"], timeout=20).read()), strict=True)
+                ans = plugin_cards.clean(c["type"], json.loads(fetch(base + c["path"], timeout=20).read()), strict=True)
                 if not ans.get("status") and c["type"] != "status":
                     raise ValueError(f"card {c['id']} has no status")
                 words.append(f"{c['id']} {ans.get('status') or ans.get('state')}")
@@ -464,7 +543,7 @@ def update_pass(port, only=()):
             if took is None:
                 raise ValueError(f"after Roll back, {old['version']} did not start on the data {new['version']} left")
             for c in old.get("cards") or []:
-                plugin_cards.clean(c["type"], json.loads(urllib.request.urlopen(base + c["path"], timeout=20).read()), strict=False)
+                plugin_cards.clean(c["type"], json.loads(fetch(base + c["path"], timeout=20).read()), strict=False)
             if json.load(open(f"{run}/settings.json")) != values:
                 raise ValueError("after Roll back, the settings were not as they were")
             words.append(f"rolled back to {old['version']}: healthy in {took}s, settings as they were")
@@ -473,7 +552,7 @@ def update_pass(port, only=()):
             print(f"{pid} update {old_row['version']} to {new['version']}: FAILED {e}")
             failed += 1
         finally:
-            subprocess.run(["docker", "rm", "-f", f"smoke-{pid}"], capture_output=True)
+            subprocess.run(["docker", "rm", "-f", cname(pid)], capture_output=True)
     return failed
 
 
@@ -490,7 +569,7 @@ def app_helpers(port, only):
         c = (m.get("containers") or [{}])[0]
         if "network:port" not in (m.get("permissions") or []) or not (c.get("files") and c.get("command")):
             continue
-        port += 1
+        port = next_port()
         run = tempfile.mkdtemp(prefix=f"sb-app-{pid}-")
         folder = next(v.split(":", 1)[1] for v in c["volumes"] if v.startswith("data:"))
         os.makedirs(f"{run}/data")
@@ -504,7 +583,7 @@ def app_helpers(port, only):
         open(f"{run}/key", "w").write("sbk_test")
         env = {k: ("s" * 32 if "{secret:" in str(v) else v) for k, v in (c.get("env") or {}).items()}
         env.update({HELPER_URL.get(pid, "APP_URL"): f"http://127.0.0.1:{STUB}", "PORT": str(port), "FIRST_SECONDS": "1"})
-        name = f"smoke-{pid}"
+        name = cname(pid)
         subprocess.run(["docker", "rm", "-f", name], capture_output=True)
         base, words = f"http://127.0.0.1:{port}", []
         try:
@@ -521,13 +600,13 @@ def app_helpers(port, only):
             words.append(f"healthy in {took}s")
             time.sleep(4)  # its first round with the app
             for card in m.get("cards") or []:
-                ans = plugin_cards.clean(card["type"], json.loads(urllib.request.urlopen(base + card["path"], timeout=3).read()), strict=True)
+                ans = plugin_cards.clean(card["type"], json.loads(fetch(base + card["path"], timeout=3).read()), strict=True)
                 if not ans.get("status"):
                     raise ValueError(f"card {card['id']} has no status")
                 words.append(f"{card['id']} {ans.get('status')}: {ans.get('value')} {ans.get('label')}, {ans.get('note')}")
             for st in [x for x in m.get("settings") or [] if x["type"] == "custom"]:
                 req = urllib.request.Request(base + st["choices"], headers={"X-Api-Key": "sbk_test"})
-                ans = plugin_custom.clean(json.loads(urllib.request.urlopen(req, timeout=20).read()))
+                ans = plugin_custom.clean(json.loads(fetch(req, timeout=20).read()))
                 words.append(f"{st['key']}: {len(ans['items'])} rows")
             for a in m.get("actions") or []:
                 said = post(base, a["path"])
@@ -543,9 +622,15 @@ def app_helpers(port, only):
 
 
 def main():
-    threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", STUB), Stub).serve_forever, daemon=True).start()
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", STUB), Stub)
+    except OSError as e:
+        print(f"FAILED the stand-in could not listen on 127.0.0.1:{STUB} ({e}); set SMOKE_STUB_PORT to a free port")
+        return 1
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    print(f"Smoke test run {RUN}: stand-in on 127.0.0.1:{STUB}, plug-in ports from {_NEXT[0]}, containers named smoke-<id>-{RUN}")
     failed = 0
-    port = int(os.environ.get("SMOKE_FIRST_PORT", "40100"))  # each run its own range (13 November 2026)
+    port = 0
     only = set(filter(None, os.environ.get("SMOKE_ONLY", "").split(",")))  # such as SMOKE_ONLY=library-cleanup
     for pid in sorted(os.listdir(ROOT)):
         mf = os.path.join(ROOT, pid, "starboard-plugin.json")
@@ -557,7 +642,7 @@ def main():
             print(f"{pid}: an app plug-in, checked by tools/app_check.py")
             continue
         m["containers"][0]["image"] = image_for(pid, m)  # a local build before it is published
-        port += 1
+        port = next_port()
         run = tempfile.mkdtemp(prefix=f"sb-{pid}-")
         os.makedirs(f"{run}/data")
         os.chmod(f"{run}/data", 0o777)
@@ -565,7 +650,7 @@ def main():
         json.dump({"url": f"http://127.0.0.1:{STUB}", "api_key": "k"}, open(f"{run}/jellyfin.json", "w"))
         open(f"{run}/key", "w").write("sbk_test")
         json.dump({"url": f"http://127.0.0.1:{STUB}", "api_key": "k"}, open(f"{run}/reelix.json", "w"))
-        name = f"smoke-{pid}"
+        name = cname(pid)
         subprocess.run(["docker", "rm", "-f", name], capture_output=True)
         # SMOKE_DIRECT_PLAY_IMAGE: a local build of Direct play's image before it is published (DASH-425).
         if pid == "direct-play" and os.environ.get("SMOKE_DIRECT_PLAY_IMAGE"):
@@ -582,21 +667,18 @@ def main():
                         "-v", f"{run}/reelix.json:/run/starboard/reelix.json:ro", *extra,
                         m["containers"][0]["image"], *(m["containers"][0].get("command") or [])], check=True, capture_output=True)
         base = f"http://127.0.0.1:{port}"
-        for _ in range(40):
-            try:
-                urllib.request.urlopen(base + "/health", timeout=1)
-                break
-            except OSError:
-                time.sleep(0.25)
-        else:  # DASH-592: ups-power once refused every request in the first full run and left no word why; say what the container said
-            state = subprocess.run(["docker", "inspect", "-f", "{{.State.Status}} exit {{.State.ExitCode}}", name], capture_output=True, text=True).stdout.strip()
-            said = subprocess.run(["docker", "logs", "--tail", "5", name], capture_output=True, text=True)
-            print(f"  {pid}: /health did not answer in 10 seconds; the container is {state or 'not there'}: "
-                  f"{(said.stdout + said.stderr).strip()[-300:] or 'it said nothing'}")
+        took, why = wait_ready(base, name, READY_SECONDS)
+        if took is None:
+            print(f"  {pid}: FAILED {why}")
+            failed += 1
+            subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+            if pid == "direct-play":
+                dp_done()
+            continue
         for post in ([POSTS[pid]] if isinstance(POSTS.get(pid), str) else POSTS.get(pid) or []):
             path, body = (post, None) if isinstance(post, str) else post
             try:
-                r = urllib.request.urlopen(urllib.request.Request(base + path, method="POST", data=json.dumps(body).encode() if body else b"",
+                r = fetch(urllib.request.Request(base + path, method="POST", data=json.dumps(body).encode() if body else b"",
                                                                   headers={"Content-Type": "application/json"}), timeout=60)
                 ans = json.loads(r.read())
                 print(f"  {pid} {path}: {ans.get('said') or ans}")
@@ -632,14 +714,14 @@ def main():
                 failed += 1
         for c in m.get("cards") or []:
             try:
-                ans = json.loads(urllib.request.urlopen(base + c["path"], timeout=20).read())
+                ans = json.loads(fetch(base + c["path"], timeout=20).read())
                 print(f"  {pid} {c['id']}: {json.dumps(plugin_cards.clean(c['type'], ans), ensure_ascii=False)[:150]}")
             except Exception as e:  # noqa: BLE001
                 print(f"  {pid} {c['id']}: FAILED {e}")
                 failed += 1
         for st in [x for x in m.get("settings") or [] if x["type"] == "custom"]:  # read-only tables and other screens
             try:
-                ans = plugin_custom.clean(json.loads(urllib.request.urlopen(base + st["choices"], timeout=20).read()))
+                ans = plugin_custom.clean(json.loads(fetch(base + st["choices"], timeout=20).read()))
                 print(f"  {pid} {st['key']}: {len(ans['items'])} rows, {', '.join(c['label'] for c in ans.get('columns') or [])}")
             except Exception as e:  # noqa: BLE001
                 print(f"  {pid} {st['key']}: FAILED {e}")
@@ -649,9 +731,9 @@ def main():
         subprocess.run(["docker", "rm", "-f", name], capture_output=True)
         if pid == "direct-play":
             dp_done()
-    failed += app_helpers(port + 30, only)
+    failed += app_helpers(0, only)
     if os.environ.get("SMOKE_UPDATE", "1") != "0":
-        failed += update_pass(port + 50, only)
+        failed += update_pass(0, only)
     print("FAILED" if failed else "All passed", failed)
     return 1 if failed else 0
 
