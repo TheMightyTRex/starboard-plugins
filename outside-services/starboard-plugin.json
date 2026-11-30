@@ -17,7 +17,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-outside-services@sha256:a4aa0aa58b396d4b31e5ed3fe16591e0771e7bf09d2baf43329c2c322108b73a",
+   "image": "ghcr.io/themightytrex/starboard-plugin-outside-services@sha256:27bfe3da0a4cbd9e0ea5b1e1c46f48b5ab4fa672992adbafa1e6a014e52621aa",
    "port": 8080,
    "network": "lan",
    "publish": true,
