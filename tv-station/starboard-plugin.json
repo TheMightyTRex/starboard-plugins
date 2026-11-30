@@ -909,16 +909,6 @@
    "changed": [
     "**Busy buttons on the schedule grid** show a turning ring while Starboard works, such as Suggest a week, the same as the rest of Starboard."
    ]
-  },
-  {
-   "version": "0.5.5",
-   "date": "2026-11-19",
-   "fixed": [
-    "**Reading the channels again updates each programme's details**, such as which sound track it plays, its title and its picture, even when the programmes are the same. The schedule does not change."
-   ],
-   "added": [
-    "**Leave out 3D films** (Yes unless changed): a film Jellyfin or its file name says is 3D is left out of channels, and each film is checked once in quiet hours for two pictures side by side or one over the other."
-   ]
   }
  ]
 }
