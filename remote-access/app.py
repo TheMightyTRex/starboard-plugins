@@ -29,7 +29,7 @@ from collections import deque
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from sbplugin import DATA, keep, remember, setting, starboard
+from sbplugin import DATA, after_update, band, before_update, keep, remember, setting, starboard, working
 
 APPS = [("starboard", "Starboard", 8095), ("jellyfin", "Jellyfin", 8096), ("audiobookshelf", "Audiobookshelf", 13378)]
 NAMES = {a: n for a, n, _ in APPS}
@@ -484,19 +484,19 @@ def card():
     ignores both)."""
     with lock:
         phase, text, m, at = state["phase"], state["text"], state["method"], state.get("changed")
-    when = {"updated": int(at)} if at else {}
     if phase == "connected":
         where = address("starboard") or address("jellyfin")
         how = "Tailscale" if m == "tailscale" else "Cloudflare Tunnel"
-        return {"state": "ok", "text": f"Away from home: {where} ({how})" if where else f"Connected through {how}", "status": "ok",
-                "status_label": "Connected", **when}
-    if phase in ("off",):
-        return {"state": "warning", "text": "Not set up: choose Tailscale or Cloudflare Tunnel in its settings", "status": "needs_setup", **when}
+        return band({"state": "ok", "text": f"Away from home: {where} ({how})" if where else f"Connected through {how}"},
+                    "ok", at, "Connected")
+    if phase == "off":
+        return band({"state": "warning", "text": "Not set up: choose Tailscale or Cloudflare Tunnel in its settings"},
+                    "needs_setup", at)
     if phase in ("starting", "sign-in", "approve", "no-routes"):
-        return {"state": "warning", "text": text, "status": "waiting" if phase == "starting" else "needs_setup",
-                "status_label": {"starting": "Connecting", "sign-in": "Needs signing in", "approve": "Needs approving",
-                                 "no-routes": "No apps shared"}[phase], **when}
-    return {"state": "problem", "text": text or "Not connected", "status": "problem", "status_label": "Not connected", **when}
+        return band({"state": "warning", "text": text}, "waiting" if phase == "starting" else "needs_setup", at,
+                    {"starting": "Connecting", "sign-in": "Needs signing in", "approve": "Needs approving",
+                     "no-routes": "No apps shared"}[phase])
+    return band({"state": "problem", "text": text or "Not connected"}, "problem", at, "Not connected")
 
 
 def _reach(app):
@@ -615,8 +615,19 @@ def handle_screen(body):
     return {**screen(), "said": said}
 
 
+def _while_working(what, fn):
+    """A button's work is counted as running, so an update's before step waits for it (plug-in API 1.14)."""
+    def run(body):
+        with working(what):
+            return fn(body)
+    return run
+
+
 ROUTES = {("GET", "/health"): lambda b: {"ok": True}, ("GET", "/card"): lambda b: card(), ("GET", "/screen"): lambda b: screen(),
-          ("POST", "/screen"): handle_screen, ("POST", "/test"): lambda b: test(), ("POST", "/restart"): lambda b: restart()}
+          ("POST", "/screen"): _while_working("a connection test", handle_screen),
+          ("POST", "/test"): _while_working("a connection test", lambda b: test()),
+          ("POST", "/restart"): _while_working("a restart", lambda b: restart()),
+          ("POST", "/update/before"): before_update, ("POST", "/update/after"): after_update}
 
 
 class Handler(BaseHTTPRequestHandler):
