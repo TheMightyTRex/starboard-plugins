@@ -42,14 +42,6 @@
  "health": "/health",
  "settings": [
   {
-   "key": "active",
-   "label": "Move items each day",
-   "type": "switch",
-   "default": false,
-   "group": "Rules",
-   "hint": "Once a day in quiet hours, moves what the rules find to the holding folder. Check Preview first: nothing moves until you turn this on."
-  },
-  {
    "key": "watched",
    "label": "Films watched by everyone",
    "type": "switch",
@@ -155,6 +147,14 @@
    "type": "custom",
    "choices": "/held",
    "group": "Holding folder"
+  },
+  {
+   "key": "active",
+   "label": "Move items each day",
+   "type": "switch",
+   "default": false,
+   "group": "Turn on last",
+   "hint": "Off until you turn it on. Do it last: open Preview in the menu first and read the list. Nothing moves on its own until you have opened Preview with the rules as they are now, and it asks again whenever you change a rule. Once a day in quiet hours it moves what the rules find. Nothing is ever deleted: each item goes to the holding folder and can be put back."
   }
  ],
  "actions": [
@@ -212,7 +212,8 @@
    "version": "1.0.5",
    "date": "2026-11-28",
    "changed": [
-    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed."
+    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed.",
+    "**Preview first:** the daily move waits until you have opened Preview with the rules as they are now, and again after you change a rule. The turn on switch is the last setting, and the card and Preview say Nothing is deleted. A plug-in that has already moved items carries on as before."
    ]
   },
   {

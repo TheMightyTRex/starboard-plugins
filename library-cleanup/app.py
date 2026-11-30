@@ -90,6 +90,17 @@ def active():
     return _on("active", False)
 
 
+def reviewed():
+    """Whether Preview has been opened, and was fresh, for the rules as they are now (1.0.5). Nothing moves on its own
+    until it has: a changed rule never moves anything the person has not seen listed. An install that has already moved
+    items before this check existed counts as having looked at its present rules."""
+    rec = remember("reviewed", None)
+    if rec is None and _state()["runs"]:
+        keep("reviewed", {"rules_key": rules_key(rules()), "at": now()})
+        return True
+    return bool(rec) and rec.get("rules_key") == rules_key(rules())
+
+
 def _libraries_off():
     return set((remember("libraries", None) or {}).get("off") or [])
 
@@ -713,6 +724,8 @@ def job_move():
     """Once a day in quiet hours: moves what the rules find, only when Move items each day is on."""
     if not active():
         return {"said": "Move items each day is off, so nothing moved. Preview lists what would"}
+    if not reviewed():
+        return {"said": "Nothing moved: open Preview and read the list first. It moves from the next run after that"}
     if not start("move", run_moves):
         return {"said": "Already working" if running() else "Not started: the plug-in is about to be updated"}
     return {"said": summary(_wait(RUN_LIMIT + 300))}
@@ -754,12 +767,14 @@ def preview_screen():
         return {"type": "list", "title": "Preview", "layout": "folds", "readonly": True, "intro": intro, "columns": COLUMNS,
                 "notices": notices or [{"id": "working", "tone": "info", "progress": 0, "title": "Working out Preview", "text": "Reading your libraries from Jellyfin."}],
                 "items": []}
+    if _preview_fresh(p) and not (remember("reviewed", None) or {}).get("rules_key") == p.get("rules_key"):
+        keep("reviewed", {"rules_key": p["rules_key"], "at": now()})  # the person has the list in front of them
     when = dt.datetime.fromtimestamp(p["at"])
     n = len(p["items"])
     intro = (f"{plural(n, 'item')} would move to the holding folder, freeing {size_words(p['size'])}. "
              f"{plural(p['kept'], 'item')} the rules found {'is' if p['kept'] == 1 else 'are'} always kept. "
              f"Worked out {when:%a %-d %b at %H:%M} for {plural(p['people'], 'person', 'people')} in {plural(p['libraries'], 'library', 'libraries')}. ")
-    intro += "It moves these once a day in quiet hours." if active() else "Nothing moves until you turn on 'Move items each day'."
+    intro += "It moves these once a day in quiet hours." if active() else "Nothing moves until you turn on 'Move items each day'. Nothing is deleted: items go to the holding folder and can be put back."
     if not _preview_fresh(p) and running():
         notices = notices or [{"id": "working", "tone": "info", "progress": 0, "title": "Working out Preview again", "text": "A setting changed."}]
     for i, prob in enumerate(p.get("problems") or []):
@@ -873,6 +888,9 @@ def card():
     if not active():
         return band({"value": total, "label": "in the holding folder", "note": f"Off. {would}"[:80]}, "inactive", sbplugin.changed("preview"),
                     "Off", refresh=600)
+    if not reviewed():
+        return band({"value": total, "label": "in the holding folder", "note": "Open 'Preview' and read the list. Nothing moves until you do"}, "waiting",
+                    sbplugin.changed("preview"), "Check Preview first", refresh=600)
     s = _state()
     note = f"{plural(len(rows), 'item')} held. Next check in quiet hours"
     return band({"value": total, "label": "in the holding folder", "note": note}, "scheduled",

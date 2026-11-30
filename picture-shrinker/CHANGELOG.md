@@ -2,7 +2,11 @@
 
 ## 1.2.4 (28 November 2026)
 
+### Added
+- One choice for sizes and quality: Balanced, Gentle, Maximum saving or Custom. New installs start on Balanced, which is the same as the old defaults.
+
 ### Changed
+- The nine size and quality numbers are now in Custom sizes and quality and are used only when you choose Custom. If you are updating, Custom is chosen for you, so nothing changes until you pick another.
 - Turn on and turn off: the text and the help pages now say turn on and turn off. How it works has not changed.
 
 ## 1.2.2 (17 November 2026)

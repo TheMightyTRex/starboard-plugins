@@ -262,7 +262,12 @@ class MoveAndPutBack(Base):
 
     def run_job(self):
         self.app._set(active=True)
+        self.look_at_preview()
         return self.app.job_move()
+
+    def look_at_preview(self):
+        self.app.work_out_preview()
+        self.app.preview_screen()  # the person opens Preview
 
     def test_deactivated_by_default_and_nothing_moves(self):
         self.assertFalse(self.app.active())
@@ -271,6 +276,30 @@ class MoveAndPutBack(Base):
         self.assertTrue(os.path.isdir(self.m("movies", "Old Film (2001)")))
         self.assertEqual(self.rx.calls, [])
         self.assertEqual(self.jf.told, [])
+
+    def test_nothing_moves_on_its_own_until_preview_has_been_looked_at(self):
+        self.app._set(active=True)
+        out = self.app.job_move()
+        self.assertIn("open Preview", out["said"])
+        self.assertTrue(os.path.isdir(self.m("movies", "Old Film (2001)")))
+        self.assertEqual(self.rx.calls, [])
+        self.assertEqual(self.app.card()["status"], "waiting")
+        self.look_at_preview()
+        self.assertTrue(self.app.job_move()["said"].startswith("Moved 2 items"))
+
+    def test_a_changed_rule_needs_preview_looking_at_again(self):
+        self.app._set(active=True)
+        self.look_at_preview()
+        self.app._set(unwatched=False)
+        self.assertIn("open Preview", self.app.job_move()["said"])
+        self.assertTrue(os.path.isdir(self.m("movies", "Old Film (2001)")))
+        self.look_at_preview()
+        self.assertTrue(self.app.job_move()["said"].startswith("Moved"))
+
+    def test_an_install_that_already_moved_items_is_not_stopped_by_the_new_check(self):
+        self.app._set(active=True)
+        self.app.keep("state", {"runs": [{"start": 1, "end": 2, "moved": 1, "size": 1, "failed": 0, "kept": 0, "stopped": "", "failures": []}]})
+        self.assertTrue(self.app.job_move()["said"].startswith("Moved"))
 
     def test_the_job_moves_keeping_the_folders(self):
         out = self.run_job()
@@ -393,6 +422,7 @@ class PreviewAndScreens(Base):
         cleaners = starboard_cleaners()
         self.app.keep("preview", self.app.plan())
         self.app._set(active=True)
+        self.app.preview_screen()  # the person has looked at it
         self.app.job_move()
         if cleaners:
             cards, custom = cleaners

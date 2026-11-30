@@ -70,7 +70,7 @@
    "type": "switch",
    "default": true,
    "group": "Your library",
-   "hint": "The films and series with a described track go into one Jellyfin collection, which every Jellyfin app shows. Off, the collection stays as it is."
+   "hint": "This is the only change the plug-in makes in Jellyfin: it creates and updates one collection of the films and series with a described track, which every Jellyfin app shows. It never changes your files. Off, the collection stays as it is. The daily check runs in quiet hours, reads your library and can take up to 20 minutes on a large one."
   },
   {
    "key": "titles",
@@ -301,7 +301,8 @@
    "version": "1.5.2",
    "date": "2026-11-28",
    "changed": [
-    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed."
+    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed.",
+    "**Clearer about what it changes:** the collection setting says it is the only change made in Jellyfin, that files are never touched, and how long the daily check can take."
    ]
   },
   {
