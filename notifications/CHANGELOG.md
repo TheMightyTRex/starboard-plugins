@@ -2,8 +2,13 @@
 
 ## 1.4.2 (28 November 2026)
 
+### Added
+- One choice for what to send: Recommended, Only what needs you now, Everything or Custom. New installs start on Recommended, which sends what the switches sent before.
+
 ### Changed
 - Turn on and turn off: the text and the help pages now say turn on and turn off. How it works has not changed.
+- The What to send switches are used only on Custom. If you are updating, Custom is chosen for you, so nothing changes until you pick another.
+- Ways to send are labelled optional and listed from the quickest to set up (ntfy, Telegram, Discord) to the longest (email). A way stays off until you turn on its Send by switch.
 
 ## 1.4.1 (26 November 2026)
 

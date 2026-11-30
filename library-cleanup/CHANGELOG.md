@@ -4,6 +4,7 @@
 
 ### Changed
 - Turn on and turn off: the text and the help pages now say turn on and turn off. How it works has not changed.
+- Preview first: the daily move waits until you have opened Preview with the rules as they are now, and again after you change a rule. The turn on switch is the last setting, and Preview says nothing is deleted. A plug-in that has already moved items carries on as before.
 
 ## 1.0.3 (17 November 2026)
 

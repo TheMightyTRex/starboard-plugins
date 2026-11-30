@@ -85,9 +85,26 @@ _stop = threading.Event()
 
 # Settings ------------------------------------------------------------------------------------------------------
 
+# One choice for the sizes and the quality (1.2.5). Balanced is the rules' own defaults; Custom uses the numbers below it.
+PRESETS = {
+    "balanced": {},
+    "gentle": {"poster_height": 1200, "person_width": 600, "backdrop_width": 2560, "thumb_width": 1600, "logo_width": 1000,
+               "banner_width": 1200, "disc_width": 700, "clearart_width": 1000, "quality": 92},
+    "maximum": {"poster_height": 700, "person_width": 300, "backdrop_width": 1280, "thumb_width": 960, "logo_width": 600,
+                "banner_width": 800, "disc_width": 400, "clearart_width": 600, "quality": 75},
+}
+
+
+def preset():
+    """The chosen preset: balanced, gentle, maximum or custom (the numbers in Custom sizes and quality)."""
+    v = str(setting("size_preset", "custom") or "custom")  # not saved yet: the numbers, whose defaults are Balanced
+    return v if v in PRESETS or v == "custom" else "custom"
+
+
 def _num(key, default, lo, hi):
+    chosen = PRESETS.get(preset(), {})
     try:
-        return int(max(lo, min(float(setting(key, default)), hi)))
+        return int(max(lo, min(float(chosen[key] if key in chosen else setting(key, default) if preset() == "custom" else default), hi)))
     except (TypeError, ValueError):
         return default
 
