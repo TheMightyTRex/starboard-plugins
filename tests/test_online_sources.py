@@ -255,7 +255,10 @@ class Online(unittest.TestCase):
         src = os.environ.get("STARBOARD_SRC", os.path.expanduser("~/src/starboard"))
         sys.path.insert(0, src)
         try:
-            from starboard import plugins
+            try:
+                from starboard import plugins
+            except ImportError:
+                self.skipTest("Starboard's source is not here")
             if tuple(map(int, plugins.API_VERSION.split("."))) < (1, 25, 0):
                 self.skipTest("this Starboard is older than plug-in API 1.25")
             self.assertEqual(plugins.check(m), [])
