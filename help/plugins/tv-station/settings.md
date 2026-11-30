@@ -555,6 +555,10 @@ Your own branding for every channel. It can have the corner logo, the logo with 
 
 The first time you choose **Example TV**, it takes about 2 minutes to make, while no channel is playing. Then every channel without branding of its own uses it.
 
+### Packs ready to use
+
+Needs Starboard 0.41.0 or later. Another plug-in, such as Online sources, can leave a pack in a shared folder for this plug-in. Open **Branding**. A pack that is waiting is listed under **Packs ready to use**, with where its files came from. Starboard did not check it: this plug-in checks it, with the same checks as an uploaded pack, before it uses it. Turn it on to use it for every channel without a pack of its own. The zip is taken out of the folder only after it has been checked and installed. **Remove** takes it out of the folder without using it. A pack with no logo gets one drawn from its name.
+
 ## Animation
 
 **Animation** sets how each thing drawn over the picture comes on and goes off, for every channel. A channel can choose its own on its **Animation** card, where each starts at **Station default**.

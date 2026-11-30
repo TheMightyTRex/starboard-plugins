@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.0 (not released yet)
+
+### Added
+- Packs ready to use (DASH-640, owner, 28 November 2026): a pack another plug-in, such as Online sources, left in the shared tv-pack hand-off folder is listed on Branding under Packs ready to use, with the start of its LICENCE.txt. Turn it on to copy it out of the folder, check it exactly like an upload (the same size, file and zip-bomb limits, loudness step and flash guard) and use it for the station. It leaves the folder only after it is installed, and Remove takes it out without using it.
+- The folder is read only when the page is drawn or a button is pressed. Links, files that do not end in .zip, names starting with a dot (half-written files) and files over 60 MB are ignored.
+- Needs Starboard 0.41.0 or later (plug-in API 1.25): the manifest asks for the permission handoff:receive and the volume handoff/tv-pack:receive. An older Starboard refuses to install this version.
+
 ## 0.20.0 (not released yet)
 
 ### Added
