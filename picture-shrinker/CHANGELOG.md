@@ -4,6 +4,7 @@
 
 ### Changed
 - Turn on and turn off: the text and the help pages now say turn on and turn off. How it works has not changed.
+- Cannot be held up at start: setting the disk priority now gives up after 10 seconds instead of waiting.
 
 ## 1.2.2 (17 November 2026)
 

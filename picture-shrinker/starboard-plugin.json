@@ -389,7 +389,8 @@
    "version": "1.2.4",
    "date": "2026-11-28",
    "changed": [
-    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed."
+    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed.",
+    "**Cannot be held up at start:** setting the disk priority now gives up after 10 seconds instead of waiting."
    ]
   },
   {
