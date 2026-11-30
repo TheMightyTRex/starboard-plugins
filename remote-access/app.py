@@ -628,9 +628,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, {"error": "Not found"})
         body = {}
         if method == "POST":
-            n = min(int(self.headers.get("Content-Length") or 0), 65536)
+            raw = (self.headers.get("Content-Length") or "0").strip()
+            if not (raw.isascii() and raw.isdigit()):  # rfile.read(-1) would wait for the sender to close
+                return self._send(400, {"error": "The request's Content-Length is not a whole number"})
+            if int(raw) > 65536:
+                return self._send(413, {"error": "The request is too large"})
             try:
-                body = json.loads(self.rfile.read(n) or b"{}") if n else {}
+                body = json.loads(self.rfile.read(int(raw)) or b"{}") if int(raw) else {}
             except ValueError:
                 body = {}
         try:

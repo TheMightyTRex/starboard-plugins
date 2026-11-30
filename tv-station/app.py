@@ -3515,12 +3515,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _body(self):
-        n = int(self.headers.get("Content-Length") or 0)
-        try:
-            got = json.loads(self.rfile.read(min(n, 65536)) or b"{}") if n else {}
-        except ValueError:
-            got = {}
-        return got if isinstance(got, dict) else {}
+        return sbplugin.read_json_body(self.headers, self.rfile)
 
     def _keyed(self):
         return secrets.compare_digest(self.headers.get("X-Api-Key") or "", sbplugin._key() or secrets.token_hex(8))
@@ -3894,7 +3889,7 @@ class Handler(BaseHTTPRequestHandler):
                     fn = {"/channels/file": channels_file, "/clips/file": clips_file, "/pack/file": pack_file}[p]
                     with sbplugin.working("a file being added"):
                         return self._json(200, fn((q.get("name") or [""])[0], (q.get("id") or [""])[0],
-                                                  int(self.headers.get("Content-Length") or 0), self.rfile))
+                                                  sbplugin.content_length(self.headers), self.rfile))
                 body = self._body()
                 return self._json(200, {"/channels": lambda: channels_post(body), "/clips": lambda: clips_post(body),
                                         "/pack": lambda: pack_post(body), "/animation": lambda: animation_post(body), "/guide": guide_page}[p]())
@@ -3928,7 +3923,7 @@ class Handler(BaseHTTPRequestHandler):
                     q = urllib.parse.parse_qs(url.query)
                     with sbplugin.working("a file being added"):
                         return self._json(200, stylepage.upload((q.get("kit") or [""])[0], (q.get("name") or [""])[0],
-                                                                int(self.headers.get("Content-Length") or 0), self.rfile))
+                                                                sbplugin.content_length(self.headers), self.rfile))
                 if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
                     return self._json(415, {"error": "Send JSON"})
                 return self._json(200, stylepage.op(self._body()))
@@ -3937,7 +3932,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not secrets.compare_digest(m.group(1), state()["token"]):
                     return self._json(404, {"error": "Not found"})
                 if m.group(2) == "upload":
-                    return self._json(200, music_upload(int(self.headers.get("Content-Length") or 0), self.rfile))
+                    return self._json(200, music_upload(sbplugin.content_length(self.headers), self.rfile))
                 if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
                     return self._json(415, {"error": "Send JSON"})
                 try:

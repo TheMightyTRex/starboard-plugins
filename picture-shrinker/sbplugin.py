@@ -68,6 +68,33 @@ def fetch(url, headers=None, data=None, method=None, timeout=15, raw=False, limi
         out = r.read(limit)
     return out if raw else json.loads(out or b"null")
 
+MAX_BODY = 65536  # the most a JSON request body may be: Starboard's requests are small
+
+
+class BadRequest(ValueError):
+    """The sender's request is wrong (answered 400, not 502)."""
+
+
+def content_length(headers):
+    """The request's Content-Length as whole bytes: 0 when it is missing. A negative, fractional or non-numeric
+    value is refused (BadRequest), because rfile.read(-1) would wait for the sender to close the connection."""
+    raw = (headers.get("Content-Length") or "0").strip()
+    if not (raw.isascii() and raw.isdigit()):
+        raise BadRequest("The request's Content-Length is not a whole number")
+    return int(raw)
+
+
+def read_json_body(headers, rfile, limit=MAX_BODY):
+    """A JSON object from the request body; {} when there is none or it is not an object. Refuses a body above limit."""
+    n = content_length(headers)
+    if n > limit:
+        raise BadRequest(f"The request is too large (above {limit} bytes)")
+    try:
+        got = json.loads(rfile.read(n) or b"{}") if n else {}
+    except ValueError:
+        got = {}
+    return got if isinstance(got, dict) else {}
+
 
 def starboard(path):
     return fetch(urllib.parse.urljoin(API, path.lstrip("/")), {"Authorization": f"Bearer {_key()}"})
@@ -205,6 +232,7 @@ def serve(routes, port=8080):
         table[k if isinstance(k, tuple) else ("GET", k)] = fn
 
     class Handler(BaseHTTPRequestHandler):
+        timeout = 60  # a sender that stalls mid-request frees its thread
         def _answer(self, method):
             url = urllib.parse.urlparse(self.path)
             upload = table.get(("FILE", url.path)) if method == "POST" else None
@@ -213,7 +241,7 @@ def serve(routes, port=8080):
                 try:
                     with working("a file being added"):
                         return self._send(200, upload((q.get("name") or [""])[0], (q.get("id") or [""])[0],
-                                                      int(self.headers.get("Content-Length") or 0), self.rfile))
+                                                      content_length(self.headers), self.rfile))
                 except Exception as e:  # noqa: BLE001 - Starboard shows the message
                     return self._send(400 if isinstance(e, ValueError) else 502, {"error": f"{e}"[:200]})
             fn = table.get((method, url.path))
@@ -228,16 +256,13 @@ def serve(routes, port=8080):
                     if method == "POST" and getattr(fn, "__code__", None) and fn.__code__.co_argcount:
                         return self._send(200, fn(self._body()))
                     return self._send(200, fn())
+            except BadRequest as e:
+                return self._send(400, {"error": f"{e}"[:200]})
             except Exception as e:  # noqa: BLE001 - Starboard shows the message
                 return self._send(502, {"error": f"{e}"[:200]})
 
         def _body(self):
-            n = int(self.headers.get("Content-Length") or 0)
-            try:
-                got = json.loads(self.rfile.read(min(n, 65536)) or b"{}") if n else {}
-            except ValueError:
-                got = {}
-            return got if isinstance(got, dict) else {}
+            return read_json_body(self.headers, self.rfile)
 
         def _send(self, status, body):
             data = json.dumps(body).encode()
