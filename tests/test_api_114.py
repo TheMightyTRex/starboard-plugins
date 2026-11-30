@@ -56,7 +56,7 @@ class Collection(unittest.TestCase):
     def test_every_plugin_needs_api_114_and_says_what_is_new(self):
         sb = starboard()
         newer = {"library-cleanup": ">=1.15 <2.0",  # DASH-406: needs library:holding, new in plug-in API 1.15
-                 "tv-station": ">=1.15 <2.0",  # DASH-477: a title for each card size, new in plug-in API 1.15
+                 "tv-station": ">=1.25 <2.0",  # TV channel 0.21.0: packs ready to use from the tv-pack hand-off folder (DASH-640), handoff:receive, new in plug-in API 1.25
                  "notifications": ">=1.16 <2.0",  # Notifications 1.2.0: the disk.changed event, new in plug-in API 1.16
                  "philips-hue": ">=1.16 <2.0",  # Philips Hue: schedules and the bridge's address in plain text boxes, new in plug-in API 1.16
                  "ups-power": ">=1.24 <2.0",  # UPS and power 0.2.0: power:hold, API 1.24 (0.1.0 used the sparkline card and alerts:send, API 1.17)
