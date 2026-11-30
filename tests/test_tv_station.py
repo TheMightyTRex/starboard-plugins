@@ -456,8 +456,8 @@ class Manifest(unittest.TestCase):
             for kind in ("added", "changed", "fixed"):
                 for line in c.get(kind) or []:
                     self.assertLessEqual(len(line), 300)
-        self.assertEqual(set(m["permissions"]), {"jellyfin:key", "network:lan", "network:port"})
-        self.assertEqual([v for c in m["containers"] for v in c.get("volumes") or []], ["data"])
+        self.assertEqual(set(m["permissions"]), {"handoff:receive", "jellyfin:key", "network:lan", "network:port"})
+        self.assertEqual([v for c in m["containers"] for v in c.get("volumes") or []], ["data", "handoff/tv-pack:receive"])
         if os.path.isdir(os.path.join(STARBOARD_SRC, "starboard")):
             sys.path.insert(0, STARBOARD_SRC)
             from starboard import plugins

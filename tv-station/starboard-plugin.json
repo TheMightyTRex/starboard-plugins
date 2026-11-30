@@ -2,17 +2,18 @@
  "manifest_version": 1,
  "id": "tv-station",
  "name": "Create your own TV channel",
- "version": "0.20.0",
+ "version": "0.21.0",
  "description": "Your own TV channels in Jellyfin's Live TV, made from your films and series. Add your own branding with an corner logo, short title clips, transitions, Coming up next cards and coming-up trailers.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/tv-station",
  "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
- "starboard_api": ">=1.15 <2.0",
+ "starboard_api": ">=1.25 <2.0",
  "permissions": [
   "jellyfin:key",
   "network:lan",
-  "network:port"
+  "network:port",
+  "handoff:receive"
  ],
  "needs": [
   "jellyfin"
@@ -26,7 +27,8 @@
    "publish": true,
    "host_port": 8790,
    "volumes": [
-    "data"
+    "data",
+    "handoff/tv-pack:receive"
    ],
    "start": "always"
   }
@@ -727,6 +729,13 @@
   "alt": "Create your own TV channel logo"
  },
  "changes": [
+  {
+   "version": "0.21.0",
+   "date": "2026-11-30",
+   "added": [
+    "**Packs ready to use**: a pack another plug-in left in the shared tv-pack folder is listed on Branding, with where its files came from. Turn it on to check it like an upload and use it for the station. It needs Starboard 0.41.0 or later (plug-in API 1.25)."
+   ]
+  },
   {
    "version": "0.20.0",
    "date": "2026-11-28",
