@@ -4,6 +4,7 @@
 
 ### Changed
 - Turn on and turn off: the text and the help pages now say turn on and turn off. How it works has not changed.
+- Reaches Starboard through its socket: when Starboard gives one (Starboard 0.22 and later), the plug-in uses it, so it works on its own network.
 
 ## 1.2.2 (17 November 2026)
 
