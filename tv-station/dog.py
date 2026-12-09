@@ -38,14 +38,25 @@ OUTLINE = "black@0.8"
 def resolve(settings, ch=None, pack=None):
     """The options for one channel: the channel's own where it has one, else the station's setting, else the default.
     Animations: the channel's, else the station's, else the broadcast pack's (pack.json "animation"), else None."""
-    out = {}
     own = (ch or {}).get("dog") or {}
+    raw = {}
     for k, d in DEFAULTS.items():
         v = own.get(k, "")
         if v in ("", None):
             v = settings.get(f"dog_{k}", "")
         if v in ("", None):
             v = d
+        raw[k] = v
+    return finish(raw, pack)
+
+
+def finish(raw, pack=None):
+    """Turns the chosen raw values (one for each key of DEFAULTS) into the options: the right type, kept in range, and
+    anything not allowed replaced by the default or, for animations, the broadcast pack's choice (0.22.0: shared with
+    the three-tier resolver in inherit.py, so both give the same answer)."""
+    out = {}
+    for k, d in DEFAULTS.items():
+        v = raw[k]
         if isinstance(d, bool):
             v = v if isinstance(v, bool) else str(v).lower() in ("1", "true", "yes", "on")
         elif isinstance(d, int):

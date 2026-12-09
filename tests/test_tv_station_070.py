@@ -57,11 +57,11 @@ def tone(path, seconds, hz=1000):
 
 class TheSetting(unittest.TestCase):
     def test_not_active_unless_changed_and_says_where_the_voice_is_made(self):
+        # 0.22.0: the setting moved from Starboard's settings into the station file (its first network); still off unless changed.
+        import inherit
         m = manifest("tv-station")
-        s = next(x for x in m["settings"] if x["key"] == "promo_audio_description")
-        self.assertEqual((s["type"], s["default"], s["group"], s["label"]), ("switch", False, "Logo, title bars and trailers", "Audio description on coming-up trailers"))
-        self.assertIn("on your server", s["hint"])
-        self.assertIn("nothing is sent anywhere", s["hint"])
+        self.assertNotIn("promo_audio_description", [x["key"] for x in m["settings"]])
+        self.assertIs(inherit.STATION_ONLY["promo_audio_description"], False)
         self.assertIn("0.7.0", [c["version"] for c in m["changes"]])
 
     def test_the_image_has_the_speech_program_and_the_module(self):
@@ -258,8 +258,13 @@ class DescribedTracks(unittest.TestCase):
 
 class TheApp(App):
     def settings(self, **more):
+        """The owner's settings: the ones Starboard keeps in settings.json, the moved ones (0.22.0) in the first network."""
+        import inherit
         with open(os.path.join(os.environ["PLUGIN_RUN"], "settings.json"), "w") as f:
-            json.dump({"station_name": "Home TV", **more}, f)
+            json.dump({"station_name": "Home TV", **{k: v for k, v in more.items() if k not in inherit.MOVED}}, f)
+        s = self.app.state()
+        s["networks"][0]["overrides"] = {k: v for k, v in more.items() if k in inherit.MOVED}
+        self.app.save(s)
 
     def test_activating_it_makes_promos_again_and_an_update_alone_does_not(self):
         cid = self.channel("Comedy", episodes("a", 4, 1500))

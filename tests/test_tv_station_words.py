@@ -48,7 +48,7 @@ class TheManifestWords(unittest.TestCase):
 
     def test_groups_keep_their_keys(self):
         keys = [s["key"] for s in self.m["settings"]]
-        for k in ("station_name", "picture", "promos", "promo_keep", "dog_kind", "dog_corner", "dog_strap_start", "channels", "clips", "pack"):
+        for k in ("station_name", "picture", "guide_days", "address", "channels", "clips", "pack"):
             self.assertIn(k, keys)
 
 
@@ -149,7 +149,8 @@ class TheSixTabs(App):
             t = s["label"] if s["type"] == "custom" else s["group"]
             if t not in tabs:
                 tabs.append(t)
-        self.assertEqual(sorted(tabs), sorted(["Station", "Logo, title bars and trailers", "Channels", "What plays between programmes",
+        # 0.22.0: the logo, title bar and trailer settings moved into the station file, so that tab is gone from Starboard's settings
+        self.assertEqual(sorted(tabs), sorted(["Station", "Channels", "What plays between programmes",
                                                "What plays when", "Branding", "Choose a style for my channel"]))
 
     def test_no_setting_key_was_lost(self):
@@ -159,7 +160,9 @@ class TheSixTabs(App):
                "promo_clips", "promo_sound", "promo_music_level", "promo_station_logo", "promo_audio_description", "promo_other",
                "dog_kind", "dog_corner", "dog_size", "dog_margin", "dog_opacity", "dog_when", "dog_fade_in", "dog_clock", "dog_label",
                "dog_plate", "dog_strap_start", "dog_strap_end", "dog_strap_seconds", "dog_cards"}
-        self.assertEqual(old - keys, set())
+        import inherit  # 0.22.0: the moved ones are in the station file
+        self.assertEqual(old - keys - set(inherit.MOVED), set())
+        self.assertEqual(old & set(inherit.MOVED) & keys, set(), "none is in both places")
 
     def test_the_guide_is_inside_what_plays_when(self):
         self.channel(lineup=episodes("a", 3, 1500))

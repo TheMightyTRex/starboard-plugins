@@ -186,6 +186,9 @@ class Channel:
         if a is None:
             return None
         # A later era cuts this slot short only if it starts inside it (it never does when made by new_era).
+        flag = (self.spec.get("flags") or {}).get(a["entry"].get("id")) or (self.spec.get("flags") or {}).get(a["entry"].get("group"))
+        if flag in ("new", "repeat"):  # the owner's flag for this programme or series (0.22.0)
+            a["entry"] = {**a["entry"], "flag": flag}
         i = self.eras.index(era)
         if i + 1 < len(self.eras) and self.eras[i + 1].start < a["end"]:
             a["end"] = self.eras[i + 1].start

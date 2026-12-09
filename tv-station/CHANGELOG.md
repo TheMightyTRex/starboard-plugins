@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased (TV channel replacement, phase 1, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- Networks (the Network tier stays hidden until a second network exists): the station file is now schema 2, with a `networks` list (one network, made from the station, with its default pack and its defaults) and a `network` on every channel. A channel keeps only what it sets, so it follows its network and then its pack.
+- A resolver (`inherit.py`) that gives every value a channel is drawn with, and where it came from (channel, network or pack). It gives exactly the values 0.21.0 gave: a golden test checks every channel of eight real-shaped stations (empty, no channels, one, many, own settings, station animation, hand-off pack, example pack) against a copy of the old code, with three sets of Starboard settings (defaults, changed, odd values) and with and without a pack.
+- A backup and a way back: at the first start the station file and every schedule grid are copied to `backups/schema1-<date and time>/` before anything changes (nothing is ever deleted by the plug-in). The new file keeps every old key, so 0.21.0 can still read it. `migrate.revert` (the studio API's `revert`) puts the backup back and keeps what it replaced in `backups/schema2-...`. A damaged station file is not touched, and a copy is kept. Stopping half way is safe: the next start finishes it with the same backup.
+- Each programme can be marked New, Repeat or Auto (data and logic only; the pages come later): on a grid slot (`set_flag` in the grid's changes, kept as `flag`), and on a channel's automatic line-up (`flags`, by programme or series). Auto follows the premiere date, as before. The guide (`<new/>` and `<previously-shown/>`), the New or Repeat label, the lists and the promo order all use it.
+- A JSON API for the later studio (`/t/<token>/studio/api/`): `model`, `channel/<id>` (every value with its origin), `migration`, and one `op` route for setting and resetting values, adding, renaming, removing and choosing networks and packs, moving a channel, flags, going back and bringing the settings up to date again.
+
+### Changed
+- 26 settings moved out of Starboard's settings into the station file (the first network's defaults): the 14 `dog_*` (corner logo, straps, cards), the 10 `promo_*` (trailers), Copy plain and Leave out 3D. Only a value that differs from its default is stored. The eight that Starboard needs stay in its settings: station name, language, picture quality, address, channels playing at once, stop after, first channel number, guide days. The first start reads Starboard's old values once and copies them. Until the studio comes (a later phase) they are changed through the API.
+- `dog.resolve` now shares its last step (`dog.finish`) with the new resolver; its answers are unchanged.
+- Measured (many-channel station, 12 channels, this computer): resident memory after start 35.4 MB to 36.5 MB, start-up processor time 226 ms to 242 ms, one settings read 32 to 65 microseconds, one channel's options 73 to 168 microseconds. Nothing runs in the background that did not before.
+
 ## 0.21.0 (not released yet)
 
 ### Added
