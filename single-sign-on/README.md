@@ -16,7 +16,7 @@ An example Starboard plug-in by TheMightyTRexUK, MIT licence.
 ## Settings
 
 - **Use single sign-on**: Leave it off on a server only you use. Off means nothing runs for it. To stop the plug-in completely, turn it off in Settings, Plug-ins, Manage.
-- **This server's Tailscale name**: Such as starboard.tail1234.ts.net, found in Tailscale's admin page under Machines. Set it once. Passkeys are tied to this address for ever: if it changes, every passkey stops working and has to be made again. Tailscale needs MagicDNS and HTTPS certificates turned on.
+- **This server's Tailscale name**: A name that ends in `.ts.net`, found in Tailscale's admin page under Machines. Set it once. Passkeys are tied to this address for ever: if it changes, every passkey stops working and has to be made again. Tailscale needs MagicDNS and HTTPS certificates turned on.
 
 ## What this version does
 
@@ -24,7 +24,7 @@ It holds the settings that the sign-in provider will use, and nothing else. Ther
 through it, and it makes no network call.
 
 - **Use single sign-on** is off until you turn it on. Leave it off on a server only you use.
-- **This server's Tailscale name** is the address the provider will live at, such as `starboard.tail1234.ts.net`. Set it once.
+- **This server's Tailscale name** is the address the provider will live at, which ends in `.ts.net`. Set it once.
   **Passkeys are tied to this address for ever.** A passkey made at one address does not work at another, so changing the
   name later means making every passkey again.
 - The first valid name is kept in the plug-in's own folder. If the setting later differs, the card says so and keeps the first

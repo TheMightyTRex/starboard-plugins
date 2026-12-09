@@ -7,7 +7,7 @@ Its settings are on its own tab: go to **Settings**, then **Plug-ins**, then **S
 | Setting | What it does | Default |
 |---|---|---|
 | **Use single sign-on** | Leave it off on a server only you use. Off means nothing runs for it. To stop the plug-in completely, turn it off in Settings, Plug-ins, Manage. | Off |
-| **This server's Tailscale name** | Such as starboard.tail1234.ts.net, found in Tailscale's admin page under Machines. Set it once. Passkeys are tied to this address for ever. | Empty |
+| **This server's Tailscale name** | A name that ends in `.ts.net`, found in Tailscale's admin page under Machines. Set it once. Passkeys are tied to this address for ever. | Empty |
 
 ![Single sign-on's settings, with Use single sign-on outlined](../../images/single-sign-on/settings-1-switch.png)
 
@@ -19,11 +19,11 @@ If another plug-in needs Single sign-on, Starboard asks before you turn it off o
 
 ## Passkeys are tied to the address for ever
 
-A passkey is made for one web address. A passkey made at `starboard.tail1234.ts.net` does not work at any other address, and Starboard cannot move it. If the address changes, every person makes their passkeys again.
+A passkey is made for one web address. A passkey made at one Tailscale name does not work at any other address, and Starboard cannot move it. If the address changes, every person makes their passkeys again.
 
 So choose the name once, and keep it:
 
-- Use the full name that ends in `.ts.net`, such as `starboard.tail1234.ts.net`. You can write it with or without `https://`. A `100.` address, a port or a path is refused, with the reason in words.
+- Use the full name that ends in `.ts.net`. You can write it with or without `https://`. A `100.` address, a port or a path is refused, with the reason in words.
 - Find the name in Tailscale's admin page under **Machines**, or run `tailscale status` on the server.
 - Tailscale needs **MagicDNS** and **HTTPS certificates** turned on in its admin page, under **DNS**, so the provider can have a secure address.
 - The plug-in keeps the first valid name in its own folder. If the setting later differs, the card says **Name changed** and keeps the first name. Passkeys made at one address do not work at another.
