@@ -41,7 +41,7 @@ Starboard's styles change colours, corners, fonts, shadows, gradients, texture a
 
 ## Gallery
 
-Two tiers. The **full fidelity** pages (`python3 tools/make_style_eras_fidelity.py <folder>`) show each of 20 eras as closely as CSS allows, with its own motion, a controls sheet, a dialog and a Make it accessible switch; they are not limited by Starboard's styles API and show what it would need to carry. Sources are in `style-eras/fidelity/`. The **API tier** below shows the 18 manifest styles as Starboard draws them today.
+Two tiers. The **full fidelity** pages (`python3 tools/make_style_eras_fidelity.py <folder>`) show each of 20 eras as closely as CSS allows, with its own motion, a controls sheet, a dialog and a Make it accessible switch; they are not limited by Starboard's styles API and show what it would need to carry. Sources are in `style-eras/fidelity/`. The **API tier** shows the 18 manifest styles as Starboard draws them today.
 
 `python3 tools/make_style_eras_gallery.py <starboard checkout> <folder>` builds a page with a live sample page for every style in light and dark, the era notes and the motion table. In Starboard, **Settings**, **Plug-ins**, **Style eras** shows the same styles with pictures.
 
