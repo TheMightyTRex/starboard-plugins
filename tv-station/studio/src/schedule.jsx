@@ -119,6 +119,7 @@ const startArgs = (v) => (v.mode === "episode" ? { start_mode: "episode", s: v.s
 function WeekGrid({ cid, setSaid, setError }) {
   const [data, load] = useSchedule(cid, setError);
   const [pick, setPick] = useState(null); // { slot } an existing slot picked up, or { item } a chosen film or series
+  const [suggest, setSuggest] = useState(false);
   const [target, setTarget] = useState(null); // { day, start } a cell chosen before the programme
   const [over, setOver] = useState("");
   const [whole, setWhole] = useState(false);
@@ -181,7 +182,7 @@ function WeekGrid({ cid, setSaid, setError }) {
     <div onKeyDown={onKeyDown}>
       <p>Each cell is half an hour. Choose a programme, then a cell, or pick up a programme in the grid and place it in another cell. You can also drag a programme to a cell. Every change is kept at once, and Undo goes back one step.</p>
       {data.draft && (
-        <div class="notice" role="note"><p>A suggestion is waiting. Check it, then save it or discard it.</p>
+        <div class="notice" role="note"><p id="sug-draft" tabIndex={-1}>A suggestion is waiting. Check it, then save it or discard it.</p>
           <p><button type="button" class="btn btn--primary" onClick={() => act({ op: "save_draft" })}>Save the suggestion</button> <button type="button" class="btn" onClick={() => act({ op: "discard_draft" })}>Discard the suggestion</button></p></div>
       )}
       <section aria-labelledby="wk-add-h" class="studio-block">
@@ -193,9 +194,11 @@ function WeekGrid({ cid, setSaid, setError }) {
       <p class="studio-pick" aria-live="off">{pick ? pickedWords(title || "the programme", picked) : " "}</p>
       <div class="studio-tools">
         <button type="button" class="btn" disabled={!data.can_undo} onClick={() => act({ op: "undo" })}>Undo the last change</button>
+        <button type="button" class="btn" id="sug-open" aria-expanded={suggest ? "true" : "false"} aria-controls="sug-panel" onClick={() => setSuggest(!suggest)}>Suggest a week</button>
         <label class="studio-check"><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.currentTarget.checked)} /> Show the whole day</label>
         {pick && <button type="button" class="btn" onClick={cancel}>Cancel placing</button>}
       </div>
+      {suggest && <SuggestPanel data={data} onClose={() => { setSuggest(false); focusSoon("#sug-open"); }} onGo={(from, hours) => act({ op: "suggest", from, hours }, "A week is suggested. Check it, then save it or discard it", () => { setSuggest(false); focusSoon("#sug-draft"); })} />}
       <div class={`schedule-grid-wrap${pick ? " is-picking" : ""}`}>
         <table class="schedule-grid">
           <caption class="visually-hidden">The week by half hours. Each cell adds or places a programme.</caption>
@@ -390,5 +393,56 @@ function Next24({ cid, setSaid, setError }) {
           <tbody>{data.rows.map((r) => (
             <tr key={r.start}><th scope="row">{r.title}{r.detail ? <span class="hint"> {r.detail}</span> : ""}</th><td>{r.when} to {r.until}</td><td>{r.label}</td></tr>))}</tbody></table>)}
     </div>
+  );
+}
+
+const SOURCES = [
+  { id: "channel", label: "This channel's line-up", hint: "Every series and film this channel shows, in its order, watched or not." },
+  { id: "history", label: "Watch history", hint: "What has been watched of this channel's own series and films, as its settings say." },
+  { id: "everyone", label: "General watch history", hint: "Everything anyone has watched, whatever this channel shows." },
+  { id: "tv", label: "All TV", hint: "Series from the whole library, every day, the most watched first." },
+  { id: "films", label: "All films", hint: "Films from the whole library, the most watched first." },
+  { id: "both", label: "TV and Films", hint: "Series on weekdays and films at the weekend, from the whole library." },
+];
+const HALF_HOURS = Array.from({ length: 49 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
+
+// Suggest a week: what to make it from and which hours to fill, as the old grid page asks. It only proposes; nothing is saved until Save the suggestion.
+function SuggestPanel({ data, onClose, onGo }) {
+  const h = data.suggest_hours || {};
+  const [from, setFrom] = useState(data.suggest_from || "history");
+  const [wd, setWd] = useState(h.weekdays ? { on: true, a: h.weekdays[0], b: h.weekdays[1] } : { on: !h.weekends, a: "18:00", b: "23:00" });
+  const [we, setWe] = useState(h.weekends ? { on: true, a: h.weekends[0], b: h.weekends[1] } : { on: !h.weekdays, a: "12:00", b: "23:00" });
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
+  const part = (name, v, setV, id) => (
+    <div class="studio-row"><label class="studio-check"><input type="checkbox" id={`${id}-on`} checked={v.on} onChange={(e) => setV({ ...v, on: e.currentTarget.checked })} /> {name}</label>
+      <div class="field studio-field"><label for={`${id}-from`}>From, {name.toLowerCase()}</label><select class="select" id={`${id}-from`} disabled={!v.on} value={v.a} onChange={(e) => setV({ ...v, a: e.currentTarget.value })}>{HALF_HOURS.slice(0, 48).map((t) => <option key={t}>{t}</option>)}</select></div>
+      <div class="field studio-field"><label for={`${id}-to`}>To, {name.toLowerCase()}</label><select class="select" id={`${id}-to`} disabled={!v.on} value={v.b} onChange={(e) => setV({ ...v, b: e.currentTarget.value })}>{HALF_HOURS.slice(1).map((t) => <option key={t}>{t}</option>)}</select></div></div>
+  );
+  async function go(e) {
+    e.preventDefault();
+    if (!wd.on && !we.on) { setProblem("Choose hours for weekdays, the weekend or both"); focusSoon("#sug-wd-on"); return; }
+    for (const [v, name, id] of [[wd, "weekdays", "sug-wd-to"], [we, "the weekend", "sug-we-to"]]) {
+      if (v.on && v.b <= v.a) { setProblem(`Choose an end time after the start time for ${name}`); focusSoon(`#${id}`); return; }
+    }
+    setProblem(""); setBusy(true);
+    await onGo(from, { weekdays: wd.on ? [wd.a, wd.b] : null, weekends: we.on ? [we.a, we.b] : null });
+    setBusy(false);
+  }
+  return (
+    <form id="sug-panel" class="studio-block card" onSubmit={go} noValidate aria-labelledby="sug-h">
+      <h2 class="studio-h2" id="sug-h">Suggest a week</h2>
+      <p>A week for this channel, to change, then save or discard. Nothing is saved until you choose Save the suggestion.</p>
+      <fieldset class="field-group"><legend>Make it from</legend>
+        {SOURCES.map((x) => <div class="choice" key={x.id}><label class="radio"><input type="radio" name="sug-from" value={x.id} checked={from === x.id} aria-describedby={`sug-${x.id}-h`} onChange={() => setFrom(x.id)} /><span>{x.label}</span></label><p class="hint" id={`sug-${x.id}-h`}>{x.hint}</p></div>)}
+      </fieldset>
+      <fieldset class="field-group"><legend>Hours to fill</legend>
+        <p class="hint">Programmes go one after another from the start time. One that would run past the end time is left out.</p>
+        {part("Fill weekdays", wd, setWd, "sug-wd")}
+        {part("Fill Saturday and Sunday", we, setWe, "sug-we")}
+      </fieldset>
+      {problem && <p class="field-error" role="alert">{problem}</p>}
+      <p class="studio-tools"><button type="submit" class="btn btn--primary" disabled={busy}>Make a suggestion</button> <button type="button" class="btn" onClick={onClose}>Cancel</button></p>
+    </form>
   );
 }

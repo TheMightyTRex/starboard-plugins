@@ -23,7 +23,7 @@ The first time the new version starts, it copies your station file and every sch
 
 Going back puts the backup in place and keeps what it replaced in a second folder, so nothing is lost either way. The plug-in then leaves your settings alone until you ask it to bring them up to date again.
 
-At the moment this is a request to the studio's own address, with the operation `revert`, and `again` to bring the settings up to date once more. A button for it in the studio comes in a later phase.
+In the studio, open **Station settings** and find **Go back to the older settings**. Select the button. The studio asks first: going back stops the studio working until you use the new settings again. Select **Go back** to confirm, or **Stay with the new settings** to leave things as they are. When it is done, **Use the new settings again** brings the settings up to date once more.
 
 <!-- picture owed: back-up-and-go-back-2.png: The studio home after the move -->
 

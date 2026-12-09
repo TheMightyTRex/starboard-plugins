@@ -369,7 +369,7 @@ class Hub:
                 ok = self._play(argv)
                 if cleanup:
                     cleanup()
-                if self.on_piece and piece.get("kind") == "programme":
+                if self.on_piece and piece.get("kind") in ("programme", "clip"):
                     self._tell(piece, played.streamed(piece, now, ok, self.watched))
                 self.pieces_played += 1
                 cursor = piece["end"] if ok else time.time()

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased (TV channel replacement, phase 4, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- The studio's **Broadcast packs** area: a filterable gallery of the plug-in's real packs (your own, the example, a channel's own) and the packs waiting in the hand-off folder; **Choose a pack** for the station, a network or a channel, with where each choice comes from (origin chip) and a named Reset; the pack customiser with four tabs (Theme and background, Logo and overlays, Animations, Audio and files) on the old Style page's own kits; a live WCAG contrast ratio on each colour with a one-press fix; custom background video upload; kit.json in and out; an audition of music moods and logo sounds in the browser (Web Audio, nothing sent to the server).
+- Guards on every design before it can be chosen (`guards.py`): flashing (a warning that needs a second yes) and loudness (a sound that cannot reach -23 LUFS stops it); the result is kept beside the pack. Hand-off packs are checked in a candidate folder first and only then put in place.
+- The studio's **Media library**: buckets (Short title clips, Very short title clips from the pack, Coming-up trailers, Your own short videos, Public messages, Folders, Music pool); upload by drop or button, assign to the network or one channel, server folder mounting (copied through the same checks as an upload, inside the shared media folder only); one searchable, sortable (name, length, date added, times played, last played, size) and filterable list with first frame, length, played and which channels use each file, with tick-several add or remove; public messages are levelled to -23 LUFS; `plays.py` counts how often each break file shows.
+- Folder structure (`folders.py`): a Global folder and one folder for each channel with Breaks, Idents, Bumpers, Holding and Promo, chosen from the shared media folder; made when asked, a renamed channel's folder is copied first and then switched, nothing is moved or deleted, and the migration moves nothing.
+- The music pool with inline trim (Trim from and Trim to as plain text driving the sliders), licence and credit, and music credits.
+- Carry-overs from phase 3: **Go back to the older settings** in Station settings (with a plain confirmation), **Suggest a week** in the Schedule, and **Use the standard grid again** for break grids.
+- API: reads `packs`, `kits`, `kit/<id>`, `media`, `music`, `folders`, `browse/<path>` and `frame?key=`; changes `style`, `music`, `files` (the old pages' own functions), `pack_choose`, `handoff_use`, `handoff_remove`, `example_make`, `guard`, `mount`, `folders_set`, `folders_create`; uploads `studio/api/upload/style|media|music`.
+- Tests: `tests/test_tv_station_p4.py`, front end tests in `studio/test/packs.test.jsx`, more checks in `tools/tv_a11y/studio.mjs`. Four help articles in `help/use/` with 12 pictures defined (owed).
+
 ## Unreleased (TV channel replacement, phase 3, DASH-699; on the tv-studio branch, not part of any release yet)
 
 ### Added

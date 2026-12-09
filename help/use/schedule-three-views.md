@@ -35,6 +35,8 @@ The grid is a real table: seven days across, half hours down, from 06:00 to midn
 - With the mouse: drag the programme to a cell.
 - Without either: under the grid, **Move earlier** and **Move later** move a slot by 15 minutes, and **Remove** takes it out. Each is named for its programme, day and time.
 
+**Suggest a week** asks what to make the week from and which hours to fill, on weekdays and at the weekend, then proposes a week. **Save the suggestion** keeps it and **Discard the suggestion** drops it.
+
 **Undo** goes back one change. **Control and Z** does the same. A suggested week waits to be saved or discarded.
 
 **Copy a day** copies one day to the days you choose and replaces what they held.

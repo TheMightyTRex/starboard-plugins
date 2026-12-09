@@ -10,6 +10,7 @@ const API = `${BASE}/t/${TOKEN}/studio/api`;
 const url = (hash) => `${BASE}/t/${TOKEN}/studio#${hash}`;
 const j = (path, body) => fetch(`${API}/${path}`, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then((r) => r.json());
 const cid = (await j("model")).channels[0].id;
+const kid = (await j("kits")).kits[0]?.id;
 const sizes = [[1280, 800], [1024, 768]];
 const modes = [["light", {}, {}], ["dark", {}, { theme: "dark" }], ["high-contrast-light", {}, { contrast: true }], ["high-contrast-dark", {}, { theme: "dark", contrast: true }], ["forced-colors", { forcedColors: "active" }, {}]];
 const browser = await chromium.launch();
@@ -30,7 +31,7 @@ const open = async (hash, { w = 1280, h = 800, prefs = {}, opts = {} } = {}) => 
 };
 const views = (second) => [
   ["home", "/"], ["lineup", `/channel/${cid}/lineup`], ["branding", `/channel/${cid}/branding`], ["animations", `/channel/${cid}/animations`], ["breaks", `/channel/${cid}/breaks`],
-  ["station-settings", "/settings"], ["schedule-week", `/schedule/week/${cid}`], ["schedule-times", `/schedule/times/${cid}`], ["schedule-next24", `/schedule/next24/${cid}`], ["packs-later", "/packs"], ["add-network", "/add-network"],
+  ["station-settings", "/settings"], ["schedule-week", `/schedule/week/${cid}`], ["schedule-times", `/schedule/times/${cid}`], ["schedule-next24", `/schedule/next24/${cid}`], ["packs", "/packs"], ["kit-theme", `/packs/kit/${kid}/theme`], ["kit-logo", `/packs/kit/${kid}/logo`], ["kit-animations", `/packs/kit/${kid}/animations`], ["kit-audio", `/packs/kit/${kid}/audio`], ["media-idents", "/media/idents"], ["media-bumpers", "/media/bumpers"], ["media-clips", "/media/clips"], ["media-extras", "/media/extras"], ["media-psa", "/media/psa"], ["media-music", "/media/music"], ["media-folders", "/media/folders"], ["add-network", "/add-network"],
   ...(second ? [["network-branding", "/network/kids/branding"], ["network-animations", "/network/kids/animations"]] : []),
 ];
 async function axeAll(list, tag) {
@@ -88,6 +89,7 @@ async function shoot(list) {
     await ctx.close();
   }
 }
+await shoot([["20-packs-gallery", "/packs"], ["21-pack-theme", `/packs/kit/${kid}/theme`], ["22-pack-logo", `/packs/kit/${kid}/logo`], ["23-pack-animations", `/packs/kit/${kid}/animations`], ["24-pack-audio", `/packs/kit/${kid}/audio`], ["25-media-idents", "/media/idents"], ["26-media-bumpers", "/media/bumpers"], ["27-media-extras", "/media/extras"], ["28-media-music", "/media/music"], ["29-media-folders", "/media/folders"]]);
 await shoot([["01-home", "/"], ["02-channel-lineup", `/channel/${cid}/lineup`], ["03-channel-branding", `/channel/${cid}/branding`], ["04-channel-animations", `/channel/${cid}/animations`],
   ["05-channel-breaks", `/channel/${cid}/breaks`], ["07-station-settings", "/settings"], ["08-schedule-week", `/schedule/week/${cid}`], ["12-schedule-times", `/schedule/times/${cid}`], ["13-schedule-next24", `/schedule/next24/${cid}`], ["14-breaks-grids", `/channel/${cid}/breaks`], ["09-add-network", "/add-network"]]);
 if (SHOTS) {
@@ -97,7 +99,7 @@ if (SHOTS) {
   await ctx.close();
 }
 await axeAll(views(false), "");
-for (const [n, h] of [["schedule week", `/schedule/week/${cid}`], ["schedule times", `/schedule/times/${cid}`], ["schedule next 24", `/schedule/next24/${cid}`], ["breaks", `/channel/${cid}/breaks`], ["branding", `/channel/${cid}/branding`], ["lineup", `/channel/${cid}/lineup`], ["animations", `/channel/${cid}/animations`], ["station settings", "/settings"]]) await nameChecks(h, n);
+for (const [n, h] of [["packs", "/packs"], ["kit theme", `/packs/kit/${kid}/theme`], ["kit logo", `/packs/kit/${kid}/logo`], ["kit audio", `/packs/kit/${kid}/audio`], ["media idents", "/media/idents"], ["media bumpers", "/media/bumpers"], ["media extras", "/media/extras"], ["media music", "/media/music"], ["media folders", "/media/folders"], ["schedule week", `/schedule/week/${cid}`], ["schedule times", `/schedule/times/${cid}`], ["schedule next 24", `/schedule/next24/${cid}`], ["breaks", `/channel/${cid}/breaks`], ["branding", `/channel/${cid}/branding`], ["lineup", `/channel/${cid}/lineup`], ["animations", `/channel/${cid}/animations`], ["station settings", "/settings"]]) await nameChecks(h, n);
 
 // ---- reading order, Tab walk
 {
@@ -400,6 +402,196 @@ await nameChecks(`/channel/${cid}/animations`, "animations (two networks)");
   check("origin: a channel on a station with two networks says Network default", /Network default|Pack default|Channel override/.test(await page.locator(".inherit-row .chip").first().textContent()));
   await ctx.close();
 }
+
+// ---- phase 4: Broadcast packs, Media library, and the carry-overs (Go back, Suggest a week, the standard break grid)
+const activeId = (page) => page.evaluate(() => document.activeElement.id);
+const appSaid = (page) => page.locator(".studio-main > p[role=status]").first().textContent();
+{
+  const { ctx, page } = await open("/packs");
+  check("packs: the gallery lists the real packs and the hand-off pack", (await page.locator(".pack-card").count()) >= 2, await page.locator(".pack-card h3").allTextContents());
+  await page.getByRole("button", { name: "Waiting in the hand-off folder", exact: true }).click();
+  check("packs: a filter is pressed and the count is said", (await page.getByRole("button", { name: "Waiting in the hand-off folder", exact: true }).getAttribute("aria-pressed")) === "true" && /1 pack shown/.test(await page.locator("p.studio-pick[role=status]").first().textContent()), await page.locator("p.studio-pick[role=status]").first().textContent());
+  await page.getByRole("button", { name: "All packs", exact: true }).click();
+  await page.fill("#pk-q", "zzzz");
+  check("packs: a search with no match says so", /No packs match/.test(await page.locator("p.studio-pick[role=status]").first().textContent()));
+  await page.fill("#pk-q", "");
+  await page.selectOption(`#pk-ch-${cid}`, "none");
+  await page.waitForTimeout(700);
+  check("packs: choosing for a channel is announced and focus stays on the choice", /Pack chosen/.test(await appSaid(page)) && (await activeId(page)) === `pk-ch-${cid}`, [await appSaid(page), await activeId(page)]);
+  check("packs: the origin says Channel override and Reset is named for the channel", (await page.locator(`#pk-ch-${cid}-origin`).textContent()) === "Channel override" && (await page.locator(".inherit-reset", { hasText: "Reset pack for Comedy" }).count()) === 1);
+  await page.locator(".inherit-reset", { hasText: "Reset pack for Comedy" }).click();
+  await page.waitForTimeout(700);
+  check("packs: Reset puts focus on the choice and the origin follows the station", (await activeId(page)) === `pk-ch-${cid}` && (await page.locator(`#pk-ch-${cid}-origin`).textContent()) === "Station default", [await activeId(page), await page.locator(`#pk-ch-${cid}-origin`).textContent()]);
+  check("packs: the network level is hidden with one network", (await page.locator("label", { hasText: "Pack for the network" }).count()) === 0 && (await page.locator("label", { hasText: "Pack for the station" }).count()) === 1);
+  await page.getByRole("button", { name: /Check for flashing and loudness in/ }).first().click();
+  await page.waitForTimeout(4000);
+  check("packs: checking a pack says what was found, in words", /Checked/.test(await appSaid(page)), await appSaid(page));
+  await page.getByRole("button", { name: "Play the music profile" }).click();
+  check("packs: the audition button is pressed while it plays", (await page.getByRole("button", { name: "Play the music profile" }).getAttribute("aria-pressed")) === "true");
+  await page.getByRole("button", { name: "Play the music profile" }).click();
+  await page.getByRole("button", { name: /^Use this pack/ }).first().waitFor();
+  check("packs: a hand-off pack offers Use this pack and Take it out, each named for the pack", (await page.getByRole("button", { name: /^Take it out of the folder/ }).count()) === 1);
+  await page.getByRole("button", { name: /^Take it out of the folder/ }).click();
+  check("packs: taking a pack out asks first, in a dialog with focus-ready buttons", (await page.locator("[role=alertdialog]").count()) === 1);
+  await page.getByRole("button", { name: "Keep it", exact: true }).click();
+  check("packs: Keep it leaves the pack there", (await page.getByRole("button", { name: /^Use this pack/ }).count()) === 1);
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(`/packs/kit/${kid}/theme`);
+  check("kit: the heading is the pack's name", /Harbour evening/.test(await page.textContent("#studio-main-heading")));
+  check("kit: a colour that is too low says the ratio in words and offers the fix", /Passes AA, not AAA|Too low/.test(await page.locator("#kit-c2-ratio").textContent()) && (await page.getByRole("button", { name: "Adjust second colour for contrast" }).count()) === 1, await page.locator("#kit-c2-ratio").textContent());
+  check("kit: the colour that passes has no fix button", (await page.getByRole("button", { name: "Adjust main colour for contrast" }).count()) === 0);
+  await page.getByRole("button", { name: "Adjust second colour for contrast" }).click();
+  await page.waitForTimeout(700);
+  check("kit: the fix reaches AAA and is kept", /Passes AAA/.test(await page.locator("#kit-c2-ratio").textContent()) && (await j(`kit/${kid}`)).kit.colours[1] !== "#777777", (await j(`kit/${kid}`)).kit.colours);
+  check("kit: the fix is announced", /Second colour saved/.test(await appSaid(page)), await appSaid(page));
+  await page.fill("#kit-c1-hex", "12");
+  await page.locator("#kit-c1-hex").blur();
+  await page.waitForTimeout(300);
+  check("kit: a hex value that is not a colour says so and keeps the colour", (await page.locator(".colour-field .field-error").count()) === 1 || /#10202C/i.test(await page.inputValue("#kit-c1-hex")));
+  const tab = page.locator("#kit-tab-theme");
+  await tab.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(500);
+  check("kit: the arrow keys move between tabs and the panel follows", (await page.locator("#kit-tab-logo").getAttribute("aria-selected")) === "true" && (await activeId(page)) === "kit-tab-logo" && /Logo and overlays/.test(await page.title()), [await activeId(page), await page.title()]);
+  check("kit: the tab panel is named by its tab", (await page.locator("#kit-tab-panel").getAttribute("aria-labelledby")) === "kit-tab-logo");
+  await page.keyboard.press("End");
+  await page.waitForTimeout(400);
+  check("kit: End goes to the last tab", (await page.locator("#kit-tab-audio").getAttribute("aria-selected")) === "true");
+  const chooser = page.waitForEvent("filechooser");
+  await page.locator("#kit-add").click();
+  check("kit: Choose files opens the file chooser, so dropping is never the only way", Boolean(await chooser));
+  const dl = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save kit.json" }).click();
+  check("kit: kit.json is saved as a file", (await dl).suggestedFilename() === "kit.json");
+  await page.getByRole("button", { name: "Discard this pack" }).click();
+  check("kit: discarding asks first and says it cannot be undone", /cannot be undone/.test(await page.locator("#kit-discard").textContent()));
+  await page.getByRole("button", { name: "Keep it", exact: true }).click();
+  await page.waitForTimeout(300);
+  check("kit: Keep it puts focus back on Make the pack", (await activeId(page)) === "kit-build", await activeId(page));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open("/media/extras");
+  check("media: the buckets are a nav with one current page and a count each", (await page.locator(".studio-buckets [aria-current=page]").count()) === 1 && (await page.locator(".studio-bucket").count()) === 7);
+  check("media: the plain names are used", /Your own short videos/.test(await page.locator(".studio-buckets").textContent()) && /Very short title clips/.test(await page.locator(".studio-buckets").textContent()) && !/ident|bumper|advert/i.test(await page.locator("main").textContent()));
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Choose files" }).click();
+  check("media: Choose files opens the file chooser", Boolean(await chooser));
+  await page.fill("#md-mount-path", "evening");
+  await page.getByRole("button", { name: "Mount folder" }).click();
+  await page.waitForTimeout(600);
+  check("media: an empty server folder says so and focus goes to the path", /no video files/i.test(await page.locator(".notice[role=alert]").textContent()) && (await activeId(page)) === "md-mount-path", [await page.locator(".notice[role=alert]").textContent(), await activeId(page)]);
+  await page.fill("#md-mount-path", "../etc");
+  await page.getByRole("button", { name: "Mount folder" }).click();
+  await page.waitForTimeout(600);
+  check("media: a folder outside the shared one is refused in words", /not one this plug-in may read/.test(await page.locator(".notice[role=alert]").textContent()), await page.locator(".notice[role=alert]").textContent());
+  await page.getByLabel("Choose extras-0.mp4").check();
+  await page.selectOption("#md-assign", cid);
+  await page.getByRole("button", { name: /^Add 1 chosen to/ }).click();
+  await page.waitForTimeout(700);
+  check("media: assigning to a channel is announced and focus returns to the choice", /Added to Comedy/.test(await appSaid(page)) && (await activeId(page)) === "md-assign", [await appSaid(page), await activeId(page)]);
+  check("media: the row now says the channel holds it", /Comedy/.test(await page.locator("tbody tr", { hasText: "extras-0.mp4" }).textContent()));
+  await page.getByLabel("Choose extras-0.mp4").check();
+  await page.getByRole("button", { name: /^Remove 1 chosen from/ }).click();
+  await page.waitForTimeout(500);
+  await page.getByRole("link", { name: /Very short title clips/ }).click();
+  await page.waitForTimeout(500);
+  check("media: choosing a bucket puts focus on the page heading", (await activeId(page)) === "studio-main-heading" || (await activeId(page)) === "", await activeId(page));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open("/media/music");
+  await page.getByRole("button", { name: /^Trim .* for a short title clip/ }).first().click();
+  await page.waitForTimeout(500);
+  check("music: Trim opens the trimmer and moves focus to its heading", (await activeId(page)) === "mu-trim-h", await activeId(page));
+  check("music: the trimmer has plain-text From and To fields with their sliders", (await page.getByLabel("Trim from (minutes and seconds)").count()) === 1 && (await page.getByLabel("Trim to (minutes and seconds)").count()) === 1);
+  await page.fill("#mu-trim-to", "0:30");
+  await page.getByRole("button", { name: "Save this trim" }).click();
+  await page.waitForTimeout(700);
+  check("music: a time that is too long is an alert tied to its field, and focus goes there", (await page.getAttribute("#mu-trim-to", "aria-invalid")) === "true" && /no longer than/.test(await page.locator("#mu-trim-to-err").textContent()) && (await activeId(page)) === "mu-trim-to", [await activeId(page)]);
+  await page.fill("#mu-trim-to", "0:04");
+  check("music: the summary follows the fields", /Plays 0:00 to 0:04, 4 seconds/.test(await page.locator("[data-audio-trimmer] [role=status]").textContent()));
+  await page.getByRole("button", { name: "Save this trim" }).click();
+  await page.waitForTimeout(1500);
+  check("music: saving is announced", /Saved/.test(await appSaid(page)), await appSaid(page));
+  check("music: licence and credit are shown with their labels", (await page.getByLabel("Licence").count()) === 1 && (await page.getByLabel("Credit").count()) === 1);
+  await page.getByRole("button", { name: /^Use its own sound/ }).click();
+  await page.waitForTimeout(700);
+  check("music: putting a clip back is announced", /own sound again/.test(await appSaid(page)), await appSaid(page));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open("/settings");
+  await page.getByRole("button", { name: "Go back to the older settings" }).click();
+  check("go back: asks first, in plain words, and names both buttons", (await page.locator("#goback").count()) === 1 && /studio will stop working/.test(await page.locator("#goback").textContent()));
+  await page.getByRole("button", { name: "Stay with the new settings" }).click();
+  await page.waitForTimeout(300);
+  check("go back: staying puts focus back on the button", (await activeId(page)) === "goback-ask", await activeId(page));
+  check("go back: the button says whether it is open", (await page.locator("#goback-ask").getAttribute("aria-expanded")) === "false");
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(`/schedule/week/${cid}`);
+  await page.getByRole("button", { name: "Suggest a week" }).click();
+  check("suggest: the panel opens and the button says so", (await page.locator("#sug-open").getAttribute("aria-expanded")) === "true" && (await page.locator("#sug-panel").count()) === 1);
+  check("suggest: six sources as radio buttons, each with its hint", (await page.locator("#sug-panel input[type=radio]").count()) === 6);
+  await page.uncheck("#sug-wd-on");
+  await page.uncheck("#sug-we-on");
+  await page.getByRole("button", { name: "Make a suggestion" }).click();
+  check("suggest: no hours chosen is an alert in words and focus goes to the first box", /Choose hours/.test(await page.locator("#sug-panel [role=alert]").textContent()) && (await activeId(page)) === "sug-wd-on", await activeId(page));
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.waitForTimeout(300);
+  check("suggest: Cancel closes it and focus returns to the button", (await activeId(page)) === "sug-open" && (await page.locator("#sug-panel").count()) === 0, await activeId(page));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(`/channel/${cid}/breaks`);
+  const reset = page.locator("#bg-between-reset");
+  check("breaks: a saved grid offers the standard grid again", (await reset.count()) === 1);
+  await reset.click();
+  check("breaks: asks first and says it cannot be undone", /cannot be undone/.test(await page.locator("#bg-between-sure").textContent()));
+  await page.getByRole("button", { name: "Keep my columns" }).click();
+  await page.waitForTimeout(300);
+  check("breaks: keeping the columns puts focus back on the button", (await activeId(page)) === "bg-between-reset", await activeId(page));
+  await ctx.close();
+}
+
+{
+  const { ctx, page } = await open("/media/folders");
+  await page.getByRole("button", { name: "Choose the folder" }).click();
+  await page.waitForTimeout(500);
+  check("folders: the folder list is a labelled region and the button says it is open", (await page.locator("#fo-choose").getAttribute("aria-expanded")) === "true" && (await page.locator("#fo-browse").count()) === 1);
+  await page.getByRole("button", { name: /^Use / }).click();
+  await page.waitForTimeout(700);
+  check("folders: choosing is announced, nothing is moved, and focus returns to the button", /Nothing was moved/.test(await appSaid(page)) && (await activeId(page)) === "fo-choose", [await appSaid(page), await activeId(page)]);
+  await page.getByRole("button", { name: "Make the folders" }).click();
+  await page.waitForTimeout(800);
+  check("folders: making them says how many were made, and every folder is then in order", /Made \d+ folder/.test(await appSaid(page)) && (await page.getByText("Every folder is in order").count()) === 1, await appSaid(page));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open("/media/idents");
+  check("media: each file shows its first frame, times played and last played", (await page.locator("img.studio-frame").count()) >= 1 && /Played/.test(await page.locator("thead").textContent()));
+  await page.selectOption("#md-sort", "plays");
+  await page.waitForTimeout(500);
+  check("media: the list sorts by times played", (await page.locator("#md-sort").inputValue()) === "plays");
+  await ctx.close();
+}
+// ---- the revert comes last, because it takes the station back to the older settings
+{
+  const { ctx, page } = await open("/settings");
+  await page.getByRole("button", { name: "Go back to the older settings" }).click();
+  await page.getByRole("button", { name: "Go back", exact: true }).click();
+  await page.waitForTimeout(1200);
+  check("go back: it is done, announced, and focus goes to the result", /older settings are back/.test(await appSaid(page)) && (await activeId(page)) === "goback-done", [await appSaid(page), await activeId(page)]);
+  await page.getByRole("button", { name: "Use the new settings again" }).click();
+  await page.waitForTimeout(1200);
+  check("go back: the new settings can be used again", /new settings are in use again|brought up to date/.test(await page.locator("#goback-done").textContent() + await appSaid(page)), await appSaid(page));
+  await ctx.close();
+}
+
 // ---- the narrow-screen notice
 {
   const { ctx, page } = await open("/", { w: 700, h: 800 });

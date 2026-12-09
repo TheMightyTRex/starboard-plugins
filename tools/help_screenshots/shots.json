@@ -1471,6 +1471,231 @@
    ],
    "alt": "The label in the next 24 hours",
    "state": "owed"
+  },
+  {
+   "article": "broadcast-packs",
+   "file": "broadcast-packs-1.png",
+   "plugin": "tv-station",
+   "page": "#/packs",
+   "marks": [
+    {
+     "t": "#pk-ch-{cid}",
+     "step": 1,
+     "side": "below"
+    },
+    {
+     "t": ".inherit-reset",
+     "step": 2,
+     "side": "below"
+    }
+   ],
+   "alt": "Choose a pack, with a channel override and its Reset",
+   "state": "owed"
+  },
+  {
+   "article": "broadcast-packs",
+   "file": "broadcast-packs-2.png",
+   "plugin": "tv-station",
+   "page": "#/packs",
+   "marks": [
+    {
+     "t": "#pk-q",
+     "step": 1,
+     "side": "below"
+    },
+    {
+     "t": "#pk-kind-l",
+     "step": 2,
+     "side": "below"
+    }
+   ],
+   "alt": "The pack cards with the filter buttons",
+   "state": "owed"
+  },
+  {
+   "article": "broadcast-packs",
+   "file": "broadcast-packs-3.png",
+   "plugin": "tv-station",
+   "page": "#/packs",
+   "marks": [
+    {
+     "t": ".pack-card:last-child",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "A pack waiting in the hand-off folder",
+   "state": "owed"
+  },
+  {
+   "article": "customise-a-broadcast-pack",
+   "file": "customise-a-broadcast-pack-1.png",
+   "plugin": "tv-station",
+   "page": "#/packs/kit/{kid}/theme",
+   "marks": [
+    {
+     "t": "#kit-c2-ratio",
+     "step": 1,
+     "side": "below"
+    },
+    {
+     "t": ".colour-field__fix",
+     "step": 2,
+     "side": "below"
+    }
+   ],
+   "alt": "The colour fields with the ratio and the adjust button",
+   "state": "owed"
+  },
+  {
+   "article": "customise-a-broadcast-pack",
+   "file": "customise-a-broadcast-pack-2.png",
+   "plugin": "tv-station",
+   "page": "#/packs/kit/{kid}/audio",
+   "marks": [
+    {
+     "t": "#kit-json-h",
+     "step": 1,
+     "side": "below"
+    },
+    {
+     "t": "#kit-aud-h",
+     "step": 2,
+     "side": "below"
+    }
+   ],
+   "alt": "The files table, kit.json and the audition",
+   "state": "owed"
+  },
+  {
+   "article": "customise-a-broadcast-pack",
+   "file": "customise-a-broadcast-pack-3.png",
+   "plugin": "tv-station",
+   "page": "#/packs/kit/{kid}/audio",
+   "marks": [
+    {
+     "t": "#kit-build",
+     "step": 1,
+     "side": "below"
+    },
+    {
+     "t": "#kit-use-for",
+     "step": 2,
+     "side": "below"
+    }
+   ],
+   "alt": "Make and use this pack, with the result of the check",
+   "state": "owed"
+  },
+  {
+   "article": "media-library",
+   "file": "media-library-1.png",
+   "plugin": "tv-station",
+   "page": "#/media/extras",
+   "marks": [
+    {
+     "t": "#md-to",
+     "step": 1,
+     "side": "below"
+    },
+    {
+     "t": "#md-choose",
+     "step": 2,
+     "side": "below"
+    }
+   ],
+   "alt": "Adding files, with who they are for",
+   "state": "owed"
+  },
+  {
+   "article": "media-library",
+   "file": "media-library-2.png",
+   "plugin": "tv-station",
+   "page": "#/media/extras",
+   "marks": [
+    {
+     "t": "#md-mount-label",
+     "step": 1,
+     "side": "below"
+    },
+    {
+     "t": "#md-mount-path",
+     "step": 2,
+     "side": "below"
+    }
+   ],
+   "alt": "The server folder fields",
+   "state": "owed"
+  },
+  {
+   "article": "media-library",
+   "file": "media-library-3.png",
+   "plugin": "tv-station",
+   "page": "#/media/extras",
+   "marks": [
+    {
+     "t": "#md-assign",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "Files chosen, with the assign list",
+   "state": "owed"
+  },
+  {
+   "article": "trim-music-in-the-studio",
+   "file": "trim-music-in-the-studio-1.png",
+   "plugin": "tv-station",
+   "page": "#/media/music",
+   "marks": [
+    {
+     "t": "#mu-tracks-h",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "The track list with Listen, Trim and Use",
+   "state": "owed"
+  },
+  {
+   "article": "trim-music-in-the-studio",
+   "file": "trim-music-in-the-studio-2.png",
+   "plugin": "tv-station",
+   "page": "#/media/music",
+   "marks": [
+    {
+     "t": "#mu-trim-from",
+     "step": 1,
+     "side": "below"
+    },
+    {
+     "t": "#mu-trim-to",
+     "step": 2,
+     "side": "below"
+    }
+   ],
+   "alt": "The trimmer with its two time fields",
+   "state": "owed"
+  },
+  {
+   "article": "trim-music-in-the-studio",
+   "file": "trim-music-in-the-studio-3.png",
+   "plugin": "tv-station",
+   "page": "#/media/music",
+   "marks": [
+    {
+     "t": "#mu-uses-h",
+     "step": 1,
+     "side": "below"
+    },
+    {
+     "t": "#mu-cred-h",
+     "step": 2,
+     "side": "below"
+    }
+   ],
+   "alt": "Music on short title clips and the credits",
+   "state": "owed"
   }
  ]
 }

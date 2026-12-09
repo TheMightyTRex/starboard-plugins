@@ -18,7 +18,7 @@ The studio is one page for everything about your channels in [Create your own TV
 
 <!-- picture owed: studio-overview-1.png: Studio home, with the five areas at the top -->
 
-Broadcast packs and Media library are not in the studio yet. Until they are, the studio says so and links the older pages, which work as before.
+**Broadcast packs** and **Media library** hold your packs and your files. The older pages for them keep working and read and write the same files.
 
 ## Display preferences
 
@@ -43,3 +43,7 @@ The schedule grid, Shows at set times, Break grids and the other pages that came
 - [Networks and channels](networks-and-channels.md)
 - [Schedule: week grid, set times and the next 24 hours](schedule-three-views.md)
 - [Break grids](break-grids.md)
+- [Choose a broadcast pack](broadcast-packs.md)
+- [Customise a broadcast pack](customise-a-broadcast-pack.md)
+- [The Media library](media-library.md)
+- [Trim music for a short title clip](trim-music-in-the-studio.md)
