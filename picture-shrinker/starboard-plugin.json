@@ -20,7 +20,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-picture-shrinker:1.2.5",
+   "image": "ghcr.io/themightytrex/starboard-plugin-picture-shrinker@sha256:9b9e879e294b99714550cef0219d3d1512ded1ed529872348b4317793de64989",
    "port": 8080,
    "network": "lan",
    "volumes": [
