@@ -1,0 +1,275 @@
+{
+ "note": "Era notes, approximations and motion profiles for the gallery. Motion is not applied by Starboard's styles API (see the design note).",
+ "eras": {
+  "era-desktop-1984": {
+   "family": "Apple",
+   "era": "Classic desktop",
+   "years": "1984 to 1991",
+   "inspired_by": "the first black and white graphical desktop systems of the mid 1980s",
+   "approximated": "Plain black and white, hard shadow for windows, dotted texture for the desktop pattern. No pixel font (a monospace stack stands in), no striped title bars, no bitmap edges. Dark is an inverted set the era did partly have.",
+   "motion": {
+    "signature": "Zoom rectangles: a dotted outline grows from an icon to a window",
+    "easing": "steps(6, end)",
+    "duration_ms": 180,
+    "confidence": "approximate",
+    "demo": "steps",
+    "note": "Stepped, no easing; frame count recalled, not published."
+   }
+  },
+  "era-platinum-1997": {
+   "family": "Apple",
+   "era": "Platinum",
+   "years": "1997 to 2001",
+   "inspired_by": "the grey 3D design of late 1990s desktop systems",
+   "approximated": "Raised edge approximated with the clay shadow, lavender highlight as accent. No tiled bevel edges. Dark is an extra graphite set.",
+   "motion": {
+    "signature": "Zoom rectangles and window shade: a window rolls up to its title bar",
+    "easing": "steps(8, end)",
+    "duration_ms": 160,
+    "confidence": "approximate",
+    "demo": "steps",
+    "note": "Stepped like the 1980s design, a little faster."
+   }
+  },
+  "era-gel-2001": {
+   "family": "Apple",
+   "era": "Aqua",
+   "years": "2001 to 2013",
+   "inspired_by": "the glossy pinstriped desktop design of the early 2000s",
+   "approximated": "Pinstripes drawn as thin diagonal lines (the API has diagonal lines only); gloss is the clay highlight plus a two-colour blue gradient on main buttons; no true glass drops or reflections. Dark is an extra night set.",
+   "motion": {
+    "signature": "Genie: a window pours into the dock; dock icons bounce; the default button pulses",
+    "easing": "cubic-bezier(0.42, 0, 0.58, 1)",
+    "duration_ms": 500,
+    "confidence": "approximate",
+    "demo": "pulse",
+    "note": "Genie shape cannot be done in plain CSS; the pulse stands in. Durations recalled."
+   }
+  },
+  "era-brushed-2003": {
+   "family": "Apple",
+   "era": "Brushed metal",
+   "years": "2003 to 2007",
+   "inspired_by": "the silver brushed design of mid 2000s desktop systems",
+   "approximated": "Brushing drawn as fine diagonal lines; no true horizontal grain or rivets. Dark is an extra graphite set.",
+   "motion": {
+    "signature": "Window fade and scale in; overview that slides every window apart",
+    "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+    "duration_ms": 300,
+    "confidence": "approximate",
+    "demo": "scale",
+    "note": "Overview needs layout control a style does not have."
+   }
+  },
+  "era-linen-2012": {
+   "family": "Apple",
+   "era": "Early skeuomorphic phone design",
+   "years": "2007 to 2012",
+   "inspired_by": "phone interfaces of 2012 with linen, leather and glossy buttons",
+   "approximated": "Linen is the grain texture; leather is a brown palette; no stitching, no inner shadows beyond the clay shadow. Dark is an extra leather set.",
+   "motion": {
+    "signature": "Push and pop slides, page curl, bounce at the end of a list",
+    "easing": "cubic-bezier(0.42, 0, 0.58, 1)",
+    "duration_ms": 350,
+    "confidence": "approximate",
+    "demo": "slide",
+    "note": "UIKit default ease in and out around 0.3 s; push around 0.35 s (recalled)."
+   }
+  },
+  "era-flat-2013": {
+   "family": "Apple",
+   "era": "Flat and blur",
+   "years": "2013 to 2019",
+   "inspired_by": "the 2013 redesign of phone interfaces: flat, white, frosted bars",
+   "approximated": "Frosted header and side menu through glass; text buttons use the soft fill (the API has no plain text button without an underline). Dark is the later dark mode palette in spirit.",
+   "motion": {
+    "signature": "Spring-damped push, parallax, frosted bars",
+    "easing": "spring: damping 0.8, about 0.5 s",
+    "duration_ms": 500,
+    "confidence": "approximate",
+    "demo": "spring",
+    "note": "The spring is drawn with a CSS linear() curve; the real value is a UIKit damping ratio (recalled)."
+   }
+  },
+  "era-sheets-2020": {
+   "family": "Apple",
+   "era": "Large rounded shapes",
+   "years": "2020 to 2024",
+   "inspired_by": "the 2020 desktop redesign with large corners, tinted sidebars and soft shadows",
+   "approximated": "Corner size capped at 12px by choice (the API allows 24); no sidebar vibrancy beyond glass; no symbol icons. Light and dark both existed.",
+   "motion": {
+    "signature": "Smooth spring for sheets and sidebars; no bounce by default",
+    "easing": "spring: duration 0.5 s, bounce 0",
+    "duration_ms": 500,
+    "confidence": "approximate",
+    "demo": "spring",
+    "note": "SwiftUI smooth spring: duration 0.5 s, bounce 0 (recalled; check against the current documentation)."
+   }
+  },
+  "era-holo-2011": {
+   "family": "Google",
+   "era": "Holo",
+   "years": "2011 to 2014",
+   "inspired_by": "phone interfaces of 2011: black, thin cyan lines, capital section labels",
+   "approximated": "Underlined tabs and a cyan bar are right; no thin custom fonts (headings stay at 600 or heavier). Light and dark both existed.",
+   "motion": {
+    "signature": "Plain fades and zooms for activities; a stretching glow at list ends",
+    "easing": "cubic-bezier(0.4, 0, 0.6, 1)",
+    "duration_ms": 300,
+    "confidence": "approximate",
+    "demo": "fade",
+    "note": "Accelerate-decelerate around 300 ms (recalled)."
+   }
+  },
+  "era-paper-2014": {
+   "family": "Google",
+   "era": "Material 1",
+   "years": "2014 to 2018",
+   "inspired_by": "the 2014 design language of paper, ink and shadows",
+   "approximated": "Elevation is one shadow level, not the six levels; the full bleed colour app bar is a 3px bar (the API keeps the header light). Dark is the grey theme.",
+   "motion": {
+    "signature": "Touch ripple; surfaces rise with elevation; shared element moves",
+    "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+    "duration_ms": 300,
+    "confidence": "published",
+    "demo": "ripple",
+    "note": "Standard curve 0.4, 0, 0.2, 1; mobile enter 225 ms, leave 195 ms (published, Material 1 motion)."
+   }
+  },
+  "era-cards-2018": {
+   "family": "Google",
+   "era": "Material 2",
+   "years": "2018 to 2021",
+   "inspired_by": "the 2018 update with white cards, small corners and one accent",
+   "approximated": "One purple; no second (secondary) accent colour. Dark is the published 12 percent grey style.",
+   "motion": {
+    "signature": "Container transform, shared axis, fade through",
+    "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+    "duration_ms": 300,
+    "confidence": "published",
+    "demo": "axis",
+    "note": "Same curves as Material 1; patterns are 300 ms (published, Material motion system)."
+   }
+  },
+  "era-tonal-2021": {
+   "family": "Google",
+   "era": "Material 3",
+   "years": "2021 to 2024",
+   "inspired_by": "the 2021 system that builds every colour from one key colour",
+   "approximated": "Baseline purple only; no dynamic colour from the wallpaper (a style is a fixed set). Surface tint levels are four fixed surfaces.",
+   "motion": {
+    "signature": "Emphasized easing; state layers; container transform; shared axis",
+    "easing": "cubic-bezier(0.2, 0, 0, 1)",
+    "duration_ms": 300,
+    "confidence": "published",
+    "demo": "emphasized",
+    "note": "Standard 0.2, 0, 0, 1; emphasized decelerate 0.05, 0.7, 0.1, 1; accelerate 0.3, 0, 0.8, 0.15; durations 50 to 1000 ms in 50 ms steps (published)."
+   }
+  },
+  "era-expressive-2025": {
+   "family": "Google",
+   "era": "Material 3 Expressive",
+   "years": "2025",
+   "inspired_by": "the 2025 update with bigger shapes, bolder type and springs",
+   "approximated": "Shapes capped at 24px; no shape morphing; no variable fonts. The older Expressive style in the Styles plug-in is a related design with other colours.",
+   "motion": {
+    "signature": "Springs for movement (spatial) and for colour or fade (effects)",
+    "easing": "spring: damping 0.9, stiffness 700",
+    "duration_ms": 450,
+    "confidence": "recalled",
+    "demo": "spring",
+    "note": "Spring values recalled from the motion scheme tokens and not confirmed in this run."
+   }
+  },
+  "era-plain-1992": {
+   "family": "Microsoft",
+   "era": "Windows 3",
+   "years": "1990 to 1994",
+   "inspired_by": "early 1990s desktop systems with white windows and heavy frames",
+   "approximated": "Frames are 2px borders; no title bar buttons or 3D bevels. Dark is a high contrast set with a yellow focus ring.",
+   "motion": {
+    "signature": "None: windows and menus appear at once",
+    "easing": "steps(1, end)",
+    "duration_ms": 0,
+    "confidence": "approximate",
+    "demo": "none",
+    "note": "No animation in the era (recalled)."
+   }
+  },
+  "era-chiselled-1995": {
+   "family": "Microsoft",
+   "era": "Windows 95 and 98",
+   "years": "1995 to 2000",
+   "inspired_by": "the chiselled grey design of the mid 1990s",
+   "approximated": "The raised and sunken bevel is drawn as 2px borders; true two-tone bevels are not possible. Dark is an extra set.",
+   "motion": {
+    "signature": "Minimise and restore zoom outline; menus fade or slide from Windows 98",
+    "easing": "linear",
+    "duration_ms": 200,
+    "confidence": "approximate",
+    "demo": "fade",
+    "note": "The era had a short zoom outline; menu slide came with later versions (recalled)."
+   }
+  },
+  "era-luna-2001": {
+   "family": "Microsoft",
+   "era": "Windows XP Luna",
+   "years": "2001 to 2007",
+   "inspired_by": "the blue and beige design of the early 2000s",
+   "approximated": "Title bar blue is a 3px bar, not a full gradient bar; no green start button. Dark is inspired by the dark media centre theme.",
+   "motion": {
+    "signature": "Window fade and shrink on minimise; menus fade in; progress marquee",
+    "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+    "duration_ms": 250,
+    "confidence": "approximate",
+    "demo": "scale",
+    "note": "Durations recalled."
+   }
+  },
+  "era-glass-2007": {
+   "family": "Microsoft",
+   "era": "Vista and Windows 7 Aero",
+   "years": "2007 to 2012",
+   "inspired_by": "the glass window frames of the late 2000s",
+   "approximated": "Frosted panels over a soft blue glow; no real reflections of the desktop. Light glass is the original; dark is an extra set.",
+   "motion": {
+    "signature": "Window fade and scale on open and close; hover glow; Flip 3D",
+    "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+    "duration_ms": 250,
+    "confidence": "approximate",
+    "demo": "scale",
+    "note": "Recalled; not published as numbers."
+   }
+  },
+  "era-tiles-2012": {
+   "family": "Microsoft",
+   "era": "Windows 8 Metro",
+   "years": "2012 to 2015",
+   "inspired_by": "the flat, typographic design of 2012",
+   "approximated": "Tiles are tonal cards, not full colour blocks with white text; no live tiles. Dark is the black theme.",
+   "motion": {
+    "signature": "Turnstile page change, tile tilt on press, fast in and slow out",
+    "easing": "cubic-bezier(0.1, 0.9, 0.2, 1)",
+    "duration_ms": 350,
+    "confidence": "approximate",
+    "demo": "turn",
+    "note": "Fast in and slow out; exact numbers recalled."
+   }
+  },
+  "era-acrylic-2017": {
+   "family": "Microsoft",
+   "era": "Windows 10 Fluent",
+   "years": "2015 to 2021",
+   "inspired_by": "the 2017 design system with acrylic and the reveal highlight",
+   "approximated": "Acrylic is blur plus grain; the reveal highlight (a light following the pointer) is not possible. Light and dark both existed.",
+   "motion": {
+    "signature": "Fast out slow in; connected animation; reveal highlight",
+    "easing": "cubic-bezier(0, 0, 0, 1)",
+    "duration_ms": 250,
+    "confidence": "published",
+    "demo": "emphasized",
+    "note": "Entering curve (0, 0, 0, 1); 83 ms, 167 ms and 250 ms (published, Microsoft Learn timing and easing)."
+   }
+  }
+ }
+}

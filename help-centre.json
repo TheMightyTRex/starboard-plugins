@@ -230,7 +230,8 @@
           "home-assistant",
           "philips-hue",
           "immich",
-          "styles"
+          "styles",
+          "style-eras"
         ]
       },
       {
@@ -298,6 +299,9 @@
         "icon": "house"
       },
       "styles": {
+        "icon": "sparkles"
+      },
+      "style-eras": {
         "icon": "sparkles"
       },
       "direct-play": {

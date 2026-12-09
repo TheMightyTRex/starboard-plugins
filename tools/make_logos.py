@@ -103,6 +103,10 @@ LOGOS = {
                f'<path d="M24 10a14 14 0 1 0 0 28c2.3 0 3.2-1.7 2.3-3.4-.9-1.8.3-3.9 2.4-3.9H32a6 6 0 0 0 6-6c0-8.2-6.3-14.7-14-14.7z" fill="{W}"/>'
                '<circle cx="16.5" cy="23" r="2.6" fill="#6236a8"/><circle cx="21.5" cy="16.5" r="2.6" fill="#6236a8"/>'
                '<circle cx="29.5" cy="17" r="2.6" fill="#6236a8"/>'),
+    "style-eras": ("#0b5cad", "A painter's palette with a clock hand",
+               f'<path d="M24 10a14 14 0 1 0 0 28c2.3 0 3.2-1.7 2.3-3.4-.9-1.8.3-3.9 2.4-3.9H32a6 6 0 0 0 6-6c0-8.2-6.3-14.7-14-14.7z" fill="{W}"/>'
+               '<circle cx="16.5" cy="23" r="2.6" fill="#0b5cad"/><circle cx="21.5" cy="16.5" r="2.6" fill="#0b5cad"/>'
+               '<circle cx="29.5" cy="17" r="2.6" fill="#0b5cad"/>'),
     "tdarr": ("#2a6585", "Two arrows in a circle",
               f'<path d="M13.5 21a11 11 0 0 1 19.5-4.5M34.5 27A11 11 0 0 1 15 31.5" {S}/>'
               f'<path d="M34.5 10.5v7h-7M13.5 37.5v-7h7" {S}/>'),
