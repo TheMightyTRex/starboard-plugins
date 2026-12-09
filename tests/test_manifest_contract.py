@@ -39,7 +39,7 @@ def words(m):
 
 class Contract(unittest.TestCase):
     def each(self):
-        self.assertEqual(len(IDS), 37)
+        self.assertEqual(len(IDS), 38)
         for pid in IDS:
             yield pid, load(pid)
 

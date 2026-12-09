@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-FID = os.path.join(ROOT, "style-eras", "fidelity")
+FID = os.path.join(ROOT, "tools", "style_eras_fidelity")
 
 
 class Fidelity(unittest.TestCase):

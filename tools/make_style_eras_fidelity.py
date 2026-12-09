@@ -12,7 +12,7 @@ import shutil
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / "style-eras" / "fidelity"
+SRC = ROOT / "tools" / "style_eras_fidelity"
 out = pathlib.Path(sys.argv[1]).resolve()
 (out / "eras").mkdir(parents=True, exist_ok=True)
 (out / "assets").mkdir(exist_ok=True)
