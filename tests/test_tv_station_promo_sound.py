@@ -166,25 +166,14 @@ class BackgroundLoops(App):
         self.assertIsNone(self.app.promo_seconds({"promo_seconds": "soon"}))
 
     def test_the_settings(self):
+        # 0.22.0: the trailer settings moved into the station file (inherit.STATION_ONLY): same defaults, no longer in Starboard's manifest.
+        import inherit
         import json
+        self.assertEqual(inherit.STATION_ONLY["promo_music_level"], "20")
+        self.assertEqual(inherit.STATION_ONLY["promo_seconds"], "")
+        self.assertIs(inherit.STATION_ONLY["promo_sound"], True)
         doc = json.load(open(os.path.join(TV, "starboard-plugin.json")))
-        keys = {}
-
-        def walk(o):
-            if isinstance(o, dict):
-                if "key" in o:
-                    keys[o["key"]] = o
-                for v in o.values():
-                    walk(v)
-            elif isinstance(o, list):
-                for v in o:
-                    walk(v)
-        walk(doc)
-        self.assertEqual(keys["promo_music_level"]["default"], "20")
-        self.assertEqual([c["value"] for c in keys["promo_seconds"]["choices"]], ["", "10", "15", "20", "30", "45", "60"])
-        self.assertTrue(keys["promo_sound"]["default"])
-        for k in ("promo_seconds", "promo_clips", "promo_sound", "promo_music_level"):
-            self.assertEqual(keys[k]["group"], "Logo, title bars and trailers")
+        self.assertFalse({"promo_seconds", "promo_clips", "promo_sound", "promo_music_level"} & {s["key"] for s in doc["settings"]})
 
 
 @unittest.skipUnless(FFMPEG, "ffmpeg is not installed here")

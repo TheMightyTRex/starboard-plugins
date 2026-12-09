@@ -36,6 +36,8 @@ import grid
 import guide
 import handoff
 import library
+import migrate
+import model
 import musicpage
 import pack
 import played
@@ -112,10 +114,33 @@ def record():
 
 
 # Kept state ---------------------------------------------------------------------------------------------------------
+_mig = {}  # what the move to schema 2 did (migrate.run), once for each start
+_saves = [0]  # counts saves, so the settings read from the station file are read again only after a change
+_seen = {}
+
+
+def _upgrade_station(s):
+    """A station file that is not schema 2 yet: backed up and brought up to date (migrate.py), once; or left as it is
+    after going back to the old version."""
+    global _mig
+    with _lock:
+        got = migrate.run(sbplugin.DATA, sbplugin.settings())
+        _mig = got
+        _saves[0] += 1
+        s = sbplugin.remember("station", None)
+    return s
+
+
 def state():
     s = sbplugin.remember("station", None)
-    if not isinstance(s, dict):
+    if not model.is_v2(s) and _mig.get("state") != "reverted":
+        s = _upgrade_station(s)
+    fresh = not isinstance(s, dict)
+    if fresh:
         s = {"channels": [], "shared": {"idents": [], "clips": [], "sources": []}, "removed": []}
+        if _mig.get("state") != "reverted":
+            st = sbplugin.settings()
+            model.upgrade(s, st, st.get("station_name"))
     s.setdefault("channels", [])
     s.setdefault("shared", {"idents": [], "clips": [], "sources": []})
     s.setdefault("removed", [])
@@ -123,16 +148,27 @@ def state():
     s.setdefault("promos", [])
     if not s.get("token"):
         s["token"] = secrets.token_urlsafe(18)
-        sbplugin.keep("station", s)
+        save(s)
     return s
 
 
 def save(s):
+    model.sync(s)
+    _saves[0] += 1
     sbplugin.keep("station", s)
 
 
 def settings():
-    return sbplugin.settings()
+    """Starboard's settings, and the ones that moved into the station file (0.22.0): the network's, once on schema 2."""
+    base = sbplugin.settings()
+    p = os.path.join(sbplugin.DATA, "station.json")
+    try:
+        key = (p, _saves[0], os.stat(p).st_mtime_ns)
+    except OSError:
+        return base
+    if _seen.get("key") != key:
+        _seen["key"], _seen["raw"] = key, sbplugin.remember("station", None)
+    return model.merged_settings(base, _seen["raw"])
 
 
 def station_name(cfg=None):
@@ -229,6 +265,49 @@ def _new_channel(s, name):
             "order": "in_order", "run": 1, "start_on": 30, "break_seconds": 0, "seed": secrets.randbits(48),
             "idents": "both", "ident_order": "in_order", "trailers": False, "clips": "both", "dog": {},
             "own": {"idents": [], "clips": [], "sources": []}, "eras": [], "lineup_hash": "", "trailer_clips": [], "style": ""}
+
+
+# The studio's JSON API (0.22.0): the model, read and changed. Pages built on it come later; the old pages work as before.
+def studio_get(what, s=None):
+    """What the studio reads: 'model' (networks, channels, their overrides), 'channel/<id>' (every value with its origin),
+    'migration' (what the move to schema 2 did, and the backups kept)."""
+    s = s or state()
+    if what == "model":
+        return model.view(s, lambda pid: load_pack(pid) if pid else None)
+    m = re.match(r"^channel/([0-9a-f]{8})$", what)
+    if m:
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        got = model.effective_channel(s, ch, channel_pack(s, ch))
+        return {"id": ch["id"], "network": ch.get("network") or model.networks(s)[0].id, "values": got,
+                "flags": ch.get("flags") or {}}
+    if what == "migration":
+        root = os.path.join(sbplugin.DATA, migrate.BACKUPS)
+        return {**migrate.note(sbplugin.DATA), "said": _mig.get("said", ""),
+                "backups": sorted(os.listdir(root)) if os.path.isdir(root) else []}
+    raise LookupError("Not found")
+
+
+def studio_op(body):
+    """One change from the studio: a model change (model.change), or going back to the old settings."""
+    global _mig
+    op = str(body.get("op") or "")
+    with _lock:
+        if op == "revert":
+            said = migrate.revert(sbplugin.DATA)
+            _mig = {"state": "reverted"}
+            _saves[0] += 1
+            return {"said": said}
+        if op == "again":
+            said = migrate.again(sbplugin.DATA)
+            _mig = {}
+            _saves[0] += 1
+            return {"said": said}
+        s = state()
+        said = model.change(s, body)
+        save(s)
+        return {"said": said}
 
 
 # Jellyfin -----------------------------------------------------------------------------------------------------------
@@ -583,7 +662,7 @@ def station_anim(s):
 
 def opts_for(s, ch, cfg=None, pk=None):
     """Everything drawn on a channel: its own choices, the station's, then its broadcast pack's."""
-    return dog.resolve({**(settings() if cfg is None else cfg), **station_anim(s)}, ch, pk)
+    return model.channel_options(s, ch, pk, settings() if cfg is None else cfg)
 
 
 def truthy(v, default=True):
@@ -3100,6 +3179,8 @@ def grid_op(body, now=None):
             focus = ""
         elif op == "move":
             doc, said = grid.move(doc, focus, _int(body.get("day"), 0, 6, "a day"), _int(body.get("start"), 0, grid.DAY - grid.STEP, "a time"), now)
+        elif op == "set_flag":
+            doc, said = grid.set_flag(doc, focus, str(body.get("flag") or ""), now)
         elif op == "nudge":
             doc, said = grid.nudge(doc, focus, _int(body.get("minutes"), -grid.DAY, grid.DAY, "how far"), now)
         elif op == "remove":
@@ -3617,6 +3698,11 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^stream/([0-9a-f]{8})\.ts$", rest)
         if m:
             return self._stream(m.group(1))
+        if rest.startswith("studio/api/"):
+            try:
+                return self._json(200, studio_get(rest[len("studio/api/"):], s))
+            except LookupError as e:
+                return self._json(404, {"error": str(e)})
         if rest == "grid" or rest.startswith(("grid/", "times")):
             return self._grid_get(rest, query)
         if rest == "breaks" or rest.startswith("breaks/"):
@@ -3910,6 +3996,16 @@ class Handler(BaseHTTPRequestHandler):
                 if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
                     return self._json(415, {"error": "Send JSON"})
                 return self._json(200, grid_op(self._body()))
+            m = re.match(r"^/t/([A-Za-z0-9_-]+)/studio/api/op$", p)
+            if m:
+                if not secrets.compare_digest(m.group(1), state()["token"]):
+                    return self._json(404, {"error": "Not found"})
+                if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
+                    return self._json(415, {"error": "Send JSON"})
+                try:
+                    return self._json(200, studio_op(self._body()))
+                except (model.ModelError, FileNotFoundError, OSError) as e:
+                    return self._json(400, {"error": str(e)})
             m = re.match(r"^/t/([A-Za-z0-9_-]+)/files/api/op$", p)
             if m:
                 if not secrets.compare_digest(m.group(1), state()["token"]):
@@ -4016,7 +4112,9 @@ def _safe(fn):
 
 def main():
     os.makedirs(os.path.join("/tmp", "tv-station"), exist_ok=True)
-    state()
+    state()  # brings the station file to schema 2 first, with a backup (migrate.py)
+    if _mig.get("said"):
+        print(_mig["said"], flush=True)
     # Once after a start, the channels are added to Jellyfin if they are not there yet. Nothing else runs at rest.
     threading.Timer(20, lambda: _safe(connect_jellyfin)).start()
     port = int(os.environ.get("PORT", 8080))
