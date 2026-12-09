@@ -15,7 +15,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-examples@sha256:6daece30f4020674b7d8b66c7f07f8b5e2b1c8e316257e590df43b372e2732a5",
+   "image": "ghcr.io/themightytrex/starboard-plugin-examples@sha256:5aad4280fd86cdb03fbfdb79a7e2093c17f786c010313d7f9602e7aff2d11528",
    "port": 8080,
    "volumes": [
     "data"
