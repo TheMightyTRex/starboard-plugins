@@ -6,7 +6,7 @@ Single sign-on 0.1.0 is the first version. It needs Starboard with plug-in API 1
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 0.1.2 | 1.21 or later | Not released yet |
+| 0.1.2 | 1.21 or later | 9 December 2026 |
 | 0.1.1 | 1.21 or later | 28 November 2026 |
 | 0.1.0 | 1.21 or later | 27 November 2026 |
 

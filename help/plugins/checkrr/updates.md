@@ -6,7 +6,7 @@ Checkrr 1.0.2 is the latest version. It needs Starboard with plug-in API 1.14 or
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.0.2 | 1.14 or later | Not released yet |
+| 1.0.2 | 1.14 or later | 9 December 2026 |
 | 1.0.1 | 1.14 or later | 26 November 2026 |
 | 1.0.0 | 1.14 or later | 17 November 2026 |
 

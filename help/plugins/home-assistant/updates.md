@@ -6,7 +6,7 @@ Home Assistant 1.1.6 is the latest version. It needs Starboard with plug-in API 
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.1.6 | 1.14 or later | Not released yet |
+| 1.1.6 | 1.14 or later | 9 December 2026 |
 | 1.1.5 | 1.14 or later | 26 November 2026 |
 | 1.1.4 | 1.14 or later | 19 November 2026 |
 | 1.1.3 | 1.14 or later | 17 November 2026 |

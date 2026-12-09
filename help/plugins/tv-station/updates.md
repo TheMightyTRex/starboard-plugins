@@ -6,7 +6,7 @@ Create your own TV channel 0.9.1 is the latest version. It needs Starboard with 
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 0.21.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | Not released yet |
+| 0.21.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 9 December 2026 |
 | 0.9.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 26 November 2026 |
 | 0.9.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 25 November 2026 |
 | 0.8.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 23 November 2026 |
