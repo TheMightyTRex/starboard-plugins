@@ -88,7 +88,7 @@ def read_json_body(headers, rfile, limit=MAX_BODY):
     """A JSON object from the request body; {} when there is none or it is not an object. Refuses a body above limit."""
     n = content_length(headers)
     if n > limit:
-        raise BadRequest(f"The request is too large (above {limit} bytes)")
+        raise BadRequest(f"The request is too large. The limit is {limit} bytes")
     try:
         got = json.loads(rfile.read(n) or b"{}") if n else {}
     except ValueError:
