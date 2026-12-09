@@ -1,7 +1,9 @@
 """The small helper every example plug-in uses: Python's standard library only.
 
 - settings(): the plug-in's settings, kept by Starboard at /run/starboard/settings.json (read only).
-- starboard(path): Starboard's API v1 with the plug-in's own key (only the scopes the owner approved).
+- starboard(path): Starboard's API v1 with the plug-in's own key (only the scopes the owner approved). Through the
+  socket STARBOARD_API_SOCKET when Starboard gives one (Starboard 0.22 and later, DASH-482): a plug-in on its own
+  network has no other way to reach Starboard, which runs on the server's own network. Over HTTP otherwise.
 - jellyfin(path): Jellyfin's API with the key Starboard keeps (only for plug-ins allowed jellyfin:key).
 - fetch(url): any address, JSON or bytes, with a time limit and a size limit.
 - remember(name) and keep(name, value): a small JSON file in /data, the plug-in's own folder.
@@ -16,8 +18,10 @@
   that is running to finish, and POST /update/after by letting them run again, so an update never cuts one short.
 """
 import contextlib
+import http.client
 import json
 import os
+import socket
 import threading
 import time
 import urllib.error
@@ -28,6 +32,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 DATA = os.environ.get("PLUGIN_DATA", "/data")
 RUN = os.environ.get("PLUGIN_RUN", "/run/starboard")
 API = os.environ.get("STARBOARD_API", "http://starboard:8095/api/v1/")
+API_SOCKET = os.environ.get("STARBOARD_API_SOCKET", "")  # /run/starboard/api.sock, kept by Starboard (DASH-482)
 AGENT = "Starboard plug-in"
 MAX = 4 * 1024 * 1024
 POLL_SECONDS = 60  # how often the idle HTTP server looks for a shutdown that never comes
@@ -69,15 +74,80 @@ def fetch(url, headers=None, data=None, method=None, timeout=15, raw=False, limi
     return out if raw else json.loads(out or b"null")
 
 
-def starboard(path):
-    return fetch(urllib.parse.urljoin(API, path.lstrip("/")), {"Authorization": f"Bearer {_key()}"})
+class _SocketConnection(http.client.HTTPConnection):
+    """HTTP to Starboard through its socket in /run/starboard, instead of a network address."""
+
+    def __init__(self, path, timeout):
+        super().__init__("localhost", timeout=timeout)
+        self.socket_path = path
+
+    def connect(self):
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s.settimeout(self.timeout)
+        try:
+            s.connect(self.socket_path)
+        except OSError:
+            s.close()
+            raise
+        self.sock = s
+
+MAX_BODY = 65536  # the most a JSON request body may be: Starboard's requests are small
+
+
+class BadRequest(ValueError):
+    """The sender's request is wrong (answered 400, not 502)."""
+
+
+def content_length(headers):
+    """The request's Content-Length as whole bytes: 0 when it is missing. A negative, fractional or non-numeric
+    value is refused (BadRequest), because rfile.read(-1) would wait for the sender to close the connection."""
+    raw = (headers.get("Content-Length") or "0").strip()
+    if not (raw.isascii() and raw.isdigit()):
+        raise BadRequest("The request's Content-Length is not a whole number")
+    return int(raw)
+
+
+def read_json_body(headers, rfile, limit=MAX_BODY):
+    """A JSON object from the request body; {} when there is none or it is not an object. Refuses a body above limit."""
+    n = content_length(headers)
+    if n > limit:
+        raise BadRequest(f"The request is too large. The limit is {limit} bytes")
+    try:
+        got = json.loads(rfile.read(n) or b"{}") if n else {}
+    except ValueError:
+        got = {}
+    return got if isinstance(got, dict) else {}
+
+
+def starboard(path, timeout=15):
+    url = urllib.parse.urljoin(API, path.lstrip("/"))
+    headers = {"Authorization": f"Bearer {_key()}"}
+    if not (API_SOCKET and os.path.exists(API_SOCKET)):
+        return fetch(url, headers, timeout=timeout)
+    u = urllib.parse.urlsplit(url)
+    c = _SocketConnection(API_SOCKET, timeout)
+    try:
+        c.request("GET", u.path + (f"?{u.query}" if u.query else ""), headers={"User-Agent": AGENT, "Accept": "application/json", **headers})
+        r = c.getresponse()
+        out = r.read(MAX)
+        if r.status >= 400:  # as urlopen does, so a plug-in's error handling stays the same
+            raise urllib.error.HTTPError(url, r.status, r.reason, r.headers, None)
+    finally:
+        c.close()
+    return json.loads(out or b"null")
 
 
 def jellyfin(path):
     jf = _json_file(os.path.join(RUN, "jellyfin.json"), {}) or {}
     if not jf.get("url") or not jf.get("api_key"):
         raise LookupError("Starboard has no Jellyfin key to give yet: add Jellyfin in Settings, Apps")
-    return fetch(jf["url"].rstrip("/") + path, {"X-Emby-Token": jf["api_key"]})
+    return fetch(jf["url"].rstrip("/") + path, jellyfin_headers(jf["api_key"]))
+
+
+def jellyfin_headers(key):
+    """The key as Jellyfin wants it. Jellyfin 12 with legacy authorisation off refuses it in X-Emby-Token alone (401),
+    so it goes in Authorization too; X-Emby-Token stays for older Jellyfin and Emby (DASH-458)."""
+    return {"Authorization": f'MediaBrowser Token="{key}"', "X-Emby-Token": key}
 
 
 def remember(name, default=None):
@@ -205,6 +275,7 @@ def serve(routes, port=8080):
         table[k if isinstance(k, tuple) else ("GET", k)] = fn
 
     class Handler(BaseHTTPRequestHandler):
+        timeout = 60  # a sender that stalls mid-request frees its thread
         def _answer(self, method):
             url = urllib.parse.urlparse(self.path)
             upload = table.get(("FILE", url.path)) if method == "POST" else None
@@ -213,7 +284,7 @@ def serve(routes, port=8080):
                 try:
                     with working("a file being added"):
                         return self._send(200, upload((q.get("name") or [""])[0], (q.get("id") or [""])[0],
-                                                      int(self.headers.get("Content-Length") or 0), self.rfile))
+                                                      content_length(self.headers), self.rfile))
                 except Exception as e:  # noqa: BLE001 - Starboard shows the message
                     return self._send(400 if isinstance(e, ValueError) else 502, {"error": f"{e}"[:200]})
             fn = table.get((method, url.path))
@@ -228,16 +299,13 @@ def serve(routes, port=8080):
                     if method == "POST" and getattr(fn, "__code__", None) and fn.__code__.co_argcount:
                         return self._send(200, fn(self._body()))
                     return self._send(200, fn())
+            except BadRequest as e:
+                return self._send(400, {"error": f"{e}"[:200]})
             except Exception as e:  # noqa: BLE001 - Starboard shows the message
                 return self._send(502, {"error": f"{e}"[:200]})
 
         def _body(self):
-            n = int(self.headers.get("Content-Length") or 0)
-            try:
-                got = json.loads(self.rfile.read(min(n, 65536)) or b"{}") if n else {}
-            except ValueError:
-                got = {}
-            return got if isinstance(got, dict) else {}
+            return read_json_body(self.headers, self.rfile)
 
         def _send(self, status, body):
             data = json.dumps(body).encode()
