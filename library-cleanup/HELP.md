@@ -45,7 +45,7 @@ the rules, and check again.
 
 ## Start moving
 
-When **Preview** lists only what you are happy to move, turn on **Move items each day** in **Rules**. Once a day, in
+When **Preview** lists only what you are happy to move, turn on **Move items each day**, the last setting. Nothing moves until you have opened **Preview** with the rules as they are, and it asks again after you change a rule. Once a day, in
 Starboard's quiet hours, it works out the list again and moves each item:
 
 - The item's folder goes to `media/.holding/library-cleanup`, keeping the folders it was in. A film in

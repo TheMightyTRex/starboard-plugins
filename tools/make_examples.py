@@ -12,7 +12,8 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from examples_src import (COMMON, EXAMPLES, IMAGE_VERSION, NEW_IN_IMAGE, TEXT_PATCH, TEXT_PATCH_CHANGE, TEXT_PATCH_DATE, TEXT_PATCH_2, TEXT_PATCH_2_CHANGE, TEXT_PATCH_2_DATE,  # noqa: E402
+from examples_src import (COMMON, EXAMPLES, IMAGE_VERSION, NEW_IN_IMAGE, TEXT_PATCH, TEXT_PATCH_CHANGE, TEXT_PATCH_DATE, TEXT_PATCH_2, TEXT_PATCH_2_CHANGE, TEXT_PATCH_2_DATE,
+                          TEXT_PATCH_3, TEXT_PATCH_3_CHANGE, TEXT_PATCH_3_DATE, HAND_MAINTAINED,  # noqa: E402
                           UPDATE_STEPS, VERSION, changes_for)
 import make_logos  # noqa: E402
 
@@ -24,7 +25,7 @@ EXAMPLES_IMAGE = (f"ghcr.io/themightytrex/starboard-plugin-examples@{_digest}" i
 NEXT_IMAGE = f"ghcr.io/themightytrex/starboard-plugin-examples:{IMAGE_VERSION}"
 
 DOCKERFILE = """# {name}: Python's standard library only, no other packages.
-FROM python:3.12-alpine
+FROM python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
 # Every package of the base image takes Alpine's fixed version at build (as Starboard does), so a fix such as
 # zlib's CVE-2026-4738 or krb5's 1.22.3 reaches the next build with no change here.
 RUN apk upgrade --no-cache
@@ -119,24 +120,34 @@ def main():
             major, minor, patch = (int(x) for x in m["version"].split("."))
             m["version"] = f"{major}.{minor}.{patch + 1}"
             m["changes"] = [{"version": m["version"], "date": TEXT_PATCH_2_DATE, "changed": [TEXT_PATCH_2_CHANGE]}] + m["changes"]
+        if pid in TEXT_PATCH_3:  # 9 December 2026: the next patch version again (safer requests, pinned base image), a new image
+            major, minor, patch = (int(x) for x in m["version"].split("."))
+            m["version"] = f"{major}.{minor}.{patch + 1}"
+            m["changes"] = [{"version": m["version"], "date": TEXT_PATCH_3_DATE, "changed": [TEXT_PATCH_3_CHANGE]}] + m["changes"]
         if pid in UPDATE_STEPS:
             m["update"] = UPDATE_STEPS[pid]
         order = ["manifest_version", "id", "name", "version", "description", "author", "licence", "homepage", "support_url",
                  "starboard_api", "permissions", "needs", "containers", "resources", "health", "settings", "setup_required",
                  "actions", "cards", "events", "jobs", "styles", "notices", "update", "switch", "logo", "changes"]
         m = {k: m[k] for k in order if k in m}
-        # One shared image for every example (12 November 2026): pinned by digest once GitHub has built it.
-        for c in m.get("containers") or []:
-            c["image"] = NEXT_IMAGE if pid in NEW_IN_IMAGE else EXAMPLES_IMAGE
-            c["env"] = {**(c.get("env") or {}), "EXAMPLE": pid}  # the shared image runs /app/<EXAMPLE>/app.py
-        with open(os.path.join(out, "starboard-plugin.json"), "w", encoding="utf-8") as f:
-            json.dump(m, f, indent=1, ensure_ascii=False)
-            f.write("\n")
-        with open(os.path.join(out, "README.md"), "w", encoding="utf-8") as f:
-            f.write(readme(pid, m, spec.get("_readme", "")))
-        if m.get("changes"):
-            with open(os.path.join(out, "CHANGELOG.md"), "w", encoding="utf-8") as f:
-                f.write(changelog(m))
+        if pid in HAND_MAINTAINED:
+            # Edited by hand since the settings presets (9 December 2026): the manifest, README and CHANGELOG in its folder are the
+            # source, and this only keeps the files it owns (sbplugin.py, Dockerfile, install.py, LICENSE) in step.
+            with open(os.path.join(out, "starboard-plugin.json"), encoding="utf-8") as f:
+                m = json.load(f)
+        else:
+            # One shared image for every example (12 November 2026): pinned by digest once GitHub has built it.
+            for c in m.get("containers") or []:
+                c["image"] = NEXT_IMAGE if pid in NEW_IN_IMAGE else EXAMPLES_IMAGE
+                c["env"] = {**(c.get("env") or {}), "EXAMPLE": pid}  # the shared image runs /app/<EXAMPLE>/app.py
+            with open(os.path.join(out, "starboard-plugin.json"), "w", encoding="utf-8") as f:
+                json.dump(m, f, indent=1, ensure_ascii=False)
+                f.write("\n")
+            with open(os.path.join(out, "README.md"), "w", encoding="utf-8") as f:
+                f.write(readme(pid, m, spec.get("_readme", "")))
+            if m.get("changes"):
+                with open(os.path.join(out, "CHANGELOG.md"), "w", encoding="utf-8") as f:
+                    f.write(changelog(m))
         shutil.copy(os.path.join(ROOT, "styles", "LICENSE"), os.path.join(out, "LICENSE"))
         installer = open(os.path.join(ROOT, "styles", "install.py"), encoding="utf-8").read()
         with open(os.path.join(out, "install.py"), "w", encoding="utf-8") as f:
