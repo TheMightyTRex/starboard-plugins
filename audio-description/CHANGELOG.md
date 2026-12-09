@@ -4,6 +4,7 @@
 
 ### Changed
 - Turn on and turn off: the text and the help pages now say turn on and turn off. How it works has not changed.
+- Clearer about what it changes: the collection setting says it is the only change made in Jellyfin, that files are never touched, and how long the daily check can take.
 
 ## 1.5.0 (17 November 2026)
 

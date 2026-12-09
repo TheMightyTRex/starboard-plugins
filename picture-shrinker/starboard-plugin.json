@@ -142,6 +142,32 @@
    "hint": "Characters and title on a transparent background."
   },
   {
+   "key": "size_preset",
+   "label": "Sizes and quality",
+   "type": "choice",
+   "default": "balanced",
+   "choices": [
+    {
+     "value": "balanced",
+     "label": "Balanced: sharp on a 1080p screen"
+    },
+    {
+     "value": "gentle",
+     "label": "Gentle: larger pictures, little saved"
+    },
+    {
+     "value": "maximum",
+     "label": "Maximum saving: smaller pictures, a little softer"
+    },
+    {
+     "value": "custom",
+     "label": "Custom: set each number yourself"
+    }
+   ],
+   "hint": "Balanced shrinks posters to 900 pixels tall, backdrops to 1920 wide and keeps quality at 85. Gentle keeps more detail and saves less. Maximum saving saves the most and is a little softer on a large screen. Choose Custom to set each number yourself.",
+   "group": "Sizes and quality"
+  },
+  {
    "key": "poster_height",
    "label": "Posters no taller than",
    "type": "number",
@@ -149,8 +175,8 @@
    "default": 900,
    "min": 300,
    "max": 3000,
-   "hint": "A poster taller than this is shrunk to this height. 900 pixels is sharp on a television.",
-   "group": "Sizes and quality"
+   "hint": "Used only when Sizes and quality is Custom. A poster taller than this is shrunk to this height. 900 pixels is sharp on a television.",
+   "group": "Custom sizes and quality"
   },
   {
    "key": "person_width",
@@ -160,8 +186,8 @@
    "default": 400,
    "min": 100,
    "max": 2000,
-   "hint": "A photo of a cast or crew member wider than this is shrunk to this width.",
-   "group": "Sizes and quality"
+   "hint": "Used only when Sizes and quality is Custom. A photo of a cast or crew member wider than this is shrunk to this width.",
+   "group": "Custom sizes and quality"
   },
   {
    "key": "backdrop_width",
@@ -171,8 +197,8 @@
    "default": 1920,
    "min": 640,
    "max": 3840,
-   "group": "Sizes and quality",
-   "hint": "1920 pixels is sharp on a 1080p screen and a little softer full-screen on a 4K television."
+   "group": "Custom sizes and quality",
+   "hint": "Used only when Sizes and quality is Custom. 1920 pixels is sharp on a 1080p screen and a little softer full-screen on a 4K television."
   },
   {
    "key": "thumb_width",
@@ -182,8 +208,8 @@
    "default": 1280,
    "min": 480,
    "max": 3840,
-   "group": "Sizes and quality",
-   "hint": "A thumbnail wider than this is shrunk to this width."
+   "group": "Custom sizes and quality",
+   "hint": "Used only when Sizes and quality is Custom. A thumbnail wider than this is shrunk to this width."
   },
   {
    "key": "logo_width",
@@ -193,8 +219,8 @@
    "default": 800,
    "min": 300,
    "max": 2000,
-   "group": "Sizes and quality",
-   "hint": "A logo wider than this is shrunk to this width."
+   "group": "Custom sizes and quality",
+   "hint": "Used only when Sizes and quality is Custom. A logo wider than this is shrunk to this width."
   },
   {
    "key": "banner_width",
@@ -204,8 +230,8 @@
    "default": 1000,
    "min": 300,
    "max": 3000,
-   "group": "Sizes and quality",
-   "hint": "A banner wider than this is shrunk to this width."
+   "group": "Custom sizes and quality",
+   "hint": "Used only when Sizes and quality is Custom. A banner wider than this is shrunk to this width."
   },
   {
    "key": "disc_width",
@@ -215,8 +241,8 @@
    "default": 500,
    "min": 200,
    "max": 2000,
-   "group": "Sizes and quality",
-   "hint": "Disc art wider than this is shrunk to this width."
+   "group": "Custom sizes and quality",
+   "hint": "Used only when Sizes and quality is Custom. Disc art wider than this is shrunk to this width."
   },
   {
    "key": "clearart_width",
@@ -226,8 +252,8 @@
    "default": 800,
    "min": 300,
    "max": 2000,
-   "group": "Sizes and quality",
-   "hint": "Clear art wider than this is shrunk to this width."
+   "group": "Custom sizes and quality",
+   "hint": "Used only when Sizes and quality is Custom. Clear art wider than this is shrunk to this width."
   },
   {
    "key": "quality",
@@ -236,8 +262,8 @@
    "default": 85,
    "min": 50,
    "max": 100,
-   "hint": "For JPEG and WebP pictures, from 50 to 100. 85 keeps them sharp; lower saves more space. PNG pictures stay lossless.",
-   "group": "Sizes and quality"
+   "hint": "Used only when Sizes and quality is Custom. For JPEG and WebP pictures, from 50 to 100. 85 keeps them sharp; lower saves more space. PNG pictures stay lossless.",
+   "group": "Custom sizes and quality"
   },
   {
    "key": "when",
@@ -377,6 +403,12 @@
     "remove": [
      "backup"
     ]
+   },
+   {
+    "version": "1.2.4",
+    "defaults": {
+     "size_preset": "custom"
+    }
    }
   ]
  },
@@ -391,7 +423,11 @@
    "changed": [
     "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed.",
     "**Cannot be held up at start:** setting the disk priority now gives up after 10 seconds instead of waiting.",
-    "**Reaches Starboard through its socket:** when Starboard gives one (Starboard 0.22 and later), the plug-in uses it, so it works on its own network."
+    "**Reaches Starboard through its socket:** when Starboard gives one (Starboard 0.22 and later), the plug-in uses it, so it works on its own network.",
+    "The nine size and quality numbers are now in Custom sizes and quality and are used only when you choose Custom. If you are updating, Custom is chosen for you, so nothing changes until you pick another."
+   ],
+   "added": [
+    "**One choice for sizes and quality:** Balanced, Gentle, Maximum saving or Custom. New installs start on Balanced, which is the same as the old defaults."
    ]
   },
   {

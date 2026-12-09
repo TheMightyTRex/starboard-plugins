@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Clearer settings: devices are in two groups (streaming boxes and sticks, televisions and browsers), the slow work is in Re-encode large files, and each setting says whether it only repackages a file or re-encodes the picture. How it works has not changed.
+
 ### Fixed
 - A full disk: when the disk has no room to write its progress, it no longer stops working until it is restarted. The progress it could not write is kept and written as soon as there is room, a file that ran out of room is not marked as failed, and half-written files are removed. The page says the disk is full.
 
