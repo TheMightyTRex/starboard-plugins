@@ -1,0 +1,15 @@
+# The TV channel studio (front end)
+
+A small Preact front end for the studio at `/t/<token>/studio` (DASH-699, phase 2). It is plain JSX, the design system's classes
+(`ds-components.css`, `ds-tokens.css`, served by `app.py`) and about 40 KB of script. No Tailwind, no router, no state library.
+
+- `src/logic.js` plain functions (origin words, routes, preview, display preferences). `src/parts.jsx` the parts (tree, field row,
+  preview stage, display menu). `src/main.jsx` the app and its views. `src/studio.css` the layout only. `src/api.js` the JSON API.
+- `test/` front end tests (`node:test`, bundled by esbuild; the parts are rendered to `.test-build/rendered.html`, which the
+  Python words test also reads).
+- Build and test: `tools/tv_studio_build.sh build|test` from the repository root (a throw-away `node:22-slim` container, so this
+  computer needs no Node), or `npm ci && node build.mjs [--test] [--out DIR]` where Node exists. Output: `../studio-dist/` (not committed).
+- The image: `tv-station/Dockerfile` builds the same files in a stage that is not shipped and copies only `studio.js` and `studio.css`.
+  CI: `.github/workflows/tv-studio.yml` (pull requests) and `tv-station-image.yml` (the image).
+- Dependencies are pinned by `package-lock.json` (preact, esbuild, preact-render-to-string). Run `npm audit` when you change them.
+- Checks: `tools/tv_a11y.sh` (needs the build) runs axe and the keyboard and focus checks on the studio; `tools/tv_measure.py` measures.

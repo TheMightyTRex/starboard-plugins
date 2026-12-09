@@ -190,7 +190,7 @@
   :where(.menu [role^="menuitem"], .rail a, .rail__search, .rail__feedback, .menu-tabs a, .top-links a, .side-tree summary,
          .side-tree li a, .side-tree__home, .phone-menu__section > button, .phone-menu a, .folder-list [role="option"],
          .folder-place):hover {
-    background-color: var(--color-hover);
+    background-color: var(--list-hover-bg);
     box-shadow: inset 0 0 0 1px var(--color-hover-edge);
   }
   /* Focus not obscured (WCAG 2.2, 2.4.11): the sticky header and save bar never cover what has focus or
@@ -521,7 +521,7 @@
     width: var(--current-bar-w);
     background: var(--color-accent);
   }
-  /* Send feedback at the foot of the side menu while Send feedback is on (Settings, General): a menu item
+  /* Send feedback at the foot of the side menu while Send feedback is activated (Settings, General): a menu item
      under a line, opening Snaglist. Pages with no side menu, such as the set-up, keep Snaglist's corner button. */
   .rail__feedback {
     width: 100%;
@@ -652,7 +652,7 @@
   .phone-menu__section {
     border-bottom: 1px solid var(--color-divider);
   }
-  /* Send feedback, its own row above the menu's foot while Send feedback is on, like the section rows. */
+  /* Send feedback, its own row above the menu's foot while Send feedback is activated, like the section rows. */
   .phone-menu__feedback {
     display: flex;
     align-items: center;
@@ -1986,7 +1986,7 @@
     cursor: pointer;
   }
   .row--opens:hover {
-    background: var(--color-control-active);
+    background: var(--list-hover-bg);
   }
   .row--opens .row__title button,
   .row--opens .row__title a {
@@ -2062,7 +2062,7 @@
     font-weight: inherit;
   }
   .table tbody tr:hover {
-    background: var(--color-hover);
+    background: var(--list-hover-bg);
   }
   .table .numeric {
     text-align: right;
@@ -2086,7 +2086,7 @@
     width: 11rem;
   }
   .table--fixed .col-state {
-    width: 13rem;
+    width: 12rem;
   }
   .table--fixed .col-number {
     width: 7rem;
@@ -2985,9 +2985,18 @@
      alone shows there is more.
      Markup: .shelf-scroller > ul.shelf-track, .shelf-edge.shelf-edge--start > button.shelf-arrow
      ("Earlier books in <shelf>"), .shelf-edge.shelf-edge--end > button.shelf-arrow ("More books in
-     <shelf>"). Set --shelf-cover-w to the cover width and --shelf-fade-bg to the colour behind. */
+     <shelf>"). Set --shelf-cover-w to the cover width and --shelf-fade-bg to the colour behind.
+     The fade and the arrows sit on the row's visible edge, which is the track's, so a track that grows past
+     the scroller with a negative margin (to give each cover's card shadow room) says so with --shelf-bleed (how
+     far, each side; the fade then covers that too, and the arrow stays over the first cover) and --shelf-lead
+     (the space above the covers in the track), and a row of square covers sets --shelf-cover-ratio: 1 (height
+     over width, 1.5 by default), so the arrow is halfway down the covers. Both ends follow the reading direction
+     and the scroll position, from left to right and from right to left. */
   .shelf-scroller {
     --shelf-cover-w: var(--cover-w, 148px);
+    --shelf-cover-ratio: 1.5;
+    --shelf-lead: var(--space-1);
+    --shelf-bleed: 0px;
     --shelf-fade: 96px;
     --shelf-fade-bg: var(--color-bg);
     position: relative;
@@ -3024,17 +3033,23 @@
     pointer-events: none;
   }
   .shelf-edge--start {
-    left: 0;
+    inset-inline-start: calc(-1 * var(--shelf-bleed));
     background: linear-gradient(to right, var(--shelf-fade-bg) 20%, transparent);
   }
   .shelf-edge--end {
-    right: 0;
+    inset-inline-end: calc(-1 * var(--shelf-bleed));
     background: linear-gradient(to left, var(--shelf-fade-bg) 20%, transparent);
+  }
+  .shelf-edge--start:dir(rtl) {
+    background: linear-gradient(to left, var(--shelf-fade-bg) 20%, transparent);
+  }
+  .shelf-edge--end:dir(rtl) {
+    background: linear-gradient(to right, var(--shelf-fade-bg) 20%, transparent);
   }
   .shelf-arrow {
     position: absolute;
     /* The middle of the covers; an app can measure it and set --shelf-arrow-top. */
-    top: var(--shelf-arrow-top, calc(var(--space-1) + var(--shelf-cover-w) * 0.75));
+    top: var(--shelf-arrow-top, calc(var(--shelf-lead) + var(--shelf-cover-w) * var(--shelf-cover-ratio) / 2));
     display: grid;
     place-items: center;
     width: var(--control-h);
@@ -3050,10 +3065,10 @@
     pointer-events: auto;
   }
   .shelf-edge--start .shelf-arrow {
-    left: 0;
+    inset-inline-start: var(--shelf-bleed);
   }
   .shelf-edge--end .shelf-arrow {
-    right: 0;
+    inset-inline-end: var(--shelf-bleed);
   }
   .shelf-arrow:hover {
     background: var(--color-surface-sunken);
@@ -3061,6 +3076,9 @@
   .shelf-arrow > svg {
     width: 20px;
     height: 20px;
+  }
+  .shelf-arrow:dir(rtl) > svg {
+    transform: scaleX(-1);
   }
   @media (max-width: 720px) {
     .shelf-scroller {
@@ -3682,7 +3700,7 @@
   /* The chosen row in a list. */
   .row[aria-current="true"],
   .row[aria-current="page"] {
-    background: var(--color-control-active);
+    background: var(--list-selected-bg);
     box-shadow: inset var(--current-bar-w) 0 0 var(--color-accent);
   }
   /* A row with a checkbox, a cover, the text and the actions (bulk selection). */
@@ -5806,8 +5824,8 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
 .folder-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 .folder-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); max-block-size: 60vh; overflow: auto; }
 .folder-list [role="option"] { display: flex; gap: var(--space-2); align-items: center; min-block-size: var(--control-h); padding-inline: var(--space-3); cursor: pointer; overflow-wrap: anywhere; }
-.folder-list [role="option"][aria-selected="true"] { background: var(--color-control-active); outline: 2px solid var(--color-focus); outline-offset: -2px; }
-.folder-list [role="option"]:hover { background: var(--color-hover); }
+.folder-list [role="option"][aria-selected="true"] { background: var(--list-selected-bg); outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.folder-list [role="option"]:hover { background: var(--list-hover-bg); }
 @media (max-width: 560px) { .folder-field { flex-wrap: wrap; } .folder-field .btn { inline-size: 100%; } }
 
 /* The folder picker, Idea A (TheMightyTRexUK, 16 November 2026; Starboard DASH-455): a first screen of places, then one
@@ -5817,7 +5835,7 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
 .folder-place { display: flex; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 56px;
   padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); background: var(--color-surface);
   color: var(--color-text); font: inherit; text-align: start; cursor: pointer; border-radius: var(--radius); }
-.folder-place:hover { background: var(--color-hover); }
+.folder-place:hover { background: var(--list-hover-bg); }
 .folder-place:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .folder-place__icon { display: grid; place-items: center; inline-size: 36px; block-size: 36px; flex: none;
   background: var(--color-accent-soft); color: var(--color-accent); }
@@ -7483,46 +7501,288 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
   }
   /* /part */
 
-  /* The update list: one table for each category, each with the same column widths so the columns line up down the page.
-     Below 721px the library stacks each row, so the widths apply only above that. Markup: .table-wrap > table.table.updates-table
-     with a colgroup (col.updates-table__app, __image, __installed, __latest, __status, __actions), a first cell .updates-app
-     (a tick, .app-icon.updates-app__icon, the name and the container line), and a Check now button in the page head. */
-  /* part: updates-table; css-only: yes */
-  .updates-table code {
+  /* Data lists (28 November 2026, owner: plug-in tables and the catalogue looked uneven, with a different hover to the rest).
+     ONE layout for every list that is a table: plug-ins, updates, the catalogue, backups, keys, people, queues. It is
+     .table.table--fixed.table--list in .table-wrap[data-stack], with the same <colgroup> from the documented set
+     (col-name takes the rest; col-tick, col-state, col-version, col-date, col-number, col-actions, col-actions--wide).
+     Rows are one height (--list-row-min), every cell sits on the middle line, the actions are right-aligned and every
+     button in the table has the compact control height. Variants, all on the one class:
+       list with actions         .list-actions > .list-actions__row (buttons), right-aligned, one height
+       status and version        .list-status (chips, one under another, never wrapped), .list-version (+ .list-version__new)
+       summary (key and value)   .table--summary: the row heading is the key, no header, no hover
+       selectable rows           a checkbox in .list-name, tr[aria-selected="true"] takes --list-selected-bg
+       expandable rows           button[data-list-expand][aria-expanded][aria-controls], the detail in tr.list-detail[hidden]
+       empty and loading         tbody tr.list-empty (.empty inside), tbody[aria-busy="true"] with .skeleton cells
+     The hover, selected, focus, divider and header colours are the --list-* tokens in tokens.css, the same in every theme.
+     Checked by tools/check_lists.py: a page may not set its own row colours or use a table class outside this set. */
+  /* part: data-list */
+  .table--list {
+    --list-pad-y: var(--space-3);
+    --list-pad-x: var(--space-3);
+  }
+  .table--list thead th {
+    background: var(--list-head-bg);
+    border-bottom: 1px solid var(--list-rule);
+  }
+  .table--list :is(th, td) {
+    padding: var(--list-pad-y) var(--list-pad-x);
+    vertical-align: middle;
+  }
+  .table--list tbody :is(th, td) {
+    border-top: 1px solid var(--list-rule);
+    border-bottom: 0;
+    height: var(--list-row-min);
+  }
+  .table--list tbody tr:first-child :is(th, td) {
+    border-top: 0;
+  }
+  .table--list tbody tr:hover {
+    background: var(--list-hover-bg);
+  }
+  .table--list tbody tr[aria-selected="true"] {
+    background: var(--list-selected-bg);
+  }
+  .table--list tbody tr[aria-selected="true"]:hover {
+    background: var(--list-selected-bg);
+    box-shadow: inset 0 0 0 1px var(--list-edge);
+  }
+  .table--list tbody tr:focus-within {
+    outline: var(--focus-w) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-w));
+  }
+  .table--list tbody tr.list-detail:hover {
+    background: none;
+  }
+  .table--fixed .col-tick {
+    width: 3rem;
+  }
+  .table--fixed .col-version {
+    width: 6rem;
+  }
+  .table--fixed .col-action {
+    width: 9rem;
+  }
+  .table--fixed .col-actions {
+    width: 13rem;
+  }
+  .table--fixed .col-image {
+    width: 22%;
+  }
+  .table--fixed .col-add {
+    width: 28%;
+  }
+  .table--fixed .col-actions--wide {
+    width: 19rem;
+  }
+  .table--fixed .col-label {
+    width: 14rem;
+  }
+  .table--list .btn {
+    min-height: var(--control-h-compact);
+    padding: 0 var(--space-3);
+    white-space: nowrap;
+  }
+  .table--list .chip {
+    white-space: nowrap;
+  }
+  /* A chip under a name may wrap inside the name column (Jellyfin only, needs Reelix); a status chip never does. */
+  .table--list .list-name__text .chip {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .list-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .list-name > :is(.app-icon, .app-icon--compact, input, svg) {
+    flex: none;
+  }
+  /* The width of a tick, kept empty on a row that has none, so every row's picture lines up. */
+  .list-name__tick {
+    flex: none;
+    inline-size: 1.375rem;
+  }
+  .list-name > input[type="checkbox"] {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+  }
+  .list-name__text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    font-weight: var(--weight-regular);
+  }
+  .list-name__main {
+    overflow-wrap: anywhere;
+    font-weight: var(--weight-strong);
+  }
+  /* A name that is a link is at least 24px tall (WCAG 2.5.8). */
+  a.list-name__main {
+    display: inline-block;
+    min-block-size: 24px;
+    line-height: 24px;
+  }
+  /* The second line is one line, cut with an ellipsis and its whole text in the title. Text a person needs to decide
+     by (a warning, what a plug-in may do) is not cut: use --wrap, or put it in the status cell. */
+  .list-name__sub {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .list-name__sub--wrap {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
     overflow-wrap: anywhere;
   }
-  .updates-app {
+  .list-status {
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+  .list-status__note {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .list-version {
+    display: grid;
+    gap: 2px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .list-version__new {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .table--list td.list-actions {
+    text-align: right;
+  }
+  .list-actions__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
     gap: var(--space-2);
   }
-  .updates-app__icon {
-    width: auto;
-    height: 2.6rem;
-    aspect-ratio: 1;
+  .table--list [data-list-expand] svg {
+    transition: transform var(--motion-fast, 120ms);
   }
-  .updates-table :is(th, td) {
-    vertical-align: middle;
+  .table--list [data-list-expand][aria-expanded="true"] svg {
+    transform: rotate(180deg);
   }
-  @media (min-width: 721px) {
-    .updates-table {
-      table-layout: fixed;
+  .table--list tr.list-detail > td {
+    background: var(--list-head-bg);
+    height: auto;
+  }
+  .table--list tr.list-empty td {
+    height: auto;
+    padding: var(--space-6) var(--space-4);
+  }
+  .table--list tr.list-empty:hover {
+    background: none;
+  }
+  .table--list tbody[aria-busy="true"] td {
+    height: var(--list-row-min);
+  }
+  .table--summary thead {
+    display: none;
+  }
+  .table--summary tbody th {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-regular);
+  }
+  .table--summary tbody tr:hover {
+    background: none;
+  }
+  .table-wrap--scroll {
+    max-height: 70vh;
+    overflow: auto;
+  }
+  /* Stacks into cards when the list's own box is narrow (a phone, or a wide screen with large text), not by the screen. */
+  .table-wrap:has(.table--list) {
+    container-type: inline-size;
+  }
+  @container (max-width: 50rem) {
+    .table--list {
+      table-layout: auto;
     }
-    .updates-table__app {
-      width: 20%;
+    .table--list thead {
+      display: none;
     }
-    .updates-table__image {
-      width: 28%;
+    .table--list tbody tr {
+      display: grid;
+      padding: var(--space-3) 0;
+      border-top: 1px solid var(--list-rule);
     }
-    .updates-table__installed,
-    .updates-table__latest {
-      width: 13%;
+    .table--list tbody tr:first-child {
+      border-top: 0;
     }
-    .updates-table__status {
-      width: 14%;
+    .table--list tbody :is(th, td) {
+      height: auto;
+      padding: 2px var(--space-3);
+      border: 0;
     }
-    .updates-table__actions {
-      width: 12%;
+    .table--list tbody th {
+      padding-bottom: var(--space-2);
+    }
+    .table--list td[data-label]::before {
+      content: attr(data-label) ": ";
+      color: var(--color-text-muted);
+    }
+    .table--list td.list-actions {
+      text-align: left;
+      padding-top: var(--space-2);
+    }
+    .table--list .list-actions__row {
+      justify-content: flex-start;
+    }
+    .table--list td:empty {
+      display: none;
+    }
+    .table--list tr.list-detail > td {
+      padding: var(--space-2) var(--space-3);
+    }
+    .table--list .btn {
+      min-height: var(--control-h);
+      white-space: normal;
+    }
+    .table--list .list-version {
+      white-space: normal;
+    }
+    .table--list .list-name__sub {
+      white-space: normal;
+    }
+    .table--list .list-name__tick {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .table--list tbody tr:hover,
+    .table--list tbody tr[aria-selected="true"] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+      background: none;
+    }
+    .table--list tbody tr[aria-selected="true"] {
+      outline-width: 2px;
+    }
+    .table--list .skeleton {
+      background: GrayText;
+      animation: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .table--list [data-list-expand] svg {
+      transition: none;
+    }
+    .table--list .skeleton {
+      animation: none;
     }
   }
   /* /part */
@@ -8032,6 +8292,9 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
   .shelf-scroller .group-complete__strip { grid-auto-columns: 96px; }
   .shelf-scroller:has(.group-complete__strip) { --shelf-cover-w: 96px; }
   .shelf-scroller:has(.discover-shelf) { --shelf-cover-w: 140px; }
+  /* The track grows past the scroller by its own negative margin (above), so the fade, the arrows and the arrow's height follow it. */
+  .shelf-scroller:has(.discover-shelf, .group-complete__strip) { --shelf-bleed: var(--space-3); --shelf-lead: var(--space-3); }
+  [data-discover="radio"] .shelf-scroller, [data-discover="music"] .shelf-scroller { --shelf-cover-ratio: 1; }
   /* Discover: Wanted and In your library sit where the Add button does, centred on its height (owner, 12 November 2026). */
   .discover-card__action { min-height: var(--control-h-compact, 32px); display: flex; align-items: center; }
   /* Play in Jellyfin (DASH-480): above the card's stretched title link, so it is its own target; 44px, never compact. */
@@ -8054,4 +8317,717 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
     animation: none;
     transition: none;
   }
+  /* part: audio-trimmer */
+  /* Audio track picker, waveform segment trimmer and credit/licence box (tv-station music). */
+  .track-list {
+    display: grid;
+    gap: var(--space-3);
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .track-list > legend {
+    font-weight: var(--weight-strong);
+    padding: 0;
+    margin-bottom: var(--space-2);
+  }
+  .track-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: start;
+  }
+  .track-row .option-card {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .track-row--missing .option-card {
+    background: var(--color-surface-sunken);
+    color: var(--color-text-muted);
+  }
+  .track-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+  .track-credit {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .waveform {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .waveform__stage {
+    position: relative;
+    height: 7.5rem;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius);
+    background: var(--color-surface-raised);
+    overflow: hidden;
+  }
+  .waveform__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .waveform__window {
+    position: absolute;
+    inset-block: 0;
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+    border-inline: 2px solid var(--color-accent);
+    pointer-events: none;
+  }
+  .trim-times {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .range-input {
+    width: 100%;
+    min-height: var(--control-h);
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+  .credit-box {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius);
+    background: var(--color-surface-raised);
+  }
+  .credit-box__lines {
+    white-space: pre-line;
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .plain-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .plain-list > li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+  @media (max-width: 560px) {
+    .track-row,
+    .trim-times {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (forced-colors: active) {
+    .waveform__stage,
+    .credit-box {
+      border-color: CanvasText;
+    }
+    .waveform__window {
+      border-color: Highlight;
+    }
+  }
+  /* /part */
+
+  /* part: schedule-grid */
+  /* Sticky-axis week/day schedule grid with keyboard pick-and-place slots and hours-range row (tv-station grid). */
+  .schedule-grid-wrap {
+    overflow: auto;
+    max-height: 75vh;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .schedule-grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    min-width: 44rem;
+    table-layout: fixed;
+  }
+  .schedule-grid th,
+  .schedule-grid td {
+    border-bottom: 1px solid var(--color-surface-sunken);
+    border-right: 1px solid var(--color-surface-sunken);
+    padding: 0;
+    vertical-align: top;
+  }
+  .schedule-grid thead th {
+    position: sticky;
+    top: 0;
+    background: var(--color-surface-sunken);
+    z-index: 2;
+    padding: var(--space-2);
+    text-align: left;
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .schedule-grid thead th:first-child,
+  .schedule-grid tbody th {
+    width: 4.5rem;
+  }
+  .schedule-grid tbody th {
+    position: sticky;
+    left: 0;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-weight: var(--weight-regular);
+    font-size: var(--text-sm);
+    padding: var(--space-1) var(--space-2);
+    height: 36px;
+    z-index: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .schedule-grid tbody tr.is-hour th {
+    font-weight: var(--weight-strong);
+    color: var(--color-text);
+  }
+  .schedule-grid tbody tr.is-hour td,
+  .schedule-grid tbody tr.is-hour th {
+    border-top: 1px solid var(--color-divider);
+  }
+  .schedule-grid td.is-today {
+    background: var(--color-accent-soft);
+  }
+  .schedule-cell {
+    display: block;
+    width: 100%;
+    min-height: 36px;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: var(--space-1) var(--space-2);
+    color: transparent;
+    font: inherit;
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
+  }
+  .schedule-cell:hover,
+  .schedule-cell:focus-visible {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
+  .schedule-grid-wrap.is-picking .schedule-cell {
+    color: var(--color-text-muted);
+  }
+  .schedule-cell.is-over {
+    background: var(--color-accent-soft);
+    outline: 2px dashed var(--color-accent);
+    outline-offset: -2px;
+  }
+  .schedule-slot {
+    display: block;
+    width: calc(100% - 4px);
+    min-height: 44px;
+    margin: 2px;
+    text-align: left;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--color-divider);
+    border-left: 4px solid var(--color-accent);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    font: inherit;
+    font-size: var(--text-sm);
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  .schedule-slot--secondary {
+    border-left-color: var(--color-text-muted);
+  }
+  .schedule-slot__title {
+    display: block;
+    font-weight: var(--weight-strong);
+  }
+  .schedule-slot__meta {
+    display: block;
+    color: var(--color-text-muted);
+  }
+  .schedule-slot.is-picked {
+    background: var(--color-accent-soft);
+    outline: 2px dashed var(--color-accent);
+  }
+  .hours-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block: var(--space-2);
+  }
+  @media (max-width: 640px) {
+    .hours-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .hours-row > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (forced-colors: active) {
+    .schedule-slot,
+    .schedule-grid-wrap {
+      border-color: CanvasText;
+    }
+    .schedule-slot.is-picked,
+    .schedule-cell.is-over {
+      outline-color: Highlight;
+    }
+  }
+  /* /part */
+
+  /* part: break-board */
+  /* Break-plan palette + reorderable column board with drag, keyboard pick-up and disclosure fallbacks (tv-station breaks). */
+  .break-layout {
+    display: grid;
+    grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+  @media (max-width: 52rem) {
+    .break-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  .break-palette,
+  .break-columns {
+    min-width: 0;
+  }
+  .break-palette ul,
+  .break-col ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .break-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-3);
+  }
+  .break-col {
+    padding: var(--space-3);
+    background: var(--color-surface-sunken);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius);
+    min-width: 0;
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+  .break-col.is-over {
+    outline: 3px dashed var(--color-accent);
+  }
+  .break-col ol {
+    min-height: 56px;
+  }
+  .break-item {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-divider);
+    border-left: 4px solid var(--color-accent);
+    background: var(--color-surface-raised);
+    border-radius: var(--radius);
+    display: grid;
+    gap: var(--space-2);
+  }
+  .break-item.is-held {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .break-item__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .break-item__grab {
+    flex: 1 1 8rem;
+    justify-content: flex-start;
+    text-align: left;
+    cursor: grab;
+  }
+  .break-item__grab[aria-pressed="true"] {
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    border-color: var(--color-accent);
+  }
+  .break-drop-marker {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--color-accent);
+    list-style: none;
+  }
+  .break-more > summary {
+    min-height: var(--control-h);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    text-decoration: underline;
+    font-weight: var(--weight-strong);
+  }
+  .break-more__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+  }
+  .break-col__warning {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 2px solid var(--status-warning-fg);
+    border-radius: var(--radius);
+    background: var(--status-warning-bg);
+    color: var(--status-warning-fg);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+  }
+  @media (forced-colors: active) {
+    .break-item,
+    .break-col {
+      border-color: CanvasText;
+    }
+    .break-item__grab[aria-pressed="true"] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    .break-item.is-held,
+    .break-col.is-over {
+      outline-color: Highlight;
+    }
+    .break-drop-marker {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+  /* /part */
+
+  /* part: colour-picker; css-only: yes */
+  /* Colour field (the kit's names): a native 44px colour input beside a hex box and a verdict (a .chip). */
+  .colour-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: flex-end;
+  }
+  .colour-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .colour-field input[type="color"] {
+    min-width: 4.5rem;
+    min-height: var(--control-h);
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface-raised);
+    cursor: pointer;
+  }
+  /* /part */
+
+  /* part: broadcast-studio */
+  /* Broadcast and studio parts (DASH-699, from the TV channel replacement). The parts the kit lacked: the
+     preview stage, the inheritance row, the live contrast of the colour field, the workspace side tree, the media
+     intake, the schedule tray and the break timeline. They reuse .btn, .chip, .field, .input, .select, .icon-btn,
+     .filter-chip and .side-tree__chev, and add only what those do not cover. */
+  /* Preview stage: a 16:9 monitor. The frame is dark in every theme, as a screen is, so its ink is fixed. */
+  .preview-stage {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .preview-stage__head,
+  .preview-stage__moments,
+  .preview-stage__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+  .preview-stage__head {
+    justify-content: space-between;
+    background: var(--color-surface-sunken);
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .preview-stage__title {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+  }
+  .preview-stage__moments {
+    border-top: 1px solid var(--color-divider);
+  }
+  .preview-stage__bar {
+    justify-content: space-between;
+    border-top: 1px solid var(--color-divider);
+    background: var(--color-surface-sunken);
+  }
+  .preview-stage__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .preview-stage__status {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .preview-stage__frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #111318;
+    color: #ffffff;
+  }
+  .preview-stage__safe-area {
+    position: absolute;
+    inset: 6%;
+    border: 1px dashed rgb(255 255 255 / 0.55);
+    pointer-events: none;
+  }
+  .preview-stage__corners {
+    position: absolute;
+    inset: 5%;
+    display: grid;
+    grid-template: 1fr 1fr / 1fr 1fr;
+    pointer-events: none;
+  }
+  .preview-stage__corner {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-h);
+    height: var(--control-h);
+    border: 2px solid #ffffff;
+    border-radius: var(--radius);
+    background: rgb(17 19 24 / 0.85);
+    color: #ffffff;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+    cursor: pointer;
+  }
+  .preview-stage__corner[data-corner$="left"] { justify-self: start; }
+  .preview-stage__corner[data-corner$="right"] { justify-self: end; }
+  .preview-stage__corner[data-corner^="bottom"] { align-self: end; }
+  .preview-stage__corner[aria-pressed="true"] {
+    background: #ffffff;
+    color: #111318;
+  }
+  /* A double ring, light inside and dark outside, so the focus shows over any picture. */
+  .preview-stage__corner:focus-visible {
+    outline: var(--focus-w) solid #ffffff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 calc(var(--focus-w) + 2px) #111318;
+  }
+  .preview-stage__logo {
+    position: absolute;
+    top: 14%;
+    right: 14%;
+    padding: var(--space-1) var(--space-3);
+    border: 2px solid #ffffff;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+  }
+  .preview-stage[data-logo-corner="top-left"] .preview-stage__logo { inset: 14% auto auto 14%; }
+  .preview-stage[data-logo-corner="bottom-left"] .preview-stage__logo { inset: auto auto 14% 14%; }
+  .preview-stage[data-logo-corner="bottom-right"] .preview-stage__logo { inset: auto 14% 14% auto; }
+  .preview-stage__caption {
+    position: absolute;
+    inset: auto 6% 22% 6%;
+    width: fit-content;
+    max-width: 60%;
+    padding: var(--space-2) var(--space-4);
+    background: #ffffff;
+    color: #111318;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    animation: preview-stage-in 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes preview-stage-in {
+    from { transform: translateX(-12%); }
+    to { transform: none; }
+  }
+  /* Motion rests on its settled frame when paused or when less motion is asked for. Replay runs one pass. */
+  .preview-stage.is-paused .preview-stage__caption,
+  :root.pref-motion .preview-stage:not(.is-replaying) .preview-stage__caption {
+    animation: none;
+  }
+  .preview-stage.is-replaying .preview-stage__caption {
+    animation: preview-stage-in 1.6s ease-out 1 both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not(.pref-motion-off) .preview-stage:not(.is-replaying) .preview-stage__caption { animation: none; }
+  }
+
+  /* Inheritance row: the label on the left, the state (a .chip) and the reset (a .btn) on the right. */
+  .inherit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .inherit-controls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* Workspace side tree: branches are buttons that open a list, so it works in a desktop sidebar without role="menu". */
+  .side-tree--workspace .side-tree__group-heading {
+    margin: var(--space-2) var(--space-2) 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+  }
+  .side-tree__branch-btn,
+  .side-tree__leaf {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    text-align: start;
+    cursor: pointer;
+  }
+  .side-tree__branch-btn { font-weight: var(--weight-strong); }
+  .side-tree__branch-btn[aria-expanded="true"] > .side-tree__chev { transform: rotate(90deg); }
+  .side-tree__branch-btn:hover,
+  .side-tree__leaf:hover { border-color: var(--color-hover-edge); background: var(--color-surface-sunken); }
+  .side-tree__branch-btn:focus-visible,
+  .side-tree__leaf:focus-visible {
+    outline: var(--focus-w) solid var(--color-focus);
+    outline-offset: -2px;
+  }
+  .side-tree__children {
+    display: grid;
+    gap: 2px;
+    margin: 0 0 var(--space-2) var(--space-4);
+    padding: 0 0 0 var(--space-2);
+    border-inline-start: 1px solid var(--color-divider);
+    list-style: none;
+  }
+  .side-tree__children[hidden] { display: none; }
+  .side-tree__leaf[aria-current="page"] {
+    box-shadow: inset var(--current-bar-w) 0 0 var(--color-accent);
+    background: var(--color-accent-soft);
+    font-weight: var(--weight-strong);
+  }
+
+  /* Media intake and the audio trim row. */
+  .media-intake {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+  .media-intake__scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .media-intake__scope > label { font-size: var(--text-sm); font-weight: var(--weight-strong); }
+  .media-intake__dropzone {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-4);
+    border: 2px dashed var(--color-border);
+    background: var(--color-surface-raised);
+    text-align: center;
+  }
+  .media-intake__dropzone > p { margin: 0; }
+  .media-intake__dropzone.is-dragover {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+  .media-intake__mount {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: var(--space-3);
+    align-items: end;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-divider);
+  }
+  /* Colour field: live contrast on top of the colour-picker part. */
+  .colour-field__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .colour-field__hex {
+    width: 8rem;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .colour-field input[type="color"]:focus-visible {
+    outline: var(--focus-w) solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  /* Schedule grid: a tray of shows to place, and the status line for a placement. */
+  .schedule-tray {
+    padding: var(--space-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+  .schedule-tray .schedule-slot { width: auto; min-width: 10rem; }
+  /* Break timeline: a picture of the order and length. The list and the legend say the same in words. */
+  .break-timeline {
+    display: flex;
+    height: 28px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background: var(--series-empty);
+  }
+  .break-timeline__segment {
+    min-width: 6px;
+    border-inline-end: 1px solid var(--color-surface);
+  }
+  .break-timeline__segment[data-kind="bumper"] { background: var(--series-1); }
+  .break-timeline__segment[data-kind="promo"] { background: var(--series-2); }
+  .break-timeline__segment[data-kind="ident"] { background: var(--series-3); }
+  .break-timeline__segment[data-kind="advert"] { background: var(--series-4); }
+  .break-timeline__segment[data-kind="filler"] { background: var(--series-5); }
+  .break-timeline__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: decimal inside;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  /* /part */
 }
