@@ -23,6 +23,9 @@ EXAMPLES_IMAGE = (f"ghcr.io/themightytrex/starboard-plugin-examples@{_digest}" i
                   else f"ghcr.io/themightytrex/starboard-plugin-examples:{VERSION}")
 # The plug-ins added since that digest name the image's next tag until it is built and pinned again (13 November 2026).
 NEXT_IMAGE = f"ghcr.io/themightytrex/starboard-plugin-examples:{IMAGE_VERSION}"
+# The tag the pinned digest is of (written by tools/publish_images.py): once it is this version's, no example names the next tag.
+_pv = os.path.join(ROOT, "tools", "examples-digest-version.txt")
+IMAGE_IS_PINNED = os.path.isfile(_pv) and open(_pv).read().strip() == IMAGE_VERSION
 
 DOCKERFILE = """# {name}: Python's standard library only, no other packages.
 FROM python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
@@ -138,7 +141,7 @@ def main():
         else:
             # One shared image for every example (12 November 2026): pinned by digest once GitHub has built it.
             for c in m.get("containers") or []:
-                c["image"] = NEXT_IMAGE if pid in NEW_IN_IMAGE else EXAMPLES_IMAGE
+                c["image"] = NEXT_IMAGE if pid in NEW_IN_IMAGE and not IMAGE_IS_PINNED else EXAMPLES_IMAGE
                 c["env"] = {**(c.get("env") or {}), "EXAMPLE": pid}  # the shared image runs /app/<EXAMPLE>/app.py
             with open(os.path.join(out, "starboard-plugin.json"), "w", encoding="utf-8") as f:
                 json.dump(m, f, indent=1, ensure_ascii=False)
