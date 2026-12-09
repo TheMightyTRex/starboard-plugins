@@ -158,15 +158,6 @@ class SharedHelper(unittest.TestCase):
         self.assertTrue(self.sb.after_update({"outcome": "rolled_back"})["ok"])
         self.assertFalse(self.sb.holding())
 
-    def test_every_copy_is_the_shared_one(self):
-        shared = open(os.path.join(ROOT, "_shared", "sbplugin.py"), "rb").read()
-        for pid in IDS:
-            path = os.path.join(ROOT, pid, "sbplugin.py")
-            # Picture shrinker 1.2.0 sends Jellyfin's key its own way and keeps the copy from before DASH-458 until
-            # its next version takes this one.
-            if os.path.isfile(path) and pid not in ("remote-access", "picture-shrinker"):
-                self.assertEqual(open(path, "rb").read(), shared, pid)
-
 
 if __name__ == "__main__":
     unittest.main()

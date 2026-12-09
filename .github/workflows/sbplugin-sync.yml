@@ -1,0 +1,17 @@
+# Fails when a plug-in's sbplugin.py differs from _shared/sbplugin.py, unless tools/check_sbplugin_sync.py allows it.
+name: Shared helper in every plug-in
+on:
+  push:
+    paths: ["_shared/sbplugin.py", "*/sbplugin.py", "tools/check_sbplugin_sync.py", ".github/workflows/sbplugin-sync.yml"]
+  pull_request:
+    paths: ["_shared/sbplugin.py", "*/sbplugin.py", "tools/check_sbplugin_sync.py", ".github/workflows/sbplugin-sync.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  in-step:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every copy is the shared one
+        run: python3 tools/check_sbplugin_sync.py && python3 -m unittest tests.test_sbplugin_sync
