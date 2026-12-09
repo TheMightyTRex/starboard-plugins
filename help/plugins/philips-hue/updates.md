@@ -6,7 +6,7 @@ Philips Hue 0.1.3 is the latest version, and the first. It needs Starboard with 
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 0.1.3 | 1.16 or later | Not released yet |
+| 0.1.3 | 1.16 or later | 9 December 2026 |
 | 0.1.2 | 1.16 or later | 28 November 2026 |
 | 0.1.1 | 1.16 or later | 26 November 2026 |
 | 0.1.0 | 1.16 or later | 20 November 2026 |

@@ -6,7 +6,7 @@ Library clean-up 1.1.0 is the latest version. It needs Starboard 0.19.0 or later
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.1.0 | 1.15 or later | Not released yet |
+| 1.1.0 | 1.15 or later | 9 December 2026 |
 | 1.0.5 | 1.15 or later | 28 November 2026 |
 | 1.0.4 | 1.15 or later | 26 November 2026 |
 | 1.0.3 | 1.15 or later | 17 November 2026 |

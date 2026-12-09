@@ -6,7 +6,7 @@ Notifications 1.5.0 is the latest version. It needs Starboard with plug-in API 1
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.5.0 | 1.16 or later | Not released yet |
+| 1.5.0 | 1.16 or later | 9 December 2026 |
 | 1.4.2 | 1.16 or later | 28 November 2026 |
 | 1.4.1 | 1.16 or later | 26 November 2026 |
 | 1.4.0 | 1.16 or later | 25 November 2026 |

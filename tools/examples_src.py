@@ -946,4 +946,7 @@ TEXT_PATCH_3 = set(EXAMPLES) - HAND_MAINTAINED
 TEXT_PATCH_3_DATE = "2026-12-09"
 TEXT_PATCH_3_CHANGE = ("**Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls "
                        "cannot hold it up. Its base image is pinned to an exact version. How it works has not changed.")
-NEW_IN_IMAGE = set(EXAMPLES)  # 1.2.11 (9 December 2026): all of them, until it is built and pinned again
+# 1.2.11 was built and pinned on 9 December 2026 (tools/examples-digest.txt), so no example names the image's next tag any more. A plug-in whose
+# app.py changes before the next build goes in this set; leaving every example in it after the pin made the Publish workflow's
+# make_examples step write the tag back over the pinned digest.
+NEW_IN_IMAGE = set()

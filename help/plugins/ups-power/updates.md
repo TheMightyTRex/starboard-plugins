@@ -6,7 +6,7 @@ UPS and power 0.1.0 is the first version. It needs Starboard with plug-in API 1.
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 0.2.2 | 1.17 or later | Not released yet |
+| 0.2.2 | 1.17 or later | 9 December 2026 |
 | 0.1.1 | 1.17 or later | 26 November 2026 |
 | 0.1.0 | 1.17 or later | 25 November 2026 |
 

@@ -109,3 +109,19 @@ class RecommendedRule(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExamplesFollowTheirPin(unittest.TestCase):
+    """The examples share one image. Once its digest is in tools/examples-digest.txt, make_examples (which the Publish workflow
+    runs after pinning) must write that digest into every example's manifest, or the catalogue lists all of them as coming soon
+    (9 December 2026: it did, because every example was still in NEW_IN_IMAGE)."""
+    def test_every_example_names_the_pinned_image(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import examples_src
+        digest = open(os.path.join(ROOT, "tools", "examples-digest.txt")).read().strip()
+        if not digest.startswith("sha256:"):
+            self.skipTest("the examples' image is not pinned yet")
+        self.assertEqual(examples_src.NEW_IN_IMAGE, set(), "an example still names the image's next tag after the image was pinned")
+        for pid in examples_src.EXAMPLES:
+            for c in manifest(pid).get("containers") or []:
+                self.assertTrue(c["image"].endswith("@" + digest), pid)

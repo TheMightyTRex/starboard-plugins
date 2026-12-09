@@ -6,7 +6,7 @@ Calibre library maker 1.0.2 is the latest version. It needs Starboard with plug-
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.0.2 | 1.14 or later | Not released yet |
+| 1.0.2 | 1.14 or later | 9 December 2026 |
 | 1.0.1 | 1.14 or later | 26 November 2026 |
 | 1.0.0 | 1.14 or later | 26 November 2026 |
 

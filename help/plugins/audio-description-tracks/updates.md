@@ -6,7 +6,7 @@ Audio description tracks 1.2.3 is the latest version. It needs Starboard with pl
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.2.3 | 1.14 or later | Not released yet |
+| 1.2.3 | 1.14 or later | 9 December 2026 |
 | 1.2.2 | 1.14 or later | 26 November 2026 |
 | 1.2.1 | 1.14 or later | 19 November 2026 |
 | 1.2.0 | 1.14 or later | 17 November 2026 |

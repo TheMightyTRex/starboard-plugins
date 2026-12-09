@@ -6,7 +6,7 @@ Picture shrinker 1.2.5 is the latest version. It needs Starboard with plug-in AP
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.2.5 | 1.14 or later | Not released yet |
+| 1.2.5 | 1.14 or later | 9 December 2026 |
 | 1.2.4 | 1.14 or later | 28 November 2026 |
 | 1.2.3 | 1.14 or later | 26 November 2026 |
 | 1.2.2 | 1.14 or later | 17 November 2026 |
