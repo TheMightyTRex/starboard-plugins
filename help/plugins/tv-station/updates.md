@@ -36,6 +36,7 @@ The catalogue offers each Starboard the newest version it can run.
 Changed:
 
 - **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
+- **Design system copy updated:** it uses the latest shared styles (the copy button, 24 pixel tick boxes, a clearer focus ring on tables, controls that stay in proportion at large text, Soft dark and a print rule).
 
 ## What is new in 0.9.0
 

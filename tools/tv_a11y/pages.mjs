@@ -18,6 +18,8 @@ for (const [name, path] of pages) {
       if (mode === "dark") await ctx.addInitScript(() => { try { localStorage.setItem("tvgrid-theme", "dark"); localStorage.setItem("tvbreaks-theme", "dark"); } catch {} });
       const page = await ctx.newPage();
       await page.goto(BASE + path);
+      // TEXT_SCALE=1.75 runs the same pages at 175 percent text (the design system's --text-scale, which also scales the controls).
+      if (process.env.TEXT_SCALE) await page.evaluate((s) => document.documentElement.style.setProperty("--text-scale", s), process.env.TEXT_SCALE);
       await page.waitForTimeout(700);
       await page.evaluate(axeSource);
       const r = await page.evaluate(() => axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] } }));
