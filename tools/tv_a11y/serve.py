@@ -40,6 +40,15 @@ if not app.state()["channels"]:
         app.refresh_channel(st["channels"][0]["id"])
     except Exception as e:  # noqa: BLE001 - the studio view then shows the empty line-up
         print("line-up not read:", e, flush=True)
+# A week with a series on Monday at 19:30 and a film on Saturday at 21:00, and a break grid, for the schedule and breaks views (0.24.0).
+_cid = app.state()["channels"][0]["id"]
+if not app.grid_doc(_cid):
+    app.grid_op({"cid": _cid, "op": "add", "kind": "series", "id": SID, "day": 0, "start": 19 * 60 + 30, "start_mode": "first"})
+    app.grid_op({"cid": _cid, "op": "add", "kind": "film", "id": FID, "day": 5, "start": 21 * 60})
+    _g = {"cid": _cid, "grid": "between"}
+    for _o in ({"op": "clear", "column": 0}, {"op": "add", "kind": "bumper", "column": 0}, {"op": "add", "kind": "promo", "column": 0},
+               {"op": "add", "kind": "holding", "column": 0}, {"op": "add", "kind": "ident", "column": 0}, {"op": "length", "column": 0, "seconds": 120}):
+        app.breaks_op({**_g, "op": _o})
 # A made-up pack (one short title clip, suggestions) and music volume, so the music page has something to show (0.20.0).
 sys.path.insert(0, os.path.join(ROOT, "tools", "tv_a11y"))
 import fixtures  # noqa: E402

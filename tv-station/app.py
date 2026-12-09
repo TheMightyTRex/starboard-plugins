@@ -307,6 +307,27 @@ def studio_get(what, s=None):
         if not ch:
             raise LookupError("That channel has gone")
         return {"id": ch["id"], "programmes": studiopage.programmes(ch, ch.get("flags") or {})}
+    m = re.match(r"^schedule/([0-9a-f]{8})$", what)
+    if m:  # the week grid, Shows at set times and the saved or suggested grid, as the old grid page reads them (phase 3)
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        return {**grid_state(ch["id"]), "flags": ch.get("flags") or {}, "start_modes": ["first", "unwatched", "episode"], "step": grid.STEP}
+    m = re.match(r"^guide/([0-9a-f]{8})$", what)
+    if m:
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        return studio_guide(ch)
+    m = re.match(r"^breaks/([0-9a-f]{8})$", what)
+    if m:
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        return studio_breaks(s, ch)
+    m = re.match(r"^search/(.{1,80})$", what)
+    if m:
+        return {"results": grid_search(urllib.parse.unquote(m.group(1)))}
     if what == "migration":
         root = os.path.join(sbplugin.DATA, migrate.BACKUPS)
         return {**migrate.note(sbplugin.DATA), "said": _mig.get("said", ""),
@@ -314,10 +335,50 @@ def studio_get(what, s=None):
     raise LookupError("Not found")
 
 
+def studio_guide(ch, now=None):
+    """The live programme guide for one channel for the next 24 hours (the same airings the guide page and the stream use)."""
+    now = time.time() if now is None else now
+    rows = []
+    for a in sched_of(ch).airings(now, now + 86400, limit=100):
+        e = a["entry"]
+        rows.append({"start": a["start"], "end": a["end"], "when": day_hm(a["start"], now), "until": hm(a["end"]), "title": (e.get("title") or "Programme")[:120],
+                     "detail": guide.episode_words(e)[:80], "label": "New" if guide.is_new(e, a["start"]) else "Repeat"})
+    return {"id": ch["id"], "name": ch["name"], "rows": rows, "status": guide_status(now), "now": now}
+
+
+def studio_breaks(s, ch):
+    """The break grids editor's reads (phase 3): the page's own state, each column's break worked out with the stream's rules
+    (breakpreview), and where and how many breaks go inside a programme."""
+    import breakpreview
+    got = breaks_state(ch["id"])
+    shortest = breaks_shortest(s, ch)
+    gap = {"between": int(ch.get("break_seconds") or 0) or 240, "inside": int(ch.get("mid_break_seconds") or 0) or 120}
+    for g in got["grids"]:
+        doc = breakgrid.grid_of(ch, g["which"]) or breakgrid.view_of(ch, g["which"])
+        g["gap"] = gap[g["which"]]
+        for i, col in enumerate(g["columns"]):
+            col["preview"] = breakpreview.simulate(doc, i, gap[g["which"]], g["which"], shortest)
+            col["text"] = breakgrid.column_words(doc, i)
+    how, per_30, per_film = place_choice(ch)
+    got["place"] = {"how": how, "per_30": str(per_30 or ""), "per_film": str(per_film or ""), "how_choices": PLACE_HOW, "per_30_choices": PER_30,
+                    "per_film_choices": PER_FILM}
+    got["timing"] = {"break_seconds": str(ch.get("break_seconds", 0)), "mid_break_seconds": str(ch.get("mid_break_seconds") or 0),
+                     "break_choices": BREAKS, "mid_choices": MID_BREAKS}
+    got["said"] = ""
+    return got
+
+
 def studio_op(body):
     """One change from the studio: a model change (model.change), or going back to the old settings."""
     global _mig
     op = str(body.get("op") or "")
+    if op == "grid":  # one change to the week grid or Shows at set times: the old grid page's own operation, so both write the same files
+        args = body.get("args") if isinstance(body.get("args"), dict) else {}
+        return grid_op(args)
+    if op == "breakgrid":  # one change to a break grid: the old page's own operation (breaks_op)
+        args = body.get("args") if isinstance(body.get("args"), dict) else {}
+        breaks_op(args)
+        return {"said": "Saved"}
     with _lock:
         if op == "revert":
             said = migrate.revert(sbplugin.DATA)
@@ -335,9 +396,10 @@ def studio_op(body):
             key = str(body.get("key") or "")
             if not ch:
                 raise model.ModelError("That channel has gone")
-            if key not in ("order", "start_on", "break_seconds", "mid_break_seconds"):
+            if key not in ("order", "start_on", "break_seconds", "mid_break_seconds", "place_how", "breaks_per_30", "breaks_per_film"):
                 raise model.ModelError("That cannot be changed here")
-            allowed = {"order": {"in_order": 1, "shuffle": 1}, "start_on": START_ON, "break_seconds": BREAKS, "mid_break_seconds": MID_BREAKS}[key]
+            allowed = {"order": {"in_order": 1, "shuffle": 1}, "start_on": START_ON, "break_seconds": BREAKS, "mid_break_seconds": MID_BREAKS,
+                       "place_how": PLACE_HOW, "breaks_per_30": PER_30, "breaks_per_film": PER_FILM}[key]
             if str(body.get("value")) not in allowed:
                 raise model.ModelError("That is not one of the choices")
             choose(ch, key, body.get("value"))
@@ -4064,7 +4126,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(415, {"error": "Send JSON"})
                 try:
                     return self._json(200, studio_op(self._body()))
-                except (model.ModelError, FileNotFoundError, OSError) as e:
+                except (model.ModelError, grid.GridError, breakgrid.GridError, FileNotFoundError, OSError) as e:
                     return self._json(400, {"error": str(e)})
             m = re.match(r"^/t/([A-Za-z0-9_-]+)/files/api/op$", p)
             if m:

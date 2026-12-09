@@ -79,7 +79,8 @@ export function parseRoute(hash) {
     return { area: "networks", kind: "network", id, section: NETWORK_SECTIONS.some((s) => s.id === section) ? section : "branding" };
   }
   if (a === "add-network") return { area: "networks", kind: "add" };
-  if (["schedule", "packs", "media", "settings"].includes(a)) return { area: a, kind: "area" };
+  if (a === "schedule") return { area: a, kind: "area", tab: id || "week", id: /^[0-9a-f]{8}$/.test(section || "") ? section : "" };
+  if (["packs", "media", "settings"].includes(a)) return { area: a, kind: "area" };
   return { area: "networks", kind: "home" };
 }
 
@@ -93,11 +94,6 @@ export function networkHref(id, section) {
 
 // The older pages that still do the work of an area not built yet.
 export const OLD_PAGES = {
-  schedule: [
-    { href: "grid", label: "Schedule grid" },
-    { href: "times", label: "Shows at set times" },
-    { href: "breaks", label: "Break grids" },
-  ],
   packs: [{ href: "style", label: "Choose a style for my channel" }],
   media: [
     { href: "files", label: "File lists" },
@@ -106,7 +102,6 @@ export const OLD_PAGES = {
 };
 
 export const LATER = {
-  schedule: "The schedule moves here in a later phase.",
   packs: "Broadcast packs move here in a later phase.",
   media: "The media library moves here in a later phase.",
 };

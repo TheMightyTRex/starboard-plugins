@@ -5,6 +5,7 @@ A small Preact front end for the studio at `/t/<token>/studio` (DASH-699, phase 
 
 - `src/logic.js` plain functions (origin words, routes, preview, display preferences). `src/parts.jsx` the parts (tree, field row,
   preview stage, display menu). `src/main.jsx` the app and its views. `src/studio.css` the layout only. `src/api.js` the JSON API.
+- Phase 3: `src/schedule.jsx` (the Schedule area: week grid, Shows at set times, Next 24 hours), `src/breaks.jsx` (the break grid editor and its preview), `src/schedule-logic.js` (times, names, tab keys, the timeline's shares and legend). The break preview comes from the plug-in (`breakpreview.py`, the stream's own rules); `test/fixtures/break_preview.json` is read by the Python tests and the front end tests alike.
 - `test/` front end tests (`node:test`, bundled by esbuild; the parts are rendered to `.test-build/rendered.html`, which the
   Python words test also reads).
 - Build and test: `tools/tv_studio_build.sh build|test` from the repository root (a throw-away `node:22-slim` container, so this

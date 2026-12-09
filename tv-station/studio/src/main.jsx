@@ -1,6 +1,8 @@
 import { render } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import * as api from "./api.js";
+import { BreaksEditor } from "./breaks.jsx";
+import { ScheduleArea } from "./schedule.jsx";
 import { Areas, DisplayMenu, FieldRow, FlagRow, PlainRow, PreviewStage, Tree } from "./parts.jsx";
 import { CHANNEL_SECTIONS, DEFAULT_PREFS, LATER, NETWORK_SECTIONS, OLD_PAGES, applyPrefs, apiValue, fieldsOf, groupsOf, numberProblem, parseRoute, readPrefs, savePrefs } from "./logic.js";
 
@@ -90,7 +92,7 @@ function App() {
       pending.current = false;
       h1?.focus();
     }
-  }, [key, detailKey]);
+  }, [key, detailKey, Boolean(model && spec)]);
 
   // Keep the tree open on the channel or network being edited.
   useEffect(() => {
@@ -158,7 +160,7 @@ function App() {
           {error && <div class="notice notice--danger" role="alert"><p>{error}</p></div>}
           {!ready && !error && <p>Loading the studio.</p>}
           {ready && <View route={route} model={model} spec={spec} detail={detail} extra={extra} tier={model.network_tier_shown}
-            onSet={onSet} onReset={onReset} onFlag={onFlag} problems={problems} onProblem={(v) => setProblems({})} run={run} loadModel={loadModel} />}
+            onSet={onSet} onReset={onReset} onFlag={onFlag} say={setSaid} fail={setError} problems={problems} onProblem={(v) => setProblems({})} run={run} loadModel={loadModel} />}
         </main>
         {route.area === "networks" && ready && detail && (route.kind === "channel" || route.kind === "network") && (route.section === "branding" || route.section === "animations") && (
           <aside class="studio-preview" aria-label="Preview">
@@ -182,6 +184,7 @@ function View(props) {
   const { route, model, spec, detail, extra } = props;
   if (route.kind === "home") return <Home model={model} />;
   if (route.kind === "add") return <AddNetwork model={model} run={props.run} />;
+  if (route.kind === "area" && route.area === "schedule") return <ScheduleArea route={route} model={model} />;
   if (route.kind === "area" && route.area !== "settings") return <Later area={route.area} />;
   if (route.area === "settings") return detail ? <StationSettings {...props} /> : <Heading>Station settings</Heading>;
   if (!detail) return <Heading>{route.kind === "channel" ? model.channels.find((c) => c.id === route.id)?.name || "Channel" : model.networks.find((n) => n.id === route.id)?.name || "Network"}</Heading>;
@@ -292,13 +295,7 @@ function Editor(props) {
           ))}
         </div>
       )}
-      {sec.id === "breaks" && (
-        <div>
-          {timing("break_seconds", "Break between programmes", "")}
-          {timing("mid_break_seconds", "Breaks inside programmes", "")}
-          <p class="hint">The break grid editor moves here in a later phase. Until then, <a href={`${api.rootUrl()}/breaks`}>open the break grids</a>.</p>
-        </div>
-      )}
+      {sec.id === "breaks" && <BreaksEditor cid={route.id} say={props.say} fail={props.fail} />}
     </div>
   );
 }
