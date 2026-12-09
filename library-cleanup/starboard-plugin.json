@@ -21,7 +21,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-library-cleanup@sha256:af34a463bd0fd8620b8dfdeded5bf39f240ec9419a809be31ebe2cd7db0c7db2",
+   "image": "ghcr.io/themightytrex/starboard-plugin-library-cleanup@sha256:a28a7b35951e1ffd94303aea101b26f9caf5a18d15994d4c4a366a2e25ea3df3",
    "port": 8080,
    "network": "lan",
    "volumes": [
