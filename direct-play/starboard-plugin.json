@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "direct-play",
  "name": "Direct play",
- "version": "1.0.4",
+ "version": "1.0.5",
  "description": "Makes your films and series play directly on the devices you choose, so Jellyfin does not convert them as they play. It works on one file at a time, in the hours you choose.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -20,7 +20,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-direct-play@sha256:a9a64c3d866b79639012cf343148a3da2c1f837aed3d3bce5db7c58a52fc0ae4",
+   "image": "ghcr.io/themightytrex/starboard-plugin-direct-play@sha256:13f64127fe7d23212db94d8edf12b38897c40e137b129fb565481e23f5efc02c",
    "port": 8080,
    "network": "lan",
    "volumes": [
@@ -46,22 +46,23 @@
    "label": "Files",
    "type": "custom",
    "choices": "/files",
-   "group": "Files"
+   "group": "Files",
+   "hint": ""
   },
   {
    "key": "device_roku_express",
    "label": "Roku Express and older Rokus",
    "type": "switch",
    "default": true,
-   "group": "Devices",
-   "hint": "H.264 up to 1080p; Dolby Digital, AAC and MP3 sound. No HEVC, DTS or TrueHD."
+   "group": "Streaming boxes and sticks",
+   "hint": "Turn on every device you watch on. What you choose decides which files need work. Repackaging into MKV and adding a sound track copy the picture and lose nothing; re-encoding (in Re-encode large files) makes a new picture and takes much longer. H.264 up to 1080p; Dolby Digital, AAC and MP3 sound. No HEVC, DTS or TrueHD."
   },
   {
    "key": "device_roku_4k",
    "label": "Roku 4K",
    "type": "switch",
    "default": false,
-   "group": "Devices",
+   "group": "Streaming boxes and sticks",
    "hint": "Roku Express 4K, Streaming Stick 4K and Ultra: H.264 and HEVC up to 4K. No DTS or TrueHD."
   },
   {
@@ -69,7 +70,7 @@
    "label": "Fire TV Sticks",
    "type": "switch",
    "default": false,
-   "group": "Devices",
+   "group": "Streaming boxes and sticks",
    "hint": "H.264 and HEVC up to 1080p, so the HD sticks play them too. No DTS or TrueHD."
   },
   {
@@ -77,7 +78,7 @@
    "label": "Chromecast",
    "type": "switch",
    "default": false,
-   "group": "Devices",
+   "group": "Streaming boxes and sticks",
    "hint": "H.264 up to 1080p; AAC, MP3, Opus and FLAC sound. No HEVC, Dolby Digital, DTS or TrueHD."
   },
   {
@@ -85,7 +86,7 @@
    "label": "Smart TV apps",
    "type": "switch",
    "default": false,
-   "group": "Devices",
+   "group": "Televisions and browsers",
    "hint": "Jellyfin on Samsung and LG televisions: H.264 and HEVC up to 4K. No DTS or TrueHD."
   },
   {
@@ -93,7 +94,7 @@
    "label": "Web browsers",
    "type": "switch",
    "default": false,
-   "group": "Devices",
+   "group": "Televisions and browsers",
    "hint": "H.264 up to 4K; AAC, MP3, Opus and FLAC sound. No HEVC or Dolby Digital, so files with only Dolby Digital get a stereo track."
   },
   {
@@ -101,7 +102,7 @@
    "label": "Apple TV",
    "type": "switch",
    "default": false,
-   "group": "Devices",
+   "group": "Streaming boxes and sticks",
    "hint": "H.264 and HEVC up to 4K; Dolby Digital, AAC and FLAC sound. No DTS or TrueHD."
   },
   {
@@ -109,7 +110,7 @@
    "label": "Nvidia Shield",
    "type": "switch",
    "default": false,
-   "group": "Devices",
+   "group": "Streaming boxes and sticks",
    "hint": "Nearly everything, DTS and TrueHD included, up to 4K."
   },
   {
@@ -132,15 +133,15 @@
      "label": "Any time"
     }
    ],
-   "hint": "One file at a time, at the lowest priority. The file being converted always finishes."
+   "hint": "Repackaging and adding a sound track are quick; re-encoding is slow. One file at a time, at the lowest priority. The file being converted always finishes."
   },
   {
    "key": "shrink",
    "label": "Shrink very large H.264 files",
    "type": "switch",
    "default": true,
-   "group": "Shrink",
-   "hint": "Converts again any H.264 file with a higher bitrate than its size's limit, at the same picture quality. A file is kept as it was when it would not get at least a tenth smaller."
+   "group": "Re-encode large files (slow)",
+   "hint": "Re-encodes the picture, so it is the slowest work here and each file takes a long time. Converts again any H.264 file with a higher bitrate than its size's limit, at the same picture quality. A file is kept as it was when it would not get at least a tenth smaller."
   },
   {
    "key": "shrink_1080",
@@ -150,7 +151,8 @@
    "min": 4,
    "max": 80,
    "unit": "Mbps",
-   "group": "Shrink"
+   "group": "Re-encode large files (slow)",
+   "hint": ""
   },
   {
    "key": "shrink_720",
@@ -160,7 +162,8 @@
    "min": 2,
    "max": 40,
    "unit": "Mbps",
-   "group": "Shrink"
+   "group": "Re-encode large files (slow)",
+   "hint": ""
   },
   {
    "key": "shrink_sd",
@@ -170,30 +173,31 @@
    "min": 1,
    "max": 20,
    "unit": "Mbps",
-   "group": "Shrink"
+   "group": "Re-encode large files (slow)",
+   "hint": ""
   },
   {
    "key": "hevc_to_h264",
    "label": "Convert HEVC to H.264",
    "type": "switch",
    "default": false,
-   "group": "More",
-   "hint": "Only when none of your devices plays HEVC. H.264 files are larger, so this uses more space."
+   "group": "Other choices",
+   "hint": "Re-encodes the picture, so it is slow. Only when none of your devices plays HEVC. H.264 files are larger, so this uses more space."
   },
   {
    "key": "keep_originals",
    "label": "Keep the originals",
    "type": "switch",
    "default": false,
-   "group": "More",
-   "hint": "Moves each original to a .direct-play-originals folder in movies or tv instead of replacing it, so you can delete them yourself. Saves no space until you do."
+   "group": "Other choices",
+   "hint": "Recommended for the first run, so you can undo anything. Moves each original to a .direct-play-originals folder in movies or tv instead of replacing it, so you can delete them yourself. Saves no space until you do."
   },
   {
    "key": "card_seconds",
    "label": "Card updates every",
    "type": "choice",
    "default": "30",
-   "group": "More",
+   "group": "Other choices",
    "choices": [
     {
      "value": "10",
@@ -300,10 +304,22 @@
  },
  "changes": [
   {
+   "version": "1.0.5",
+   "date": "2026-12-09",
+   "changed": [
+    "**Clearer settings:** devices are in two groups (streaming boxes and sticks, televisions and browsers), the slow work is in Re-encode large files, and each setting says whether it only repackages a file or re-encodes the picture.",
+    "**Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version."
+   ],
+   "fixed": [
+    "**A full disk:** when the disk has no room to write its progress, it no longer stops working until it is restarted. The progress is kept and written as soon as there is room, a file that ran out of room is not marked as failed, and half-written files are removed. The page says the disk is full."
+   ]
+  },
+  {
    "version": "1.0.4",
    "date": "2026-11-26",
    "changed": [
-    "Plainer wording in the text and help pages. How it works has not changed."
+    "Plainer wording in the text and help pages. How it works has not changed.",
+    "**Clearer settings:** devices are in two groups (streaming boxes and sticks, televisions and browsers), the slow work is in Re-encode large files, and each setting says whether it only repackages a file or re-encodes the picture. How it works has not changed."
    ]
   },
   {

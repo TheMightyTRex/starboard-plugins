@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "outside-services",
  "name": "Uptime and status",
- "version": "2.1.1",
+ "version": "2.1.2",
  "description": "Checks your router, NAS, websites and more by address, port, ping, DNS or heartbeat. It keeps 90 days of response times, and has certificates, maintenance windows and a status page.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -17,7 +17,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-outside-services@sha256:27bfe3da0a4cbd9e0ea5b1e1c46f48b5ab4fa672992adbafa1e6a014e52621aa",
+   "image": "ghcr.io/themightytrex/starboard-plugin-outside-services@sha256:4f87c4f11323c6d16a5f43b5d0fa7bd783f4d400272409d7a1b45ef010fec382",
    "port": 8080,
    "network": "lan",
    "publish": true,
@@ -220,6 +220,14 @@
   "alt": "Uptime and status logo"
  },
  "changes": [
+  {
+   "version": "2.1.2",
+   "date": "2026-12-09",
+   "changed": [
+    "**Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.",
+    "**Design system copy updated:** it uses the latest shared styles (the copy button, 24 pixel tick boxes, a clearer focus ring on tables, controls that stay in proportion at large text, Soft dark and a print rule)."
+   ]
+  },
   {
    "version": "2.1.1",
    "date": "2026-11-26",

@@ -51,7 +51,10 @@ A run stops itself after about two hours. The next run carries on where it stopp
   choose types one by one with the ticks under it. The ticks are **Posters**, **Photos of cast and crew**,
   **Backdrops**, **Thumbnails**, **Logos**, **Banners**, **Disc art** and **Clear art**. All are on when you add it.
 
-In **Sizes and quality**:
+In **Sizes and quality**, choose **Balanced** (the choice when you add it: posters up to 900 pixels tall, backdrops up to
+1920 wide, quality 85), **Gentle** (larger pictures, little saved), **Maximum saving** (smaller pictures, a little softer)
+or **Custom**. If you updated from an earlier version, **Custom** is chosen for you, so nothing changes until you pick
+another. The numbers in **Custom sizes and quality** are used only on **Custom**:
 
 - **Posters no taller than:** 900 pixels when you add it, from 300 to 3,000.
 - **Photos of people no wider than:** 400 pixels when you add it, from 100 to 2,000.

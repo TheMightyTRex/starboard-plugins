@@ -22,7 +22,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -30,7 +30,7 @@ jobs:
           python-version: "3.12"
       - name: Check the help
         run: python tools/check_help.py
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: TheMightyTRex/design-system
           path: _design-system
@@ -39,7 +39,7 @@ jobs:
         run: |
           pip install markdown==3.7 pymdown-extensions==10.9
           python _design-system/tools/help_centre/build.py --config help-centre.json --out _site --strict
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
   deploy:

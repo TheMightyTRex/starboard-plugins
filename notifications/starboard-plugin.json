@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "notifications",
  "name": "Notifications",
- "version": "1.4.2",
+ "version": "1.5.0",
  "description": "Sends Starboard's events to email, Telegram, Discord, Signal, Pushover, ntfy or a webhook, in plain words, and a weekly New this week.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -19,7 +19,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-examples@sha256:6daece30f4020674b7d8b66c7f07f8b5e2b1c8e316257e590df43b372e2732a5",
+   "image": "ghcr.io/themightytrex/starboard-plugin-examples@sha256:d17861624b22bc09dc409ab5209100c201f853fa435d649e886015daa183eddf",
    "port": 8080,
    "network": "lan",
    "volumes": [
@@ -41,11 +41,37 @@
  "health": "/health",
  "settings": [
   {
+   "key": "what_to_send",
+   "label": "What to send",
+   "type": "choice",
+   "default": "recommended",
+   "choices": [
+    {
+     "value": "recommended",
+     "label": "Recommended: things that need you, and requests and updates"
+    },
+    {
+     "value": "important",
+     "label": "Only what needs you now"
+    },
+    {
+     "value": "everything",
+     "label": "Everything, with the weekly New this week email"
+    },
+    {
+     "value": "custom",
+     "label": "Custom: set each one yourself"
+    }
+   ],
+   "hint": "Recommended sends requests that are ready, failed downloads, apps that stop answering, disks that are nearly full or changed, and updates. Only what needs you now sends failed downloads, apps that stop answering, and disk warnings, and nothing else. Choose Custom to turn each one on or off yourself with the switches that follow. Nothing is sent until you also turn on a way to send it, further down.",
+   "group": "What to send"
+  },
+  {
    "key": "send_requests",
    "label": "Something someone asked for is ready",
    "type": "switch",
    "default": true,
-   "hint": "Reelix's or Seerr's requests that become ready to watch.",
+   "hint": "Used only when What to send is Custom. Reelix's or Seerr's requests that become ready to watch.",
    "group": "What to send"
   },
   {
@@ -53,7 +79,7 @@
    "label": "Tell the person who asked too",
    "type": "switch",
    "default": true,
-   "hint": "By the email address or Telegram chat given for them under People.",
+   "hint": "Used only when What to send is Custom. By the email address or Telegram chat given for them under People.",
    "group": "What to send"
   },
   {
@@ -61,7 +87,7 @@
    "label": "A download failed",
    "type": "switch",
    "default": true,
-   "hint": "A download that stops with a problem.",
+   "hint": "Used only when What to send is Custom. A download that stops with a problem.",
    "group": "What to send"
   },
   {
@@ -69,7 +95,7 @@
    "label": "An app stops answering, and when it is back",
    "type": "switch",
    "default": true,
-   "hint": "After two checks in a row with no answer.",
+   "hint": "Used only when What to send is Custom. After two checks in a row with no answer.",
    "group": "What to send"
   },
   {
@@ -77,7 +103,7 @@
    "label": "A disk is nearly full",
    "type": "switch",
    "default": true,
-   "hint": "At the limit set for alerts in Settings, Alerts, or 90%.",
+   "hint": "Used only when What to send is Custom. At the limit set for alerts in Settings, Alerts, or 90%.",
    "group": "What to send"
   },
   {
@@ -85,7 +111,7 @@
    "label": "A disk is erased, added or taken out",
    "type": "switch",
    "default": true,
-   "hint": "Every change Starboard's disk pool helper makes, however it was asked for.",
+   "hint": "Used only when What to send is Custom. Every change Starboard's disk pool helper makes, however it was asked for.",
    "group": "What to send"
   },
   {
@@ -93,7 +119,7 @@
    "label": "An update is ready",
    "type": "switch",
    "default": true,
-   "hint": "For Starboard, your apps and your plug-ins.",
+   "hint": "Used only when What to send is Custom. For Starboard, your apps and your plug-ins.",
    "group": "What to send"
   },
   {
@@ -101,7 +127,7 @@
    "label": "New this week",
    "type": "switch",
    "default": false,
-   "hint": "A weekly email of what was added to Jellyfin: films, episodes, albums and books, with titles and years only. Turned off until you turn it on.",
+   "hint": "Used only when What to send is Custom. A weekly email of what was added to Jellyfin: films, episodes, albums and books, with titles and years only. Turned off until you turn it on.",
    "group": "What to send"
   },
   {
@@ -142,6 +168,13 @@
    "hint": "Optional, such as http://192.0.2.10:8095. Messages end with Open Starboard and this address."
   },
   {
+   "key": "people",
+   "label": "People",
+   "type": "list",
+   "group": "People",
+   "hint": "One person a line: the name they use in Reelix or Seerr, a comma, then their email address, or \"telegram\" and their chat id."
+  },
+  {
    "key": "quiet_on",
    "label": "Hold alerts that are not urgent in quiet hours",
    "type": "switch",
@@ -180,18 +213,149 @@
    "group": "Quiet hours"
   },
   {
+   "key": "ntfy_active",
+   "label": "Send by ntfy",
+   "type": "switch",
+   "default": false,
+   "hint": "Turn on once the topic is filled in and the test arrives.",
+   "group": "Send by ntfy (optional)"
+  },
+  {
+   "key": "ntfy_url",
+   "label": "ntfy server",
+   "type": "address",
+   "default": "https://ntfy.sh",
+   "group": "Send by ntfy (optional)"
+  },
+  {
+   "key": "ntfy_topic",
+   "label": "Topic",
+   "type": "text",
+   "group": "Send by ntfy (optional)",
+   "hint": "On ntfy.sh anyone who knows the topic can read it, so make it hard to guess."
+  },
+  {
+   "key": "ntfy_token",
+   "label": "Access token",
+   "type": "secret",
+   "group": "Send by ntfy (optional)",
+   "hint": "Optional, for a server or topic that needs one."
+  },
+  {
+   "key": "telegram_active",
+   "label": "Send by Telegram",
+   "type": "switch",
+   "default": false,
+   "hint": "Turn on once the bot token and chat are entered and the test arrives.",
+   "group": "Send by Telegram (optional)"
+  },
+  {
+   "key": "telegram_token",
+   "label": "Bot token",
+   "type": "secret",
+   "group": "Send by Telegram (optional)",
+   "hint": "From @BotFather in Telegram."
+  },
+  {
+   "key": "telegram_chat",
+   "label": "Telegram chat",
+   "type": "list",
+   "group": "Send by Telegram (optional)",
+   "hint": "One chat id a line. Send your bot a message first, so it may write to you."
+  },
+  {
+   "key": "discord_active",
+   "label": "Send by Discord",
+   "type": "switch",
+   "default": false,
+   "hint": "Turn on once the webhook is filled in and the test arrives.",
+   "group": "Send by Discord (optional)"
+  },
+  {
+   "key": "discord_webhook",
+   "label": "Discord webhook address",
+   "type": "secret",
+   "group": "Send by Discord (optional)",
+   "hint": "In Discord: the channel's Edit channel, Integrations, Webhooks, Copy webhook URL."
+  },
+  {
+   "key": "pushover_active",
+   "label": "Send by Pushover",
+   "type": "switch",
+   "default": false,
+   "hint": "Turn on once both keys are entered and the test arrives.",
+   "group": "Send by Pushover (optional)"
+  },
+  {
+   "key": "pushover_user",
+   "label": "User key",
+   "type": "secret",
+   "group": "Send by Pushover (optional)"
+  },
+  {
+   "key": "pushover_token",
+   "label": "Application token",
+   "type": "secret",
+   "group": "Send by Pushover (optional)",
+   "hint": "Make an application for Starboard on pushover.net."
+  },
+  {
+   "key": "signal_active",
+   "label": "Send by Signal",
+   "type": "switch",
+   "default": false,
+   "hint": "Only if you run signal-cli-rest-api, which sends for a number you registered with it.",
+   "group": "Send by Signal (optional)"
+  },
+  {
+   "key": "signal_api",
+   "label": "signal-cli-rest-api address",
+   "type": "address",
+   "group": "Send by Signal (optional)",
+   "hint": "Such as http://192.0.2.10:8080"
+  },
+  {
+   "key": "signal_number",
+   "label": "Send from number",
+   "type": "text",
+   "group": "Send by Signal (optional)",
+   "hint": "The number registered with it, such as +447700900123."
+  },
+  {
+   "key": "signal_to",
+   "label": "Send Signal messages to",
+   "type": "list",
+   "group": "Send by Signal (optional)",
+   "hint": "One number or group id a line."
+  },
+  {
+   "key": "webhook_active",
+   "label": "Send to webhooks",
+   "type": "switch",
+   "default": false,
+   "hint": "Turn on once an address is filled in and the test arrives.",
+   "group": "Send to webhooks (optional)"
+  },
+  {
+   "key": "webhooks",
+   "label": "Webhook addresses",
+   "type": "secret",
+   "group": "Send to webhooks (optional)",
+   "hint": "One or more, separated by spaces. Each gets title, body and type as JSON, as the Apprise API's notify address takes them."
+  },
+  {
    "key": "email_active",
    "label": "Send by email",
    "type": "switch",
    "default": false,
    "hint": "Turn on once the email details are entered and the test arrives.",
-   "group": "Email"
+   "group": "Send by email (optional)"
   },
   {
    "key": "smtp_host",
    "label": "Email server",
    "type": "text",
-   "group": "Email",
+   "group": "Send by email (optional)",
    "hint": "Such as smtp.example.com"
   },
   {
@@ -201,14 +365,14 @@
    "default": 587,
    "min": 1,
    "max": 65535,
-   "group": "Email"
+   "group": "Send by email (optional)"
   },
   {
    "key": "smtp_security",
    "label": "Security",
    "type": "choice",
    "default": "starttls",
-   "group": "Email",
+   "group": "Send by email (optional)",
    "hint": "How the connection to your email server is protected. Your email service says which to use.",
    "choices": [
     {
@@ -229,166 +393,28 @@
    "key": "smtp_user",
    "label": "User name",
    "type": "text",
-   "group": "Email"
+   "group": "Send by email (optional)"
   },
   {
    "key": "smtp_password",
    "label": "Password",
    "type": "secret",
-   "group": "Email",
+   "group": "Send by email (optional)",
    "hint": "An app password where your email service offers one."
   },
   {
    "key": "email_from",
    "label": "Send from",
    "type": "text",
-   "group": "Email",
+   "group": "Send by email (optional)",
    "hint": "Such as starboard@example.com"
   },
   {
    "key": "email_to",
    "label": "Send email to",
    "type": "list",
-   "group": "Email",
+   "group": "Send by email (optional)",
    "hint": "One address a line."
-  },
-  {
-   "key": "telegram_active",
-   "label": "Send by Telegram",
-   "type": "switch",
-   "default": false,
-   "hint": "Turn on once the bot token and chat are entered and the test arrives.",
-   "group": "Telegram"
-  },
-  {
-   "key": "telegram_token",
-   "label": "Bot token",
-   "type": "secret",
-   "group": "Telegram",
-   "hint": "From @BotFather in Telegram."
-  },
-  {
-   "key": "telegram_chat",
-   "label": "Telegram chat",
-   "type": "list",
-   "group": "Telegram",
-   "hint": "One chat id a line. Send your bot a message first, so it may write to you."
-  },
-  {
-   "key": "discord_active",
-   "label": "Send by Discord",
-   "type": "switch",
-   "default": false,
-   "hint": "Turn on once the webhook is filled in and the test arrives.",
-   "group": "Discord"
-  },
-  {
-   "key": "discord_webhook",
-   "label": "Discord webhook address",
-   "type": "secret",
-   "group": "Discord",
-   "hint": "In Discord: the channel's Edit channel, Integrations, Webhooks, Copy webhook URL."
-  },
-  {
-   "key": "signal_active",
-   "label": "Send by Signal",
-   "type": "switch",
-   "default": false,
-   "hint": "Only if you run signal-cli-rest-api, which sends for a number you registered with it.",
-   "group": "Signal"
-  },
-  {
-   "key": "signal_api",
-   "label": "signal-cli-rest-api address",
-   "type": "address",
-   "group": "Signal",
-   "hint": "Such as http://192.0.2.10:8080"
-  },
-  {
-   "key": "signal_number",
-   "label": "Send from number",
-   "type": "text",
-   "group": "Signal",
-   "hint": "The number registered with it, such as +447700900123."
-  },
-  {
-   "key": "signal_to",
-   "label": "Send Signal messages to",
-   "type": "list",
-   "group": "Signal",
-   "hint": "One number or group id a line."
-  },
-  {
-   "key": "pushover_active",
-   "label": "Send by Pushover",
-   "type": "switch",
-   "default": false,
-   "hint": "Turn on once both keys are entered and the test arrives.",
-   "group": "Pushover"
-  },
-  {
-   "key": "pushover_user",
-   "label": "User key",
-   "type": "secret",
-   "group": "Pushover"
-  },
-  {
-   "key": "pushover_token",
-   "label": "Application token",
-   "type": "secret",
-   "group": "Pushover",
-   "hint": "Make an application for Starboard on pushover.net."
-  },
-  {
-   "key": "ntfy_active",
-   "label": "Send by ntfy",
-   "type": "switch",
-   "default": false,
-   "hint": "Turn on once the topic is filled in and the test arrives.",
-   "group": "ntfy"
-  },
-  {
-   "key": "ntfy_url",
-   "label": "ntfy server",
-   "type": "address",
-   "default": "https://ntfy.sh",
-   "group": "ntfy"
-  },
-  {
-   "key": "ntfy_topic",
-   "label": "Topic",
-   "type": "text",
-   "group": "ntfy",
-   "hint": "On ntfy.sh anyone who knows the topic can read it, so make it hard to guess."
-  },
-  {
-   "key": "ntfy_token",
-   "label": "Access token",
-   "type": "secret",
-   "group": "ntfy",
-   "hint": "Optional, for a server or topic that needs one."
-  },
-  {
-   "key": "webhook_active",
-   "label": "Send to webhooks",
-   "type": "switch",
-   "default": false,
-   "hint": "Turn on once an address is filled in and the test arrives.",
-   "group": "Webhooks"
-  },
-  {
-   "key": "webhooks",
-   "label": "Webhook addresses",
-   "type": "secret",
-   "group": "Webhooks",
-   "hint": "One or more, separated by spaces. Each gets title, body and type as JSON, as the Apprise API's notify address takes them."
-  },
-  {
-   "key": "people",
-   "label": "People",
-   "type": "list",
-   "group": "People",
-   "hint": "One person a line: the name they use in Reelix or Seerr, a comma, then their email address, or \"telegram\" and their chat id."
   }
  ],
  "actions": [
@@ -504,13 +530,33 @@
   "after": {
    "path": "/update/after",
    "time_limit_seconds": 10
-  }
+  },
+  "migrations": [
+   {
+    "version": "1.5.0",
+    "defaults": {
+     "what_to_send": "custom"
+    }
+   }
+  ]
  },
  "logo": {
   "file": "logo.svg",
   "alt": "Notifications logo"
  },
  "changes": [
+  {
+   "version": "1.5.0",
+   "date": "2026-12-09",
+   "added": [
+    "**One choice for what to send:** Recommended, Only what needs you now, Everything or Custom. New installs start on Recommended, which sends what the switches sent before."
+   ],
+   "changed": [
+    "The What to send switches are used only on Custom. If you are updating, Custom is chosen for you, so nothing changes until you pick another.",
+    "Ways to send are labelled optional and listed from the quickest to set up (ntfy, Telegram, Discord) to the longest (email). A way stays off until you turn on its Send by switch.",
+    "**Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version."
+   ]
+  },
   {
    "version": "1.4.2",
    "date": "2026-11-28",

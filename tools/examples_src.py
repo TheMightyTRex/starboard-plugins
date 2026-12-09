@@ -529,13 +529,13 @@ serve({"/card": card})
 # 1.2.3 (17 November 2026, design system audit): the examples whose app.py changed name this tag until it is built and
 # pinned; the others run unchanged code, so they keep the pinned 1.2.2 image. Audio description names it in its own
 # manifest.
-IMAGE_VERSION = "1.2.10"  # 1.2.10 (27 November 2026, DASH-578): Immich has a job queues page. 1.2.9 (27 November 2026, DASH-572): UPS and power holds Starboard's heavy jobs on battery. 1.2.8 (27 November 2026, DASH-589): Single sign-on is in the Dockerfile and names this tag until it is built and pinned. 1.2.7 (26 November 2026, DASH-517, DASH-518): UPS and power and Immich are in the Dockerfile; their manifests name this tag until it is built and pinned
+IMAGE_VERSION = "1.2.11"  # 1.2.11 (9 December 2026): every example takes the hardened shared helper (sbplugin.py, #234) and the pinned base image (#237); each has its next patch version and names this tag until it is built and pinned. 1.2.10 (27 November 2026, DASH-578): 1.2.10 (27 November 2026, DASH-578): Immich has a job queues page. 1.2.9 (27 November 2026, DASH-572): UPS and power holds Starboard's heavy jobs on battery. 1.2.8 (27 November 2026, DASH-589): Single sign-on is in the Dockerfile and names this tag until it is built and pinned. 1.2.7 (26 November 2026, DASH-517, DASH-518): UPS and power and Immich are in the Dockerfile; their manifests name this tag until it is built and pinned
 # 1.2.3 built and pinned on 17 November 2026 (sha256:c4e1d651a52c...): every example runs from the pinned image again.
 # Built again under the same tag for Audio description 1.3.0 (pull request 9) and pinned on 17 November 2026
 # (sha256:26c490dec620...).
 # 1.2.4 (22 November 2026, DASH-514): Notifications 1.3.0's app.py is not in the pinned image, so its manifest names this
 # tag, and the catalogue lists it as coming soon, until GitHub builds it and its digest is pinned in tools/examples-digest.txt.
-NEW_IN_IMAGE = {"single-sign-on", "ups-power", "immich"}  # ups-power: 0.2.0 holds Starboard's heavy jobs on battery (DASH-572)
+NEW_IN_IMAGE = set()  # set at the end of this file: since 1.2.11 every example names the image's next tag until it is pinned  # ups-power: 0.2.0 holds Starboard's heavy jobs on battery (DASH-572)
 # 1.2.7 was built from 152366e (UPS and power 0.1.0 and Immich 0.1.0 app.py included) and pinned on 26 November 2026
 # (sha256:d31add45f768...), checked by listing /app in the pinned image, so both run from it and are published.
 # 1.2.6 was built from 0a0be8a (Notifications 1.4.0 and Backups watch 0.1.0's app.py included) and pinned on 25 November 2026
@@ -936,3 +936,17 @@ Jellystat needs two containers and PostgreSQL (about 60 MB measured on a small s
 This plug-in rests when nobody is using it, and uses about 14 MB for a few seconds when a card or table asks.
 """,
 }, "file")
+
+
+# A third patch (9 December 2026, DASH-703): the shared helper refuses a request body that is too large or has a bad length and
+# frees a thread held by a stalled sender (#234), and every base image is pinned by digest (#237). Each example takes the next
+# patch version again and names the new image's tag (NEW_IN_IMAGE) until it is built and pinned. Notifications is hand-maintained.
+HAND_MAINTAINED = {"notifications"}
+TEXT_PATCH_3 = set(EXAMPLES) - HAND_MAINTAINED
+TEXT_PATCH_3_DATE = "2026-12-09"
+TEXT_PATCH_3_CHANGE = ("**Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls "
+                       "cannot hold it up. Its base image is pinned to an exact version. How it works has not changed.")
+# 1.2.11 was built and pinned on 9 December 2026 (tools/examples-digest.txt), so no example names the image's next tag any more. A plug-in whose
+# app.py changes before the next build goes in this set; leaving every example in it after the pin made the Publish workflow's
+# make_examples step write the tag back over the pinned digest.
+NEW_IN_IMAGE = set()

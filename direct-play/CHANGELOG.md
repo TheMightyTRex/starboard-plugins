@@ -1,9 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.0.5 (9 December 2026)
+
+### Changed
+- Clearer settings: devices are in two groups (streaming boxes and sticks, televisions and browsers), the slow work is in Re-encode large files, and each setting says whether it only repackages a file or re-encodes the picture.
+- Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
 
 ### Fixed
-- A full disk: when the disk has no room to write its progress, it no longer stops working until it is restarted. The progress it could not write is kept and written as soon as there is room, a file that ran out of room is not marked as failed, and half-written files are removed. The page says the disk is full.
+- A full disk: when the disk has no room to write its progress, it no longer stops working until it is restarted. The progress is kept and written as soon as there is room, a file that ran out of room is not marked as failed, and half-written files are removed. The page says the disk is full.
+
+## 1.0.4 (26 November 2026)
+
+### Changed
+- Plainer wording in the text and help pages. How it works has not changed.
+- Clearer settings: devices are in two groups (streaming boxes and sticks, televisions and browsers), the slow work is in Re-encode large files, and each setting says whether it only repackages a file or re-encodes the picture. How it works has not changed.
 
 ## 1.0.3 (17 November 2026)
 

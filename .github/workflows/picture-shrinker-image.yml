@@ -14,14 +14,14 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Pillow for the tests, which make small sample pictures with it
         run: python3 -m pip install --quiet pillow
       - name: The plug-in compiles and its tests pass
         run: python3 -m py_compile picture-shrinker/app.py && python3 -m unittest tests.test_picture_shrinker
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

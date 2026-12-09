@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.3 (9 December 2026)
+
+### Changed
+- Clearer about what it changes: the collection setting says it is the only change made in Jellyfin, that files are never touched, and how long the daily check can take.
+- Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
+
 ## 1.5.2 (28 November 2026)
 
 ### Changed

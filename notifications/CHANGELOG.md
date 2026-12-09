@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0 (9 December 2026)
+
+### Added
+- One choice for what to send: Recommended, Only what needs you now, Everything or Custom. New installs start on Recommended, which sends what the switches sent before.
+
+### Changed
+- The What to send switches are used only on Custom. If you are updating, Custom is chosen for you, so nothing changes until you pick another.
+- Ways to send are labelled optional and listed from the quickest to set up (ntfy, Telegram, Discord) to the longest (email). A way stays off until you turn on its Send by switch.
+- Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
+
 ## 1.4.2 (28 November 2026)
 
 ### Changed

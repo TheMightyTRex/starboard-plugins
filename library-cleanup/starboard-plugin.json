@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "library-cleanup",
  "name": "Library clean-up",
- "version": "1.0.5",
+ "version": "1.1.0",
  "description": "Moves films and series to the holding folder when everyone has watched them, or nobody has for a long time. This stops your disks filling up. It never deletes, and each can be put back.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -21,7 +21,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-library-cleanup@sha256:af34a463bd0fd8620b8dfdeded5bf39f240ec9419a809be31ebe2cd7db0c7db2",
+   "image": "ghcr.io/themightytrex/starboard-plugin-library-cleanup@sha256:f9394f00548920683a781197b5b29a8a7fe7d5966845c9f1d0f7eb71bdf75a99",
    "port": 8080,
    "network": "lan",
    "volumes": [
@@ -41,14 +41,6 @@
  },
  "health": "/health",
  "settings": [
-  {
-   "key": "active",
-   "label": "Move items each day",
-   "type": "switch",
-   "default": false,
-   "group": "Rules",
-   "hint": "Once a day in quiet hours, moves what the rules find to the holding folder. Check Preview first: nothing moves until you turn this on."
-  },
   {
    "key": "watched",
    "label": "Films watched by everyone",
@@ -155,6 +147,14 @@
    "type": "custom",
    "choices": "/held",
    "group": "Holding folder"
+  },
+  {
+   "key": "active",
+   "label": "Move items each day",
+   "type": "switch",
+   "default": false,
+   "group": "Turn on last",
+   "hint": "Off until you turn it on. Do it last: open Preview in the menu first and read the list. Nothing moves on its own until you have opened Preview with the rules as they are now, and it asks again whenever you change a rule. Once a day in quiet hours it moves what the rules find. Nothing is ever deleted: each item goes to the holding folder and can be put back."
   }
  ],
  "actions": [
@@ -208,6 +208,14 @@
   "alt": "Library clean-up logo"
  },
  "changes": [
+  {
+   "version": "1.1.0",
+   "date": "2026-12-09",
+   "changed": [
+    "**Preview first:** the daily move waits until you have opened Preview with the rules as they are now, and again after you change a rule. The turn on switch is the last setting, and the card and Preview say Nothing is deleted. A plug-in that has already moved items carries on as before.",
+    "**Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version."
+   ]
+  },
   {
    "version": "1.0.5",
    "date": "2026-11-28",
