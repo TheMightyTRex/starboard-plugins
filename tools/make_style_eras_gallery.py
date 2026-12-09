@@ -77,7 +77,7 @@ table{{border-collapse:collapse;width:100%;font-size:.9rem}} th,td{{border:1px s
 .scroll{{overflow-x:auto}} button{{min-height:44px;min-width:44px;font:inherit;padding:0 14px;border:2px solid var(--fg);background:transparent;color:var(--fg);border-radius:6px;cursor:pointer}}
 button:focus-visible,a:focus-visible{{outline:3px solid var(--acc);outline-offset:2px}} .demo{{display:inline-block;width:28px;height:28px;border-radius:6px;background:var(--acc);vertical-align:middle;margin-left:12px}}
 .filter{{margin:12px 0}} @media (max-width:700px){{.pair{{grid-template-columns:1fr}}}}
-</style></head><body><main><h1>Style eras gallery</h1>
+</style></head><body><main><p><a href="index.html">Back to the full fidelity era pages</a></p><h1>Style eras gallery: the API tier</h1><p><a href="shots/index.html">Screenshots of every style</a>, and the check results.</p>
 <p>{len(man['styles'])} styles from three design histories. Each preview is a made-up sample screen drawn with Starboard's own stylesheets and the CSS Starboard writes from the plug-in's styles, so it is what a person gets in Display. The existing styles Mica (Windows 11 era) and Liquid glass (2025 Apple era) in the Styles plug-in complete the families.</p>
 <p><strong>Motion.</strong> Starboard's styles cannot set motion today (see the design note). The motion shown here is each era's own, drawn by this page only, for reference. It stops when you ask your device for less movement.</p>
 <div class="filter" role="group" aria-label="Show"><button type="button" data-f="">All</button> <button type="button" data-f="Apple">Apple</button> <button type="button" data-f="Google">Google</button> <button type="button" data-f="Microsoft">Microsoft</button></div>
@@ -98,6 +98,6 @@ document.querySelectorAll(".try").forEach((b) => b.addEventListener("click", () 
 }}));
 document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => document.querySelectorAll(".era").forEach((a) => {{ a.hidden = b.dataset.f && a.dataset.fam !== b.dataset.f; }})));
 </script></main></body></html>"""
-(out / "index.html").write_text(page)
+(out / "api-tier.html").write_text(page)
 sizes = {s["id"]: len(plugin_styles.css(PID, [s]).encode()) for s in man["styles"]}
 print(json.dumps({"styles": len(sizes), "css_total_bytes": sum(sizes.values()), "per_style": sizes}))
