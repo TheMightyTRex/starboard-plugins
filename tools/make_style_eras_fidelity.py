@@ -21,7 +21,8 @@ meta = json.load(open(ROOT / "style-eras" / "eras.json"))["eras"]
 extra = json.load(open(SRC / "extra.json"))  # Mica and Liquid glass notes, and the per-era full fidelity notes
 meta.update(extra["extra_eras"])
 NOTES = extra["notes"]
-ORDER = {"Apple": [], "Google": [], "Microsoft": []}
+FAMS = ["Apple", "Google", "Microsoft", "Home computers", "Phones", "Game consoles"]
+ORDER = {f: [] for f in FAMS}
 names = {s["id"]: s["name"] for s in man["styles"]}
 names.update({k: v["name"] for k, v in extra["extra_eras"].items()})
 for i, e in meta.items():
@@ -47,6 +48,19 @@ ROOT_VARS = (":root{--spring-soft:%s;--spring-bouncy:%s;--spring-fast:%s;--e-std
 
 # every era CSS file
 fam_css = {"Apple": "eras-apple.css", "Google": "eras-google.css", "Microsoft": "eras-microsoft.css"}
+MORE = (SRC / "eras-more.css").read_text()
+NEW = [i for i in meta if f".{i}{{" in MORE]  # eras drawn in eras-more.css; their palettes come from the manifest
+PAL = {"text": "text", "muted": "text_muted", "surface": "surface", "bg": "bg", "raised": "surface_raised", "sunken": "surface_sunken", "border": "border", "divider": "divider",
+       "accent": "accent", "accent-text": "accent_text", "soft": "accent_soft", "focus": "focus"}
+pal_css = ""
+for s in man["styles"]:
+    if s["id"] in NEW:
+        for mode in ("light", "dark"):
+            sel = f".{s['id']}" if mode == "light" else f".{s['id']}[data-mode=dark]"
+            pal_css += sel + "{" + ";".join(f"--{k}:{s[mode][v]}" for k, v in PAL.items()) + ";--desk-fallback:" + s[mode]["bg"] + "}\n"
+(out / "assets" / "palettes.css").write_text("/* generated from the plug-in manifest */\n" + pal_css)
+shutil.copy(SRC / "eras-more.css", out / "assets" / "eras-more.css")
+shutil.copy(SRC / "eras-bold.css", out / "assets" / "eras-bold.css")
 (out / "assets" / "base.css").write_text(ROOT_VARS + "\n" + (SRC / "base.css").read_text())
 (out / "assets" / "engine.js").write_text((SRC / "engine.js").read_text())
 for f in fam_css.values():
@@ -68,15 +82,25 @@ def ic(n):
 E = html.escape
 
 
+def css_links(i, m):
+    if i in NEW:
+        return '<link rel="stylesheet" href="../assets/palettes.css"><link rel="stylesheet" href="../assets/eras-more.css">'
+    return f'<link rel="stylesheet" href="../assets/{fam_css[m["family"]]}"><link rel="stylesheet" href="../assets/eras-bold.css">'
+
+
+DEFAULT_DARK = {"era-c64-1982", "era-dos-1985", "era-snes-1991", "era-mega-1988"}  # the look the system is remembered for is the dark set
+
+
 def page(i):
     m, n = meta[i], NOTES[i]
+    dm = "dark" if i in DEFAULT_DARK else "light"
     modes = n["modes"]  # "both" (the era had both), "light" (dark is an extra), "dark" none
     name = E(names[i])
     modebtns = ""
     if True:
         extra_dark = "" if modes == "both" else " (extra: the era had no dark set)"
-        modebtns = (f'<span role="group" aria-label="Theme"><button type="button" data-setmode="light" aria-pressed="true">Light</button> '
-                    f'<button type="button" data-setmode="dark" aria-pressed="false" title="Dark{E(extra_dark)}">Dark{"*" if modes != "both" else ""}</button></span>')
+        modebtns = (f'<span role="group" aria-label="Theme"><button type="button" data-setmode="light" aria-pressed="{str(dm == 'light').lower()}">Light</button> '
+                    f'<button type="button" data-setmode="dark" aria-pressed="{str(dm == 'dark').lower()}" title="Dark{E(extra_dark)}">Dark{"*" if modes != "both" else ""}</button></span>')
     mo = m["motion"]
     app_rows = "".join(f"<li>{E(x)}</li>" for x in n["full"])
     gap_rows = "".join(f"<li>{E(x)}</li>" for x in n["gaps"])
@@ -121,7 +145,7 @@ def page(i):
              '</div></section>')
     dlg = ('<div class="scrim" id="scrim" hidden><div class="win" id="dlg" role="dialog" aria-modal="true" aria-labelledby="t3">' + titlebar("t3", "Updates") +
            '<div class="dlg-body"><p>Two updates are ready: Starboard 0.42.1 and a plug-in.</p><div class="dlg-acts"><button class="btn" type="button" data-close-dlg>Not now</button><button class="btn primary" type="button" data-close-dlg>Update now</button></div></div></div></div>')
-    notes = (f'<aside class="notes" id="notes"><h2>{name}: notes</h2><p><strong>{E(m["family"])}</strong>, {E(m["era"])}, {E(m["years"])}. Inspired by {E(m["inspired_by"])}. Not made, approved or endorsed by {E(m["family"] if m["family"]!="Microsoft" else "Microsoft")}; no logos, icons, artwork or proprietary fonts.</p>'
+    notes = (f'<aside class="notes" id="notes"><h2>{name}: notes</h2><p><strong>{E(m["family"])}</strong>, {E(m["era"])}, {E(m["years"])}. Inspired by {E(m["inspired_by"])}. Not made, approved or endorsed by the makers of the system that inspired it; no logos, icons, artwork or proprietary fonts.</p>'
              '<div class="two"><div><h3>What the plug-in can do today</h3><p>' + today + '</p>' + (f'<p><a href="../api-tier.html#{i}">Open the API tier preview of this style</a>.</p>' if i in {s["id"] for s in man["styles"]} else "<p>This style is in the Styles plug-in and Starboard itself.</p>") + '</div>'
              f'<div><h3>Full fidelity, as shown here</h3><ul>{app_rows}</ul></div></div>'
              f'<h3>What is approximated here</h3><p>{E(n["approx"])}</p>'
@@ -130,8 +154,8 @@ def page(i):
              '<h3>Contrast and size, measured now</h3><table id="fig"><thead><tr><th scope="col">What</th><th scope="col">Figure</th><th scope="col">Needs</th><th scope="col">Result</th></tr></thead><tbody></tbody></table>'
              '<p class="muted" style="color:#444">Measured from the colours the page uses. Over a texture, gradient or glass the base colour stands in, so the true figure varies. The era look is kept as it was; use Make it accessible in the top bar to compare with the minimum fixes. The sample window controls in the title bar are decorative.</p></aside>')
     return ("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            f"<title>{name}, full fidelity</title><link rel=\"stylesheet\" href=\"../assets/base.css\"><link rel=\"stylesheet\" href=\"../assets/{fam_css[m['family']]}\"></head>"
-            f"<body class=\"era {i}\" data-mode=\"light\" data-fix=\"off\">{SVG}{bar}<div class=\"desk\">{win1}{sheet}</div>{dlg}{notes}<script src=\"../assets/engine.js\"></script></body></html>")
+            f"<title>{name}, full fidelity</title><link rel=\"stylesheet\" href=\"../assets/base.css\">{css_links(i, m)}</head>"
+            f"<body class=\"era {i}\" data-mode=\"{dm}\" data-fix=\"off\">{SVG}{bar}<div class=\"desk\">{win1}{sheet}</div>{dlg}{notes}<script src=\"../assets/engine.js\"></script></body></html>")
 
 
 for i in meta:
@@ -145,10 +169,10 @@ land = ("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta na
         "body{margin:0;padding:0 16px 48px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}main{max-width:1200px;margin:0 auto}a{color:var(--acc)}"
         "ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))}ol a{display:block;height:100%;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--fg);text-decoration:none;min-height:44px}"
         "ol a:hover{border-color:var(--acc)}.s{color:var(--mut);font-size:.9rem}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}h2{margin-top:32px}</style></head><body><main>"
-        "<h1>Style eras gallery</h1><p>Twenty eras of Apple, Google and Microsoft design, each as a full page: a sample Starboard-like dashboard, a controls sheet, a dialog and the era's own motion. "
+        "<h1>Style eras gallery</h1><p>" + str(len(meta)) + " eras of Apple, Google, Microsoft, Amiga, Atari, Nokia, Nintendo and Sega design, each as a full page: a sample Starboard-like dashboard, a controls sheet, a dialog and the era's own motion. "
         "These full fidelity pages are <strong>not limited by Starboard's styles API</strong>: they show what the API would need to carry. Each page has a switch for light and dark, a <em>Make it accessible</em> button that applies the minimum fixes so you can compare, a note on what is approximated, and live contrast figures. "
         "Movement stops when your device asks for less. Inspired by, not made, approved or endorsed by the companies named; no logos, icons, artwork or proprietary fonts.</p>"
-        "<p><a href=\"api-tier.html\">The API tier</a>: the 18 styles in the Style eras plug-in as Starboard can draw them today (the plug-in's manifest styles, colours and shapes only), with the motion table. <a href=\"shots/index.html\">Screenshots of the API tier</a>.</p>"
+        "<p><a href=\"api-tier.html\">The API tier</a>: the 32 styles in the Style eras plug-in as Starboard can draw them today (the plug-in's manifest styles, colours and shapes only), with the motion table. <a href=\"shots/index.html\">Screenshots of the API tier</a>.</p>"
         + "".join(f"<h2>{f}</h2><ol>{cards[f]}</ol>" for f in ORDER) + "</main></body></html>")
 (out / "index.html").write_text(land)
 print(len(meta), "pages", sum(len((out / "eras" / f"{i}.html").read_bytes()) for i in meta) // len(meta), "bytes each")

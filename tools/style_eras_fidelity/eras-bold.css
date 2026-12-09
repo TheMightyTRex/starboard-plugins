@@ -1,0 +1,26 @@
+/* Bolder signatures for the earlier eras (9 December 2026, David: "they are too subtle"). Loaded after the family sheet. Decoration sits behind or
+   around words, never over them. */
+/* Windows 3.1: navy bars, system menu box, arrow buttons, heavy black frames */
+body.era-plain-1992{--desk:#008080;--win-bd:4px solid #000;--win-sh:6px 6px 0 #000;--tb-h:32px;--tb-bg:#000080;--tb-fg:#fff;--tb-font:800 15px/1.2 system-ui,Arial,sans-serif;--btn-bd:3px solid #000;--btn-sh:inset 2px 2px 0 #fff,inset -3px -3px 0 #808080;--p-bd:5px solid #000;--press:translate(1px,1px);--card-bd:3px solid #000;--mb-h:44px;--side-bd:3px solid #000;--tabs-bd:3px solid #000}
+.era-plain-1992 .tb-title{text-align:center}.era-plain-1992 .tb-icon{order:-1;width:22px;height:22px;border-radius:0;background:#c0c0c0;border:3px solid #fff;box-shadow:inset 0 0 0 2px #000}
+.era-plain-1992 .tb-btns .tb-min,.era-plain-1992 .tb-btns .tb-close{display:none}.era-plain-1992 .tb-b{background:#c0c0c0;border:3px solid;border-color:#fff #444 #444 #fff;color:#000;width:24px;height:22px;border-radius:0}
+.era-plain-1992 .desk{background-image:linear-gradient(#006c6c 2px,transparent 2px);background-size:100% 4px}
+/* Windows 95: teal desktop, gradient bar, heavy bevels, a taskbar with a raised start-style button */
+body.era-chiselled-1995{--win-sh:5px 5px 0 rgb(0 0 0/.5);--tb-h:32px;--tb-bg:linear-gradient(90deg,#000080,#1084d0);--tb-font:800 15px/1.2 system-ui,Arial,sans-serif;--btn-bd:3px solid #0a0a0a;--press:translate(1px,1px)}
+.era-chiselled-1995 .tb-b{background:#c0c0c0;border:3px solid;border-color:#fff #444 #444 #fff;color:#000;width:24px;height:22px;border-radius:0}
+.era-chiselled-1995 .desk::after{content:"Start" / "";display:flex;align-items:center;max-width:1080px;height:48px;margin:0 auto;padding:0 14px;background:#c0c0c0;border:3px solid;border-color:#fff #444 #444 #fff;color:#000;font:800 15px system-ui,Arial,sans-serif}
+/* Windows XP: big rounded blue frame, white bold title, green hill and a blue taskbar */
+body.era-luna-2001{--win-r:12px 12px 4px 4px;--tb-h:40px;--tb-font:800 16px/1.2 "Trebuchet MS",system-ui,sans-serif;--win-bd:4px solid #0a3fd6}
+.era-luna-2001 .tb-title{text-shadow:1px 2px 0 rgb(0 0 0/.5)}.era-luna-2001 .btn.primary{border-radius:99px}
+.era-luna-2001 .desk{background-image:radial-gradient(ellipse 70% 60% at 25% 125%,#58b030 0 60%,transparent 61%),radial-gradient(ellipse 80% 50% at 80% 130%,#3f8f22 0 60%,transparent 61%),linear-gradient(#2b66e8,#8fc1f5 70%)}
+.era-luna-2001 .desk::after{content:"Start" / "";display:flex;align-items:center;max-width:1080px;height:44px;margin:0 auto;padding:0 22px;background:linear-gradient(#3168d5,#245edb);color:#fff;font:italic 800 18px "Trebuchet MS",system-ui,sans-serif;border-radius:0 0 8px 8px;box-shadow:inset 0 -3px 0 #1941a5}
+/* iOS 5 and 6 era: stitched leather, glossy bars */
+.era-linen-2012 .card{outline:2px dashed rgb(255 255 255/.6);outline-offset:-8px}
+.era-linen-2012 .titlebar{background-image:linear-gradient(rgb(255 255 255/.28),transparent 50%,rgb(0 0 0/.18))}
+/* iOS 7: huge light title, segmented tabs, disclosure chevrons */
+.era-flat-2013 .head h1{font-size:2.4rem;font-weight:300;letter-spacing:-.02em}
+.era-flat-2013 .list li::after{content:"\203A" / "";font-size:1.4rem;margin-left:8px;color:var(--muted)}
+.era-flat-2013 .btn{border-radius:10px}
+/* Mac OS 8 and 9: pinstripe title, window shade box, pill buttons */
+.era-platinum-1997 .titlebar{background-image:repeating-linear-gradient(#fff 0 1px,#aaa 1px 3px)}.era-platinum-1997 .tb-title{background:#ddd;padding:0 12px;flex:none;margin:0 auto}
+.era-platinum-1997 .btn{border-radius:99px;border-width:2px}

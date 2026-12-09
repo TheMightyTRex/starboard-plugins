@@ -270,6 +270,216 @@
     "demo": "emphasized",
     "note": "Entering curve (0, 0, 0, 1); 83 ms, 167 ms and 250 ms (published, Microsoft Learn timing and easing)."
    }
+  },
+  "era-system7-1991": {
+   "family": "Apple",
+   "era": "System 7",
+   "years": "1991 to 1996",
+   "inspired_by": "the Macintosh System 7 desktop of the early 1990s",
+   "approximated": "Striped title bars are drawn with a thin line pattern and the heavy outline with a 2px border; no bitmap type, no colour label menu. Dark is an extra set.",
+   "motion": {
+    "signature": "Zoom rectangles: a dotted outline grows from an icon to a window",
+    "easing": "steps(6, end)",
+    "duration_ms": 200,
+    "confidence": "approximate",
+    "demo": "steps",
+    "note": "Stepped like the 1980s system; frame count recalled."
+   }
+  },
+  "era-workbench-1987": {
+   "family": "Home computers",
+   "era": "Amiga Workbench 1.3",
+   "years": "1987 to 1991",
+   "inspired_by": "the Amiga Workbench 1.3 desktop with its blue screen, white frames and orange highlights",
+   "approximated": "Topaz is not used (a monospace stack stands in); the blue is a common published value and the orange is lightened so text on it passes contrast. No pixel grid, no depth gadget artwork. Dark is a navy variant.",
+   "motion": {
+    "signature": "Window zoom: the frame grows in a few steps; the depth gadget sends a window behind",
+    "easing": "steps(5, end)",
+    "duration_ms": 220,
+    "confidence": "approximate",
+    "demo": "steps",
+    "note": "Stepped and quick; the step count is recalled."
+   }
+  },
+  "era-amiga3-1994": {
+   "family": "Home computers",
+   "era": "Amiga Workbench 3",
+   "years": "1994 to 2000",
+   "inspired_by": "the grey Amiga Workbench 3 desktop with its thick bevels and blue title bars",
+   "approximated": "Bevels are two tone 4px borders; the gradient title bar is CSS; no icon artwork. Dark is an extra charcoal and orange set.",
+   "motion": {
+    "signature": "Windows scale in quickly; gadgets press in as the bevel flips",
+    "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+    "duration_ms": 200,
+    "confidence": "approximate",
+    "demo": "scale",
+    "note": "Recalled; the real system had little motion."
+   }
+  },
+  "era-gem-1985": {
+   "family": "Home computers",
+   "era": "Atari ST GEM",
+   "years": "1985 to 1993",
+   "inspired_by": "the Atari ST GEM desktop with its black and white frames, hatched title bars and green desktop",
+   "approximated": "No bitmap type; hatching is drawn with repeating gradients; the green desktop is a published palette value. Dark inverts black and white.",
+   "motion": {
+    "signature": "Zoom boxes: a rectangle grows to a window in steps",
+    "easing": "steps(5, end)",
+    "duration_ms": 200,
+    "confidence": "approximate",
+    "demo": "steps",
+    "note": "Recalled; the real system drew outline boxes."
+   }
+  },
+  "era-dos-1985": {
+   "family": "Microsoft",
+   "era": "MS-DOS text mode",
+   "years": "1985 to 1995",
+   "inspired_by": "MS-DOS text mode shells and editors, with their 16 colour displays and double line frames",
+   "approximated": "Text mode characters are drawn with borders and block shadows; the box drawing frame is a double border. Brackets on buttons are drawn by CSS and are hidden from screen readers. No bitmap type; a monospace stack stands in. Light is the grey screen, dark is the blue screen.",
+   "motion": {
+    "signature": "Screen redraw: the window wipes in from the top in a few steps",
+    "easing": "steps(3, end)",
+    "duration_ms": 240,
+    "confidence": "approximate",
+    "demo": "steps",
+    "note": "Text mode drew instantly; the wipe is for fun."
+   }
+  },
+  "era-c64-1982": {
+   "family": "Home computers",
+   "era": "Commodore 64",
+   "years": "1982 to 1994",
+   "inspired_by": "the Commodore 64 blue screen with its light blue border and block cursor",
+   "approximated": "The thick border is the desktop around the window; the palette is a common published one. No bitmap type, no raster bars (they would flash). Light is a pale violet variant.",
+   "motion": {
+    "signature": "Screen draw: the window appears line by line from the top",
+    "easing": "steps(8, end)",
+    "duration_ms": 300,
+    "confidence": "approximate",
+    "demo": "steps",
+    "note": "Recalled from loading screens; no flashing is used."
+   }
+  },
+  "era-be-1996": {
+   "family": "Home computers",
+   "era": "BeOS",
+   "years": "1996 to 2001",
+   "inspired_by": "the BeOS desktop with its yellow window tabs and chunky grey bevels",
+   "approximated": "The tab is drawn from the window title; no icon artwork or the original type. Dark is an extra charcoal set with the yellow kept.",
+   "motion": {
+    "signature": "Windows scale in with a quick fade; the tab bar slides",
+    "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+    "duration_ms": 160,
+    "confidence": "recalled",
+    "demo": "scale",
+    "note": "Recalled."
+   }
+  },
+  "era-phone-2003": {
+   "family": "Phones",
+   "era": "Nokia Series 40 and Symbian",
+   "years": "2003 to 2008",
+   "inspired_by": "the Nokia Series 40 phones, with a green backlit display, a status bar and blue menu bars",
+   "approximated": "A frame stands in for the phone body; the signal bars are a CSS shape; no icon grid. Dark is a blue night screen.",
+   "motion": {
+    "signature": "Menus slide in from the right like a new screen on the phone",
+    "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+    "duration_ms": 220,
+    "confidence": "approximate",
+    "demo": "slide",
+    "note": "Recalled."
+   }
+  },
+  "era-gb-1989": {
+   "family": "Game consoles",
+   "era": "Game Boy",
+   "years": "1989 to 2001",
+   "inspired_by": "the Game Boy screen, with four shades of green, big pixels and a boot drop",
+   "approximated": "Four greens in light; the lightest and darkest are slightly adjusted to pass contrast. Pixel fonts are named only if installed. Dark is a night green.",
+   "motion": {
+    "signature": "Boot: the window drops in from the top in big steps",
+    "easing": "steps(6, end)",
+    "duration_ms": 420,
+    "confidence": "approximate",
+    "demo": "steps",
+    "note": "Recalled from the start screen."
+   }
+  },
+  "era-nes-1985": {
+   "family": "Game consoles",
+   "era": "NES",
+   "years": "1985 to 1995",
+   "inspired_by": "the NES era, with a grey and red palette, pixel corners and big blocky buttons",
+   "approximated": "Pixel corners are drawn with shadows; the red is darkened so white text passes contrast. Dark is black with white frames.",
+   "motion": {
+    "signature": "Pop up in four frames; panels hop in",
+    "easing": "steps(4, end)",
+    "duration_ms": 240,
+    "confidence": "approximate",
+    "demo": "steps",
+    "note": "Recalled."
+   }
+  },
+  "era-snes-1991": {
+   "family": "Game consoles",
+   "era": "SNES menus",
+   "years": "1991 to 1999",
+   "inspired_by": "the SNES era, with lavender and grey, deep blue menu windows and a pointing marker",
+   "approximated": "The four coloured bars echo the controller buttons; the marker is a CSS arrow hidden from screen readers. Light is lavender, dark is the deep blue menu.",
+   "motion": {
+    "signature": "Windows grow from the centre; the cursor snaps between rows",
+    "easing": "cubic-bezier(0.2, 0.9, 0.3, 1)",
+    "duration_ms": 260,
+    "confidence": "approximate",
+    "demo": "scale",
+    "note": "Recalled."
+   }
+  },
+  "era-switch-2017": {
+   "family": "Game consoles",
+   "era": "Switch home menu",
+   "years": "2017 onwards",
+   "inspired_by": "the Nintendo Switch home menu, with clean tiles, red and blue edges and a neon selection outline",
+   "approximated": "The neon outline pulses three times, then stops; no colour flashing. Light is a pale grey, dark is a charcoal.",
+   "motion": {
+    "signature": "Tiles pop with a small bounce; the selection outline pulses",
+    "easing": "spring: damping 0.6",
+    "duration_ms": 320,
+    "confidence": "recalled",
+    "demo": "spring",
+    "note": "Recalled; the outline pulses three times only."
+   }
+  },
+  "era-mega-1988": {
+   "family": "Game consoles",
+   "era": "Mega Drive",
+   "years": "1988 to 1998",
+   "inspired_by": "the Sega Mega Drive, with black backdrops, bright blue frames, a slanted title and gold highlights",
+   "approximated": "The slant is a skew of the title only; the checkered desk is CSS. Light is a bright blue screen.",
+   "motion": {
+    "signature": "Wipes from the left in steps like a boot screen",
+    "easing": "steps(8, end)",
+    "duration_ms": 260,
+    "confidence": "approximate",
+    "demo": "steps",
+    "note": "Recalled."
+   }
+  },
+  "era-swirl-1998": {
+   "family": "Game consoles",
+   "era": "Dreamcast",
+   "years": "1998 to 2001",
+   "inspired_by": "the Sega Dreamcast menus, with a white console design, an orange and blue swirl and round shapes",
+   "approximated": "The swirl is a conic gradient; it spins once when a window opens and is not repeated. Dark is a deep navy.",
+   "motion": {
+    "signature": "Windows spin in from a swirl and settle",
+    "easing": "cubic-bezier(0.2, 0.9, 0.3, 1.1)",
+    "duration_ms": 480,
+    "confidence": "approximate",
+    "demo": "scale",
+    "note": "Recalled; the spin plays once."
+   }
   }
  }
 }

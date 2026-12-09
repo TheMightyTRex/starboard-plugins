@@ -1,110 +1,661 @@
 {
  "extra_eras": {
-  "era-liquid-2025": {"family": "Apple", "era": "Liquid Glass", "years": "2025", "inspired_by": "the 2025 translucent, lensing design of Apple's systems", "approximated": "", "name": "Liquid glass (2025 style)",
-   "motion": {"signature": "Glass materialises by modulating blur and light, flexes and brightens on touch, springs for movement", "easing": "spring: damping 0.8, about 0.55 s", "duration_ms": 550, "confidence": "recalled", "demo": "spring", "note": "Apple's guidance asks for brief, precise feedback (published, Human Interface Guidelines motion page); the spring values are recalled and approximate."}},
-  "era-mica-2021": {"family": "Microsoft", "era": "Windows 11 Mica", "years": "2021 onwards", "inspired_by": "the 2021 rounded, calm design of Windows 11", "approximated": "", "name": "Mica (2021 style)",
-   "motion": {"signature": "Fast entering curve, 83 ms, 167 ms and 250 ms steps, subtle fade and slide for layers and flyouts", "easing": "cubic-bezier(0, 0, 0, 1)", "duration_ms": 250, "confidence": "published", "demo": "emphasized", "note": "Durations and the entering curve are from Microsoft Learn timing and easing (published)."}}
+  "era-liquid-2025": {
+   "family": "Apple",
+   "era": "Liquid Glass",
+   "years": "2025",
+   "inspired_by": "the 2025 translucent, lensing design of Apple's systems",
+   "approximated": "",
+   "name": "Liquid glass (2025 style)",
+   "motion": {
+    "signature": "Glass materialises by modulating blur and light, flexes and brightens on touch, springs for movement",
+    "easing": "spring: damping 0.8, about 0.55 s",
+    "duration_ms": 550,
+    "confidence": "recalled",
+    "demo": "spring",
+    "note": "Apple's guidance asks for brief, precise feedback (published, Human Interface Guidelines motion page); the spring values are recalled and approximate."
+   }
+  },
+  "era-mica-2021": {
+   "family": "Microsoft",
+   "era": "Windows 11 Mica",
+   "years": "2021 onwards",
+   "inspired_by": "the 2021 rounded, calm design of Windows 11",
+   "approximated": "",
+   "name": "Mica (2021 style)",
+   "motion": {
+    "signature": "Fast entering curve, 83 ms, 167 ms and 250 ms steps, subtle fade and slide for layers and flyouts",
+    "easing": "cubic-bezier(0, 0, 0, 1)",
+    "duration_ms": 250,
+    "confidence": "published",
+    "demo": "emphasized",
+    "note": "Durations and the entering curve are from Microsoft Learn timing and easing (published)."
+   }
+  }
  },
  "notes": {
-  "era-desktop-1984": {"modes": "light", "one": "Black and white, dither desktop, striped title bars, inverted menus.",
+  "era-desktop-1984": {
+   "modes": "light",
+   "one": "Black and white, dither desktop, striped title bars, inverted menus.",
    "today": "A black and white palette, monospace type, square corners, 2px frames, a hard drop shadow and a faint dot texture. The inverse set is the dark mode.",
-   "full": ["Real 50 percent dither desktop drawn with two offset gradients", "Striped title bar with a close box and a centred title on a white label", "Inverse (black on white) menu bar and menu rows on hover and press", "Rounded one pixel push buttons, default button with the double ring, X check boxes, dithered progress fill", "Stepped zoom outline window open (steps, about 180 ms)", "Small controls (28px) as the era had them; Make it accessible raises them to 44px"],
+   "full": [
+    "Real 50 percent dither desktop drawn with two offset gradients",
+    "Striped title bar with a close box and a centred title on a white label",
+    "Inverse (black on white) menu bar and menu rows on hover and press",
+    "Rounded one pixel push buttons, default button with the double ring, X check boxes, dithered progress fill",
+    "Stepped zoom outline window open (steps, about 180 ms)",
+    "Small controls (28px) as the era had them; Make it accessible raises them to 44px"
+   ],
    "approx": "No bitmap type (a monospace stack stands in), no 1px-exact pixel grid, no scroll arrows. The dark set is an inverse the era could show in places but did not have as a setting.",
-   "gaps": ["G10 pixel type and body weight", "G15 a dither texture and other fixed recipes", "G16 striped title bars on cards and windows", "G1 stepped motion", "G5 control size below 44px (kept locked on purpose)"]},
-  "era-platinum-1997": {"modes": "light", "one": "Grey bevelled panels, lavender selection, ridged title bars.",
+   "gaps": [
+    "G10 pixel type and body weight",
+    "G15 a dither texture and other fixed recipes",
+    "G16 striped title bars on cards and windows",
+    "G1 stepped motion",
+    "G5 control size below 44px (kept locked on purpose)"
+   ]
+  },
+  "era-platinum-1997": {
+   "modes": "light",
+   "one": "Grey bevelled panels, lavender selection, ridged title bars.",
    "today": "Grey surfaces, a lavender accent, small corners and the clay shadow for a soft raised edge.",
-   "full": ["Two-tone bevels on windows, buttons, inputs and tabs from paired inset shadows", "Ridged title bar drawn with repeating gradients and a bevelled close box", "Sunken white wells for fields, a segmented progress bar, a lavender selection", "Stepped zoom open and a window shade roll (about 160 ms)"],
+   "full": [
+    "Two-tone bevels on windows, buttons, inputs and tabs from paired inset shadows",
+    "Ridged title bar drawn with repeating gradients and a bevelled close box",
+    "Sunken white wells for fields, a segmented progress bar, a lavender selection",
+    "Stepped zoom open and a window shade roll (about 160 ms)"
+   ],
    "approx": "No tiled bitmap edges and no real window shade; the roll is a scale from the top edge.",
-   "gaps": ["G6 bevel and inset borders", "G16 ridged title bars", "G7 inner shadows", "G1 stepped motion"]},
-  "era-gel-2001": {"modes": "light", "one": "Pinstripes, glossy gel pills, a pulsing default button and a genie-like open.",
+   "gaps": [
+    "G6 bevel and inset borders",
+    "G16 ridged title bars",
+    "G7 inner shadows",
+    "G1 stepped motion"
+   ]
+  },
+  "era-gel-2001": {
+   "modes": "light",
+   "one": "Pinstripes, glossy gel pills, a pulsing default button and a genie-like open.",
    "today": "A blue accent, rounded pill buttons, a blue gradient on main buttons, diagonal lines for the stripes and a clay shadow.",
-   "full": ["Horizontal pinstripes from a repeating gradient", "Gel buttons: top highlight, inner glow, bevel and a lower reflection", "A striped, animated barber pole progress bar and a pulsing default button", "Rounded title bar with three glossy round buttons", "Genie-like open (a clipped, skewed scale from the lower right, about 500 ms)", "Translucent menus with a soft shadow"],
+   "full": [
+    "Horizontal pinstripes from a repeating gradient",
+    "Gel buttons: top highlight, inner glow, bevel and a lower reflection",
+    "A striped, animated barber pole progress bar and a pulsing default button",
+    "Rounded title bar with three glossy round buttons",
+    "Genie-like open (a clipped, skewed scale from the lower right, about 500 ms)",
+    "Translucent menus with a soft shadow"
+   ],
    "approx": "The real genie bends the window along a curve; a clip-path polygon and scale stand in. No dock, no reflections of icons.",
-   "gaps": ["G9 gloss and gel on controls", "G15 horizontal pinstripe", "G3 genie and bounce patterns", "G6 inner highlights", "G14 per-part radius (round window buttons)"]},
-  "era-brushed-2003": {"modes": "light", "one": "Brushed metal frames and fine horizontal grain with steel blue controls.",
+   "gaps": [
+    "G9 gloss and gel on controls",
+    "G15 horizontal pinstripe",
+    "G3 genie and bounce patterns",
+    "G6 inner highlights",
+    "G14 per-part radius (round window buttons)"
+   ]
+  },
+  "era-brushed-2003": {
+   "modes": "light",
+   "one": "Brushed metal frames and fine horizontal grain with steel blue controls.",
    "today": "Silver greys with diagonal lines for texture, a steel blue accent and a layered shadow.",
-   "full": ["Horizontal brushed grain from layered repeating gradients and a subtle noise (inline SVG filter)", "Metal title bar and toolbar with a bevel and a glossy rim light", "Pill-shaped steel buttons, recessed fields, a metal scroll bar", "Window fade and scale open (about 300 ms)"],
+   "full": [
+    "Horizontal brushed grain from layered repeating gradients and a subtle noise (inline SVG filter)",
+    "Metal title bar and toolbar with a bevel and a glossy rim light",
+    "Pill-shaped steel buttons, recessed fields, a metal scroll bar",
+    "Window fade and scale open (about 300 ms)"
+   ],
    "approx": "The real grain is a photographed texture; this is generated. No rivets or screws.",
-   "gaps": ["G15 horizontal brushed texture", "G9 gloss rim light", "G6 bevels", "G1 motion"]},
-  "era-linen-2012": {"modes": "light", "one": "Linen paper, leather panel with stitching, glossy bar and bounce.",
+   "gaps": [
+    "G15 horizontal brushed texture",
+    "G9 gloss rim light",
+    "G6 bevels",
+    "G1 motion"
+   ]
+  },
+  "era-linen-2012": {
+   "modes": "light",
+   "one": "Linen paper, leather panel with stitching, glossy bar and bounce.",
    "today": "Linen-like grain, brown accent, a gradient on main buttons and the clay shadow.",
-   "full": ["Woven linen drawn with crossed repeating gradients", "Leather header and cards with a grain noise, stitched edge (dashed inner border) and inner shadow", "Glossy blue-brown bar button, embossed headings with a light text shadow", "Push slide (about 350 ms, ease in and out) between tabs"],
+   "full": [
+    "Woven linen drawn with crossed repeating gradients",
+    "Leather header and cards with a grain noise, stitched edge (dashed inner border) and inner shadow",
+    "Glossy blue-brown bar button, embossed headings with a light text shadow",
+    "Push slide (about 350 ms, ease in and out) between tabs"
+   ],
    "approx": "No photographic leather, no page curl; stitching is a dashed border.",
-   "gaps": ["G15 linen and leather textures", "G6 stitched and inset borders", "G7 inner shadows and embossed text", "G9 gloss", "G1 push transitions"]},
-  "era-flat-2013": {"modes": "light", "one": "White, hairlines, text buttons and frosted bars with a spring push.",
+   "gaps": [
+    "G15 linen and leather textures",
+    "G6 stitched and inset borders",
+    "G7 inner shadows and embossed text",
+    "G9 gloss",
+    "G1 push transitions"
+   ]
+  },
+  "era-flat-2013": {
+   "modes": "light",
+   "one": "White, hairlines, text buttons and frosted bars with a spring push.",
    "today": "White surfaces, blue text buttons as soft fills, a frosted header and no shadows.",
-   "full": ["Frosted translucent bars with real backdrop blur and saturation over content", "True text buttons with no fill, hairline separators, large rounded groups", "Spring-damped push between tabs and a bottom sheet style dialog", "Parallax-like layer offset on the header while the tab changes"],
+   "full": [
+    "Frosted translucent bars with real backdrop blur and saturation over content",
+    "True text buttons with no fill, hairline separators, large rounded groups",
+    "Spring-damped push between tabs and a bottom sheet style dialog",
+    "Parallax-like layer offset on the header while the tab changes"
+   ],
    "approx": "The era had no dark set (the dark here borrows the later dark mode); the spring is a CSS linear() curve, not a UIKit spring.",
-   "gaps": ["G8 blur strength and saturation", "G2 springs", "G14 grouped radius", "G1 transitions", "G13 optional dark set"]},
-  "era-sheets-2020": {"modes": "both", "one": "Large rounded sheets, vibrant sidebar, soft layered shadows.",
+   "gaps": [
+    "G8 blur strength and saturation",
+    "G2 springs",
+    "G14 grouped radius",
+    "G1 transitions",
+    "G13 optional dark set"
+   ]
+  },
+  "era-sheets-2020": {
+   "modes": "both",
+   "one": "Large rounded sheets, vibrant sidebar, soft layered shadows.",
    "today": "Rounded 12px corners, soft shadows, a tinted side menu, blurred header, pill tabs.",
-   "full": ["Vibrant translucent sidebar with backdrop blur and a rounded selection", "Segmented control tabs, large corner radii by part (windows 14px, controls 8px, cards 12px)", "Layered shadows with a one pixel hairline ring", "Smooth spring sheet open (duration 0.5 s, no bounce)"],
+   "full": [
+    "Vibrant translucent sidebar with backdrop blur and a rounded selection",
+    "Segmented control tabs, large corner radii by part (windows 14px, controls 8px, cards 12px)",
+    "Layered shadows with a one pixel hairline ring",
+    "Smooth spring sheet open (duration 0.5 s, no bounce)"
+   ],
    "approx": "The wallpaper tint of the sidebar is a fixed gradient; no symbol set.",
-   "gaps": ["G8 blur and saturation per part", "G14 radius by part", "G7 elevation levels", "G2 springs"]},
-  "era-liquid-2025": {"modes": "both", "one": "Clear glass lenses with specular edges over bright colour, spring motion.",
+   "gaps": [
+    "G8 blur and saturation per part",
+    "G14 radius by part",
+    "G7 elevation levels",
+    "G2 springs"
+   ]
+  },
+  "era-liquid-2025": {
+   "modes": "both",
+   "one": "Clear glass lenses with specular edges over bright colour, spring motion.",
    "today": "The Liquid glass style in Styles: translucent panels with blur over a soft mesh, rounded controls.",
-   "full": ["Backdrop blur with high saturation and brightness for the lens feel", "Specular edge: inset white highlights top and bottom plus a thin gradient rim drawn with a masked border", "A bright colour field behind to show refraction, floating pill tab bar and capsule buttons", "Glass materialises by animating blur and brightness (not a plain fade); springs for press and open"],
+   "full": [
+    "Backdrop blur with high saturation and brightness for the lens feel",
+    "Specular edge: inset white highlights top and bottom plus a thin gradient rim drawn with a masked border",
+    "A bright colour field behind to show refraction, floating pill tab bar and capsule buttons",
+    "Glass materialises by animating blur and brightness (not a plain fade); springs for press and open"
+   ],
    "approx": "Real lensing bends what lies behind; CSS cannot refract, so the lens is blur, brightness and edge light only. Spring values recalled.",
-   "gaps": ["G8 blur, tint and specular edge settings", "G2 springs", "G9 edge light as a setting", "G14 capsule radius by part", "G1 materialise motion"]},
-  "era-holo-2011": {"modes": "both", "one": "Black or white, cyan lines, capital labels and an underlined tab strip.",
+   "gaps": [
+    "G8 blur, tint and specular edge settings",
+    "G2 springs",
+    "G9 edge light as a setting",
+    "G14 capsule radius by part",
+    "G1 materialise motion"
+   ]
+  },
+  "era-holo-2011": {
+   "modes": "both",
+   "one": "Black or white, cyan lines, capital labels and an underlined tab strip.",
    "today": "Black and white palettes, a cyan accent, square corners, capital labels and underlined tabs.",
-   "full": ["Dark Holo with thin cyan dividers and a bright cyan underline on the tab strip", "Flat grey buttons that light up in cyan on press, square check boxes with cyan ticks", "Plain fade and small zoom open (about 300 ms)"],
+   "full": [
+    "Dark Holo with thin cyan dividers and a bright cyan underline on the tab strip",
+    "Flat grey buttons that light up in cyan on press, square check boxes with cyan ticks",
+    "Plain fade and small zoom open (about 300 ms)"
+   ],
    "approx": "No condensed light type face (a system sans stands in); no overscroll glow.",
-   "gaps": ["G10 condensed and light type", "G1 motion", "G11 focus style"]},
-  "era-paper-2014": {"modes": "both", "one": "Paper sheets lifted by elevation, indigo app bar, ripple and floating action button.",
+   "gaps": [
+    "G10 condensed and light type",
+    "G1 motion",
+    "G11 focus style"
+   ]
+  },
+  "era-paper-2014": {
+   "modes": "both",
+   "one": "Paper sheets lifted by elevation, indigo app bar, ripple and floating action button.",
    "today": "One shadow level, an indigo accent, sharp corners and an underlined tab strip.",
-   "full": ["Five elevation levels as layered paper shadows, raised on hover and press", "Full colour indigo app bar in the window title bar", "Touch ripple from the pointer (about 500 ms, standard curve 0.4, 0, 0.2, 1)", "Raised buttons, flat text buttons, a floating round button, linear progress with a buffer track"],
+   "full": [
+    "Five elevation levels as layered paper shadows, raised on hover and press",
+    "Full colour indigo app bar in the window title bar",
+    "Touch ripple from the pointer (about 500 ms, standard curve 0.4, 0, 0.2, 1)",
+    "Raised buttons, flat text buttons, a floating round button, linear progress with a buffer track"
+   ],
    "approx": "Type is a system sans, not the era's own face; no keylines or baseline grid overlay.",
-   "gaps": ["G7 elevation levels", "G3 ripple", "G4 press responses", "G16 coloured app bar", "G1 motion"]},
-  "era-cards-2018": {"modes": "both", "one": "White cards, small corners, soft shadows, outlined buttons and shared axis motion.",
+   "gaps": [
+    "G7 elevation levels",
+    "G3 ripple",
+    "G4 press responses",
+    "G16 coloured app bar",
+    "G1 motion"
+   ]
+  },
+  "era-cards-2018": {
+   "modes": "both",
+   "one": "White cards, small corners, soft shadows, outlined buttons and shared axis motion.",
    "today": "A purple accent, 4px corners, a soft shadow and outlined buttons.",
-   "full": ["Surface elevation in dark mode shown by a lighter overlay (the published 12 percent grey theme)", "Contained, outlined and text buttons; filled text fields with an underline", "Shared axis page change (30px, about 300 ms) and a fade-through for tabs", "Ripple on touch"],
+   "full": [
+    "Surface elevation in dark mode shown by a lighter overlay (the published 12 percent grey theme)",
+    "Contained, outlined and text buttons; filled text fields with an underline",
+    "Shared axis page change (30px, about 300 ms) and a fade-through for tabs",
+    "Ripple on touch"
+   ],
    "approx": "No secondary accent colour; the shape language is a single corner size.",
-   "gaps": ["G7 elevation overlays", "G3 shared axis", "G4 ripple", "G14 radius by part"]},
-  "era-tonal-2021": {"modes": "both", "one": "Tonal surfaces from one key colour, pill buttons, emphasized easing.",
+   "gaps": [
+    "G7 elevation overlays",
+    "G3 shared axis",
+    "G4 ripple",
+    "G14 radius by part"
+   ]
+  },
+  "era-tonal-2021": {
+   "modes": "both",
+   "one": "Tonal surfaces from one key colour, pill buttons, emphasized easing.",
    "today": "Baseline purple palette, pill buttons, tonal cards and a tonal side menu.",
-   "full": ["Surface container levels and a state layer that tints on hover and press", "Filled, tonal, outlined and text buttons; a pill navigation indicator; a large switch with a thumb that grows", "Emphasized easing 0.05, 0.7, 0.1, 1 on entering, 0.3, 0, 0.8, 0.15 on leaving (published)", "Container transform style dialog open"],
+   "full": [
+    "Surface container levels and a state layer that tints on hover and press",
+    "Filled, tonal, outlined and text buttons; a pill navigation indicator; a large switch with a thumb that grows",
+    "Emphasized easing 0.05, 0.7, 0.1, 1 on entering, 0.3, 0, 0.8, 0.15 on leaving (published)",
+    "Container transform style dialog open"
+   ],
    "approx": "Baseline colours only; no dynamic colour from a wallpaper; the container transform is a scale from the button.",
-   "gaps": ["G1 emphasized easing", "G4 state layers", "G7 tonal elevation", "G3 container transform"]},
-  "era-expressive-2025": {"modes": "both", "one": "Big shapes, bold type, warm colour blocks and spring movement.",
+   "gaps": [
+    "G1 emphasized easing",
+    "G4 state layers",
+    "G7 tonal elevation",
+    "G3 container transform"
+   ]
+  },
+  "era-expressive-2025": {
+   "modes": "both",
+   "one": "Big shapes, bold type, warm colour blocks and spring movement.",
    "today": "24px corners, bold rounded headings, tonal cards and a floating side menu.",
-   "full": ["Large mixed corner shapes (cards 28px, buttons capsule, one cut-corner card)", "Bold, heavy headings, colour blocking by section", "Spring-based press and open with a small overshoot (recalled values)", "Shape change on press (the button corners tighten)"],
+   "full": [
+    "Large mixed corner shapes (cards 28px, buttons capsule, one cut-corner card)",
+    "Bold, heavy headings, colour blocking by section",
+    "Spring-based press and open with a small overshoot (recalled values)",
+    "Shape change on press (the button corners tighten)"
+   ],
    "approx": "No variable font and no shape morph between arbitrary paths; the press shape change is a radius transition.",
-   "gaps": ["G2 springs", "G14 radius by part and shape change", "G10 bold variable type", "G1 spatial and effects motion"]},
-  "era-plain-1992": {"modes": "light", "one": "White windows with heavy black frames, navy title bars, no animation.",
+   "gaps": [
+    "G2 springs",
+    "G14 radius by part and shape change",
+    "G10 bold variable type",
+    "G1 spatial and effects motion"
+   ]
+  },
+  "era-plain-1992": {
+   "modes": "light",
+   "one": "White windows with heavy black frames, navy title bars, no animation.",
    "today": "White and black with navy, square corners and 2px frames.",
-   "full": ["Navy title bar with a system box and up and down buttons", "Grey sunken status bar and grey button faces with a heavy frame", "Black scroll bar with arrow boxes", "No motion: things appear at once"],
+   "full": [
+    "Navy title bar with a system box and up and down buttons",
+    "Grey sunken status bar and grey button faces with a heavy frame",
+    "Black scroll bar with arrow boxes",
+    "No motion: things appear at once"
+   ],
    "approx": "No 3D bevel (the era used a thin one on buttons only); dark is a high contrast set.",
-   "gaps": ["G16 title bars", "G6 thin bevels", "G5 small controls", "G15 scroll bar styling"]},
-  "era-chiselled-1995": {"modes": "light", "one": "Chiselled grey bevels, navy title bars, teal desktop and minimise outline.",
+   "gaps": [
+    "G16 title bars",
+    "G6 thin bevels",
+    "G5 small controls",
+    "G15 scroll bar styling"
+   ]
+  },
+  "era-chiselled-1995": {
+   "modes": "light",
+   "one": "Chiselled grey bevels, navy title bars, teal desktop and minimise outline.",
    "today": "Flat grey with 2px frames, white wells and navy highlights.",
-   "full": ["True two-tone bevels (white and dark grey, then black) on buttons, tabs and windows", "Gradient-free navy title bar with small bevelled caption buttons", "Sunken white fields and list boxes; dotted focus rectangle", "A teal desktop; segmented blue progress blocks", "Minimise outline zoom (about 200 ms, linear)"],
+   "full": [
+    "True two-tone bevels (white and dark grey, then black) on buttons, tabs and windows",
+    "Gradient-free navy title bar with small bevelled caption buttons",
+    "Sunken white fields and list boxes; dotted focus rectangle",
+    "A teal desktop; segmented blue progress blocks",
+    "Minimise outline zoom (about 200 ms, linear)"
+   ],
    "approx": "Dither on pressed buttons is a plain fill; no system font bitmap hinting.",
-   "gaps": ["G6 bevel, inset and outset", "G11 dotted focus", "G16 title bars", "G5 small controls"]},
-  "era-luna-2001": {"modes": "light", "one": "Blue title bar, beige panels, rounded corners and green accents.",
+   "gaps": [
+    "G6 bevel, inset and outset",
+    "G11 dotted focus",
+    "G16 title bars",
+    "G5 small controls"
+   ]
+  },
+  "era-luna-2001": {
+   "modes": "light",
+   "one": "Blue title bar, beige panels, rounded corners and green accents.",
    "today": "Beige surfaces, a bright blue accent and rounded corners with a blue gradient button.",
-   "full": ["Rounded, glossy blue title bar with a highlight and bright red close button", "Beige panel with a soft inner border, rounded buttons with an orange hover ring, tab pages", "Segmented green progress blocks that run", "Menus that fade and slide (about 250 ms)"],
+   "full": [
+    "Rounded, glossy blue title bar with a highlight and bright red close button",
+    "Beige panel with a soft inner border, rounded buttons with an orange hover ring, tab pages",
+    "Segmented green progress blocks that run",
+    "Menus that fade and slide (about 250 ms)"
+   ],
    "approx": "No bitmap icons or sidebar task pane; colours are approximate Luna blues and greens.",
-   "gaps": ["G16 title bars with gradients", "G9 gloss", "G14 radius by part (square bottom, rounded top)", "G6 inner borders"]},
-  "era-glass-2007": {"modes": "light", "one": "Glass frames with blur, tint, reflection streaks and glowing hover.",
+   "gaps": [
+    "G16 title bars with gradients",
+    "G9 gloss",
+    "G14 radius by part (square bottom, rounded top)",
+    "G6 inner borders"
+   ]
+  },
+  "era-glass-2007": {
+   "modes": "light",
+   "one": "Glass frames with blur, tint, reflection streaks and glowing hover.",
    "today": "Frosted panels over a soft blue glow with a glowing shadow and a blue gradient button.",
-   "full": ["Glass window frame with real backdrop blur, a tinted fill, a light reflection streak across the title bar and an inner white border", "Glossy aqua buttons that glow on hover", "Black and blue glass for the dark set (extra)", "Window fade and scale open and minimise (about 250 ms)"],
+   "full": [
+    "Glass window frame with real backdrop blur, a tinted fill, a light reflection streak across the title bar and an inner white border",
+    "Glossy aqua buttons that glow on hover",
+    "Black and blue glass for the dark set (extra)",
+    "Window fade and scale open and minimise (about 250 ms)"
+   ],
    "approx": "No live reflection of the desktop and no Flip 3D; the streak is a fixed gradient.",
-   "gaps": ["G8 blur, tint and reflection settings", "G9 gloss and glow", "G16 glass title bars", "G1 motion"]},
-  "era-tiles-2012": {"modes": "both", "one": "Flat tiles, big light type, one bright colour and turnstile motion.",
+   "gaps": [
+    "G8 blur, tint and reflection settings",
+    "G9 gloss and glow",
+    "G16 glass title bars",
+    "G1 motion"
+   ]
+  },
+  "era-tiles-2012": {
+   "modes": "both",
+   "one": "Flat tiles, big light type, one bright colour and turnstile motion.",
    "today": "Flat square cards, a teal accent, no shadows and heavy headings.",
-   "full": ["Solid colour tiles with white text, rows of mixed sized tiles", "Large light headings (a system sans at weight 300) with small capital labels", "Tile tilt on press, turnstile page change (about 350 ms, fast in and slow out)", "Square flat buttons with a thick outline, no shadows or gradients"],
+   "full": [
+    "Solid colour tiles with white text, rows of mixed sized tiles",
+    "Large light headings (a system sans at weight 300) with small capital labels",
+    "Tile tilt on press, turnstile page change (about 350 ms, fast in and slow out)",
+    "Square flat buttons with a thick outline, no shadows or gradients"
+   ],
    "approx": "No live tiles and no real Segoe-style face; a system sans at a light weight stands in.",
-   "gaps": ["G10 light weights", "G1 turnstile and tilt", "G14 square shapes by part", "G7 solid colour card blocks"]},
-  "era-acrylic-2017": {"modes": "both", "one": "Acrylic blur with grain, reveal highlight that follows the pointer.",
+   "gaps": [
+    "G10 light weights",
+    "G1 turnstile and tilt",
+    "G14 square shapes by part",
+    "G7 solid colour card blocks"
+   ]
+  },
+  "era-acrylic-2017": {
+   "modes": "both",
+   "one": "Acrylic blur with grain, reveal highlight that follows the pointer.",
    "today": "Frosted header, grain texture, small corners and thin lines.",
-   "full": ["Acrylic: backdrop blur, saturation, a tint and a noise layer", "Reveal highlight: a light that follows the pointer on buttons, side items and list rows (radial gradient from the pointer)", "Square acrylic menus, a thin accent bar on the current side item", "Fast out slow in, entering curve (0, 0, 0, 1), 83, 167 and 250 ms (published)"],
+   "full": [
+    "Acrylic: backdrop blur, saturation, a tint and a noise layer",
+    "Reveal highlight: a light that follows the pointer on buttons, side items and list rows (radial gradient from the pointer)",
+    "Square acrylic menus, a thin accent bar on the current side item",
+    "Fast out slow in, entering curve (0, 0, 0, 1), 83, 167 and 250 ms (published)"
+   ],
    "approx": "The reveal is drawn with CSS from pointer position; no connected animation between pages.",
-   "gaps": ["G8 acrylic parameters", "G4 reveal highlight", "G15 noise as a setting", "G1 connected animation"]},
-  "era-mica-2021": {"modes": "both", "one": "Mica tint, rounded layers, accent pill and gentle shadows.",
+   "gaps": [
+    "G8 acrylic parameters",
+    "G4 reveal highlight",
+    "G15 noise as a setting",
+    "G1 connected animation"
+   ]
+  },
+  "era-mica-2021": {
+   "modes": "both",
+   "one": "Mica tint, rounded layers, accent pill and gentle shadows.",
    "today": "Starboard's own default style (Mica): calm greys, small corners, drop shadows and frosted menus.",
-   "full": ["Mica base layer: a soft wallpaper-tinted gradient behind opaque layers, smoke-grey title area", "Layer cards with 8px corners, a hairline border and a gentle two-part shadow", "Accent pill indicator on the side item and on the active tab", "Fluent timing: 83, 167 and 250 ms with the entering curve (published)"],
+   "full": [
+    "Mica base layer: a soft wallpaper-tinted gradient behind opaque layers, smoke-grey title area",
+    "Layer cards with 8px corners, a hairline border and a gentle two-part shadow",
+    "Accent pill indicator on the side item and on the active tab",
+    "Fluent timing: 83, 167 and 250 ms with the entering curve (published)"
+   ],
    "approx": "Mica samples the real wallpaper; here it is a fixed tint. No acrylic flyout blur beyond menus.",
-   "gaps": ["G8 tint from the background", "G14 radius by part", "G7 layered elevation", "G1 motion"]}
+   "gaps": [
+    "G8 tint from the background",
+    "G14 radius by part",
+    "G7 layered elevation",
+    "G1 motion"
+   ]
+  },
+  "era-system7-1991": {
+   "modes": "light",
+   "one": "Pinstriped grey desktop, striped title bars with a close box, heavy outlines, hard shadows.",
+   "today": "A grey palette with a blue accent, 2px frames, a hard shadow, a pinstripe texture and boxed tabs. The dark set is an extra.",
+   "full": [
+    "Striped title bar with a close box and a centred title label",
+    "Three pixel outlines, hard drop shadows and a pinstriped desktop",
+    "Rounded push buttons with a thick double ring on the default button",
+    "Inverse menu rows, X-free square tick boxes, dither style progress",
+    "Stepped zoom window open",
+    "Controls stay 44px; the era had smaller ones"
+   ],
+   "approx": "No bitmap type and no real grey ramps; the title stripes are CSS lines.",
+   "gaps": [
+    "G6 bevel and border styles",
+    "G16 striped title bars",
+    "G15 pinstripe texture",
+    "G1 stepped motion"
+   ]
+  },
+  "era-workbench-1987": {
+   "modes": "light",
+   "one": "Blue screen, thick white frames, white title bars, orange selection, black drop shadow.",
+   "today": "A blue palette with a white frame, an orange accent, 3px borders, a hard shadow and monospace type. The dark set is a navy variant.",
+   "full": [
+    "White title bars with blue text and a close and depth gadget",
+    "Thick white frames with the two tone gadget edges (white top left, black bottom right)",
+    "Orange selection with inverse text; menu bar in white",
+    "Chunky block progress and a scan line desktop",
+    "Stepped zoom open and a pressed button that moves down and right"
+   ],
+   "approx": "Orange text is lightened to meet contrast; the original orange on blue fails the 4.5 to 1 rule for small text.",
+   "gaps": [
+    "G10 pixel type",
+    "G6 two tone bevels",
+    "G16 title bar gadgets",
+    "G1 stepped motion"
+   ]
+  },
+  "era-amiga3-1994": {
+   "modes": "light",
+   "one": "Grey desktop, heavy light and dark bevels on everything, a blue title bar, flipped bevels when pressed.",
+   "today": "A grey palette with a deep blue accent, 3px borders and a hard shadow. The bevel direction cannot be set.",
+   "full": [
+    "Four pixel raised bevels (white top left, grey bottom right) on windows, buttons, fields and cards",
+    "Bevels flip to sunken when a button is pressed",
+    "Blue gradient title bar with centred title and square gadgets",
+    "Diagonal stipple desktop, chunky block progress"
+   ],
+   "approx": "No gadget artwork and no real colour palette limit.",
+   "gaps": [
+    "G6 bevel and border styles",
+    "G16 title bar gadgets",
+    "G1 motion"
+   ]
+  },
+  "era-gem-1985": {
+   "modes": "light",
+   "one": "Black and white frames, hatched title bars, a hatched green desktop, a heavy default button.",
+   "today": "A black and white palette with a green accent, 3px borders, a hard shadow and capital headings.",
+   "full": [
+    "Hatched title bars with a centred name on white",
+    "Heavy 4px black frames and 6px shadows",
+    "Double ring default button",
+    "Hatched progress fill and scroll track",
+    "Inverse selected tab and menu rows",
+    "Stepped zoom open"
+   ],
+   "approx": "Controls stay 44px; the original controls were about 24px.",
+   "gaps": [
+    "G6 bevel and border styles",
+    "G15 hatch texture",
+    "G16 title bars",
+    "G1 stepped motion"
+   ]
+  },
+  "era-dos-1985": {
+   "modes": "both",
+   "one": "A 16 colour text display: double line frames, block shadows, bracketed buttons, a cyan highlight.",
+   "today": "A grey or blue palette, monospace type, square corners, 3px borders and a hard shadow. Double line frames cannot be set.",
+   "full": [
+    "Double line frames on windows, cards and menus",
+    "Solid block shadows that move when a button is pressed",
+    "Bracketed buttons, grey title and menu bars with inverse hover",
+    "Block progress bar, square cyan highlight",
+    "Top to bottom wipe when a window opens"
+   ],
+   "approx": "Brackets are decoration only. No real text grid, so lines do not snap to character cells.",
+   "gaps": [
+    "G10 pixel type",
+    "G6 double line borders",
+    "G16 title bars",
+    "G1 stepped motion"
+   ]
+  },
+  "era-c64-1982": {
+   "modes": "dark",
+   "one": "Deep blue screen, a wide light blue border, capital letters and a static block cursor.",
+   "today": "A blue palette with a light blue text colour, monospace type, 3px borders and no shadow.",
+   "full": [
+    "A wide border around the window like the video border colour",
+    "Reverse video title bar and menu rows",
+    "A static block cursor after each page heading",
+    "Block progress and a line by line wipe"
+   ],
+   "approx": "The cursor does not blink and there are no raster bars, to avoid flashing.",
+   "gaps": [
+    "G10 pixel type",
+    "G14 border as page frame",
+    "G1 stepped motion"
+   ]
+  },
+  "era-be-1996": {
+   "modes": "light",
+   "one": "A grey desktop, a bright yellow tab on every window, chunky bevels and a blue desktop.",
+   "today": "A grey palette with a dark gold accent, 2px borders. The yellow tab is only in the header bar.",
+   "full": [
+    "A yellow title tab that sticks out of the window",
+    "Raised grey bevels on every part",
+    "Yellow selection and a yellow glossy progress bar",
+    "Blue dotted desktop"
+   ],
+   "approx": "Gold accent text is darkened to meet contrast; the bright yellow is used for fills with black text.",
+   "gaps": [
+    "G16 window chrome",
+    "G6 bevels",
+    "G14 per part radius"
+   ]
+  },
+  "era-phone-2003": {
+   "modes": "light",
+   "one": "A green backlit display, a status bar with signal bars, full width blue highlight bars and rounded soft keys.",
+   "today": "A green and blue palette with rounded shapes and pill controls.",
+   "full": [
+    "A phone body frame around the window",
+    "A status bar with signal bars as the title",
+    "Full width blue selected rows and pill soft key buttons",
+    "A faint pixel grid on the screen",
+    "Slide in screens"
+   ],
+   "approx": "The grid menu of Symbian is not drawn.",
+   "gaps": [
+    "G16 title bars",
+    "G8 screen texture",
+    "G1 slide motion"
+   ]
+  },
+  "era-gb-1989": {
+   "modes": "light",
+   "one": "Four greens, thick dark frames with a double ring, pixel shadows and a dithered desktop.",
+   "today": "A green palette, monospace type, 3px borders, a hard shadow and capital headings.",
+   "full": [
+    "Double ring screen frame around the window",
+    "Chunky 4px frames and pixel shadows",
+    "Dither desktop, pixel style headings",
+    "Drop in open and a button that sinks when pressed"
+   ],
+   "approx": "Pixel fonts such as Press Start 2P and VT323 are used only when already installed; nothing is bundled.",
+   "gaps": [
+    "G10 pixel type",
+    "G15 dither texture",
+    "G1 stepped motion"
+   ]
+  },
+  "era-nes-1985": {
+   "modes": "both",
+   "one": "Grey desktop, black pixel corner frames, a red title bar, blocky buttons that sink when pressed.",
+   "today": "A grey, red and black palette, monospace type, 3px borders and a hard shadow.",
+   "full": [
+    "Pixel stepped corners on windows, cards and buttons",
+    "A red title bar and a red main button",
+    "Blocky grey buttons with a dark lower edge",
+    "Block progress bar and a checked desktop",
+    "Four frame pop open"
+   ],
+   "approx": "Pixel corners are drawn by shadows, so very large text can push them off the box.",
+   "gaps": [
+    "G6 pixel border style",
+    "G10 pixel type",
+    "G14 radius",
+    "G1 stepped motion"
+   ]
+  },
+  "era-snes-1991": {
+   "modes": "both",
+   "one": "Lavender and grey, round purple buttons, blue gradient windows in dark, a marker beside the chosen row.",
+   "today": "A lavender or deep blue palette with a white frame and 8px corners.",
+   "full": [
+    "Four colour bar title",
+    "Pill buttons with a raised lower edge",
+    "Blue gradient windows with a white double frame in dark",
+    "A pointing marker beside the chosen tab and row"
+   ],
+   "approx": "The marker is decoration only.",
+   "gaps": [
+    "G8 gradients",
+    "G16 title bars",
+    "G14 radius"
+   ]
+  },
+  "era-switch-2017": {
+   "modes": "both",
+   "one": "Clean tiles with red and blue edges, round pills and a neon selection outline.",
+   "today": "A grey or charcoal palette with a red or neon blue accent and 6px corners.",
+   "full": [
+    "Red and blue tile edges and a split title bar line",
+    "A neon outline on the chosen row and tab, pulsing three times",
+    "Pill buttons with a firm lower shadow",
+    "Bouncy pop in"
+   ],
+   "approx": "The neon blue is darkened in light mode to meet contrast.",
+   "gaps": [
+    "G1 springs",
+    "G7 selection outline",
+    "G14 radius"
+   ]
+  },
+  "era-mega-1988": {
+   "modes": "both",
+   "one": "Black or bright blue checkered desktop, slanted capital titles, hard shadows, gold highlights.",
+   "today": "A black or pale blue palette with blue frames, gold in dark, a hard shadow and capital headings.",
+   "full": [
+    "Checkered desk",
+    "Slanted capital titles",
+    "Striped title bar",
+    "Gold selection with hard shadow",
+    "Left wipe open"
+   ],
+   "approx": "The slant is limited to titles so body text is not skewed.",
+   "gaps": [
+    "G10 italic and skewed type",
+    "G15 checker texture",
+    "G1 stepped motion"
+   ]
+  },
+  "era-swirl-1998": {
+   "modes": "light",
+   "one": "A white desktop, an orange and blue swirl, big round shapes, soft blue shadows.",
+   "today": "A white or navy palette with a blue accent, 24px corners and pill controls.",
+   "full": [
+    "Swirl icon in the title bar that spins once",
+    "Large circles and a swirl pattern behind the window",
+    "Pill buttons with orange rings",
+    "Orange to peach progress fill",
+    "Spin in open"
+   ],
+   "approx": "The swirl is a gradient, not the real mark, and it is not a logo.",
+   "gaps": [
+    "G15 swirl texture",
+    "G8 glass",
+    "G14 radius",
+    "G1 motion"
+   ]
+  }
  }
 }

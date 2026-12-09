@@ -1,4 +1,4 @@
-"""Style eras (DASH-713): 18 styles from three design histories. Schema, contrast in light and dark, 44px rule (a style cannot change it),
+"""Style eras (DASH-713): 32 styles inspired by desktop, phone and games console systems. Schema, contrast in light and dark, 44px rule (a style cannot change it),
 no banned words or company names, no motion fields and a reduced-motion safe stylesheet, every era documented, small."""
 import json
 import os
@@ -41,12 +41,14 @@ def starboard_checker():
 
 
 class StyleEras(unittest.TestCase):
-    def test_eighteen_styles_three_families_and_the_api_limit(self):
-        self.assertEqual(len(M["styles"]), 18)
+    def test_thirty_two_styles_six_families_and_the_api_limit(self):
+        self.assertEqual(len(M["styles"]), 32)
         self.assertLessEqual(len(M["styles"]), 32)  # Starboard's manifest schema limit
         ids = [s["id"] for s in M["styles"]]
-        self.assertEqual(len(set(ids)), 18)
-        self.assertEqual(sorted({ERAS[i]["family"] for i in ids}), ["Apple", "Google", "Microsoft"])
+        self.assertEqual(len(set(ids)), 32)
+        self.assertEqual(sorted({ERAS[i]["family"] for i in ids}), ["Apple", "Game consoles", "Google", "Home computers", "Microsoft", "Phones"])
+        for want in ("workbench", "amiga3", "gem", "dos", "c64", "be", "system7", "phone", "gb", "nes", "snes", "switch", "mega", "swirl"):
+            self.assertTrue([i for i in ids if i.startswith(f"era-{want}-")], want)
 
     def test_manifest_basics(self):
         self.assertEqual(M["permissions"], ["appearance:styles"])
@@ -72,10 +74,8 @@ class StyleEras(unittest.TestCase):
                         self.assertGreaterEqual(ratio(c[fg], c[bk]), need, f"{s['id']} {mode} {fg} on {bk}")
                 self.assertGreaterEqual(ratio(c["logo_star"], c["header"]), 3.0, f"{s['id']} {mode} logo star")
                 self.assertGreaterEqual(ratio(c["logo_tile"], c["header"]), 3.0, f"{s['id']} {mode} logo tile")
-                if mode == "light":
-                    self.assertGreater(lum(c["bg"]), 0.15, s["id"])
-                else:
-                    self.assertLess(lum(c["bg"]), 0.1, s["id"])
+                self.assertLess(lum(s["dark"]["bg"]), 0.1, s["id"])  # the dark set is dark; a retro light set may be a deep blue or green screen
+                self.assertGreater(lum(s["light"]["bg"]), lum(s["dark"]["bg"]), s["id"])
 
     def test_passes_starboards_own_check_and_css_has_no_motion(self):
         ps = starboard_checker()
@@ -86,13 +86,17 @@ class StyleEras(unittest.TestCase):
             self.assertEqual(errors, [], s["id"])
         css = ps.css(M["id"], M["styles"])
         self.assertNotRegex(css, r"transition|animation|@keyframes")  # nothing to stop for reduced motion
-        self.assertLessEqual(len(css.encode()), 60000)
+        self.assertLessEqual(len(css.encode()), 110000)  # about 3 KB a style; Starboard writes one sheet for every enabled style plug-in
 
     def test_words(self):
         text = json.dumps([(s["name"], s["description"]) for s in M["styles"]], ensure_ascii=False) + json.dumps(M["description"])
         for rx in BANNED:
             self.assertIsNone(re.search(rx, text, re.I), rx)
-        self.assertIsNone(COMPANY.search(text), "no company or product names in what the manifest shows")
+        # a name is neutral (traits and year); only a description may name the system that inspired it, after "Inspired by" (David, 9 December 2026)
+        names = json.dumps([s["name"] for s in M["styles"]]) + json.dumps(M["name"])
+        self.assertIsNone(COMPANY.search(names), "no company or product names in a style name")
+        for s in M["styles"]:
+            self.assertTrue(s["description"].startswith("Inspired by "), s["id"])
 
     def test_every_era_is_documented_with_honest_motion(self):
         self.assertEqual(set(ERAS), {s["id"] for s in M["styles"]})
@@ -109,7 +113,7 @@ class StyleEras(unittest.TestCase):
                 self.assertIsNone(re.search(rx, text, re.I), f"{i} {rx}")
 
     def test_small(self):
-        self.assertLess(len(open(os.path.join(FOLDER, "starboard-plugin.json"), "rb").read()), 40000)
+        self.assertLess(len(open(os.path.join(FOLDER, "starboard-plugin.json"), "rb").read()), 60000)
         for s in M["styles"]:
             self.assertLess(len(json.dumps(s, separators=(",", ":"))), 1500, s["id"])
 

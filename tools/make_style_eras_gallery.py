@@ -51,6 +51,7 @@ head = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="v
 (out / "preview.html").write_text(head + '<body class="page-apps with-rail">' + shell("dashboard.html") + MAIN + SCRIPT + "</body></html>")
 
 E = html.escape
+FILTERS = " ".join(f'<button type="button" data-f="{f}">{f}</button>' for f in dict.fromkeys(e["family"] for e in eras.values()))
 cards, rows = [], []
 for s in man["styles"]:
     e, m = eras[s["id"]], eras[s["id"]]["motion"]
@@ -78,9 +79,9 @@ table{{border-collapse:collapse;width:100%;font-size:.9rem}} th,td{{border:1px s
 button:focus-visible,a:focus-visible{{outline:3px solid var(--acc);outline-offset:2px}} .demo{{display:inline-block;width:28px;height:28px;border-radius:6px;background:var(--acc);vertical-align:middle;margin-left:12px}}
 .filter{{margin:12px 0}} @media (max-width:700px){{.pair{{grid-template-columns:1fr}}}}
 </style></head><body><main><p><a href="index.html">Back to the full fidelity era pages</a></p><h1>Style eras gallery: the API tier</h1><p><a href="shots/index.html">Screenshots of every style</a>, and the check results.</p>
-<p>{len(man['styles'])} styles from three design histories. Each preview is a made-up sample screen drawn with Starboard's own stylesheets and the CSS Starboard writes from the plug-in's styles, so it is what a person gets in Display. The existing styles Mica (Windows 11 era) and Liquid glass (2025 Apple era) in the Styles plug-in complete the families.</p>
+<p>{len(man['styles'])} styles inspired by desktop, phone and games console systems. Each preview is a made-up sample screen drawn with Starboard's own stylesheets and the CSS Starboard writes from the plug-in's styles, so it is what a person gets in Display. The existing styles Mica (Windows 11 era) and Liquid glass (2025 Apple era) in the Styles plug-in complete the families.</p>
 <p><strong>Motion.</strong> Starboard's styles cannot set motion today (see the design note). The motion shown here is each era's own, drawn by this page only, for reference. It stops when you ask your device for less movement.</p>
-<div class="filter" role="group" aria-label="Show"><button type="button" data-f="">All</button> <button type="button" data-f="Apple">Apple</button> <button type="button" data-f="Google">Google</button> <button type="button" data-f="Microsoft">Microsoft</button></div>
+<div class="filter" role="group" aria-label="Show"><button type="button" data-f="">All</button> {FILTERS}</div>
 <div class="grid">{"".join(cards)}</div>
 <h2>Motion table</h2><p class="mut">Confidence: published means the value comes from the design language's own guidelines; approximate and recalled mean a best estimate to check before relying on it.</p>
 <div class="scroll"><table><thead><tr><th scope="col">Style</th><th scope="col">Signature motion</th><th scope="col">Easing</th><th scope="col">Typical duration</th><th scope="col">Confidence</th><th scope="col">Note</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
