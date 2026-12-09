@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 (9 December 2026)
+## 1.2.5 (9 December 2026)
 
 ### Added
 - One choice for sizes and quality: Balanced, Gentle, Maximum saving or Custom. New installs start on Balanced, which is the same as the old defaults.

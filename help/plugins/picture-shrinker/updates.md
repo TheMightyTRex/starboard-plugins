@@ -1,12 +1,12 @@
 # Picture shrinker: Updates
 
-Picture shrinker 1.3.0 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Picture shrinker 1.2.5 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.3.0 | 1.14 or later | Not released yet |
+| 1.2.5 | 1.14 or later | Not released yet |
 | 1.2.4 | 1.14 or later | 28 November 2026 |
 | 1.2.3 | 1.14 or later | 26 November 2026 |
 | 1.2.2 | 1.14 or later | 17 November 2026 |
@@ -18,7 +18,7 @@ Picture shrinker 1.3.0 is the latest version. It needs Starboard with plug-in AP
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
 
-## What is new in 1.3.0
+## What is new in 1.2.5
 
 Added:
 

@@ -68,7 +68,7 @@ class UpdateFromPublished(unittest.TestCase):
 
     def test_notifications_from_an_older_version_still_gets_custom(self):
         old = published("notifications")
-        old["version"] = "1.3.0"
+        old["version"] = "1.2.5"
         self.assertEqual(updated_settings("notifications", {"send_failed": False}, old)["what_to_send"], "custom")
 
     def test_a_person_who_chose_a_preset_keeps_it_on_the_next_update(self):
