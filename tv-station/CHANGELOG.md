@@ -4,6 +4,7 @@
 
 ### Changed
 - Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
+- Matches the design system again: it uses the latest shared styles (the copy button, 24 pixel tick boxes, a clearer focus ring on tables, controls that stay in proportion at large text, Soft dark and a print rule).
 
 ## 0.21.0 (not released yet)
 
