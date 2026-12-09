@@ -14,7 +14,7 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Pillow for the tests, which make small sample pictures with it
         run: python3 -m pip install --quiet pillow
       - name: The plug-in compiles and its tests pass

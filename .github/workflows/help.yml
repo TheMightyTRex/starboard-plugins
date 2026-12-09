@@ -22,7 +22,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -30,7 +30,7 @@ jobs:
           python-version: "3.12"
       - name: Check the help
         run: python tools/check_help.py
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: TheMightyTRex/design-system
           path: _design-system

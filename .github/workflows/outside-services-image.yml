@@ -14,7 +14,7 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: The plug-in compiles and its tests pass
         run: python3 -m py_compile outside-services/*.py && python3 -m unittest tests.test_uptime_status
       - uses: docker/setup-qemu-action@v3
