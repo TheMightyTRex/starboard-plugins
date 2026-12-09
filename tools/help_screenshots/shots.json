@@ -1,1153 +1,1476 @@
 {
-  "about": "The plug-ins' help pictures, taken by tools/help-screenshots.sh with Starboard's help_shoot.mjs. plugin: whose pictures (library-cleanup when none). phase: absent (not added yet) or present (added and active). Files go to help/images/<plugin>.",
-  "shots": [
+ "about": "The plug-ins' help pictures, taken by tools/help-screenshots.sh with Starboard's help_shoot.mjs. plugin: whose pictures (library-cleanup when none). phase: absent (not added yet) or present (added and active). Files go to help/images/<plugin>.",
+ "shots": [
+  {
+   "phase": "absent",
+   "file": "install-1-catalogue.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
     {
-      "phase": "absent",
-      "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$li.row[data-shot=lc] button",
-          "step": 2,
-          "side": "left",
-          "tail": 90
-        }
-      ],
-      "steps": [
-        2
-      ],
-      "alt": "The Catalogue under Jellyfin, with Install\u2026 beside Library clean-up (step 2) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html"
-    },
-    {
-      "phase": "absent",
-      "file": "install-2-what-it-may-do.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => x.textContent.startsWith('Your media folder')); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "$#side-panel li[data-shot=media]",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        3
-      ],
-      "alt": "The Install Library clean-up? slide-out, High risk, with the line about your media folder under It can change (step 3) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html"
-    },
-    {
-      "phase": "absent",
-      "file": "install-3-password.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "Install Library clean-up",
-          "step": 4,
-          "side": "top",
-          "tail": 70
-        }
-      ],
-      "steps": [
-        4
-      ],
-      "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Library clean-up (step 4) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html"
-    },
-    {
-      "phase": "present",
-      "file": "settings-1-rules.png",
-      "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const tab = async (t) => { [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t).click(); await w(1200); }; await w(1500); await tab('Rules'); const sw = document.querySelector('main section:not(.topic-off) input[role=switch], main section:not(.topic-off) input[type=checkbox]'); let row = sw; while (row && !row.textContent.includes('Move items each day')) row = row.parentElement; row.dataset.shot = 'active';",
-      "marks": [
-        {
-          "t": "$[data-shot=active]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Library clean-up's Rules, with Move items each day, turned off, outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=library-cleanup"
-    },
-    {
-      "phase": "present",
-      "file": "settings-2-preview.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const tab = async (t) => { [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t).click(); await w(1200); }; await w(1500); await tab('Preview'); const f = [...document.querySelectorAll('main button')].find((b) => b.textContent.trim().startsWith('Films')); f.click(); await w(1000); const row = [...document.querySelectorAll('main tr')].find((r) => r.textContent.includes('A quiet harbour')); row.dataset.shot = 'row'; row.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "$main tr[data-shot=row]",
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [],
-      "alt": "Library clean-up's Preview, with the total it would free at the top and one film's row, with why it would move and its space, outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=library-cleanup"
-    },
-    {
-      "phase": "present",
-      "file": "settings-3-holding-folder.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const tab = async (t) => { [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t).click(); await w(1200); }; await w(1500); await tab('Holding folder'); const pb = [...document.querySelectorAll('main button')].find((b) => b.textContent.trim().startsWith('Put back')); pb.dataset.shot = 'putback';",
-      "marks": [
-        {
-          "t": "$[data-shot=putback]",
-          "side": "left",
-          "tail": 90
-        }
-      ],
-      "steps": [],
-      "alt": "Library clean-up's Holding folder, three items in holding, with Put back beside the first outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=library-cleanup"
-    },
-    {
-      "phase": "present",
-      "file": "settings-4-libraries.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const tab = async (t) => { [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t).click(); await w(1200); }; await w(1500); await tab('Libraries'); const r = [...document.querySelectorAll('main button')].find((b) => b.textContent.trim().startsWith('Turn on') && b.closest('li, .row')?.textContent.includes(\"Children's films\")); r.dataset.shot = 'lib';",
-      "marks": [
-        {
-          "t": "$[data-shot=lib]",
-          "side": "left",
-          "tail": 90
-        }
-      ],
-      "steps": [],
-      "alt": "Library clean-up's Libraries, with Children's films Left alone and Turn on beside it outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=library-cleanup"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-1-add.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('Library clean-up'))); s.value = [...s.options].find((o) => o.textContent.includes('Library clean-up')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
-      "after": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const b = btn('Cancel'); if (b) b.click();",
-      "marks": [
-        {
-          "t": "$[data-shot=add]",
-          "step": 2,
-          "side": "bottom",
-          "tail": 60
-        },
-        {
-          "t": "Save",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        2,
-        3
-      ],
-      "alt": "Edit dashboard, with Holding folder (Library clean-up) chosen in Add a card (step 2) and Save (step 3) outlined",
-      "topic": "dashboard-card",
-      "page": "dashboard.html"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-2-light.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('Library clean-up'))); s.value = [...s.options].find((o) => o.textContent.includes('Library clean-up')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:library-cleanup:held\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
-      "marks": [
-        {
-          "t": "$[data-shot=card]",
-          "side": "right",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "The Holding folder card in the light theme: the band with Library clean-up's logo and Off, 38.7 GB in the holding folder and what Preview would move",
-      "topic": "dashboard-card",
-      "page": "dashboard.html"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-3-dark.png",
-      "scheme": "dark",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); try { const k = 'starboard.display'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), theme: 'dark' })); } catch {} if (typeof applyPrefs === 'function') applyPrefs(); else document.documentElement.setAttribute('data-theme', 'dark'); await w(2000); const card = document.querySelector('[data-card=\"plugin:library-cleanup:held\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
-      "marks": [
-        {
-          "t": "$[data-shot=card]",
-          "side": "right",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "The same Holding folder card in the dark theme",
-      "topic": "dashboard-card",
-      "page": "dashboard.html"
-    },
-    {
-      "phase": "present",
-      "file": "install-4-active.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); [...document.querySelectorAll('main p, main div')].filter((x) => x.children.length === 0 && x.textContent.includes('Example data: Docker')).forEach((x) => { x.hidden = true; }); const st = document.getElementById('pl-library-cleanup-state-h').closest('section'); st.dataset.shot = 'state'; window.scrollTo(0, 0); await w(300);",
-      "marks": [
-        {
-          "t": "$[data-shot=state]",
-          "step": 5,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        5
-      ],
-      "alt": "Library clean-up's own tab, General, with its State, Active, (step 5) outlined",
-      "topic": "install",
-      "page": "settings-plugin.html?id=library-cleanup"
-    },
-    {
-      "plugin": "philips-hue",
-      "phase": "absent",
-      "file": "add-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$li.row[data-shot=hue] button",
-          "step": 2,
-          "side": "left",
-          "tail": 90
-        }
-      ],
-      "steps": [
-        2
-      ],
-      "alt": "The Catalogue under Home, with Install\u2026 beside Philips Hue (step 2) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html"
-    },
-    {
-      "plugin": "philips-hue",
-      "phase": "absent",
-      "file": "add-2-what-it-may-do.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.querySelector('button').click(); await w(2500); const ul = document.querySelector('#side-panel section[aria-label=\"It can reach\"]'); ul.dataset.shot = 'may'; ul.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "$#side-panel section[data-shot=may]",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        3
-      ],
-      "alt": "The Install Philips Hue? slide-out, with what it can read and change, and It can reach (step 3) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html"
-    },
-    {
-      "plugin": "philips-hue",
-      "phase": "absent",
-      "file": "add-3-password.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "Install Philips Hue",
-          "step": 4,
-          "side": "top",
-          "tail": 70
-        }
-      ],
-      "steps": [
-        4
-      ],
-      "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Philips Hue (step 4) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html"
-    },
-    {
-      "plugin": "philips-hue",
-      "phase": "present",
-      "file": "dashboard-card-4-add.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Philips Hue)'))); s.value = [...s.options].find((o) => o.textContent.startsWith('Rooms') && o.textContent.includes('(Philips Hue)')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
-      "after": "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Cancel'); if (b) b.click();",
-      "marks": [
-        {
-          "t": "$[data-shot=add]",
-          "step": 2,
-          "side": "bottom",
-          "tail": 60
-        },
-        {
-          "t": "Save",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        2,
-        3
-      ],
-      "alt": "Edit dashboard, with Rooms (Philips Hue) chosen in Add a card (step 2) and Save (step 3) outlined",
-      "topic": "dashboard-card",
-      "page": "dashboard.html"
-    },
-    {
-      "plugin": "notifications",
-      "phase": "present",
-      "file": "settings-1-new-this-week.png",
-      "height": 1000,
-      "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; const rowOf = (txt) => { const el = [...document.querySelectorAll('main label, main .field, main li, main tr, main h3, main legend')].find((x) => x.textContent.includes(txt)); return el; }; await w(1500); await tab('What to send'); const r = small('When to send New this week', 'main div, main fieldset, main label, main li');  r.dataset.shot = 'when'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=when]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Notifications' What to send, with When to send New this week, Monday at 09:00, outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=notifications"
-    },
-    {
-      "plugin": "notifications",
-      "phase": "present",
-      "file": "settings-2-email.png",
-      "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; const rowOf = (txt) => { const el = [...document.querySelectorAll('main label, main .field, main li, main tr, main h3, main legend')].find((x) => x.textContent.includes(txt)); return el; }; await w(1500); await tab('Email'); const r = rowOf('Email server'); r.dataset.shot = 'host'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=host]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Notifications' Email settings, with Email server outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=notifications"
-    },
-    {
-      "plugin": "notifications",
-      "phase": "present",
-      "file": "settings-3-send-now.png",
-      "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; const rowOf = (txt) => { const el = [...document.querySelectorAll('main label, main .field, main li, main tr, main h3, main legend')].find((x) => x.textContent.includes(txt)); return el; }; await w(1500); await tab('Actions'); const r = [...document.querySelectorAll('main button')].find((b) => b.textContent.includes('Send New this week now')); r.dataset.shot = 'now'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=now]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Notifications' Actions, with Send New this week now outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=notifications"
-    },
-    {
-      "plugin": "notifications",
-      "phase": "present",
-      "file": "settings-4-quiet-hours.png",
-      "height": 1000,
-      "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; const rowOf = (txt) => { const el = [...document.querySelectorAll('main label, main .field, main li, main tr, main h3, main legend')].find((x) => x.textContent.includes(txt)); return el; }; await w(1500); await tab('Quiet hours'); const r = small('Quiet hours start at', 'main div, main fieldset, main label, main li'); r.dataset.shot = 'quiet'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=quiet]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Notifications' Quiet hours, with Quiet hours start at, every day at 22:00, outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=notifications"
-    },
-    {
-      "phase": "absent",
-      "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Backups watch') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=lc] button",
-          "step": 2,
-          "side": "left",
-          "tail": 90
-        }
-      ],
-      "steps": [
-        2
-      ],
-      "alt": "The Catalogue under System, with Install\u2026 beside Backups watch (step 2) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "backups-watch"
-    },
-    {
-      "phase": "absent",
-      "file": "install-2-what-it-may-do.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Backups watch')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /alert/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "$#side-panel li[data-shot=media]",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        3
-      ],
-      "alt": "The Install Backups watch? slide-out, with the line about sending alerts under It can change (step 3) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "backups-watch"
-    },
-    {
-      "phase": "absent",
-      "file": "install-3-password.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Backups watch')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "Install Backups watch",
-          "step": 4,
-          "side": "top",
-          "tail": 70
-        }
-      ],
-      "steps": [
-        4
-      ],
-      "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Backups watch (step 4) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "backups-watch"
-    },
-    {
-      "plugin": "backups-watch",
-      "phase": "present",
-      "file": "settings-1-backup-tool.png",
-      "height": 1000,
-      "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(1500); await tab('The backup tool'); const r = small('Its address', 'main div, main fieldset, main label, main li'); r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=x]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Backups watch's The backup tool settings, with Its address outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=backups-watch"
-    },
-    {
-      "plugin": "backups-watch",
-      "phase": "present",
-      "file": "settings-2-alerts.png",
-      "height": 1000,
-      "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(1500); await tab('Alerts'); const r = small('Overdue after', 'main div, main fieldset, main label, main li'); r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=x]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Backups watch's Alerts settings, with Overdue after outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=backups-watch"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-1-add.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Backups watch)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Backups watch)')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
-      "after": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const b = btn('Cancel'); if (b) b.click();",
-      "marks": [
-        {
-          "t": "$[data-shot=add]",
-          "step": 2,
-          "side": "bottom",
-          "tail": 60
-        },
-        {
-          "t": "Save",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        2,
-        3
-      ],
-      "alt": "Edit dashboard, with Backups (Backups watch) chosen in Add a card (step 2) and Save (step 3) outlined",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "backups-watch"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-2-light.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Backups watch)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Backups watch)')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:backups-watch:status\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
-      "marks": [
-        {
-          "t": "$[data-shot=card]",
-          "side": "right",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "The Backups card in the light theme: the band with Backups watch's logo and OK, and All 3 backed up with the last run 6 hours ago",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "backups-watch"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-3-sizes.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.value === 'plugin:backups-watch:sizes')); s.value = 'plugin:backups-watch:sizes'; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = [...document.querySelectorAll('[data-card]')].find((x) => x.dataset.card === 'plugin:backups-watch:sizes'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
-      "marks": [
-        {
-          "t": "$[data-shot=card]",
-          "side": "right",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "The Backup sizes card: a sparkline for each backup, with a gap where a run failed",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "backups-watch"
-    },
-    {
-      "phase": "absent",
-      "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('UPS and power') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=lc] button",
-          "step": 2,
-          "side": "left",
-          "tail": 90
-        }
-      ],
-      "steps": [
-        2
-      ],
-      "alt": "The Catalogue under System, with Install\u2026 beside UPS and power (step 2) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "ups-power"
-    },
-    {
-      "phase": "absent",
-      "file": "install-2-what-it-may-do.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('UPS and power')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /alert/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "$#side-panel li[data-shot=media]",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        3
-      ],
-      "alt": "The Install UPS and power? slide-out, with the line about sending alerts under It can change (step 3) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "ups-power"
-    },
-    {
-      "phase": "absent",
-      "file": "install-3-password.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('UPS and power')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "Install UPS and power",
-          "step": 4,
-          "side": "top",
-          "tail": 70
-        }
-      ],
-      "steps": [
-        4
-      ],
-      "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install UPS and power (step 4) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "ups-power"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-1-add.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(UPS and power)'))); s.value = [...s.options].find((o) => o.textContent.includes('(UPS and power)')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
-      "after": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const b = btn('Cancel'); if (b) b.click();",
-      "marks": [
-        {
-          "t": "$[data-shot=add]",
-          "step": 2,
-          "side": "bottom",
-          "tail": 60
-        },
-        {
-          "t": "Save",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        2,
-        3
-      ],
-      "alt": "Edit dashboard, with Power (UPS and power) chosen in Add a card (step 2) and Save (step 3) outlined",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "ups-power"
-    },
-    {
-      "plugin": "ups-power",
-      "phase": "present",
-      "file": "settings-1-ups.png",
-      "height": 1000,
-      "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(1500); await tab('The UPS'); const r = small('NUT server', 'main div, main fieldset, main label, main li'); r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=x]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "UPS and power's The UPS settings, with NUT server outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=ups-power"
-    },
-    {
-      "plugin": "ups-power",
-      "phase": "present",
-      "file": "settings-2-alerts.png",
-      "height": 1000,
-      "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(1500); await tab('Alerts'); const r = small('Low battery at', 'main div, main fieldset, main label, main li'); r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=x]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "UPS and power's Alerts settings, with Low battery at outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=ups-power"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-2-light.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(UPS and power)'))); s.value = [...s.options].find((o) => o.textContent.includes('(UPS and power)')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:ups-power:status\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
-      "marks": [
-        {
-          "t": "$[data-shot=card]",
-          "side": "right",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "The Power card in the light theme: the band with UPS and power's logo and On mains power, and the battery, time left and load",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "ups-power"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-3-history.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.value === 'plugin:ups-power:history')); s.value = 'plugin:ups-power:history'; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = [...document.querySelectorAll('[data-card]')].find((x) => x.dataset.card === 'plugin:ups-power:history'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
-      "marks": [
-        {
-          "t": "$[data-shot=card]",
-          "side": "right",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "The Load and battery card: a line for the load and one for the battery",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "ups-power"
-    },
-    {
-      "phase": "absent",
-      "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Immich') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=lc] button",
-          "step": 2,
-          "side": "left",
-          "tail": 90
-        }
-      ],
-      "steps": [
-        2
-      ],
-      "alt": "The Catalogue under System, with Install\u2026 beside Immich (step 2) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "immich"
-    },
-    {
-      "phase": "absent",
-      "file": "install-2-what-it-may-do.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Immich')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /home network/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "$#side-panel li[data-shot=media]",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        3
-      ],
-      "alt": "The Install Immich? slide-out, with the line about reaching your home network under It can change (step 3) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "immich"
-    },
-    {
-      "phase": "absent",
-      "file": "install-3-password.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Immich')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "Install Immich",
-          "step": 4,
-          "side": "top",
-          "tail": 70
-        }
-      ],
-      "steps": [
-        4
-      ],
-      "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Immich (step 4) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "immich"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-1-add.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Immich)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Immich)')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
-      "after": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const b = btn('Cancel'); if (b) b.click();",
-      "marks": [
-        {
-          "t": "$[data-shot=add]",
-          "step": 2,
-          "side": "bottom",
-          "tail": 60
-        },
-        {
-          "t": "Save",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        2,
-        3
-      ],
-      "alt": "Edit dashboard, with Immich library (Immich) chosen in Add a card (step 2) and Save (step 3) outlined",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "immich"
-    },
-    {
-      "plugin": "immich",
-      "phase": "present",
-      "file": "settings-1-address.png",
-      "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Immich'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-immich-address'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=x]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Immich's settings, with Immich's address outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=immich"
-    },
-    {
-      "plugin": "immich",
-      "phase": "present",
-      "file": "settings-2-key.png",
-      "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Immich'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-immich-api_key'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=x]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Immich's settings, with API key outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=immich"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-2-light.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Immich)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Immich)')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:immich:library\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
-      "marks": [
-        {
-          "t": "$[data-shot=card]",
-          "side": "right",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "The Immich library card in the light theme: the band with Immich's logo and OK, and the number of photos and videos",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "immich"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-3-storage.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.value === 'plugin:immich:storage')); s.value = 'plugin:immich:storage'; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = [...document.querySelectorAll('[data-card]')].find((x) => x.dataset.card === 'plugin:immich:storage'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
-      "marks": [
-        {
-          "t": "$[data-shot=card]",
-          "side": "right",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "The Immich storage card: photos and videos with their space, and the disk",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "immich"
-    },
-    {
-      "plugin": "calibre-library",
-      "phase": "absent",
-      "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Calibre library maker') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=lc] button",
-          "step": 2,
-          "side": "left",
-          "tail": 90
-        }
-      ],
-      "steps": [
-        2
-      ],
-      "alt": "The Catalogue, with Install\u2026 beside Calibre library maker (step 2) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html"
-    },
-    {
-      "plugin": "calibre-web",
-      "phase": "absent",
-      "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Calibre-Web') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=lc] button",
-          "step": 2,
-          "side": "left",
-          "tail": 90
-        }
-      ],
-      "steps": [
-        2
-      ],
-      "alt": "The Catalogue under Apps you can add, with Install\u2026 beside Calibre-Web (step 2) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html"
-    },
-    {
-      "plugin": "calibre-library",
-      "phase": "present",
-      "file": "make-1-plan.png",
-      "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(2000); await tab('Make a Calibre library from your books'); const r = [...document.querySelectorAll('main li')].filter((x) => x.textContent.includes('What Make the library will do')).sort((a, b) => a.textContent.length - b.textContent.length)[0]; r.dataset.shot = 'plan'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=plan]",
-          "step": 1,
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [
-        1
-      ],
-      "alt": "Calibre library maker's page, with What Make the library will do, the number of books, the room needed and the time (step 1), outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=calibre-library"
-    },
-    {
-      "plugin": "calibre-library",
-      "phase": "present",
-      "file": "make-2-button.png",
-      "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(2000); await tab('Actions'); const b = [...document.querySelectorAll('main button')].find((x) => x.textContent.trim() === 'Make the library'); b.dataset.shot = 'go'; b.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=go]",
-          "step": 2,
-          "side": "right",
-          "tail": 80
-        }
-      ],
-      "steps": [
-        2
-      ],
-      "alt": "Calibre library maker's Actions, with Make the library (step 2) outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=calibre-library"
-    },
-    {
-      "plugin": "calibre-library",
-      "phase": "present",
-      "file": "make-3-books.png",
-      "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(2000); await tab('Make a Calibre library from your books'); const r = [...document.querySelectorAll('main li')].filter((x) => x.textContent.includes('Your books folder')).sort((a, b) => a.textContent.length - b.textContent.length)[0]; r.dataset.shot = 'books'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=books]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Calibre library maker's page, with Your books folder, the number of book files found, outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=calibre-library"
-    },
-    {
-      "plugin": "calibre-web",
-      "phase": "present",
-      "file": "first-sign-in-1.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(2000); await tab('Its first sign-in'); const b = [...document.querySelectorAll('main button')].find((x) => x.textContent.includes('Show the password')); b.dataset.shot = 'show'; b.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=show]",
-          "step": 2,
-          "side": "right",
-          "tail": 80
-        }
-      ],
-      "steps": [
-        2
-      ],
-      "alt": "Calibre-Web's Its first sign-in, with Show the password\u2026 (step 2) outlined",
-      "topic": "install",
-      "page": "settings-plugin.html?id=calibre-web"
-    },
-    {
-      "plugin": "calibre-web",
-      "phase": "present",
-      "file": "first-sign-in-2.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(2000); await tab('Its first sign-in'); const b = [...document.querySelectorAll('main button')].find((x) => x.textContent.includes('Show the password')); b.click(); await w(1500); const pw = document.querySelector('dialog input[type=password], [role=dialog] input[type=password], #side-panel input[type=password]'); pw.value = 'example-password'; pw.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "Show it once",
-          "step": 3,
-          "side": "top",
-          "tail": 70
-        }
-      ],
-      "steps": [
-        3
-      ],
-      "alt": "The Show the first sign-in dialog, with Your Starboard password filled in and Show it once (step 3) outlined",
-      "topic": "install",
-      "page": "settings-plugin.html?id=calibre-web"
-    },
-    {
-      "phase": "absent",
-      "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Single sign-on') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=lc] button",
-          "step": 2,
-          "side": "left",
-          "tail": 90
-        }
-      ],
-      "steps": [
-        2
-      ],
-      "alt": "The Catalogue under System, with Install\u2026 beside Single sign-on (step 2) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "single-sign-on"
-    },
-    {
-      "phase": "absent",
-      "file": "install-2-what-it-may-do.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Single sign-on')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /Nothing beyond|permission/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "$#side-panel li[data-shot=media]",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        3
-      ],
-      "alt": "The Install Single sign-on? slide-out, with its list of what it may do (step 3) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "single-sign-on"
-    },
-    {
-      "phase": "absent",
-      "file": "install-3-password.png",
-      "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Single sign-on')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
-      "marks": [
-        {
-          "t": "Install Single sign-on",
-          "step": 4,
-          "side": "top",
-          "tail": 70
-        }
-      ],
-      "steps": [
-        4
-      ],
-      "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Single sign-on (step 4) outlined",
-      "topic": "install",
-      "page": "settings-plugins-catalogue.html",
-      "plugin": "single-sign-on"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-1-add.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Single sign-on)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Single sign-on)')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
-      "after": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const b = btn('Cancel'); if (b) b.click();",
-      "marks": [
-        {
-          "t": "$[data-shot=add]",
-          "step": 2,
-          "side": "bottom",
-          "tail": 60
-        },
-        {
-          "t": "Save",
-          "step": 3,
-          "side": "bottom",
-          "tail": 60
-        }
-      ],
-      "steps": [
-        2,
-        3
-      ],
-      "alt": "Edit dashboard, with Single sign-on library (Single sign-on) chosen in Add a card (step 2) and Save (step 3) outlined",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "single-sign-on"
-    },
-    {
-      "plugin": "single-sign-on",
-      "phase": "present",
-      "file": "settings-1-switch.png",
-      "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Single sign-on'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-single-sign-on-enabled'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=x]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Single sign-on's settings, with Use single sign-on outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=single-sign-on"
-    },
-    {
-      "plugin": "single-sign-on",
-      "phase": "present",
-      "file": "settings-2-name.png",
-      "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Single sign-on'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-single-sign-on-tailscale_name'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=x]",
-          "side": "bottom",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "Single sign-on's settings, with This server's Tailscale name outlined",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=single-sign-on"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-2-light.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Single sign-on)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Single sign-on)')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:single-sign-on:status\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
-      "marks": [
-        {
-          "t": "$[data-shot=card]",
-          "side": "right",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "The Single sign-on card in the light theme: the band with its logo and Waiting for provider, and the address",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "single-sign-on"
-    },
-    {
-      "phase": "present",
-      "file": "dashboard-card-3-dark.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); await w(1500); const card = document.querySelector('[data-card=\"plugin:single-sign-on:status\"]'); document.documentElement.setAttribute('data-theme', 'dark'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
-      "marks": [
-        {
-          "t": "$[data-shot=card]",
-          "side": "right",
-          "tail": 70
-        }
-      ],
-      "steps": [],
-      "alt": "The Single sign-on card in the dark theme: the same band and address",
-      "topic": "dashboard-card",
-      "page": "dashboard.html",
-      "plugin": "single-sign-on"
+     "t": "$li.row[data-shot=lc] button",
+     "step": 2,
+     "side": "left",
+     "tail": 90
     }
-  ]
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The Catalogue under Jellyfin, with Install\u2026 beside Library clean-up (step 2) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html"
+  },
+  {
+   "phase": "absent",
+   "file": "install-2-what-it-may-do.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => x.textContent.startsWith('Your media folder')); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "$#side-panel li[data-shot=media]",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "The Install Library clean-up? slide-out, High risk, with the line about your media folder under It can change (step 3) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html"
+  },
+  {
+   "phase": "absent",
+   "file": "install-3-password.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "Install Library clean-up",
+     "step": 4,
+     "side": "top",
+     "tail": 70
+    }
+   ],
+   "steps": [
+    4
+   ],
+   "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Library clean-up (step 4) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html"
+  },
+  {
+   "phase": "present",
+   "file": "settings-1-rules.png",
+   "height": 1000,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const tab = async (t) => { [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t).click(); await w(1200); }; await w(1500); await tab('Rules'); const sw = document.querySelector('main section:not(.topic-off) input[role=switch], main section:not(.topic-off) input[type=checkbox]'); let row = sw; while (row && !row.textContent.includes('Move items each day')) row = row.parentElement; row.dataset.shot = 'active';",
+   "marks": [
+    {
+     "t": "$[data-shot=active]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Library clean-up's Rules, with Move items each day, turned off, outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=library-cleanup"
+  },
+  {
+   "phase": "present",
+   "file": "settings-2-preview.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const tab = async (t) => { [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t).click(); await w(1200); }; await w(1500); await tab('Preview'); const f = [...document.querySelectorAll('main button')].find((b) => b.textContent.trim().startsWith('Films')); f.click(); await w(1000); const row = [...document.querySelectorAll('main tr')].find((r) => r.textContent.includes('A quiet harbour')); row.dataset.shot = 'row'; row.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "$main tr[data-shot=row]",
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [],
+   "alt": "Library clean-up's Preview, with the total it would free at the top and one film's row, with why it would move and its space, outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=library-cleanup"
+  },
+  {
+   "phase": "present",
+   "file": "settings-3-holding-folder.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const tab = async (t) => { [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t).click(); await w(1200); }; await w(1500); await tab('Holding folder'); const pb = [...document.querySelectorAll('main button')].find((b) => b.textContent.trim().startsWith('Put back')); pb.dataset.shot = 'putback';",
+   "marks": [
+    {
+     "t": "$[data-shot=putback]",
+     "side": "left",
+     "tail": 90
+    }
+   ],
+   "steps": [],
+   "alt": "Library clean-up's Holding folder, three items in holding, with Put back beside the first outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=library-cleanup"
+  },
+  {
+   "phase": "present",
+   "file": "settings-4-libraries.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const tab = async (t) => { [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t).click(); await w(1200); }; await w(1500); await tab('Libraries'); const r = [...document.querySelectorAll('main button')].find((b) => b.textContent.trim().startsWith('Turn on') && b.closest('li, .row')?.textContent.includes(\"Children's films\")); r.dataset.shot = 'lib';",
+   "marks": [
+    {
+     "t": "$[data-shot=lib]",
+     "side": "left",
+     "tail": 90
+    }
+   ],
+   "steps": [],
+   "alt": "Library clean-up's Libraries, with Children's films Left alone and Turn on beside it outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=library-cleanup"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-1-add.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('Library clean-up'))); s.value = [...s.options].find((o) => o.textContent.includes('Library clean-up')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
+   "after": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const b = btn('Cancel'); if (b) b.click();",
+   "marks": [
+    {
+     "t": "$[data-shot=add]",
+     "step": 2,
+     "side": "bottom",
+     "tail": 60
+    },
+    {
+     "t": "Save",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    2,
+    3
+   ],
+   "alt": "Edit dashboard, with Holding folder (Library clean-up) chosen in Add a card (step 2) and Save (step 3) outlined",
+   "topic": "dashboard-card",
+   "page": "dashboard.html"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-2-light.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('Library clean-up'))); s.value = [...s.options].find((o) => o.textContent.includes('Library clean-up')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:library-cleanup:held\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+   "marks": [
+    {
+     "t": "$[data-shot=card]",
+     "side": "right",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "The Holding folder card in the light theme: the band with Library clean-up's logo and Off, 38.7 GB in the holding folder and what Preview would move",
+   "topic": "dashboard-card",
+   "page": "dashboard.html"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-3-dark.png",
+   "scheme": "dark",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); try { const k = 'starboard.display'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), theme: 'dark' })); } catch {} if (typeof applyPrefs === 'function') applyPrefs(); else document.documentElement.setAttribute('data-theme', 'dark'); await w(2000); const card = document.querySelector('[data-card=\"plugin:library-cleanup:held\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+   "marks": [
+    {
+     "t": "$[data-shot=card]",
+     "side": "right",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "The same Holding folder card in the dark theme",
+   "topic": "dashboard-card",
+   "page": "dashboard.html"
+  },
+  {
+   "phase": "present",
+   "file": "install-4-active.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); [...document.querySelectorAll('main p, main div')].filter((x) => x.children.length === 0 && x.textContent.includes('Example data: Docker')).forEach((x) => { x.hidden = true; }); const st = document.getElementById('pl-library-cleanup-state-h').closest('section'); st.dataset.shot = 'state'; window.scrollTo(0, 0); await w(300);",
+   "marks": [
+    {
+     "t": "$[data-shot=state]",
+     "step": 5,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    5
+   ],
+   "alt": "Library clean-up's own tab, General, with its State, Active, (step 5) outlined",
+   "topic": "install",
+   "page": "settings-plugin.html?id=library-cleanup"
+  },
+  {
+   "plugin": "philips-hue",
+   "phase": "absent",
+   "file": "add-1-catalogue.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$li.row[data-shot=hue] button",
+     "step": 2,
+     "side": "left",
+     "tail": 90
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The Catalogue under Home, with Install\u2026 beside Philips Hue (step 2) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html"
+  },
+  {
+   "plugin": "philips-hue",
+   "phase": "absent",
+   "file": "add-2-what-it-may-do.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.querySelector('button').click(); await w(2500); const ul = document.querySelector('#side-panel section[aria-label=\"It can reach\"]'); ul.dataset.shot = 'may'; ul.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "$#side-panel section[data-shot=may]",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "The Install Philips Hue? slide-out, with what it can read and change, and It can reach (step 3) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html"
+  },
+  {
+   "plugin": "philips-hue",
+   "phase": "absent",
+   "file": "add-3-password.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "Install Philips Hue",
+     "step": 4,
+     "side": "top",
+     "tail": 70
+    }
+   ],
+   "steps": [
+    4
+   ],
+   "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Philips Hue (step 4) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html"
+  },
+  {
+   "plugin": "philips-hue",
+   "phase": "present",
+   "file": "dashboard-card-4-add.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Philips Hue)'))); s.value = [...s.options].find((o) => o.textContent.startsWith('Rooms') && o.textContent.includes('(Philips Hue)')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
+   "after": "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Cancel'); if (b) b.click();",
+   "marks": [
+    {
+     "t": "$[data-shot=add]",
+     "step": 2,
+     "side": "bottom",
+     "tail": 60
+    },
+    {
+     "t": "Save",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    2,
+    3
+   ],
+   "alt": "Edit dashboard, with Rooms (Philips Hue) chosen in Add a card (step 2) and Save (step 3) outlined",
+   "topic": "dashboard-card",
+   "page": "dashboard.html"
+  },
+  {
+   "plugin": "notifications",
+   "phase": "present",
+   "file": "settings-1-new-this-week.png",
+   "height": 1000,
+   "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; const rowOf = (txt) => { const el = [...document.querySelectorAll('main label, main .field, main li, main tr, main h3, main legend')].find((x) => x.textContent.includes(txt)); return el; }; await w(1500); await tab('What to send'); const r = small('When to send New this week', 'main div, main fieldset, main label, main li');  r.dataset.shot = 'when'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=when]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Notifications' What to send, with When to send New this week, Monday at 09:00, outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=notifications"
+  },
+  {
+   "plugin": "notifications",
+   "phase": "present",
+   "file": "settings-2-email.png",
+   "height": 1000,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; const rowOf = (txt) => { const el = [...document.querySelectorAll('main label, main .field, main li, main tr, main h3, main legend')].find((x) => x.textContent.includes(txt)); return el; }; await w(1500); await tab('Email'); const r = rowOf('Email server'); r.dataset.shot = 'host'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=host]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Notifications' Email settings, with Email server outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=notifications"
+  },
+  {
+   "plugin": "notifications",
+   "phase": "present",
+   "file": "settings-3-send-now.png",
+   "height": 1000,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; const rowOf = (txt) => { const el = [...document.querySelectorAll('main label, main .field, main li, main tr, main h3, main legend')].find((x) => x.textContent.includes(txt)); return el; }; await w(1500); await tab('Actions'); const r = [...document.querySelectorAll('main button')].find((b) => b.textContent.includes('Send New this week now')); r.dataset.shot = 'now'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=now]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Notifications' Actions, with Send New this week now outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=notifications"
+  },
+  {
+   "plugin": "notifications",
+   "phase": "present",
+   "file": "settings-4-quiet-hours.png",
+   "height": 1000,
+   "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; const rowOf = (txt) => { const el = [...document.querySelectorAll('main label, main .field, main li, main tr, main h3, main legend')].find((x) => x.textContent.includes(txt)); return el; }; await w(1500); await tab('Quiet hours'); const r = small('Quiet hours start at', 'main div, main fieldset, main label, main li'); r.dataset.shot = 'quiet'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=quiet]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Notifications' Quiet hours, with Quiet hours start at, every day at 22:00, outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=notifications"
+  },
+  {
+   "phase": "absent",
+   "file": "install-1-catalogue.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Backups watch') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=lc] button",
+     "step": 2,
+     "side": "left",
+     "tail": 90
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The Catalogue under System, with Install\u2026 beside Backups watch (step 2) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "backups-watch"
+  },
+  {
+   "phase": "absent",
+   "file": "install-2-what-it-may-do.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Backups watch')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /alert/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "$#side-panel li[data-shot=media]",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "The Install Backups watch? slide-out, with the line about sending alerts under It can change (step 3) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "backups-watch"
+  },
+  {
+   "phase": "absent",
+   "file": "install-3-password.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Backups watch')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "Install Backups watch",
+     "step": 4,
+     "side": "top",
+     "tail": 70
+    }
+   ],
+   "steps": [
+    4
+   ],
+   "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Backups watch (step 4) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "backups-watch"
+  },
+  {
+   "plugin": "backups-watch",
+   "phase": "present",
+   "file": "settings-1-backup-tool.png",
+   "height": 1000,
+   "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(1500); await tab('The backup tool'); const r = small('Its address', 'main div, main fieldset, main label, main li'); r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=x]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Backups watch's The backup tool settings, with Its address outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=backups-watch"
+  },
+  {
+   "plugin": "backups-watch",
+   "phase": "present",
+   "file": "settings-2-alerts.png",
+   "height": 1000,
+   "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(1500); await tab('Alerts'); const r = small('Overdue after', 'main div, main fieldset, main label, main li'); r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=x]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Backups watch's Alerts settings, with Overdue after outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=backups-watch"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-1-add.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Backups watch)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Backups watch)')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
+   "after": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const b = btn('Cancel'); if (b) b.click();",
+   "marks": [
+    {
+     "t": "$[data-shot=add]",
+     "step": 2,
+     "side": "bottom",
+     "tail": 60
+    },
+    {
+     "t": "Save",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    2,
+    3
+   ],
+   "alt": "Edit dashboard, with Backups (Backups watch) chosen in Add a card (step 2) and Save (step 3) outlined",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "backups-watch"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-2-light.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Backups watch)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Backups watch)')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:backups-watch:status\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+   "marks": [
+    {
+     "t": "$[data-shot=card]",
+     "side": "right",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "The Backups card in the light theme: the band with Backups watch's logo and OK, and All 3 backed up with the last run 6 hours ago",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "backups-watch"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-3-sizes.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.value === 'plugin:backups-watch:sizes')); s.value = 'plugin:backups-watch:sizes'; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = [...document.querySelectorAll('[data-card]')].find((x) => x.dataset.card === 'plugin:backups-watch:sizes'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+   "marks": [
+    {
+     "t": "$[data-shot=card]",
+     "side": "right",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "The Backup sizes card: a sparkline for each backup, with a gap where a run failed",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "backups-watch"
+  },
+  {
+   "phase": "absent",
+   "file": "install-1-catalogue.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('UPS and power') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=lc] button",
+     "step": 2,
+     "side": "left",
+     "tail": 90
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The Catalogue under System, with Install\u2026 beside UPS and power (step 2) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "ups-power"
+  },
+  {
+   "phase": "absent",
+   "file": "install-2-what-it-may-do.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('UPS and power')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /alert/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "$#side-panel li[data-shot=media]",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "The Install UPS and power? slide-out, with the line about sending alerts under It can change (step 3) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "ups-power"
+  },
+  {
+   "phase": "absent",
+   "file": "install-3-password.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('UPS and power')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "Install UPS and power",
+     "step": 4,
+     "side": "top",
+     "tail": 70
+    }
+   ],
+   "steps": [
+    4
+   ],
+   "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install UPS and power (step 4) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "ups-power"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-1-add.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(UPS and power)'))); s.value = [...s.options].find((o) => o.textContent.includes('(UPS and power)')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
+   "after": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const b = btn('Cancel'); if (b) b.click();",
+   "marks": [
+    {
+     "t": "$[data-shot=add]",
+     "step": 2,
+     "side": "bottom",
+     "tail": 60
+    },
+    {
+     "t": "Save",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    2,
+    3
+   ],
+   "alt": "Edit dashboard, with Power (UPS and power) chosen in Add a card (step 2) and Save (step 3) outlined",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "ups-power"
+  },
+  {
+   "plugin": "ups-power",
+   "phase": "present",
+   "file": "settings-1-ups.png",
+   "height": 1000,
+   "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(1500); await tab('The UPS'); const r = small('NUT server', 'main div, main fieldset, main label, main li'); r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=x]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "UPS and power's The UPS settings, with NUT server outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=ups-power"
+  },
+  {
+   "plugin": "ups-power",
+   "phase": "present",
+   "file": "settings-2-alerts.png",
+   "height": 1000,
+   "run": "const small = (txt, sel) => [...document.querySelectorAll(sel)].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(1500); await tab('Alerts'); const r = small('Low battery at', 'main div, main fieldset, main label, main li'); r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=x]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "UPS and power's Alerts settings, with Low battery at outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=ups-power"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-2-light.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(UPS and power)'))); s.value = [...s.options].find((o) => o.textContent.includes('(UPS and power)')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:ups-power:status\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+   "marks": [
+    {
+     "t": "$[data-shot=card]",
+     "side": "right",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "The Power card in the light theme: the band with UPS and power's logo and On mains power, and the battery, time left and load",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "ups-power"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-3-history.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.value === 'plugin:ups-power:history')); s.value = 'plugin:ups-power:history'; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = [...document.querySelectorAll('[data-card]')].find((x) => x.dataset.card === 'plugin:ups-power:history'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+   "marks": [
+    {
+     "t": "$[data-shot=card]",
+     "side": "right",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "The Load and battery card: a line for the load and one for the battery",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "ups-power"
+  },
+  {
+   "phase": "absent",
+   "file": "install-1-catalogue.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Immich') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=lc] button",
+     "step": 2,
+     "side": "left",
+     "tail": 90
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The Catalogue under System, with Install\u2026 beside Immich (step 2) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "immich"
+  },
+  {
+   "phase": "absent",
+   "file": "install-2-what-it-may-do.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Immich')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /home network/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "$#side-panel li[data-shot=media]",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "The Install Immich? slide-out, with the line about reaching your home network under It can change (step 3) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "immich"
+  },
+  {
+   "phase": "absent",
+   "file": "install-3-password.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Immich')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "Install Immich",
+     "step": 4,
+     "side": "top",
+     "tail": 70
+    }
+   ],
+   "steps": [
+    4
+   ],
+   "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Immich (step 4) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "immich"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-1-add.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Immich)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Immich)')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
+   "after": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const b = btn('Cancel'); if (b) b.click();",
+   "marks": [
+    {
+     "t": "$[data-shot=add]",
+     "step": 2,
+     "side": "bottom",
+     "tail": 60
+    },
+    {
+     "t": "Save",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    2,
+    3
+   ],
+   "alt": "Edit dashboard, with Immich library (Immich) chosen in Add a card (step 2) and Save (step 3) outlined",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "immich"
+  },
+  {
+   "plugin": "immich",
+   "phase": "present",
+   "file": "settings-1-address.png",
+   "height": 1000,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Immich'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-immich-address'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=x]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Immich's settings, with Immich's address outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=immich"
+  },
+  {
+   "plugin": "immich",
+   "phase": "present",
+   "file": "settings-2-key.png",
+   "height": 1000,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Immich'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-immich-api_key'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=x]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Immich's settings, with API key outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=immich"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-2-light.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Immich)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Immich)')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:immich:library\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+   "marks": [
+    {
+     "t": "$[data-shot=card]",
+     "side": "right",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "The Immich library card in the light theme: the band with Immich's logo and OK, and the number of photos and videos",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "immich"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-3-storage.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.value === 'plugin:immich:storage')); s.value = 'plugin:immich:storage'; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = [...document.querySelectorAll('[data-card]')].find((x) => x.dataset.card === 'plugin:immich:storage'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+   "marks": [
+    {
+     "t": "$[data-shot=card]",
+     "side": "right",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "The Immich storage card: photos and videos with their space, and the disk",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "immich"
+  },
+  {
+   "plugin": "calibre-library",
+   "phase": "absent",
+   "file": "install-1-catalogue.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Calibre library maker') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=lc] button",
+     "step": 2,
+     "side": "left",
+     "tail": 90
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The Catalogue, with Install\u2026 beside Calibre library maker (step 2) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html"
+  },
+  {
+   "plugin": "calibre-web",
+   "phase": "absent",
+   "file": "install-1-catalogue.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Calibre-Web') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=lc] button",
+     "step": 2,
+     "side": "left",
+     "tail": 90
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The Catalogue under Apps you can add, with Install\u2026 beside Calibre-Web (step 2) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html"
+  },
+  {
+   "plugin": "calibre-library",
+   "phase": "present",
+   "file": "make-1-plan.png",
+   "height": 1000,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(2000); await tab('Make a Calibre library from your books'); const r = [...document.querySelectorAll('main li')].filter((x) => x.textContent.includes('What Make the library will do')).sort((a, b) => a.textContent.length - b.textContent.length)[0]; r.dataset.shot = 'plan'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=plan]",
+     "step": 1,
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [
+    1
+   ],
+   "alt": "Calibre library maker's page, with What Make the library will do, the number of books, the room needed and the time (step 1), outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=calibre-library"
+  },
+  {
+   "plugin": "calibre-library",
+   "phase": "present",
+   "file": "make-2-button.png",
+   "height": 1000,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(2000); await tab('Actions'); const b = [...document.querySelectorAll('main button')].find((x) => x.textContent.trim() === 'Make the library'); b.dataset.shot = 'go'; b.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=go]",
+     "step": 2,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "Calibre library maker's Actions, with Make the library (step 2) outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=calibre-library"
+  },
+  {
+   "plugin": "calibre-library",
+   "phase": "present",
+   "file": "make-3-books.png",
+   "height": 1000,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(2000); await tab('Make a Calibre library from your books'); const r = [...document.querySelectorAll('main li')].filter((x) => x.textContent.includes('Your books folder')).sort((a, b) => a.textContent.length - b.textContent.length)[0]; r.dataset.shot = 'books'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=books]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Calibre library maker's page, with Your books folder, the number of book files found, outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=calibre-library"
+  },
+  {
+   "plugin": "calibre-web",
+   "phase": "present",
+   "file": "first-sign-in-1.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(2000); await tab('Its first sign-in'); const b = [...document.querySelectorAll('main button')].find((x) => x.textContent.includes('Show the password')); b.dataset.shot = 'show'; b.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=show]",
+     "step": 2,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "Calibre-Web's Its first sign-in, with Show the password\u2026 (step 2) outlined",
+   "topic": "install",
+   "page": "settings-plugin.html?id=calibre-web"
+  },
+  {
+   "plugin": "calibre-web",
+   "phase": "present",
+   "file": "first-sign-in-2.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; await w(2000); await tab('Its first sign-in'); const b = [...document.querySelectorAll('main button')].find((x) => x.textContent.includes('Show the password')); b.click(); await w(1500); const pw = document.querySelector('dialog input[type=password], [role=dialog] input[type=password], #side-panel input[type=password]'); pw.value = 'example-password'; pw.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "Show it once",
+     "step": 3,
+     "side": "top",
+     "tail": 70
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "The Show the first sign-in dialog, with Your Starboard password filled in and Show it once (step 3) outlined",
+   "topic": "install",
+   "page": "settings-plugin.html?id=calibre-web"
+  },
+  {
+   "phase": "absent",
+   "file": "install-1-catalogue.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Single sign-on') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=lc] button",
+     "step": 2,
+     "side": "left",
+     "tail": 90
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The Catalogue under System, with Install\u2026 beside Single sign-on (step 2) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "single-sign-on"
+  },
+  {
+   "phase": "absent",
+   "file": "install-2-what-it-may-do.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Single sign-on')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /Nothing beyond|permission/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "$#side-panel li[data-shot=media]",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "The Install Single sign-on? slide-out, with its list of what it may do (step 3) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "single-sign-on"
+  },
+  {
+   "phase": "absent",
+   "file": "install-3-password.png",
+   "height": 900,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Single sign-on')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+   "marks": [
+    {
+     "t": "Install Single sign-on",
+     "step": 4,
+     "side": "top",
+     "tail": 70
+    }
+   ],
+   "steps": [
+    4
+   ],
+   "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Single sign-on (step 4) outlined",
+   "topic": "install",
+   "page": "settings-plugins-catalogue.html",
+   "plugin": "single-sign-on"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-1-add.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Single sign-on)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Single sign-on)')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
+   "after": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const b = btn('Cancel'); if (b) b.click();",
+   "marks": [
+    {
+     "t": "$[data-shot=add]",
+     "step": 2,
+     "side": "bottom",
+     "tail": 60
+    },
+    {
+     "t": "Save",
+     "step": 3,
+     "side": "bottom",
+     "tail": 60
+    }
+   ],
+   "steps": [
+    2,
+    3
+   ],
+   "alt": "Edit dashboard, with Single sign-on library (Single sign-on) chosen in Add a card (step 2) and Save (step 3) outlined",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "single-sign-on"
+  },
+  {
+   "plugin": "single-sign-on",
+   "phase": "present",
+   "file": "settings-1-switch.png",
+   "height": 1000,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Single sign-on'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-single-sign-on-enabled'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=x]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Single sign-on's settings, with Use single sign-on outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=single-sign-on"
+  },
+  {
+   "plugin": "single-sign-on",
+   "phase": "present",
+   "file": "settings-2-name.png",
+   "height": 1000,
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Single sign-on'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-single-sign-on-tailscale_name'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+   "marks": [
+    {
+     "t": "$[data-shot=x]",
+     "side": "bottom",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "Single sign-on's settings, with This server's Tailscale name outlined",
+   "topic": "settings",
+   "page": "settings-plugin.html?id=single-sign-on"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-2-light.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Single sign-on)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Single sign-on)')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:single-sign-on:status\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+   "marks": [
+    {
+     "t": "$[data-shot=card]",
+     "side": "right",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "The Single sign-on card in the light theme: the band with its logo and Waiting for provider, and the address",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "single-sign-on"
+  },
+  {
+   "phase": "present",
+   "file": "dashboard-card-3-dark.png",
+   "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); await w(1500); const card = document.querySelector('[data-card=\"plugin:single-sign-on:status\"]'); document.documentElement.setAttribute('data-theme', 'dark'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+   "marks": [
+    {
+     "t": "$[data-shot=card]",
+     "side": "right",
+     "tail": 70
+    }
+   ],
+   "steps": [],
+   "alt": "The Single sign-on card in the dark theme: the same band and address",
+   "topic": "dashboard-card",
+   "page": "dashboard.html",
+   "plugin": "single-sign-on"
+  }
+ ],
+ "studio_about": "Pictures of the TV channel studio (phases 2 and 3, DASH-699). They are owed: defined here, taken once before the release. page is the studio's address after /studio, {cid} is the first channel of the made-up station that tools/tv_a11y/serve.py starts. Each picture is marked with a red outline and the step's number.",
+ "studio_shots": [
+  {
+   "article": "studio-overview",
+   "file": "studio-overview-1.png",
+   "plugin": "tv-station",
+   "page": "#/",
+   "marks": [
+    {
+     "t": "header .studio-areas",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "Studio home, with the five areas at the top",
+   "state": "owed"
+  },
+  {
+   "article": "studio-overview",
+   "file": "studio-overview-2.png",
+   "plugin": "tv-station",
+   "page": "#/channel/{cid}/branding",
+   "marks": [
+    {
+     "t": "button[aria-expanded]",
+     "step": 2,
+     "side": "left"
+    }
+   ],
+   "alt": "Display preferences open at the top right",
+   "state": "owed"
+  },
+  {
+   "article": "studio-overview",
+   "file": "studio-overview-3.png",
+   "plugin": "tv-station",
+   "page": "#/schedule/week/{cid}",
+   "marks": [
+    {
+     "t": "[role=tablist]",
+     "step": 3,
+     "side": "below"
+    }
+   ],
+   "alt": "The schedule's tabs, reached with the arrow keys",
+   "state": "owed"
+  },
+  {
+   "article": "networks-and-channels",
+   "file": "networks-and-channels-1.png",
+   "plugin": "tv-station",
+   "page": "#/channel/{cid}/branding",
+   "marks": [
+    {
+     "t": ".inherit-row .chip",
+     "step": 1,
+     "side": "left"
+    }
+   ],
+   "alt": "A setting with its Channel override label and Reset button",
+   "state": "owed"
+  },
+  {
+   "article": "networks-and-channels",
+   "file": "networks-and-channels-2.png",
+   "plugin": "tv-station",
+   "page": "#/channel/{cid}/lineup",
+   "marks": [
+    {
+     "t": ".side-tree__leaf",
+     "step": 2,
+     "side": "right"
+    }
+   ],
+   "alt": "A channel's four sections and its timing",
+   "state": "owed"
+  },
+  {
+   "article": "networks-and-channels",
+   "file": "networks-and-channels-3.png",
+   "plugin": "tv-station",
+   "page": "#/add-network",
+   "marks": [
+    {
+     "t": "#net-name",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "Add a network",
+   "state": "owed"
+  },
+  {
+   "article": "station-settings",
+   "file": "station-settings-1.png",
+   "plugin": "tv-station",
+   "page": "#/settings",
+   "marks": [
+    {
+     "t": "#ss-branding",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "The sections of Station settings",
+   "state": "owed"
+  },
+  {
+   "article": "station-settings",
+   "file": "station-settings-2.png",
+   "plugin": "tv-station",
+   "page": "#/settings",
+   "marks": [
+    {
+     "t": "#ss-kept",
+     "step": 2,
+     "side": "above"
+    }
+   ],
+   "alt": "The settings that stay in Starboard",
+   "state": "owed"
+  },
+  {
+   "article": "station-settings",
+   "file": "station-settings-3.png",
+   "plugin": "tv-station",
+   "page": "#/channel/{cid}/branding",
+   "marks": [
+    {
+     "t": ".inherit-row .chip",
+     "step": 3,
+     "side": "left"
+    }
+   ],
+   "alt": "A channel setting that follows the station",
+   "state": "owed"
+  },
+  {
+   "article": "back-up-and-go-back",
+   "file": "back-up-and-go-back-1.png",
+   "plugin": "tv-station",
+   "page": "#/settings",
+   "marks": [
+    {
+     "t": "#ss-branding",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "Station settings, where the moved settings now live",
+   "state": "owed"
+  },
+  {
+   "article": "back-up-and-go-back",
+   "file": "back-up-and-go-back-2.png",
+   "plugin": "tv-station",
+   "page": "#/",
+   "marks": [
+    {
+     "t": "#studio-main-heading",
+     "step": 2,
+     "side": "below"
+    }
+   ],
+   "alt": "The studio home after the move",
+   "state": "owed"
+  },
+  {
+   "article": "back-up-and-go-back",
+   "file": "back-up-and-go-back-3.png",
+   "plugin": "tv-station",
+   "page": "#/channel/{cid}/lineup",
+   "marks": [
+    {
+     "t": "#section-heading",
+     "step": 3,
+     "side": "below"
+    }
+   ],
+   "alt": "A channel's line-up, read from the updated file",
+   "state": "owed"
+  },
+  {
+   "article": "schedule-three-views",
+   "file": "schedule-three-views-1.png",
+   "plugin": "tv-station",
+   "page": "#/schedule/week/{cid}",
+   "marks": [
+    {
+     "t": "#tab-week",
+     "step": 1,
+     "side": "below"
+    },
+    {
+     "t": ".schedule-slot",
+     "step": 2,
+     "side": "right"
+    }
+   ],
+   "alt": "The week grid, with a programme picked up and the cells named",
+   "state": "owed"
+  },
+  {
+   "article": "schedule-three-views",
+   "file": "schedule-three-views-2.png",
+   "plugin": "tv-station",
+   "page": "#/schedule/times/{cid}",
+   "marks": [
+    {
+     "t": "#st-h",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "Shows at set times",
+   "state": "owed"
+  },
+  {
+   "article": "schedule-three-views",
+   "file": "schedule-three-views-3.png",
+   "plugin": "tv-station",
+   "page": "#/schedule/next24/{cid}",
+   "marks": [
+    {
+     "t": "#panel-next24 table, #panel-next24 p",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "Next 24 hours",
+   "state": "owed"
+  },
+  {
+   "article": "break-grids",
+   "file": "break-grids-1.png",
+   "plugin": "tv-station",
+   "page": "#/channel/{cid}/breaks",
+   "marks": [
+    {
+     "t": "#t-place_how",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "The two grids and the timing choices",
+   "state": "owed"
+  },
+  {
+   "article": "break-grids",
+   "file": "break-grids-2.png",
+   "plugin": "tv-station",
+   "page": "#/channel/{cid}/breaks",
+   "marks": [
+    {
+     "t": ".break-columns",
+     "step": 2,
+     "side": "above"
+    }
+   ],
+   "alt": "A column with its items and the Add list",
+   "state": "owed"
+  },
+  {
+   "article": "break-grids",
+   "file": "break-grids-3.png",
+   "plugin": "tv-station",
+   "page": "#/channel/{cid}/breaks",
+   "marks": [
+    {
+     "t": ".break-timeline",
+     "step": 3,
+     "side": "above"
+    }
+   ],
+   "alt": "The preview bar and its numbered list",
+   "state": "owed"
+  },
+  {
+   "article": "new-repeat-auto-flag",
+   "file": "new-repeat-auto-flag-1.png",
+   "plugin": "tv-station",
+   "page": "#/channel/{cid}/lineup",
+   "marks": [
+    {
+     "t": "select[id^=flag-]",
+     "step": 1,
+     "side": "left"
+    }
+   ],
+   "alt": "The label of each programme",
+   "state": "owed"
+  },
+  {
+   "article": "new-repeat-auto-flag",
+   "file": "new-repeat-auto-flag-2.png",
+   "plugin": "tv-station",
+   "page": "#/schedule/week/{cid}",
+   "marks": [
+    {
+     "t": "#prog-h",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "Label and start of each programme in the week",
+   "state": "owed"
+  },
+  {
+   "article": "new-repeat-auto-flag",
+   "file": "new-repeat-auto-flag-3.png",
+   "plugin": "tv-station",
+   "page": "#/schedule/next24/{cid}",
+   "marks": [
+    {
+     "t": "#panel-next24 th",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "The label in the next 24 hours",
+   "state": "owed"
+  }
+ ]
 }

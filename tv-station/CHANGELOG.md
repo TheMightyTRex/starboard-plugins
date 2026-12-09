@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (TV channel replacement, phase 3, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- The studio's **Schedule** area, with three views in a WAI-ARIA tab list (arrow keys, Home and End, roving focus): **Week grid** (a real table of half hours by seven days; drag and drop, and the same by keyboard and voice: pick up, place, Escape cancels and returns focus, a live status line; cells are named "Place Harbour lights on Monday at 19:30"; Move earlier, Move later and Remove for each slot; Undo, also Control and Z; start modes first, next not watched or a chosen episode; the New, Repeat or Auto label of each programme; copy a day; a waiting suggestion can be saved or discarded), **Shows at set times** (weekdays, weekends, every day or a specific day; the same slots as the grid) and **Next 24 hours** (the channel's live guide, with the New or Repeat label).
+- The Channel editor's **Breaks** section is now the multi-column break grid editor for In between programmes and Breaks inside programmes: up to seven columns, the four ways of choosing a column, every kind of item (Fill the time exactly for your own short videos), a break length for each column, over-length warnings as alerts, where and how many breaks go inside a programme, and a preview: a proportional bar (hidden from screen readers) beside the numbered text legend that says all of it.
+- `breakpreview.py`: the preview is worked out with the stream's own rules (`schedule.resolve_column`, `schedule.trim`), not a copy of them. `studio/test/fixtures/break_preview.json` is read by the Python tests and by the front end tests, so what the studio draws is what the stream plays.
+- API: reads `schedule/<channel>`, `guide/<channel>`, `breaks/<channel>` and `search/<words>`; changes `grid` (the old grid page's own operations) and `breakgrid` (the old break page's own operation), and the `channel` change takes `place_how`, `breaks_per_30` and `breaks_per_film`. The older pages and the studio read and write the same files.
+- Tests: `tests/test_tv_station_p3.py` (13), 14 more front end tests, 60 more checks in `tools/tv_a11y/studio.mjs`. Seven help articles for the studio (phases 2 and 3) in `help/use/`, with 21 pictures defined in `tools/help_screenshots/shots.json` (owed: taken once before the release).
+
+### Not yet
+- Undo goes back one step, as the older grid page does (one saved copy). A longer stack needs the grid file to keep a list of steps.
+- The week grid does not make a suggested week from here: the older page does.
+
 ## Unreleased (TV channel replacement, phase 2, DASH-699; on the tv-studio branch, not part of any release yet)
 
 ### Added
