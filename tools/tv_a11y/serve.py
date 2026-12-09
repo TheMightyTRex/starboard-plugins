@@ -80,6 +80,11 @@ if not app.stylepage.listing():
     app.stylepage.op({"op": "new"})
     _kid = app.stylepage.listing()[0]["id"]
     app.stylepage.op({"op": "set", "kit": _kid, "name": "Harbour evening", "colours": ["#10202C", "#777777"]})
+# A copy of the settings from before the studio, so Go back has something to go back to (phase 4).
+import time  # noqa: E402
+import migrate  # noqa: E402
+if not migrate.note(app.sbplugin.DATA).get("backup"):
+    migrate._note(app.sbplugin.DATA, state="done", at=time.time(), backup=migrate.backup(app.sbplugin.DATA, time.time()))
 print("token", app.state()["token"], flush=True)
 from http.server import ThreadingHTTPServer  # noqa: E402
 srv = ThreadingHTTPServer(("127.0.0.1", PORT), app.Handler)

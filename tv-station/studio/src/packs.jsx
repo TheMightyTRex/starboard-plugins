@@ -84,7 +84,7 @@ function Gallery({ model, say, fail }) {
   return (
     <div>
       <Heading>Broadcast packs</Heading>
-      <p>A pack is the look and sound of a channel: its logo, short title clips, Coming up next card and coming-up trailers. Choose one for {tier ? "each network or channel" : "the station or a channel"}, or make a new one.</p>
+      <p>A pack is the style and sound of a channel: its logo, short title clips, Coming up next card and coming-up trailers. Choose one for {tier ? "each network or channel" : "the station or a channel"}, or make a new one.</p>
       {pending && <Confirm id="pk-flash" words={pending.words.replace(/\. Choose it again to use it anyway$/, "")} yes="Choose it anyway" no="Keep what is chosen now"
         onYes={() => run({ ...pending.body, confirm: true }, "", pending.focus)} onNo={() => { setPending(null); say("Nothing was changed."); focusSoon(pending.focus || "#studio-main-heading"); }} />}
       <section class="studio-block" aria-labelledby="pk-choose-h">
@@ -111,7 +111,7 @@ function Gallery({ model, say, fail }) {
         <div class="studio-row">
           <div class="field studio-field"><label for="pk-q">Search packs</label><input class="input" id="pk-q" type="search" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></div>
           <div class="field studio-field"><span class="studio-label" id="pk-kind-l">Show</span>
-            <div class="filter-chips" role="group" aria-labelledby="pk-kind-l">{PACK_FILTERS.map((f) => <button type="button" key={f.id} class="filter-chip" aria-pressed={kind === f.id ? "true" : "false"} onClick={() => setKind(f.id)}>{f.label}</button>)}</div></div>
+            <div class="filter-chips" role="group" aria-labelledby="pk-kind-l">{PACK_FILTERS.map((f) => <button type="button" key={f.id} id={`pk-kind-${f.id}`} class="filter-chip" aria-pressed={kind === f.id ? "true" : "false"} onClick={() => setKind(f.id)}>{f.label}</button>)}</div></div>
         </div>
         <p class="studio-pick" role="status">{shown.length === 0 ? "No packs match." : `${shown.length} pack${shown.length === 1 ? "" : "s"} shown.`}</p>
         <ul class="pack-gallery">{shown.map((p) => <PackCard key={p.id} p={p} run={run} />)}</ul>
@@ -125,7 +125,7 @@ function Gallery({ model, say, fail }) {
         {data.example.error && <p class="field-error">{data.example.error}</p>}
         {data.kits.length > 0 && (
           <div><h3>Packs you are making</h3>
-            <ul>{data.kits.map((k) => <li key={k.id}><a href={`#/packs/kit/${k.id}/theme`}>{k.name}<span class="visually-hidden">, {k.made ? "made" : "not made yet"}</span></a> <Chip tone={k.made ? "success" : "muted"}>{k.made ? "Made" : "Not made yet"}</Chip></li>)}</ul></div>
+            <ul>{data.kits.map((k) => <li key={k.id}><a class="studio-link" href={`#/packs/kit/${k.id}/theme`}>{k.name}<span class="visually-hidden">, {k.made ? "made" : "not made yet"}</span></a> <Chip tone={k.made ? "success" : "muted"}>{k.made ? "Made" : "Not made yet"}</Chip></li>)}</ul></div>
         )}
         {data.last_check?.file && <p class="hint">The last pack checked: {data.last_check.file}, {data.last_check.ok ? "checked and in use" : "not used"}.</p>}
       </section>
@@ -255,7 +255,7 @@ function KitEditor({ kid, tab, say, fail }) {
   const dropzone = (hint, accept) => (
     <div class="media-intake"><div class={`media-intake__dropzone${drop ? " is-dragover" : ""}`} onDragOver={(e) => { e.preventDefault(); setDrop(true); }} onDragLeave={() => setDrop(false)} onDrop={(e) => { e.preventDefault(); setDrop(false); addFiles(e.dataTransfer.files); }}>
       <p>{hint}</p>
-      <input type="file" id="kit-file" class="visually-hidden" multiple accept={accept} onChange={(e) => { addFiles(e.currentTarget.files); e.currentTarget.value = ""; }} />
+      <input type="file" id="kit-file" hidden multiple accept={accept} onChange={(e) => { addFiles(e.currentTarget.files); e.currentTarget.value = ""; }} />
       <button type="button" class="btn" id="kit-add" disabled={running} onClick={() => document.getElementById("kit-file").click()}>Choose files</button>
       <p class="hint" role="status">{busy}</p></div></div>
   );
@@ -263,7 +263,7 @@ function KitEditor({ kid, tab, say, fail }) {
   return (
     <div>
       <Heading>{name}</Heading>
-      <p><a href="#/packs">Back to Broadcast packs</a>. Everything you change is kept at once. {kit.reminder}</p>
+      <p><a class="studio-link" href="#/packs">Back to Broadcast packs</a>. Everything you change is kept at once. {kit.reminder}</p>
       {pending && <Confirm id="kit-flash" words={(pending.words || "").replace(/\. Choose it again to use it anyway$/, "") || "This design has a flashing warning."} yes="Use it anyway" no="Do not use it"
         onYes={() => act(pending.args, "", pending.focus, { confirm: true })} onNo={() => { setPending(null); say("Nothing was changed."); }} />}
       <div class="tabs" data-ready="">
@@ -310,14 +310,14 @@ function KitEditor({ kid, tab, say, fail }) {
               )}
               <h2 class="studio-h2">Overlays</h2>
               <p>The corner logo, clock, label and title bars are chosen for each network or channel, because a pack does not hold them. They sit in Networks and channels, under Branding and overlays.</p>
-              <p><a href="#/">Open Networks and channels</a></p>
+              <p><a class="studio-link" href="#/">Open Networks and channels</a></p>
             </div>
           )}
           {tab === "animations" && (
             <div>
               <h2 class="studio-h2">Animations</h2>
               <p>How each thing comes in and goes out is chosen for each network or channel, under Animations and bumpers. The catalogue of designs arrives in a later phase; until then these are today's choices.</p>
-              <p><a href="#/">Open Networks and channels</a></p>
+              <p><a class="studio-link" href="#/">Open Networks and channels</a></p>
             </div>
           )}
           {tab === "audio" && (
@@ -329,7 +329,7 @@ function KitEditor({ kid, tab, say, fail }) {
               <section class="studio-block" aria-labelledby="kit-json-h"><h2 class="studio-h2" id="kit-json-h">kit.json</h2>
                 <p class="hint">A small file with the name, the two colours and where each file came from. Save it to keep your answers, or read one back in.</p>
                 <p class="studio-tools"><button type="button" class="btn" onClick={async () => { const r = await act({ op: "export_json" }, "kit.json is ready to save"); if (r?.kit_json) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([r.kit_json], { type: "application/json" })); a.download = "kit.json"; a.click(); URL.revokeObjectURL(a.href); } }}>Save kit.json</button>
-                  <label class="btn" for="kit-json-in">Read in a kit.json</label><input type="file" id="kit-json-in" class="visually-hidden" accept="application/json,.json" onChange={async (e) => { const f = e.currentTarget.files[0]; e.currentTarget.value = ""; if (f) act({ op: "import_json", text: await f.text() }, "kit.json read"); }} /></p></section>
+                  <label class="btn" for="kit-json-in">Read in a kit.json</label><input type="file" id="kit-json-in" hidden accept="application/json,.json" onChange={async (e) => { const f = e.currentTarget.files[0]; e.currentTarget.value = ""; if (f) act({ op: "import_json", text: await f.text() }, "kit.json read"); }} /></p></section>
               <Audition id="kit-aud" />
             </div>
           )}

@@ -90,3 +90,4 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font-fa
 .colour-field input[type="color"] { min-height: 44px; }
 @media (forced-colors: active) { .pack-swatch { forced-color-adjust: none; } .waveform__window { forced-color-adjust: none; border-color: Highlight; background: transparent; } }
 .studio-frame { display: block; inline-size: 160px; block-size: 90px; object-fit: cover; background: var(--color-surface-sunken); border: 1px solid var(--color-divider); }
+.studio-link { display: inline-flex; align-items: center; min-height: 44px; }

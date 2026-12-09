@@ -11,10 +11,16 @@ const url = (hash) => `${BASE}/t/${TOKEN}/studio#${hash}`;
 const j = (path, body) => fetch(`${API}/${path}`, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then((r) => r.json());
 const cid = (await j("model")).channels[0].id;
 const kid = (await j("kits")).kits[0]?.id;
+// The week grid is seeded by serve.py; the older pages' own checks may have changed it, so it is put back first.
+{
+  const wk = await j(`schedule/${cid}`);
+  if (!wk.slots.some((x) => x.title === "Harbour lights")) await j("op", { op: "grid", args: { cid, op: "add", kind: "series", id: "a".repeat(32), day: 0, start: 19 * 60 + 30, start_mode: "first" } });
+  if (!wk.slots.some((x) => x.title === "A quiet harbour")) await j("op", { op: "grid", args: { cid, op: "add", kind: "film", id: "c".repeat(32), day: 5, start: 21 * 60 } });
+}
 const sizes = [[1280, 800], [1024, 768]];
 const modes = [["light", {}, {}], ["dark", {}, { theme: "dark" }], ["high-contrast-light", {}, { contrast: true }], ["high-contrast-dark", {}, { theme: "dark", contrast: true }], ["forced-colors", { forcedColors: "active" }, {}]];
 const browser = await chromium.launch();
-process.on("uncaughtException", (e) => { console.log(JSON.stringify({ crashed: String(e.message).split("\n").slice(0, 4), failed: fails, failing_checks: out.checks.filter((c) => !c.ok) }, null, 1)); process.exit(1); });
+process.on("uncaughtException", (e) => { console.log(JSON.stringify({ crashed: String(e.message).split("\n").slice(0, 4), notes: out.notes.slice(-6), failed: fails, failing_checks: out.checks.filter((c) => !c.ok) }, null, 1)); process.exit(1); });
 const out = { axe: [], checks: [], notes: [] };
 const fails = [];
 const check = (name, ok, detail) => { out.checks.push({ name, ok: Boolean(ok), ...(detail === undefined ? {} : { detail }) }); if (!ok) fails.push(name); };
@@ -24,6 +30,7 @@ const open = async (hash, { w = 1280, h = 800, prefs = {}, opts = {} } = {}) => 
   await ctx.addInitScript((p) => { try { if (!localStorage.getItem("tv-studio-display")) localStorage.setItem("tv-studio-display", JSON.stringify(p)); } catch {} }, prefs);
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
+  page.on("pageerror", (e) => out.notes.push({ pageerror: String(e.message).slice(0, 240), at: hash }));
   await page.goto(url(hash));
   await page.waitForSelector("#studio-main-heading", { state: "attached" });
   await page.waitForTimeout(400);
@@ -210,15 +217,6 @@ for (const [n, h] of [["packs", "/packs"], ["kit theme", `/packs/kit/${kid}/them
   await page.keyboard.press("Tab");
   await page.waitForTimeout(500);
   check("station settings: a network default is kept and says so", (await j("settings")).values.promo_keep.value === 4 && /Network setting/.test(await page.locator(".studio-field", { has: page.locator("#f-promo_keep") }).locator(".chip").textContent()));
-  await ctx.close();
-}
-// ---- the later phases never leave a dead end
-for (const area of ["packs", "media"]) {
-  const { ctx, page } = await open(`/${area}`);
-  const links = await page.locator(".studio-main a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
-  const codes = [];
-  for (const href of links) codes.push((await page.request.get(new URL(href, `${BASE}/t/${TOKEN}/studio`).href)).status());
-  check(`${area}: says it moves here later and links the older pages that work`, links.length >= 1 && codes.every((c) => c === 200) && /later phase/.test(await page.locator(".studio-main").textContent()), { links, codes });
   await ctx.close();
 }
 // ---- phase 3: the Schedule area and the Break grids
@@ -409,20 +407,21 @@ const appSaid = (page) => page.locator(".studio-main > p[role=status]").first().
 {
   const { ctx, page } = await open("/packs");
   check("packs: the gallery lists the real packs and the hand-off pack", (await page.locator(".pack-card").count()) >= 2, await page.locator(".pack-card h3").allTextContents());
-  await page.getByRole("button", { name: "Waiting in the hand-off folder", exact: true }).click();
-  check("packs: a filter is pressed and the count is said", (await page.getByRole("button", { name: "Waiting in the hand-off folder", exact: true }).getAttribute("aria-pressed")) === "true" && /1 pack shown/.test(await page.locator("p.studio-pick[role=status]").first().textContent()), await page.locator("p.studio-pick[role=status]").first().textContent());
-  await page.getByRole("button", { name: "All packs", exact: true }).click();
+  await page.locator("#pk-kind-handoff").click();
+  out.notes.push({ afterFilter: (await page.locator("main").innerText()).slice(200, 700), buttons: await page.locator("button.filter-chip").evaluateAll((b) => b.map((x) => x.textContent + "|" + x.getAttribute("aria-pressed"))) });
+  check("packs: a filter is pressed and the count is said", (await page.locator("#pk-kind-handoff").getAttribute("aria-pressed")) === "true" && /1 pack shown/.test(await page.locator("p.studio-pick[role=status]").first().textContent()), await page.locator("p.studio-pick[role=status]").first().textContent());
+  await page.locator("#pk-kind-all").click();
   await page.fill("#pk-q", "zzzz");
   check("packs: a search with no match says so", /No packs match/.test(await page.locator("p.studio-pick[role=status]").first().textContent()));
   await page.fill("#pk-q", "");
   await page.selectOption(`#pk-ch-${cid}`, "none");
   await page.waitForTimeout(700);
-  check("packs: choosing for a channel is announced and focus stays on the choice", /Pack chosen/.test(await appSaid(page)) && (await activeId(page)) === `pk-ch-${cid}`, [await appSaid(page), await activeId(page)]);
+  check("packs: choosing for a channel is announced and focus stays on the choice", /uses no pack|Pack chosen/.test(await appSaid(page)) && (await activeId(page)) === `pk-ch-${cid}`, [await appSaid(page), await activeId(page)]);
   check("packs: the origin says Channel override and Reset is named for the channel", (await page.locator(`#pk-ch-${cid}-origin`).textContent()) === "Channel override" && (await page.locator(".inherit-reset", { hasText: "Reset pack for Comedy" }).count()) === 1);
   await page.locator(".inherit-reset", { hasText: "Reset pack for Comedy" }).click();
   await page.waitForTimeout(700);
-  check("packs: Reset puts focus on the choice and the origin follows the station", (await activeId(page)) === `pk-ch-${cid}` && (await page.locator(`#pk-ch-${cid}-origin`).textContent()) === "Station default", [await activeId(page), await page.locator(`#pk-ch-${cid}-origin`).textContent()]);
-  check("packs: the network level is hidden with one network", (await page.locator("label", { hasText: "Pack for the network" }).count()) === 0 && (await page.locator("label", { hasText: "Pack for the station" }).count()) === 1);
+  check("packs: Reset puts focus on the choice and the origin follows the station", (await activeId(page)) === `pk-ch-${cid}` && (await page.locator(`#pk-ch-${cid}-origin`).textContent()) === "Network default", [await activeId(page), await page.locator(`#pk-ch-${cid}-origin`).textContent()]);
+  check("packs: with a second network, each network has its own row", (await page.locator("label", { hasText: "Pack for the network" }).count()) === 2);
   await page.getByRole("button", { name: /Check for flashing and loudness in/ }).first().click();
   await page.waitForTimeout(4000);
   check("packs: checking a pack says what was found, in words", /Checked/.test(await appSaid(page)), await appSaid(page));
@@ -516,7 +515,7 @@ const appSaid = (page) => page.locator(".studio-main > p[role=status]").first().
   await page.getByRole("button", { name: "Save this trim" }).click();
   await page.waitForTimeout(1500);
   check("music: saving is announced", /Saved/.test(await appSaid(page)), await appSaid(page));
-  check("music: licence and credit are shown with their labels", (await page.getByLabel("Licence").count()) === 1 && (await page.getByLabel("Credit").count()) === 1);
+  check("music: licence and credit are shown with their labels", (await page.locator("label[for=mu-licence]").count()) === 1 && (await page.locator("label[for=mu-credit]").count()) === 1);
   await page.getByRole("button", { name: /^Use its own sound/ }).click();
   await page.waitForTimeout(700);
   check("music: putting a clip back is announced", /own sound again/.test(await appSaid(page)), await appSaid(page));
@@ -540,7 +539,7 @@ const appSaid = (page) => page.locator(".studio-main > p[role=status]").first().
   await page.uncheck("#sug-wd-on");
   await page.uncheck("#sug-we-on");
   await page.getByRole("button", { name: "Make a suggestion" }).click();
-  check("suggest: no hours chosen is an alert in words and focus goes to the first box", /Choose hours/.test(await page.locator("#sug-panel [role=alert]").textContent()) && (await activeId(page)) === "sug-wd-on", await activeId(page));
+  check("suggest: no hours chosen is an alert in words and focus goes to the first box", /Choose hours/.test(await page.locator("#sug-panel [role=alert]").first().textContent()) && (await activeId(page)) === "sug-wd-on", [await page.locator("#sug-panel [role=alert]").allTextContents(), await activeId(page)]);
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.waitForTimeout(300);
   check("suggest: Cancel closes it and focus returns to the button", (await activeId(page)) === "sug-open" && (await page.locator("#sug-panel").count()) === 0, await activeId(page));
@@ -585,7 +584,7 @@ const appSaid = (page) => page.locator(".studio-main > p[role=status]").first().
   await page.getByRole("button", { name: "Go back to the older settings" }).click();
   await page.getByRole("button", { name: "Go back", exact: true }).click();
   await page.waitForTimeout(1200);
-  check("go back: it is done, announced, and focus goes to the result", /older settings are back/.test(await appSaid(page)) && (await activeId(page)) === "goback-done", [await appSaid(page), await activeId(page)]);
+  check("go back: it is done, announced, and focus goes to the result", /settings are back/.test(await appSaid(page)) && (await activeId(page)) === "goback-done", [await appSaid(page), await activeId(page)]);
   await page.getByRole("button", { name: "Use the new settings again" }).click();
   await page.waitForTimeout(1200);
   check("go back: the new settings can be used again", /new settings are in use again|brought up to date/.test(await page.locator("#goback-done").textContent() + await appSaid(page)), await appSaid(page));

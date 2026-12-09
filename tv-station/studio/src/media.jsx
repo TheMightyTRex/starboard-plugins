@@ -19,10 +19,10 @@ export function MediaArea({ route, say, fail }) {
     <div>
       <Heading>Media library</Heading>
       <nav aria-label="Media buckets" class="studio-buckets"><ul>{data.buckets.map((x) => (
-        <li key={x.id}><a href={bucketHref(x.id)} class="studio-bucket" aria-current={x.id === bucket ? "page" : undefined}>{x.name}<span class="visually-hidden">, </span> <span class="chip">{x.count}<span class="visually-hidden"> file{x.count === 1 ? "" : "s"}</span></span></a></li>))}</ul></nav>
+        <li key={x.id}><a class="studio-link" href={bucketHref(x.id)} class="studio-bucket" aria-current={x.id === bucket ? "page" : undefined}>{x.name}<span class="visually-hidden">, {x.count} file{x.count === 1 ? "" : "s"}</span> <span class="chip" aria-hidden="true">{x.count}</span></a></li>))}</ul></nav>
       <h2 class="studio-h2" id="bucket-h">{b.name}</h2>
       <p>{b.about}</p>
-      {bucket === "bumpers" && <p><a href="#/packs">Open Broadcast packs</a> to choose a pack with its own break bumpers. This station's pack has {b.count}.</p>}
+      {bucket === "bumpers" && <p><a class="studio-link" href="#/packs">Open Broadcast packs</a> to choose a pack with its own break bumpers. This station's pack has {b.count}.</p>}
       {bucket === "music" ? <MusicPool data={data} say={say} fail={fail} /> : bucket === "folders" ? <Folders say={say} fail={fail} reload={load} /> : bucket !== "bumpers" && <Files key={bucket} bucket={b} data={data} reload={load} say={say} fail={fail} />}
     </div>
   );
@@ -68,10 +68,10 @@ function Files({ bucket, data, reload, say, fail }) {
     <div>
       <div class="media-intake" role="group" aria-label={`Add to ${bucket.name}`}>
         <div class="media-intake__scope"><label for="md-to">Assign new files to</label>
-          <select class="select select--compact" id="md-to" value={to} onChange={(e) => setTo(e.currentTarget.value)}><option value="station">Network-wide</option>{list.channels.map((c) => <option key={c.id} value={c.id}>{c.name} only</option>)}</select></div>
+          <select class="select" id="md-to" value={to} onChange={(e) => setTo(e.currentTarget.value)}><option value="station">Network-wide</option>{list.channels.map((c) => <option key={c.id} value={c.id}>{c.name} only</option>)}</select></div>
         <div class={`media-intake__dropzone${drop ? " is-dragover" : ""}`} onDragOver={(e) => { e.preventDefault(); setDrop(true); }} onDragLeave={() => setDrop(false)} onDrop={(e) => { e.preventDefault(); setDrop(false); upload(e.dataTransfer.files); }}>
           <p>Drop video files here</p>
-          <input type="file" id="md-file" class="visually-hidden" multiple accept="video/*" onChange={(e) => { upload(e.currentTarget.files); e.currentTarget.value = ""; }} />
+          <input type="file" id="md-file" hidden multiple accept="video/*" onChange={(e) => { upload(e.currentTarget.files); e.currentTarget.value = ""; }} />
           <button type="button" class="btn" id="md-choose" onClick={() => document.getElementById("md-file").click()}>Choose files</button>
           <p class="hint" role="status">{busy}</p></div>
         <form class="media-intake__mount" onSubmit={doMount} noValidate>
@@ -250,14 +250,14 @@ function MusicPool({ data, say, fail }) {
       </section>
       <section class="studio-block" aria-labelledby="mu-add-h"><h3 id="mu-add-h">Add music</h3>
         <p class="hint">A music volume is a zip of up to 60 MB, checked for its licences when it is added.</p>
-        <input type="file" id="mu-file" class="visually-hidden" accept=".zip,application/zip" onChange={async (e) => { const f = e.currentTarget.files[0]; e.currentTarget.value = ""; if (!f) return; try { const r = await api.upload("music", {}, f); say(r.said); fail(""); await read(cid); } catch (er) { fail(er.message); } focusSoon("#mu-add"); }} />
+        <input type="file" id="mu-file" hidden accept=".zip,application/zip" onChange={async (e) => { const f = e.currentTarget.files[0]; e.currentTarget.value = ""; if (!f) return; try { const r = await api.upload("music", {}, f); say(r.said); fail(""); await read(cid); } catch (er) { fail(er.message); } focusSoon("#mu-add"); }} />
         <p class="studio-tools"><button type="button" class="btn" id="mu-add" onClick={() => document.getElementById("mu-file").click()}>Choose a music volume</button></p>
         {m.volumes.length > 0 && <ul>{m.volumes.map((v) => <li key={v.id}>{v.name}, {v.tracks.length} tracks <button type="button" class="btn btn--quiet" onClick={() => setOff(v.id)}>Remove<span class="visually-hidden"> {v.name}</span></button></li>)}</ul>}
         {off && <Confirm id="mu-off" words="Remove this volume and its track files? Tracks in use by a channel stop it being removed. This cannot be undone." yes="Remove the volume" no="Keep it" onNo={() => { setOff(false); focusSoon("#mu-add"); }} onYes={async () => { const v = off; setOff(false); await run({ action: "remove_volume", volume: v }, "Removed", "#mu-add"); }} />}
       </section>
       <section class="studio-block" aria-labelledby="mu-cred-h"><h3 id="mu-cred-h">Music credits</h3>
         {m.credits.length === 0 ? <p>No music is in use yet, so there is nothing to credit.</p> : <ul>{m.credits.map((c) => <li key={c.title}><strong>{c.title}</strong>{c.maker ? `, ${c.maker}` : ""}. {c.licence}. {c.credit}</li>)}</ul>}
-        <p><a href={`${api.rootUrl()}/music/credits.txt`}>Open the credits as plain text</a></p>
+        <p><a class="studio-link" href={`${api.rootUrl()}/music/credits.txt`}>Open the credits as plain text</a></p>
       </section>
     </div>
   );
