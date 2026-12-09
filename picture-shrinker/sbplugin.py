@@ -73,6 +73,24 @@ def fetch(url, headers=None, data=None, method=None, timeout=15, raw=False, limi
         out = r.read(limit)
     return out if raw else json.loads(out or b"null")
 
+
+class _SocketConnection(http.client.HTTPConnection):
+    """HTTP to Starboard through its socket in /run/starboard, instead of a network address."""
+
+    def __init__(self, path, timeout):
+        super().__init__("localhost", timeout=timeout)
+        self.socket_path = path
+
+    def connect(self):
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s.settimeout(self.timeout)
+        try:
+            s.connect(self.socket_path)
+        except OSError:
+            s.close()
+            raise
+        self.sock = s
+
 MAX_BODY = 65536  # the most a JSON request body may be: Starboard's requests are small
 
 
@@ -93,30 +111,12 @@ def read_json_body(headers, rfile, limit=MAX_BODY):
     """A JSON object from the request body; {} when there is none or it is not an object. Refuses a body above limit."""
     n = content_length(headers)
     if n > limit:
-        raise BadRequest(f"The request is too large (above {limit} bytes)")
+        raise BadRequest(f"The request is too large (more than {limit} bytes)")
     try:
         got = json.loads(rfile.read(n) or b"{}") if n else {}
     except ValueError:
         got = {}
     return got if isinstance(got, dict) else {}
-
-
-class _SocketConnection(http.client.HTTPConnection):
-    """HTTP to Starboard through its socket in /run/starboard, instead of a network address."""
-
-    def __init__(self, path, timeout):
-        super().__init__("localhost", timeout=timeout)
-        self.socket_path = path
-
-    def connect(self):
-        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        s.settimeout(self.timeout)
-        try:
-            s.connect(self.socket_path)
-        except OSError:
-            s.close()
-            raise
-        self.sock = s
 
 
 def starboard(path, timeout=15):
