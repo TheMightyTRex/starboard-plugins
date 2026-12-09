@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "audio-description",
  "name": "Audio description",
- "version": "1.5.2",
+ "version": "1.5.3",
  "description": "Finds films and series in Jellyfin that have a described sound track for blind and partially sighted people, and tags them. Plays it for people who choose it. Prefers releases with one.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -21,7 +21,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-examples@sha256:6daece30f4020674b7d8b66c7f07f8b5e2b1c8e316257e590df43b372e2732a5",
+   "image": "ghcr.io/themightytrex/starboard-plugin-examples:1.2.11",
    "port": 8080,
    "network": "lan",
    "volumes": [
@@ -298,11 +298,18 @@
  },
  "changes": [
   {
+   "version": "1.5.3",
+   "date": "2026-12-09",
+   "changed": [
+    "**Clearer about what it changes:** the collection setting says it is the only change made in Jellyfin, that files are never touched, and how long the daily check can take.",
+    "**Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version."
+   ]
+  },
+  {
    "version": "1.5.2",
    "date": "2026-11-28",
    "changed": [
-    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed.",
-    "**Clearer about what it changes:** the collection setting says it is the only change made in Jellyfin, that files are never touched, and how long the daily check can take."
+    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed."
    ]
   },
   {

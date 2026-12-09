@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "single-sign-on",
  "name": "Single sign-on",
- "version": "0.1.1",
+ "version": "0.1.2",
  "description": "One sign-in for your apps and the people who use them. This first version holds the on and off switch and the Tailscale name the provider will live at.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -13,7 +13,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-examples:1.2.10",
+   "image": "ghcr.io/themightytrex/starboard-plugin-examples:1.2.11",
    "port": 8080,
    "volumes": [
     "data"
@@ -84,6 +84,13 @@
   "alt": "Single sign-on logo"
  },
  "changes": [
+  {
+   "version": "0.1.2",
+   "date": "2026-12-09",
+   "changed": [
+    "**Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
+   ]
+  },
   {
    "version": "0.1.1",
    "date": "2026-11-28",

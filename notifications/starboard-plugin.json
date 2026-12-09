@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "notifications",
  "name": "Notifications",
- "version": "1.4.2",
+ "version": "1.5.0",
  "description": "Sends Starboard's events to email, Telegram, Discord, Signal, Pushover, ntfy or a webhook, in plain words, and a weekly New this week.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -19,7 +19,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-examples@sha256:6daece30f4020674b7d8b66c7f07f8b5e2b1c8e316257e590df43b372e2732a5",
+   "image": "ghcr.io/themightytrex/starboard-plugin-examples:1.2.11",
    "port": 8080,
    "network": "lan",
    "volumes": [
@@ -533,7 +533,7 @@
   },
   "migrations": [
    {
-    "version": "1.4.2",
+    "version": "1.5.0",
     "defaults": {
      "what_to_send": "custom"
     }
@@ -546,15 +546,22 @@
  },
  "changes": [
   {
+   "version": "1.5.0",
+   "date": "2026-12-09",
+   "added": [
+    "**One choice for what to send:** Recommended, Only what needs you now, Everything or Custom. New installs start on Recommended, which sends what the switches sent before."
+   ],
+   "changed": [
+    "The What to send switches are used only on Custom. If you are updating, Custom is chosen for you, so nothing changes until you pick another.",
+    "Ways to send are labelled optional and listed from the quickest to set up (ntfy, Telegram, Discord) to the longest (email). A way stays off until you turn on its Send by switch.",
+    "**Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version."
+   ]
+  },
+  {
    "version": "1.4.2",
    "date": "2026-11-28",
    "changed": [
-    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed.",
-    "The What to send switches are used only on Custom. If you are updating, Custom is chosen for you, so nothing changes until you pick another.",
-    "Ways to send are labelled optional and listed from the quickest to set up (ntfy, Telegram, Discord) to the longest (email). A way stays off until you turn on its Send by switch."
-   ],
-   "added": [
-    "**One choice for what to send:** Recommended, Only what needs you now, Everything or Custom. New installs start on Recommended, which sends what the switches sent before."
+    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed."
    ]
   },
   {

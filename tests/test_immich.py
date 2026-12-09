@@ -270,7 +270,7 @@ class QueuesPage(unittest.TestCase):
 class Manifest(unittest.TestCase):
     def test_it_runs_only_when_asked_and_is_light(self):
         m = manifest("immich")
-        self.assertEqual(m["version"], "0.2.0")
+        self.assertEqual(m["version"], "0.2.1")
         self.assertEqual(next(x for x in m["settings"] if x["key"] == "queues")["choices"], "/screen/queues")
         self.assertEqual(m["containers"][0]["start"], "when_needed")
         self.assertNotIn("jobs", m)

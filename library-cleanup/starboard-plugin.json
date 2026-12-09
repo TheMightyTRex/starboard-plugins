@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "library-cleanup",
  "name": "Library clean-up",
- "version": "1.0.5",
+ "version": "1.1.0",
  "description": "Moves films and series to the holding folder when everyone has watched them, or nobody has for a long time. This stops your disks filling up. It never deletes, and each can be put back.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -21,7 +21,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-library-cleanup@sha256:af34a463bd0fd8620b8dfdeded5bf39f240ec9419a809be31ebe2cd7db0c7db2",
+   "image": "ghcr.io/themightytrex/starboard-plugin-library-cleanup:1.1.0",
    "port": 8080,
    "network": "lan",
    "volumes": [
@@ -209,11 +209,18 @@
  },
  "changes": [
   {
+   "version": "1.1.0",
+   "date": "2026-12-09",
+   "changed": [
+    "**Preview first:** the daily move waits until you have opened Preview with the rules as they are now, and again after you change a rule. The turn on switch is the last setting, and the card and Preview say Nothing is deleted. A plug-in that has already moved items carries on as before.",
+    "**Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version."
+   ]
+  },
+  {
    "version": "1.0.5",
    "date": "2026-11-28",
    "changed": [
-    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed.",
-    "**Preview first:** the daily move waits until you have opened Preview with the rules as they are now, and again after you change a rule. The turn on switch is the last setting, and the card and Preview say Nothing is deleted. A plug-in that has already moved items carries on as before."
+    "**Turn on and turn off:** the text and the help pages now say turn on and turn off. How it works has not changed."
    ]
   },
   {

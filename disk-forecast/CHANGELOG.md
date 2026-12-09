@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.6 (9 December 2026)
+
+### Changed
+- Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed.
+
 ## 1.1.5 (26 November 2026)
 
 ### Changed

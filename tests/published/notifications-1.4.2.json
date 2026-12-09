@@ -1,0 +1,219 @@
+{
+ "manifest_version": 1,
+ "id": "notifications",
+ "name": "Notifications",
+ "version": "1.4.2",
+ "starboard_api": ">=1.16 <2.0",
+ "permissions": [
+  "apps:read",
+  "downloads:read",
+  "media:read",
+  "system:read",
+  "network:lan"
+ ],
+ "settings": [
+  {
+   "key": "send_requests",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "tell_requester",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "send_failed",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "send_apps",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "send_disk",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "send_disk_changes",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "send_updates",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "send_weekly",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "key": "weekly_when",
+   "type": "schedule",
+   "default": {
+    "every": "week",
+    "day": "monday",
+    "time": "09:00"
+   }
+  },
+  {
+   "key": "weekly_by",
+   "type": "choice",
+   "default": "email"
+  },
+  {
+   "key": "starboard_address",
+   "type": "address"
+  },
+  {
+   "key": "quiet_on",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "key": "quiet_from",
+   "type": "schedule",
+   "default": {
+    "every": "day",
+    "time": "22:00"
+   }
+  },
+  {
+   "key": "quiet_until",
+   "type": "schedule",
+   "default": {
+    "every": "day",
+    "time": "07:00"
+   }
+  },
+  {
+   "key": "quiet_urgent",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "email_active",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "key": "smtp_host",
+   "type": "text"
+  },
+  {
+   "key": "smtp_port",
+   "type": "number",
+   "default": 587
+  },
+  {
+   "key": "smtp_security",
+   "type": "choice",
+   "default": "starttls"
+  },
+  {
+   "key": "smtp_user",
+   "type": "text"
+  },
+  {
+   "key": "smtp_password",
+   "type": "secret"
+  },
+  {
+   "key": "email_from",
+   "type": "text"
+  },
+  {
+   "key": "email_to",
+   "type": "list"
+  },
+  {
+   "key": "telegram_active",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "key": "telegram_token",
+   "type": "secret"
+  },
+  {
+   "key": "telegram_chat",
+   "type": "list"
+  },
+  {
+   "key": "discord_active",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "key": "discord_webhook",
+   "type": "secret"
+  },
+  {
+   "key": "signal_active",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "key": "signal_api",
+   "type": "address"
+  },
+  {
+   "key": "signal_number",
+   "type": "text"
+  },
+  {
+   "key": "signal_to",
+   "type": "list"
+  },
+  {
+   "key": "pushover_active",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "key": "pushover_user",
+   "type": "secret"
+  },
+  {
+   "key": "pushover_token",
+   "type": "secret"
+  },
+  {
+   "key": "ntfy_active",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "key": "ntfy_url",
+   "type": "address",
+   "default": "https://ntfy.sh"
+  },
+  {
+   "key": "ntfy_topic",
+   "type": "text"
+  },
+  {
+   "key": "ntfy_token",
+   "type": "secret"
+  },
+  {
+   "key": "webhook_active",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "key": "webhooks",
+   "type": "secret"
+  },
+  {
+   "key": "people",
+   "type": "list"
+  }
+ ],
+ "_note": "What was published as notifications 1.4.2 (the manifest at commit 4aeb26e, the last Publish), cut down to its settings: tests/test_update_from_published.py updates from it with Starboard's own update code."
+}
