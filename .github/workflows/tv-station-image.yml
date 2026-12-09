@@ -5,7 +5,7 @@ name: TV station image
 on:
   push:
     branches: [main]
-    paths: ["tv-station/Dockerfile", "tv-station/*.py", "tv-station/pack.schema.json", "tv-station/grid.*", "tv-station/ds-tokens.css", "tv-station/ds-components.css", "tv-station/style.*", "tv-station/times.*", "tv-station/music.*", "tv-station/credits.html", "tv-station/*.woff2", ".github/workflows/tv-station-image.yml"]
+    paths: ["tv-station/Dockerfile", "tv-station/studio/**", "tv-station/*.py", "tv-station/pack.schema.json", "tv-station/grid.*", "tv-station/ds-tokens.css", "tv-station/ds-components.css", "tv-station/style.*", "tv-station/times.*", "tv-station/music.*", "tv-station/credits.html", "tv-station/*.woff2", ".github/workflows/tv-station-image.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: The studio's front end builds and its tests pass
+        run: |
+          cd tv-station/studio
+          npm ci --ignore-scripts --no-audit --no-fund
+          node build.mjs --test
+          node build.mjs --out /tmp/studio-dist
+          ls -l /tmp/studio-dist | tee -a "$GITHUB_STEP_SUMMARY"
       - name: FFmpeg for the tests, which tune in to made-up clips
         run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - name: The plug-in compiles and its tests pass

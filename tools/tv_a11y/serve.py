@@ -33,6 +33,13 @@ app.later_jellyfin = lambda: None
 app.refresh_soon = lambda cid: None
 if not app.state()["channels"]:
     app.channels_post({"action": "add", "value": "Comedy"})
+    st = app.state()  # the studio's line-up view needs programmes read: one series and one film on the first channel (0.23.0)
+    st["channels"][0]["sources"] = [{"kind": "series", "id": SID, "title": "Harbour lights"}, {"kind": "film", "id": FID, "title": "A quiet harbour"}]
+    app.save(st)
+    try:
+        app.refresh_channel(st["channels"][0]["id"])
+    except Exception as e:  # noqa: BLE001 - the studio view then shows the empty line-up
+        print("line-up not read:", e, flush=True)
 # A made-up pack (one short title clip, suggestions) and music volume, so the music page has something to show (0.20.0).
 sys.path.insert(0, os.path.join(ROOT, "tools", "tv_a11y"))
 import fixtures  # noqa: E402

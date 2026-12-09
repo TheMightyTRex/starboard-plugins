@@ -34,6 +34,7 @@ import filelist
 import flash
 import grid
 import guide
+import inherit
 import handoff
 import library
 import migrate
@@ -46,6 +47,7 @@ import promo
 import speak
 import sbplugin
 import stylepage
+import studiopage
 import schedule
 import stream
 import styles
@@ -280,8 +282,31 @@ def studio_get(what, s=None):
         if not ch:
             raise LookupError("That channel has gone")
         got = model.effective_channel(s, ch, channel_pack(s, ch))
-        return {"id": ch["id"], "network": ch.get("network") or model.networks(s)[0].id, "values": got,
-                "flags": ch.get("flags") or {}}
+        return {"id": ch["id"], "name": ch["name"], "network": ch.get("network") or model.networks(s)[0].id, "values": got,
+                "flags": ch.get("flags") or {},
+                "timing": {"order": str(ch.get("order") or "in_order"), "start_on": str(ch.get("start_on", 30)),
+                           "break_seconds": str(ch.get("break_seconds", 0)), "mid_break_seconds": str(ch.get("mid_break_seconds") or 0)}}
+    if what == "fields":
+        return {**studiopage.fields(), "timing": studiopage.timing(START_ON, BREAKS, MID_BREAKS)}
+    if what == "settings":
+        net = model.networks(s)[0]
+        return {"network": net.id, "kept": studiopage.kept(settings()), "starboard_url": str(os.environ.get("STARBOARD_URL") or "").rstrip("/"),
+                "values": inherit.effective(inherit.network_tier({}, None, model.network_values(s, net)), None, load_pack(net.pack) if net.pack else None)}
+    m = re.match(r"^network/([a-z0-9-]{1,24})$", what)
+    if m:
+        net = next((n for n in model.networks(s) if n.id == m.group(1)), None)
+        if not net:
+            raise LookupError("That network has gone")
+        pk = load_pack(net.pack) if net.pack else None
+        return {"id": net.id, "name": net.name, "pack": net.pack, "pack_name": model.Pack.of(pk, net.pack).name,
+                "values": inherit.effective(inherit.network_tier({}, None, model.network_values(s, net)), None, pk),
+                "channels": [{"id": c["id"], "name": c["name"]} for c in s["channels"] if (c.get("network") or model.MAIN) == net.id or (net is model.networks(s)[0] and not c.get("network"))]}
+    m = re.match(r"^programmes/([0-9a-f]{8})$", what)
+    if m:
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        return {"id": ch["id"], "programmes": studiopage.programmes(ch, ch.get("flags") or {})}
     if what == "migration":
         root = os.path.join(sbplugin.DATA, migrate.BACKUPS)
         return {**migrate.note(sbplugin.DATA), "said": _mig.get("said", ""),
@@ -305,6 +330,20 @@ def studio_op(body):
             _saves[0] += 1
             return {"said": said}
         s = state()
+        if op == "channel":  # the timing of one channel: order, start_on, break_seconds, mid_break_seconds
+            ch = find(s, str(body.get("id") or ""))
+            key = str(body.get("key") or "")
+            if not ch:
+                raise model.ModelError("That channel has gone")
+            if key not in ("order", "start_on", "break_seconds", "mid_break_seconds"):
+                raise model.ModelError("That cannot be changed here")
+            allowed = {"order": {"in_order": 1, "shuffle": 1}, "start_on": START_ON, "break_seconds": BREAKS, "mid_break_seconds": MID_BREAKS}[key]
+            if str(body.get("value")) not in allowed:
+                raise model.ModelError("That is not one of the choices")
+            choose(ch, key, body.get("value"))
+            save(s)
+            refresh_soon(ch["id"])
+            return {"said": "Saved"}
         said = model.change(s, body)
         save(s)
         return {"said": said}
@@ -3698,6 +3737,8 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^stream/([0-9a-f]{8})\.ts$", rest)
         if m:
             return self._stream(m.group(1))
+        if rest == "studio" or rest.startswith("studio/assets/"):
+            return self._studio_page(token, rest)
         if rest.startswith("studio/api/"):
             try:
                 return self._json(200, studio_get(rest[len("studio/api/"):], s))
@@ -3891,6 +3932,25 @@ class Handler(BaseHTTPRequestHandler):
                     break
                 self.wfile.write(chunk)
                 left -= len(chunk)
+        return None
+
+    def _studio_page(self, token, rest):
+        """The studio's page and its static files (0.23.0): built in CI into studio-dist/, so nothing here needs Node."""
+        if rest == "studio":
+            data, kind = studiopage.page(token).encode(), "text/html; charset=utf-8"
+        else:
+            got = studiopage.asset(rest[len("studio/assets/"):])
+            if got is None:
+                return self._json(404, {"error": "Not found"})
+            data, kind = got
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(data)
         return None
 
     def _style_get(self, rest, query):

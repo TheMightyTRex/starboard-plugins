@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (TV channel replacement, phase 2, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- The studio at `/t/<token>/studio`: a small Preact front end (`studio/`, built by CI and by `tools/tv_studio_build.sh`; the image holds only `studio.js` and `studio.css`, no Node). Five areas: Networks and channels and Station settings are built; Schedule, Broadcast packs and Media library say they move here in a later phase and link the older pages, which work as before.
+- A collapsible workspace tree (a nav, `aria-expanded`, `aria-controls`, `aria-current`, never a menu) and the Channel editor with Line-up and timing (order, start time, New, Repeat or Auto for each programme or series), Branding and overlays, Animations and bumpers (today's choices) and Breaks (today's two choices; the grid editor is phase 3). Each setting shows where it comes from on a chip (Pack default, Station or Network default, Channel override) with a Reset that names the setting.
+- The Network defaults editor and "Add a network" (the network level stays out of sight until a second network exists), Station settings (the 26 moved settings, and the 8 that stay in Starboard listed with how to change them), a sticky 16:9 preview made of the design system's preview stage (a still; the corner buttons place the logo), and Display preferences (light, dark, high contrast, text size, spacing, motion, shadows) kept in the browser.
+- API reads for the studio: `fields`, `network/<id>`, `settings`, `programmes/<channel>`; the channel read carries its name and timing; one more change, `channel` (order, start_on, break_seconds, mid_break_seconds).
+- Tests: 16 front end tests (`node build.mjs --test`), `tests/test_tv_station_studio.py` (API, words, update), `tools/tv_a11y/studio.mjs` (axe in light, dark, two high contrast looks and forced colours at 1280 and 1024 wide, reading order, Tab walk, focus after actions, live regions, Label in Name, unique names, 44px, the narrow notice), `tools/tv_update_check.py` (Starboard's own update keeps the moved settings' stored values).
+
+### Changed
+- `ds-tokens.css` and `ds-components.css` are synced from the design system's `tv-additions` branch (preview stage, inheritance row, side tree, desktop notice and the TV parts).
+- Dockerfile: a build stage for the studio that is not shipped.
+
 ## Unreleased (TV channel replacement, phase 1, DASH-699; on the tv-studio branch, not part of any release yet)
 
 ### Added
