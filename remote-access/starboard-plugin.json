@@ -160,7 +160,8 @@
    "version": "1.1.5",
    "date": "2026-11-26",
    "changed": [
-    "Plainer wording in the text and help pages. How it works has not changed."
+    "Plainer wording in the text and help pages. How it works has not changed.",
+    "**Safe to update:** an update waits for a connection test or a restart that is running, and the card builds its status the same way as the other plug-ins. Reaches Starboard through its socket when Starboard gives one."
    ]
   },
   {

@@ -1,5 +1,5 @@
 # Most watched: Python's standard library only, no other packages.
-FROM python:3.12-alpine
+FROM python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
 # Every package of the base image takes Alpine's fixed version at build (as Starboard does), so a fix such as
 # zlib's CVE-2026-4738 or krb5's 1.22.3 reaches the next build with no change here.
 RUN apk upgrade --no-cache

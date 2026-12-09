@@ -345,7 +345,10 @@ def _lowest_priority():
     except OSError:
         pass
     if shutil.which("ionice"):
-        subprocess.run(["ionice", "-c", "3", "-p", str(threading.get_native_id())], capture_output=True, check=False)
+        try:  # a stuck ionice must never hold the worker back: the run goes on at the normal disk priority
+            subprocess.run(["ionice", "-c", "3", "-p", str(threading.get_native_id())], capture_output=True, check=False, timeout=10)
+        except (subprocess.TimeoutExpired, OSError):
+            pass
 
 
 def _state():
