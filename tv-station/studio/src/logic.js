@@ -71,7 +71,7 @@ export function groupsOf(fields) {
 // The hash of the page: #/, #/channel/<id>/<section>, #/network/<id>/<section>, #/add-network, #/settings and the others.
 export function parseRoute(hash) {
   const parts = String(hash || "").replace(/^#\/?/, "").split("/").filter(Boolean);
-  const [a, id, section] = parts;
+  const [a, id, section, last] = parts;
   if (a === "channel" && /^[0-9a-f]{8}$/.test(id || "")) {
     return { area: "networks", kind: "channel", id, section: CHANNEL_SECTIONS.some((s) => s.id === section) ? section : "lineup" };
   }
@@ -80,7 +80,12 @@ export function parseRoute(hash) {
   }
   if (a === "add-network") return { area: "networks", kind: "add" };
   if (a === "schedule") return { area: a, kind: "area", tab: id || "week", id: /^[0-9a-f]{8}$/.test(section || "") ? section : "" };
-  if (["packs", "media", "settings"].includes(a)) return { area: a, kind: "area" };
+  if (a === "packs") {
+    const kit = id === "kit" && /^[0-9a-f]{12}$/.test(section || "") ? section : "";
+    return { area: a, kind: "area", kit, tab: ["theme", "logo", "animations", "audio"].includes(last) ? last : "theme" };
+  }
+  if (a === "media") return { area: a, kind: "area", bucket: ["idents", "bumpers", "clips", "extras", "psa", "folders", "music"].includes(id) ? id : "idents" };
+  if (a === "settings") return { area: a, kind: "area" };
   return { area: "networks", kind: "home" };
 }
 
@@ -92,19 +97,6 @@ export function networkHref(id, section) {
   return `#/network/${id}/${section}`;
 }
 
-// The older pages that still do the work of an area not built yet.
-export const OLD_PAGES = {
-  packs: [{ href: "style", label: "Choose a style for my channel" }],
-  media: [
-    { href: "files", label: "File lists" },
-    { href: "music", label: "Music for your channel" },
-  ],
-};
-
-export const LATER = {
-  packs: "Broadcast packs move here in a later phase.",
-  media: "The media library moves here in a later phase.",
-};
 
 const CORNERS = { top_left: "top left", top_right: "top right", bottom_left: "bottom left", bottom_right: "bottom right" };
 export const CORNER_KEYS = Object.keys(CORNERS);

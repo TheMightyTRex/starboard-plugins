@@ -95,6 +95,24 @@ def public(st):
             "playing": bool(_ctx["playing"]()), "version": 1}
 
 
+def listing():
+    """The kits in progress, newest first, for the studio's gallery: id, name, whether the branding is made and checked."""
+    out = []
+    try:
+        names = os.listdir(root())
+    except OSError:
+        return out
+    for k in names:
+        if _ids.match(k):
+            try:
+                st = _read(k)
+                out.append({"id": k, "name": st.get("name") or "Branding not named yet", "mode": st.get("mode") or "import",
+                            "made": bool(st.get("result") and st["result"].get("ok")), "at": os.path.getmtime(os.path.join(root(), k))})
+            except (OSError, ValueError):
+                pass
+    return sorted(out, key=lambda r: -r["at"])
+
+
 def state_of(kid):
     return public(_read(kid)) if kid else {}
 
@@ -276,6 +294,27 @@ def op(body):
         st["result"] = None
         _write(kid, st)
         return overview(kid)
+    if what == "import_json":  # a kit.json's name, colours and where each file came from (DASH-699 phase 4)
+        got = kit.read_kit_json(str(body.get("text") or ""))
+        st = _read(kid)
+        if st["job"].get("running"):
+            raise ValueError("The branding is being made. Wait for it to finish")
+        if got.get("name"):
+            st["name"] = got["name"]
+        if got.get("colours"):
+            st["colours"] = got["colours"]
+        found = 0
+        for f in st["files"]:
+            meta = got["files"].get(f["name"])
+            if meta:
+                f["origin"], f["link"] = meta["origin"], meta["link"]
+                found += 1
+        st["result"] = None
+        _write(kid, st)
+        return {**overview(kid), "said": f"kit.json read: the name, the colours and where {found} file{'s' if found != 1 else ''} came from"}
+    if what == "export_json":
+        st = _read(kid)
+        return {**overview(kid), "kit_json": kit.kit_json(st["name"] or "Branding", st["colours"], st["files"]), "said": "kit.json is ready to save"}
     if what == "build":
         return start_build(kid)
     if what == "use":

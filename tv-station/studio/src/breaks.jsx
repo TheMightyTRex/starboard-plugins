@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 import * as api from "./api.js";
+import { Confirm } from "./common.jsx";
 import { PlainRow } from "./parts.jsx";
 import { KIND_TONE, legend, previewSummary, secondsWords, shares } from "./schedule-logic.js";
 
@@ -71,6 +72,7 @@ function GridEditor({ g, data, held, setHeld, act, say, cancel }) {
   const [target, setTarget] = useState("0");
   const [drag, setDrag] = useState(null);
   const [over, setOver] = useState(-1);
+  const [ask, setAsk] = useState(false);
   const name = gridName(g);
   const mine = held && held.which === g.which ? held : null;
   const cols = g.columns.map((c, i) => ({ ...c, key: `${g.which}-${i}`, name: c.name || `Column ${i + 1}` }));
@@ -95,6 +97,12 @@ function GridEditor({ g, data, held, setHeld, act, say, cancel }) {
             <select class="select" id={`bg-${g.which}-count`} aria-label={`Columns in ${name}`} value={String(g.count)} onChange={(e) => op({ op: "count", count: e.currentTarget.value }, `${name}: ${e.currentTarget.value} column${e.currentTarget.value === "1" ? "" : "s"}`)}>
               {Array.from({ length: data.most_columns }, (_, i) => <option key={i} value={String(i + 1)}>{i + 1}</option>)}</select></div>)}
       </div>
+      {g.saved && (
+        <div class="studio-block">
+          <p><button type="button" class="btn" id={`bg-${g.which}-reset`} onClick={() => setAsk(true)}>Use the standard {name.toLowerCase()} again</button></p>
+          {ask && <Confirm id={`bg-${g.which}-sure`} words={`Use the standard ${name.toLowerCase()} again? The columns you made are replaced by the order the channel has always played. This cannot be undone.`} yes="Use the standard grid" no="Keep my columns"
+            onYes={() => { setAsk(false); op({ op: "reset" }, `${name}: back to the standard grid`, () => focusSoon(`#bg-${g.which}-mode`)); }} onNo={() => { setAsk(false); focusSoon(`#bg-${g.which}-reset`); }} />}
+        </div>)}
       {g.unused_items > 0 && <p class="hint">{g.unused_items} item{g.unused_items === 1 ? " is" : "s are"} kept in columns this mode does not use. They come back if you change the mode.</p>}
       <div class="break-layout">
         <div class="break-palette">

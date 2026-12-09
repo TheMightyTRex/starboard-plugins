@@ -13,6 +13,11 @@ os.environ["STARBOARD_HOME_ADDRESS"] = f"http://127.0.0.1:{PORT}"
 json.dump({"station_name": "Home TV"}, open(DATA + "/run/settings.json", "w"))
 json.dump({"url": "http://jellyfin.invalid:8096", "api_key": "k"}, open(DATA + "/run/jellyfin.json", "w"))
 open(DATA + "/run/key", "w").write("sbk_test")
+# The studio's Broadcast packs and Media library (phase 4): a hand-off folder with one zip waiting, and a shared media folder with a folder in it.
+os.makedirs(DATA + "/handoff", exist_ok=True)
+open(DATA + "/handoff/Evening-continuity.zip", "wb").write(b"PK\x05\x06" + b"\0" * 18)
+os.makedirs(DATA + "/media/evening", exist_ok=True)
+os.environ["TV_HANDOFF"], os.environ["TV_MEDIA_ROOT"] = DATA + "/handoff", DATA + "/media"
 sys.path.insert(0, os.path.join(ROOT, "tv-station"))
 sys.path.insert(0, os.path.join(ROOT, "_shared"))
 import app  # noqa: E402
@@ -65,6 +70,21 @@ if not os.path.isdir(os.path.join(DATA, "data", "music-pool", "volumes")):
     st = app.state()
     st["station_pack"] = "station"
     app.save(st)
+# Made-up clips on the station's lists, one of them also on the channel, and one pack being made, for the media and pack views.
+_st = app.state()
+if not _st["shared"].get("extras"):
+    for _role, _n in (("idents", 3), ("extras", 2), ("clips", 2), ("psa", 1)):
+        _st["shared"][_role] = [{"id": f"{_role[:2]}{i}", "src": f"file:{_role}-{i}.mp4", "dur": 8.0 + i, "title": f"{_role}-{i}.mp4", "role": _role, "has_audio": i % 2 == 0} for i in range(_n)]
+    app.save(_st)
+if not app.stylepage.listing():
+    app.stylepage.op({"op": "new"})
+    _kid = app.stylepage.listing()[0]["id"]
+    app.stylepage.op({"op": "set", "kit": _kid, "name": "Harbour evening", "colours": ["#10202C", "#777777"]})
+# A copy of the settings from before the studio, so Go back has something to go back to (phase 4).
+import time  # noqa: E402
+import migrate  # noqa: E402
+if not migrate.note(app.sbplugin.DATA).get("backup"):
+    migrate._note(app.sbplugin.DATA, state="done", at=time.time(), backup=migrate.backup(app.sbplugin.DATA, time.time()))
 print("token", app.state()["token"], flush=True)
 from http.server import ThreadingHTTPServer  # noqa: E402
 srv = ThreadingHTTPServer(("127.0.0.1", PORT), app.Handler)

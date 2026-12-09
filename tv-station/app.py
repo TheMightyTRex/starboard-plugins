@@ -32,7 +32,9 @@ import draw
 import explain
 import filelist
 import flash
+import folders
 import grid
+import guards
 import guide
 import inherit
 import handoff
@@ -42,11 +44,13 @@ import model
 import musicpage
 import pack
 import played
+import plays
 import pool
 import promo
 import speak
 import sbplugin
 import stylepage
+import studiopacks
 import studiopage
 import schedule
 import stream
@@ -270,7 +274,7 @@ def _new_channel(s, name):
 
 
 # The studio's JSON API (0.22.0): the model, read and changed. Pages built on it come later; the old pages work as before.
-def studio_get(what, s=None):
+def studio_get(what, s=None, query=None):
     """What the studio reads: 'model' (networks, channels, their overrides), 'channel/<id>' (every value with its origin),
     'migration' (what the move to schema 2 did, and the backups kept)."""
     s = s or state()
@@ -328,6 +332,25 @@ def studio_get(what, s=None):
     m = re.match(r"^search/(.{1,80})$", what)
     if m:
         return {"results": grid_search(urllib.parse.unquote(m.group(1)))}
+    if what == "packs":
+        return studio_packs(s)
+    if what == "kits":
+        return {"kits": stylepage.listing(), **stylepage.overview("")}
+    m = re.match(r"^kit/([0-9a-f]{12})$", what)
+    if m:
+        try:
+            return stylepage.overview(m.group(1))
+        except ValueError as e:
+            raise LookupError(str(e)) from None
+    if what == "media":
+        return studio_media(s, query or {})
+    if what == "music":
+        return musicpage.overview(str((query or {}).get("channel") or ""))
+    if what == "folders":
+        return studio_folders(s)
+    m = re.match(r"^browse/?(.{0,300})$", what)
+    if m:
+        return studio_browse(urllib.parse.unquote(m.group(1)))
     if what == "migration":
         root = os.path.join(sbplugin.DATA, migrate.BACKUPS)
         return {**migrate.note(sbplugin.DATA), "said": _mig.get("said", ""),
@@ -379,6 +402,35 @@ def studio_op(body):
         args = body.get("args") if isinstance(body.get("args"), dict) else {}
         breaks_op(args)
         return {"said": "Saved"}
+    if op in ("style", "music", "files"):  # the old pages' own operations, so both read and write the same files (phase 4)
+        args = body.get("args") if isinstance(body.get("args"), dict) else {}
+        if op == "files":
+            return files_op(args)
+        if op == "music":
+            return musicpage.op(args)
+        if args.get("op") == "use":  # a new design is read for flashing and loudness before it can be chosen
+            built = pack.load(os.path.join(stylepage.kit_dir(str(args.get("kit") or "")), "pack"))
+            if built:
+                guards.allow(built, bool(body.get("confirm")))
+        return stylepage.op(args)
+    if op == "pack_choose":
+        return studio_pack_choose(body)
+    if op == "handoff_use":
+        return studio_handoff_use(str(body.get("name") or ""), bool(body.get("confirm")))
+    if op == "handoff_remove":
+        handoff.remove(str(body.get("name") or ""))
+        return {"said": "That pack was taken out of the hand-off folder"}
+    if op == "example_make":
+        make_example(use=False)
+        return {"said": "Making the example pack at the lowest priority: about 2 minutes" if not load_pack("example") else "The example pack is ready"}
+    if op == "guard":
+        p = studio_pack_by_id(str(body.get("pack") or ""))
+        got = guards.get(p, fresh=True)
+        return {"said": "Checked for flashing and loudness: nothing to change" if got["ok"] else "Checked: " + guards.words(got), "guard": got}
+    if op == "mount":
+        return studio_mount(body)
+    if op in ("folders_set", "folders_create"):
+        return studio_folders_op(op, body)
     with _lock:
         if op == "revert":
             said = migrate.revert(sbplugin.DATA)
@@ -409,6 +461,244 @@ def studio_op(body):
         said = model.change(s, body)
         save(s)
         return {"said": said}
+
+
+PACK_ID = re.compile(r"^(station|example|ch-[0-9a-f]{8})$")
+
+
+def studio_pack_by_id(pid):
+    p = load_pack(pid) if PACK_ID.match(pid or "") else None
+    if not p:
+        raise model.ModelError("That pack is not here")
+    return p
+
+
+def studio_packs(s):
+    """The gallery (phase 4): the plug-in's real packs (its own, the example, each channel's own), the packs waiting in the hand-off
+    folder, the kits being made, and which network or channel uses what, with where each choice comes from."""
+    nets = model.networks(s)
+    first = nets[0].id if nets else ""
+    cards, ids = [], []
+    for pid, kind in [("station", "own"), ("example", "example")] + [(f"ch-{c['id']}", "channel") for c in s["channels"]]:
+        p = load_pack(pid)
+        if p:
+            name = None
+            if kind == "channel":
+                owner = next(c for c in s["channels"] if f"ch-{c['id']}" == pid)
+                name = f"{p['name']}, for {owner['name']}"
+            cards.append(studiopacks.card(pid, kind, p, guards.cached(p), name))
+            ids.append(pid)
+    net_rows = []
+    for n in nets:
+        pid = n.pack or (s.get("station_pack") or "" if n.id == first else "")
+        net_rows.append({"id": n.id, "name": n.name, "pack": pid if pid in ids else "", "pack_name": next((c["name"] for c in cards if c["id"] == pid), "None chosen")})
+    chans = []
+    for c in numbered(s):
+        mode = c.get("pack") or ""
+        net = next((x for x in net_rows if x["id"] == (c.get("network") or first)), net_rows[0] if net_rows else {"id": "", "pack": "", "pack_name": "None chosen", "name": ""})
+        own = f"ch-{c['id']}" in ids
+        eff = f"ch-{c['id']}" if mode == "own" and own else ("" if mode == "none" else net["pack"])
+        chans.append({"id": c["id"], "name": c["name"], "network": net["id"], "mode": mode, "own_pack": own, "pack": eff,
+                      "pack_name": next((x["name"] for x in cards if x["id"] == eff), "Plain: the channel name in the corner"),
+                      "origin": "channel" if mode in ("own", "none") else "network"})
+    for cd in cards:
+        cd["used_by"] = [{"scope": "network", "id": n["id"], "name": n["name"]} for n in net_rows if n["pack"] == cd["id"]] + \
+                        [{"scope": "channel", "id": c["id"], "name": c["name"]} for c in chans if c["pack"] == cd["id"] and c["origin"] == "channel"]
+    handoff_rows = [studiopacks.handoff_card(i) for i in handoff.listing()]
+    return {"packs": cards, "handoff": handoff_rows, "kits": stylepage.listing(), "networks": net_rows, "channels": chans,
+            "network_tier_shown": len(nets) > 1, "example": {"making": bool(_example["making"]), "error": str(_example["error"] or ""), "made": bool(load_pack("example"))},
+            "last_check": sbplugin.remember("pack_check", None) or {}, "playing": bool(stylepage._ctx["playing"]()),
+            "moods": list(pool.MOODS), "tempos": list(pool.TEMPOS)}
+
+
+def studio_pack_choose(body):
+    """Choose a pack for a network (a pack's folder name, or none) or for a channel ("" follows its network, "none" is plain, "own" is
+    its own pack). A pack is read for flashing and loudness first; a flashing warning needs confirm."""
+    scope, target, pid, confirm = body.get("scope"), str(body.get("id") or ""), str(body.get("pack") or ""), bool(body.get("confirm"))
+    if scope == "network" and pid:
+        guards.allow(studio_pack_by_id(pid), confirm)
+    if scope == "channel" and pid not in ("", "none", "own"):
+        raise model.ModelError("That is not one of the choices")
+    if scope == "channel" and pid == "own":
+        guards.allow(studio_pack_by_id(f"ch-{target}"), confirm)
+    with _lock:
+        s = state()
+        if scope == "network":
+            said = model.change(s, {"op": "set_pack", "id": target, "pack": pid})
+            if pid and model.networks(s)[0].id == target:
+                s.pop("pack_before_example", None)
+            words = "Pack chosen" if pid else "No pack: the channel name in the corner"
+        elif scope == "channel":
+            ch = find(s, target)
+            if not ch:
+                raise model.ModelError("That channel has gone")
+            ch["pack"] = pid
+            words = {"": "The channel follows its network's pack", "none": "The channel uses no pack", "own": "The channel uses its own pack"}[pid]
+        else:
+            raise model.ModelError("That cannot be changed here")
+        save(s)
+    return {"said": words}
+
+
+def studio_handoff_use(name, confirm):
+    """A pack from the hand-off folder: copied, checked, read for flashing and loudness in a candidate folder, and only then put in
+    place of the station's pack. When a guard stops it, the zip stays in the hand-off folder."""
+    work = os.path.join(sbplugin.DATA, PACKS, ".work")
+    zcopy = handoff.take(name, work)
+    cand = pack_dir(".candidate")
+    shutil.rmtree(cand, ignore_errors=True)
+    try:
+        try:
+            with sbplugin.working("a pack from another plug-in being checked"):
+                got = handoff.install(zcopy, cand, work)
+        except pack.PackError as e:
+            sbplugin.keep("pack_check", {"at": int(time.time()), "file": name, "ok": False, "problems": str(e).split("; ")[:12], "notes": []})
+            raise ValueError(f"{name} cannot be used: {e}"[:200]) from None
+        p = pack.load(cand)
+        guards.allow(p, confirm)
+        with _lock:
+            s = state()
+            prev = pack_dir(".previous-station")
+            shutil.rmtree(prev, ignore_errors=True)
+            if os.path.isdir(pack_dir("station")):
+                os.replace(pack_dir("station"), prev)
+            os.replace(cand, pack_dir("station"))
+            _packs.pop("station", None)
+            s["station_pack"] = "station"
+            s.pop("pack_before_example", None)
+            if model.is_v2(s):
+                s["networks"][0]["pack"] = "station"
+            save(s)
+        sbplugin.keep("pack_check", {"at": int(time.time()), "file": name, "ok": True, "problems": [], "notes": got["notes"]})
+        handoff.remove(name)
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(zcopy)
+        shutil.rmtree(cand, ignore_errors=True)
+    return {"said": f"{got['pack']['name']} is the station's pack: {pack.summary(got['pack']).lower()}"[:200]}
+
+
+def studio_media(s, query):
+    """The Media library's reads (phase 4): the old file lists page's own answer, with the buckets in plain words and what a server folder may be."""
+    got = files_state(query)
+    played = plays.read(sbplugin.DATA)
+    for r in got["rows"]:
+        r["plays"], r["last"] = int((played.get(r["key"]) or {}).get("n") or 0), int((played.get(r["key"]) or {}).get("last") or 0) or None
+    rows = filelist.rows(s, file_sizes(), plays.read(sbplugin.DATA))
+    sp = station_pack(s)
+    buckets = []
+    for b in studiopacks.BUCKETS:
+        n = (len([c for c in s['channels'] if c['id'] in (s.get('media_folders') or {}).get('names', {})]) if b["id"] == "folders" else len([r for r in rows if r["role"] == b["role"]]) if b["role"] else len((sp or {}).get("bumpers") or []) if b["id"] == "bumpers" else len(musicpage.pool_tracks()))
+        buckets.append({**b, "count": n})
+    got["kinds"] = {b["role"]: b["name"] for b in studiopacks.BUCKETS if b["role"]}
+    root = studiopacks.media_root()
+    return {**got, "buckets": buckets, "mount": {"root": root, "ready": os.path.isdir(root), "most": studiopacks.MOUNT_MOST}}
+
+
+def studio_holder(s, to):
+    if to in ("", "station", "network"):
+        return s.setdefault("shared", {"idents": [], "clips": []})
+    ch = find(s, to)
+    if not ch:
+        raise ValueError("That channel has gone")
+    return ch.setdefault("own", {"idents": [], "clips": [], "sources": []})
+
+
+def studio_media_upload(role, to, name, length, rfile):
+    """One file dropped or chosen in the Media library, kept for the station or one channel. The same function the old page's upload uses."""
+    if role not in ("idents", "clips", "extras", "psa"):
+        raise ValueError("That kind of file is not known")
+    with _lock:
+        s = state()
+        said = add_clip_file(studio_holder(s, to), role, name, length, rfile)
+        save(s)
+    return {**studio_media(state(), {}), "said": said}
+
+
+def studio_mount(body):
+    """Server folder mounting (phase 4): the video files in a folder under the shared media folder are copied in, one at a time, through
+    the same checks as an upload. The folder is never changed, and nothing outside the shared folder is read."""
+    role, to = str(body.get("role") or ""), str(body.get("to") or "station")
+    if role not in ("idents", "clips", "extras", "psa"):
+        raise ValueError("That kind of file is not known")
+    folder = studiopacks.safe_folder(studiopacks.media_root(), body.get("path"))
+    files = studiopacks.folder_files(folder)
+    if not files:
+        raise ValueError("There are no video files in that folder")
+    added, skipped = 0, []
+    with sbplugin.working("files being added from a server folder"):
+        for path in files:
+            try:
+                with open(path, "rb") as f, _lock:
+                    s = state()
+                    add_clip_file(studio_holder(s, to), role, os.path.basename(path), os.path.getsize(path), f)
+                    save(s)
+                added += 1
+            except (ValueError, OSError) as e:
+                skipped.append(f"{os.path.basename(path)}: {e}"[:200])
+    said = f"Added {sbplugin.plural(added, 'file')} from {str(body.get('label') or 'the folder')[:40]}" + (f". Left out {len(skipped)}: {skipped[0]}" if skipped else "")
+    return {**studio_media(state(), {}), "said": said, "skipped": skipped}
+
+
+def studio_folders(s):
+    """The folder structure (DASH-551): where it is kept, one row for Global and each channel, and what is missing."""
+    mf = s.get("media_folders") or {}
+    root = mf.get("root") or ""
+    chans = [{"id": c["id"], "name": c["name"]} for c in numbered(s)]
+    return {"root": root, "media_root": studiopacks.media_root(), "ready": os.path.isdir(studiopacks.media_root()), "sub": list(folders.SUB),
+            "rows": folders.status(root, chans, mf.get("names") or {}) if root else [], "in_order": bool(root) and all(not r["missing"] and not r["renamed"] for r in folders.status(root, chans, mf.get("names") or {}))}
+
+
+def studio_browse(path):
+    """The folders directly inside a folder under the shared media folder, for choosing one (a file picker made of buttons)."""
+    base = studiopacks.safe_folder(studiopacks.media_root(), path or studiopacks.media_root())
+    root = os.path.realpath(studiopacks.media_root())
+    subs = sorted(e.name for e in os.scandir(base) if e.is_dir(follow_symlinks=False) and not e.name.startswith("."))[:200]
+    return {"path": base, "root": root, "up": os.path.dirname(base) if base != root else "", "folders": [{"name": n, "path": os.path.join(base, n)} for n in subs]}
+
+
+def studio_folders_op(op, body):
+    """Choose the folder (folders_set), or make what is missing and follow renamed channels (folders_create). Never moves or deletes."""
+    with _lock:
+        s = state()
+        mf = s.setdefault("media_folders", {})
+        if op == "folders_set":
+            mf["root"] = studiopacks.safe_folder(studiopacks.media_root(), body.get("path"))
+            mf.setdefault("names", {})
+            save(s)
+            return {"said": "The folder is chosen. Nothing was moved. Select Make the folders to add what is missing", **studio_folders(s)}
+        if not mf.get("root"):
+            raise ValueError("Choose a folder first")
+        chans = [{"id": c["id"], "name": c["name"]} for c in numbered(s)]
+        try:
+            names, made, copied = folders.create(studiopacks.safe_folder(studiopacks.media_root(), mf["root"]), chans, mf.get("names") or {})
+        except folders.FolderPlanError as e:
+            raise ValueError(str(e)) from None
+        mf["names"] = names
+        save(s)
+        words = f"Made {sbplugin.plural(made, 'folder')}" + (f". Copied {sbplugin.plural(len(copied), 'renamed channel folder')} to the new name; the old ones are still there" if copied else "")
+        return {"said": words, **studio_folders(s)}
+
+
+def studio_frame(key):
+    """The first frame of one break file as a small PNG, made once and kept (DASH-546)."""
+    role, _, fid = str(key).partition(":")
+    if role not in filelist.KINDS:
+        raise LookupError("Not found")
+    s = state()
+    rec = next((c for h in [s.get("shared") or {}] + [(x.get("own") or {}) for x in s["channels"]] for c in h.get(role) or [] if c["id"] == fid), None)
+    src = str((rec or {}).get("src") or "")
+    if not src.startswith("file:") or "/" in src[5:] or ".." in src[5:]:
+        raise LookupError("Not found")
+    video = os.path.join(sbplugin.DATA, CLIPS, src[5:])
+    out = os.path.join(sbplugin.DATA, "frames", f"{hashlib.sha256(src.encode()).hexdigest()[:16]}.png")
+    if not os.path.isfile(out):
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        r = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", video, "-vf", "scale=-1:90", "-frames:v", "1", "-y", out], capture_output=True, timeout=30, check=False)
+        if r.returncode or not os.path.isfile(out):
+            raise LookupError("Not found")
+    with open(out, "rb") as f:
+        return f.read()
 
 
 # Jellyfin -----------------------------------------------------------------------------------------------------------
@@ -2305,8 +2595,12 @@ def add_clip_file(holder, role, name, length, rfile):
     if dur > 600:
         raise ValueError(f"{base} is over 10 minutes: too long for a break")
     cid = hashlib.sha256(base.encode()).hexdigest()[:10]
-    holder[role] = [c for c in holder.get(role) or [] if c["id"] != cid] + [
-        {"id": cid, "src": f"file:{base}", "dur": round(dur, 2), "title": base, "role": role, "has_audio": has_audio, "audio": None}]
+    rec = {"id": cid, "src": f"file:{base}", "dur": round(dur, 2), "title": base, "role": role, "has_audio": has_audio, "audio": None}
+    if role == "psa" and has_audio:  # levelled to -23 LUFS like every other sound (DASH-545); the stream applies "gain"
+        lufs = pack.loudness(path)
+        if lufs is not None:
+            rec["lufs"], rec["gain"] = round(lufs, 1), pack.gain_for(lufs)
+    holder[role] = [c for c in holder.get(role) or [] if c["id"] != cid] + [rec]
     warn = flash.words(flash.check(path)) if has_video else ""  # 0.13.0: said, never refused
     return f"Added {base}, {round(dur)} seconds" + (f". Warning: {warn}" if warn else "")
 
@@ -3167,6 +3461,11 @@ def note_played(cid, piece, seconds):
         return
     a = piece.get("airing") or {}
     e = a.get("entry") or {}
+    if piece.get("kind") == "clip":  # a break file showed to someone watching: counted for the Media library (DASH-545)
+        role = {"ident": "idents", "advert": "extras", "extra": "extras"}.get(str(piece.get("role")), str(piece.get("role") or ""))
+        if role in filelist.KINDS and (piece.get("clip") or {}).get("id"):
+            plays.note(sbplugin.DATA, f"{role}:{piece['clip']['id']}", seconds)
+        return
     if e.get("id") and a.get("content_end"):
         record().note(cid, e, a["start"], a["content_end"] - a["start"], seconds)
 
@@ -3641,7 +3940,7 @@ def files_state(query, said=""):
         page = int(query.get("page") or 1)
     except ValueError:
         page = 1
-    got = filelist.query(filelist.rows(s, file_sizes()), str(query.get("q") or "")[:80], one("kind", filelist.KINDS, ""), cid,
+    got = filelist.query(filelist.rows(s, file_sizes(), plays.read(sbplugin.DATA)), str(query.get("q") or "")[:80], one("kind", filelist.KINDS, ""), cid,
                          one("scope", filelist.SCOPES, "all"), one("length", filelist.LENGTHS, "any"), one("sound", filelist.SOUNDS, "any"),
                          one("sort", filelist.SORTS, "name"), str(query.get("order") or "") == "desc", page)
     for r in got["rows"]:
@@ -3801,9 +4100,14 @@ class Handler(BaseHTTPRequestHandler):
             return self._stream(m.group(1))
         if rest == "studio" or rest.startswith("studio/assets/"):
             return self._studio_page(token, rest)
+        if rest == "studio/api/frame":
+            try:
+                return self._bytes(200, studio_frame(query.get("key", [""])[0]), "image/png", "max-age=3600")
+            except (LookupError, OSError, subprocess.SubprocessError):
+                return self._json(404, {"error": "Not found"})
         if rest.startswith("studio/api/"):
             try:
-                return self._json(200, studio_get(rest[len("studio/api/"):], s))
+                return self._json(200, studio_get(rest[len("studio/api/"):], s, {k: (v or [""])[0] for k, v in query.items()}))
             except LookupError as e:
                 return self._json(404, {"error": str(e)})
         if rest == "grid" or rest.startswith(("grid/", "times")):
@@ -4126,8 +4430,26 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(415, {"error": "Send JSON"})
                 try:
                     return self._json(200, studio_op(self._body()))
-                except (model.ModelError, grid.GridError, breakgrid.GridError, FileNotFoundError, OSError) as e:
-                    return self._json(400, {"error": str(e)})
+                except trim.TrimError as e:
+                    return self._json(400, {"error": str(e)[:300], "fields": e.errors})
+                except (model.ModelError, grid.GridError, breakgrid.GridError, FileNotFoundError, OSError, ValueError) as e:  # ValueError: the sentences of guards, kits, files and music
+                    return self._json(400, {"error": str(e)[:300]})
+            m = re.match(r"^/t/([A-Za-z0-9_-]+)/studio/api/upload/(style|media|music)$", p)
+            if m:  # a file chosen or dropped in the studio: streamed to disk by the same functions the old pages use (phase 4)
+                if not secrets.compare_digest(m.group(1), state()["token"]):
+                    return self._json(404, {"error": "Not found"})
+                q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items() if v}
+                n = int(self.headers.get("Content-Length") or 0)
+                try:
+                    if m.group(2) == "style":
+                        with sbplugin.working("a file being added"):
+                            return self._json(200, stylepage.upload(q.get("kit", ""), q.get("name", ""), n, self.rfile))
+                    if m.group(2) == "music":
+                        return self._json(200, music_upload(n, self.rfile))
+                    with sbplugin.working("a file being added"):
+                        return self._json(200, studio_media_upload(q.get("role", ""), q.get("to", "station"), q.get("name", ""), n, self.rfile))
+                except (ValueError, OSError) as e:
+                    return self._json(400, {"error": str(e)[:300]})
             m = re.match(r"^/t/([A-Za-z0-9_-]+)/files/api/op$", p)
             if m:
                 if not secrets.compare_digest(m.group(1), state()["token"]):

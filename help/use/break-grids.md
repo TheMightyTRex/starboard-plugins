@@ -34,6 +34,10 @@ A column that cannot fit its items in its break shows a warning, which is also a
 
 <!-- picture owed: break-grids-2.png: A column with its items and the Add list -->
 
+## Use the standard grid again
+
+When a grid has columns you made, **Use the standard grid again** puts back the order the channel has always played. The studio asks first, because this cannot be undone.
+
 ## The preview
 
 Under each grid, every column has a bar that draws its break in proportion, and a numbered list that says the same in words, with where each piece starts and ends. The bar is for the eye. The list is what a screen reader reads. A countdown says what the clock counts to.

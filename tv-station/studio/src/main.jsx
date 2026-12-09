@@ -3,8 +3,11 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import * as api from "./api.js";
 import { BreaksEditor } from "./breaks.jsx";
 import { ScheduleArea } from "./schedule.jsx";
+import { Confirm, Heading } from "./common.jsx";
+import { MediaArea } from "./media.jsx";
+import { PacksArea } from "./packs.jsx";
 import { Areas, DisplayMenu, FieldRow, FlagRow, PlainRow, PreviewStage, Tree } from "./parts.jsx";
-import { CHANNEL_SECTIONS, DEFAULT_PREFS, LATER, NETWORK_SECTIONS, OLD_PAGES, applyPrefs, apiValue, fieldsOf, groupsOf, numberProblem, parseRoute, readPrefs, savePrefs } from "./logic.js";
+import { CHANNEL_SECTIONS, DEFAULT_PREFS, NETWORK_SECTIONS, applyPrefs, apiValue, fieldsOf, groupsOf, numberProblem, parseRoute, readPrefs, savePrefs } from "./logic.js";
 
 const store = (() => {
   try {
@@ -23,8 +26,6 @@ function useRoute() {
   }, []);
   return route;
 }
-
-const HEADINGS = { schedule: "Schedule", packs: "Broadcast packs", media: "Media library", settings: "Station settings" };
 
 function App() {
   const route = useRoute();
@@ -176,16 +177,13 @@ function App() {
   );
 }
 
-function Heading({ children, id = "studio-main-heading" }) {
-  return <h1 id={id} tabIndex={-1} class="studio-h1">{children}</h1>;
-}
-
 function View(props) {
   const { route, model, spec, detail, extra } = props;
   if (route.kind === "home") return <Home model={model} />;
   if (route.kind === "add") return <AddNetwork model={model} run={props.run} />;
   if (route.kind === "area" && route.area === "schedule") return <ScheduleArea route={route} model={model} />;
-  if (route.kind === "area" && route.area !== "settings") return <Later area={route.area} />;
+  if (route.kind === "area" && route.area === "packs") return <PacksArea route={route} model={model} say={props.say} fail={props.fail} />;
+  if (route.kind === "area" && route.area === "media") return <MediaArea route={route} say={props.say} fail={props.fail} />;
   if (route.area === "settings") return detail ? <StationSettings {...props} /> : <Heading>Station settings</Heading>;
   if (!detail) return <Heading>{route.kind === "channel" ? model.channels.find((c) => c.id === route.id)?.name || "Channel" : model.networks.find((n) => n.id === route.id)?.name || "Network"}</Heading>;
   if (route.kind === "network") return <Editor {...props} title={`${detail.name}: network defaults`} sections={NETWORK_SECTIONS} scope="network" />;
@@ -238,17 +236,6 @@ function AddNetwork({ model, run }) {
   );
 }
 
-function Later({ area }) {
-  const root = api.rootUrl();
-  return (
-    <div>
-      <Heading>{HEADINGS[area]}</Heading>
-      <p>{LATER[area]} Until then, use the older pages, which work as before.</p>
-      <ul>{OLD_PAGES[area].map((p) => <li key={p.href}><a href={`${root}/${p.href}`}>{p.label}</a></li>)}</ul>
-    </div>
-  );
-}
-
 function Rows({ fields, detail, scope, tier, onSet, onReset, problems, onProblem }) {
   return fields.map((f) => detail.values[f.key] && (
     <FieldRow key={f.key} field={f} entry={detail.values[f.key]} scope={scope} tier={tier} onSet={onSet} onReset={onReset} problem={problems[f.key]} onProblem={onProblem} />
@@ -283,7 +270,7 @@ function Editor(props) {
       )}
       {sec.id === "branding" && (
         <div>
-          {scope === "network" && <p>Pack: {detail.pack_name || "None chosen"}. Every channel on this network follows these choices unless it sets its own.</p>}
+          {scope === "network" && <p>Pack: {detail.pack_name || "None chosen"}. <a href="#/packs">Choose a pack in Broadcast packs</a>. Every channel on this network follows these choices unless it sets its own.</p>}
           {rows(fieldsOf(spec.fields, "branding"))}
         </div>
       )}
@@ -300,6 +287,38 @@ function Editor(props) {
   );
 }
 
+// Going back to the settings the plug-in had before the studio: the API's revert, made a button with a plain confirmation.
+function GoBack({ say, fail }) {
+  const [info, setInfo] = useState(null);
+  const [ask, setAsk] = useState(false);
+  const [state, setState] = useState("");
+  useEffect(() => { api.get("migration").then(setInfo).catch(() => setInfo({})); }, []);
+  const gone = state === "reverted" || info?.state === "reverted";
+  const can = Boolean(info?.backup);
+  async function go(op, words) {
+    try {
+      const r = await api.op({ op });
+      setAsk(false); setState(op === "revert" ? "reverted" : "done"); say(r.said || words); fail("");
+      requestAnimationFrame(() => document.getElementById("goback-done")?.focus());
+    } catch (e) { fail(e.message); say(""); }
+  }
+  return (
+    <section aria-labelledby="ss-back" class="studio-block"><h2 id="ss-back" class="studio-h2">Go back to the older settings</h2>
+      {state === "reverted" || (gone && state !== "done") ? (
+        <div><p id="goback-done" tabIndex={-1}>The older settings are back in use{state === "reverted" ? ". Open this studio again from Starboard to see them" : ""}. Your channels, files and packs are as they were.</p>
+          <p><button type="button" class="btn" onClick={() => go("again", "The new settings are used again")}>Use the new settings again</button></p></div>
+      ) : state === "done" ? <p id="goback-done" tabIndex={-1}>The new settings are in use again. Open this studio again from Starboard to carry on.</p> : (
+        <div>
+          <p>This puts back the settings the plug-in had before the studio, from the copy made when it moved over. Your channels, files and packs stay as they are. Changes made in the studio since then go into a backup, so nothing is lost, and you can use the new settings again later.</p>
+          {!can && <p class="hint">There is no copy to go back to on this station.</p>}
+          <p><button type="button" class="btn" id="goback-ask" disabled={!can} aria-expanded={ask ? "true" : "false"} aria-controls="goback-confirm" onClick={() => setAsk(true)}>Go back to the older settings</button></p>
+          {ask && <div id="goback-confirm"><Confirm id="goback" words="Go back to the older settings? The studio will stop working until you use the new settings again." yes="Go back" no="Stay with the new settings" onYes={() => go("revert", "The older settings are back")} onNo={() => { setAsk(false); requestAnimationFrame(() => document.getElementById("goback-ask")?.focus()); }} /></div>}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function StationSettings(props) {
   const { spec, detail, extra, tier } = props;
   const sections = ["branding", "playing", "trailers"];
@@ -312,6 +331,7 @@ function StationSettings(props) {
           <Rows {...props} scope="network" fields={fieldsOf(spec.fields, s)} />
         </section>
       ))}
+      <GoBack say={props.say} fail={props.fail} />
       <section aria-labelledby="ss-kept" class="studio-block"><h2 id="ss-kept" class="studio-h2">Kept in Starboard</h2>
         <p>These {extra.kept.length} stay in Starboard because it shows them in its own Settings.{" "}
           {extra.starboard_url ? <a href={`${extra.starboard_url}/settings`}>Open Starboard's settings</a> : "Open Starboard, then Settings, Plug-ins, TV channel, to change them."}</p>
