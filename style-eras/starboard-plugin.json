@@ -1096,7 +1096,15 @@
     "rail": "#0055aa",
     "control_active": "#0a3f7a",
     "logo_tile": "#ffffff",
-    "logo_star": "#ffffff"
+    "logo_star": "#ffffff",
+    "danger_fg": "#ffc6bd",
+    "danger_bg": "#0a3f7a",
+    "success_fg": "#b8ffc8",
+    "success_bg": "#0a3f7a",
+    "warning_fg": "#ffe08a",
+    "warning_bg": "#0a3f7a",
+    "info_fg": "#cfe4ff",
+    "info_bg": "#0a3f7a"
    },
    "dark": {
     "bg": "#00112b",
@@ -1264,7 +1272,15 @@
     "rail": "#aaaaaa",
     "control_active": "#55ffff",
     "logo_tile": "#000000",
-    "logo_star": "#000000"
+    "logo_star": "#000000",
+    "danger_fg": "#800000",
+    "danger_bg": "#ffd0d0",
+    "success_fg": "#005000",
+    "success_bg": "#d5f0d5",
+    "warning_fg": "#5c3d00",
+    "warning_bg": "#fff0c0",
+    "info_fg": "#000080",
+    "info_bg": "#d0e0ff"
    },
    "dark": {
     "bg": "#0000aa",

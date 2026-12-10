@@ -109,7 +109,7 @@ def page(i):
            f'<button type="button" id="fix" aria-pressed="false" title="Applies the minimum fixes: muted text contrast, edge contrast, focus ring and 44px targets">Make it accessible</button>'
            f'<button type="button" id="replay">Replay window open</button><button type="button" id="mini">Minimise and restore</button>'
            f'<a href="#notes">Notes</a><span id="mstate" role="status"></span></div>')
-    menu = ('<div class="mi"><button type="button" aria-haspopup="true" aria-expanded="false">{0}</button><div class="menu" role="menu" hidden>{1}</div></div>')
+    menu = ('<div class="mi" role="none"><button type="button" role="menuitem" aria-haspopup="true" aria-expanded="false">{0}</button><div class="menu" role="menu" hidden>{1}</div></div>')
 
     def mi(label, items):
         return menu.format(label, "".join(f'<button type="button" role="menuitem">{x}</button>' for x in items))
