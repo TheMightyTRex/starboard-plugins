@@ -26,3 +26,4 @@ body.era-luna-2001{--win-r:12px 12px 4px 4px;--tb-h:40px;--tb-font:800 16px/1.2 
 .era-platinum-1997 .btn{border-radius:99px;border-width:2px}
 .era-tiles-2012 .tbl caption{color:var(--text)}
 .era-tiles-2012[data-mode=light] .tbl caption{color:#fff}
+.era-tiles-2012[data-mode=light] .tbl-wrap,.era-tiles-2012[data-mode=light] .tbl-wrap :is(th,td,caption){color:#fff}
