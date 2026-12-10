@@ -22,9 +22,9 @@ q: What does Starboard say?
 
 ## 1. Update Starboard
 
-Every plug-in here needs plug-in API 1.14, in Starboard 0.18.0 or later, and Library clean-up needs plug-in API 1.15,
-in Starboard 0.19.0 or later. An older Starboard is offered each plug-in's version before, from the catalogue, except
-Library clean-up, which has no earlier version. Read
+Most plug-ins here need plug-in API 1.14, in Starboard 0.18.0 or later. Some need a newer one: each plug-in's Install
+page says which, and Starboard 0.43.0 has plug-in API 1.26. An older Starboard is offered each plug-in's version before,
+from the catalogue, except a plug-in that has no earlier version, such as Library clean-up. Read
 [Update Starboard](https://themightytrex.github.io/starboard/help/topics/update-starboard.html).
 
 ## 2. Give Starboard access to Docker

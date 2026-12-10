@@ -4,10 +4,10 @@
     {
       "phase": "absent",
       "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
       "marks": [
         {
-          "t": "$li.row[data-shot=lc] button",
+          "t": "$[data-shot=lc] button",
           "step": 2,
           "side": "left",
           "tail": 90
@@ -24,7 +24,7 @@
       "phase": "absent",
       "file": "install-2-what-it-may-do.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => x.textContent.startsWith('Your media folder')); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => x.textContent.startsWith('Your media folder')); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "$#side-panel li[data-shot=media]",
@@ -44,7 +44,7 @@
       "phase": "absent",
       "file": "install-3-password.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Library clean-up')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "Install Library clean-up",
@@ -209,10 +209,10 @@
       "plugin": "philips-hue",
       "phase": "absent",
       "file": "add-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.scrollIntoView({ block: 'center' }); await w(500);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.scrollIntoView({ block: 'center' }); await w(500);",
       "marks": [
         {
-          "t": "$li.row[data-shot=hue] button",
+          "t": "$[data-shot=hue] button",
           "step": 2,
           "side": "left",
           "tail": 90
@@ -230,7 +230,7 @@
       "phase": "absent",
       "file": "add-2-what-it-may-do.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.querySelector('button').click(); await w(2500); const ul = document.querySelector('#side-panel section[aria-label=\"It can reach\"]'); ul.dataset.shot = 'may'; ul.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.querySelector('button').click(); await w(2500); const ul = document.querySelector('#side-panel section[aria-label=\"It can reach\"]'); ul.dataset.shot = 'may'; ul.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "$#side-panel section[data-shot=may]",
@@ -251,7 +251,7 @@
       "phase": "absent",
       "file": "add-3-password.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Philips Hue')); row.dataset.shot = 'hue'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "Install Philips Hue",
@@ -370,7 +370,7 @@
     {
       "phase": "absent",
       "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Backups watch') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li, tbody tr')].filter((x) => x.textContent.includes('Backups watch') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
       "marks": [
         {
           "t": "$[data-shot=lc] button",
@@ -391,7 +391,7 @@
       "phase": "absent",
       "file": "install-2-what-it-may-do.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Backups watch')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /alert/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Backups watch')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /alert/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "$#side-panel li[data-shot=media]",
@@ -412,7 +412,7 @@
       "phase": "absent",
       "file": "install-3-password.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Backups watch')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Backups watch')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "Install Backups watch",
@@ -530,7 +530,7 @@
     {
       "phase": "absent",
       "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('UPS and power') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li, tbody tr')].filter((x) => x.textContent.includes('UPS and power') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
       "marks": [
         {
           "t": "$[data-shot=lc] button",
@@ -551,7 +551,7 @@
       "phase": "absent",
       "file": "install-2-what-it-may-do.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('UPS and power')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /alert/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('UPS and power')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /alert/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "$#side-panel li[data-shot=media]",
@@ -572,7 +572,7 @@
       "phase": "absent",
       "file": "install-3-password.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('UPS and power')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('UPS and power')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "Install UPS and power",
@@ -690,7 +690,7 @@
     {
       "phase": "absent",
       "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Immich') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li, tbody tr')].filter((x) => x.textContent.includes('Immich') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
       "marks": [
         {
           "t": "$[data-shot=lc] button",
@@ -711,7 +711,7 @@
       "phase": "absent",
       "file": "install-2-what-it-may-do.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Immich')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /home network/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Immich')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /home network/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "$#side-panel li[data-shot=media]",
@@ -732,7 +732,7 @@
       "phase": "absent",
       "file": "install-3-password.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Immich')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Immich')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "Install Immich",
@@ -851,7 +851,7 @@
       "plugin": "calibre-library",
       "phase": "absent",
       "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Calibre library maker') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li, tbody tr')].filter((x) => x.textContent.includes('Calibre library maker') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
       "marks": [
         {
           "t": "$[data-shot=lc] button",
@@ -871,7 +871,7 @@
       "plugin": "calibre-web",
       "phase": "absent",
       "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Calibre-Web') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li, tbody tr')].filter((x) => x.textContent.includes('Calibre-Web') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
       "marks": [
         {
           "t": "$[data-shot=lc] button",
@@ -992,7 +992,7 @@
     {
       "phase": "absent",
       "file": "install-1-catalogue.png",
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li')].filter((x) => x.textContent.includes('Single sign-on') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li, tbody tr')].filter((x) => x.textContent.includes('Single sign-on') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
       "marks": [
         {
           "t": "$[data-shot=lc] button",
@@ -1013,7 +1013,7 @@
       "phase": "absent",
       "file": "install-2-what-it-may-do.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Single sign-on')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /Nothing beyond|permission/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Single sign-on')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /Nothing beyond|permission/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "$#side-panel li[data-shot=media]",
@@ -1034,7 +1034,7 @@
       "phase": "absent",
       "file": "install-3-password.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const row = [...document.querySelectorAll('main li.row')].find((x) => x.textContent.includes('Single sign-on')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Single sign-on')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "Install Single sign-on",

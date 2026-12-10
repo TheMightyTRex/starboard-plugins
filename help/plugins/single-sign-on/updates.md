@@ -1,6 +1,6 @@
 # Single sign-on: Updates
 
-Single sign-on 0.1.0 is the first version. It needs Starboard with plug-in API 1.21 or later.
+Single sign-on 0.1.2 is the latest version. It needs Starboard with plug-in API 1.21 or later.
 
 ## Versions
 

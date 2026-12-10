@@ -58,7 +58,7 @@ Starboard shows these first in the Catalogue, with a Recommended chip. It never 
 |---|---|
 | [Disk forecast](https://themightytrex.github.io/starboard-plugins/help/plugins/disk-forecast/index.html) | When each disk fills at the rate it has been filling over the last month. |
 | [Backups watch](https://themightytrex.github.io/starboard-plugins/help/plugins/backups-watch/index.html) | The last run, size and failures of your Backrest or Kopia backups on a card, and an alert when one is overdue. Needs Starboard with plug-in API 1.17. |
-| [UPS and power](https://themightytrex.github.io/starboard-plugins/help/plugins/ups-power/index.html) | Load, battery and time left of your UPS on a card, and an alert when the mains power is lost, read from NUT or PeaNUT. Needs Starboard with plug-in API 1.17. Coming soon. |
+| [UPS and power](https://themightytrex.github.io/starboard-plugins/help/plugins/ups-power/index.html) | Load, battery and time left of your UPS on a card, and an alert when the mains power is lost, read from NUT or PeaNUT. Needs Starboard with plug-in API 1.24. |
 | [Notifications](https://themightytrex.github.io/starboard-plugins/help/plugins/notifications/index.html) | Sends Starboard's events to email, Telegram, Discord, Signal, Pushover, ntfy or a webhook, in plain words, and a weekly New this week. |
 
 ### Network
@@ -69,14 +69,14 @@ Starboard shows these first in the Catalogue, with a Recommended chip. It never 
 | [Line speed](https://themightytrex.github.io/starboard-plugins/help/plugins/line-speed/index.html) | Tests your internet download speed once a night, outside download hours, and keeps a week of results. |
 | [Uptime and status](https://themightytrex.github.io/starboard-plugins/help/plugins/outside-services/index.html) | Checks your router, NAS, websites and more by address, port, ping, DNS or heartbeat. It keeps 90 days of response times, and has certificates, maintenance windows and a status page. Takes over Outside services, and needs Starboard with plug-in API 1.17. |
 | [Remote access](https://themightytrex.github.io/starboard-plugins/help/plugins/remote-access/index.html) | Starboard, Jellyfin and Audiobookshelf away from home through Tailscale or Cloudflare Tunnel, with no port opened on your router. |
-| [Single sign-on](https://themightytrex.github.io/starboard-plugins/help/plugins/single-sign-on/index.html) | One sign-in for your apps and the people who use them. This first version holds the on and off switch and the Tailscale name the provider will live at, and has no provider yet. Needs Starboard with plug-in API 1.17. Coming soon. |
+| [Single sign-on](https://themightytrex.github.io/starboard-plugins/help/plugins/single-sign-on/index.html) | One sign-in for your apps and the people who use them. This first version holds the on and off switch and the Tailscale name the provider will live at, and has no provider yet. Needs Starboard with plug-in API 1.21. |
 
 ### Home
 
 | Plug-in | What it does |
 |---|---|
 | [Home Assistant](https://themightytrex.github.io/starboard-plugins/help/plugins/home-assistant/index.html) | Your house in one sentence on the dashboard: the things you choose from Home Assistant. |
-| [Immich](https://themightytrex.github.io/starboard-plugins/help/plugins/immich/index.html) | Photo and video counts, storage used and the job queue of your Immich server on cards. Needs Starboard with plug-in API 1.17. Coming soon. |
+| [Immich](https://themightytrex.github.io/starboard-plugins/help/plugins/immich/index.html) | Photo and video counts, storage used and the job queue of your Immich server on cards. Needs Starboard with plug-in API 1.17. |
 | [Philips Hue](https://themightytrex.github.io/starboard-plugins/help/plugins/philips-hue/index.html) | Your Hue lights by room, zone and type: on and off, brightness, colour, scenes and schedules, through the Hue bridge on your home network. Nothing goes to the Hue cloud. Needs Starboard 0.23.0. |
 
 ### Accessibility
@@ -101,7 +101,7 @@ their own folders. Removing one keeps its data.
 | App | What it does | Memory at rest | Folders it reads or changes |
 |---|---|---|---|
 | [Calibre-Web](https://themightytrex.github.io/starboard-plugins/help/plugins/calibre-web/index.html) | Calibre-Web, a browser page for a Calibre library: read, search and send books to an e-reader. It reads your books and never changes them, and Starboard sets it up for you. | about 172 MB | `media/books` and `media/books-library`, read only |
-| [Calibre library maker](https://themightytrex.github.io/starboard-plugins/help/plugins/calibre-library/index.html) | Makes a Calibre library from the books in your books folder, in a new folder beside it, so Calibre-Web has something to open. Your own books are never changed. Rests when not used. Coming soon. | nothing at rest | `media/books` read only, `media/books-library` read and write |
+| [Calibre library maker](https://themightytrex.github.io/starboard-plugins/help/plugins/calibre-library/index.html) | Makes a Calibre library from the books in your books folder, in a new folder beside it, so Calibre-Web has something to open. Your own books are never changed. Rests when not used. | nothing at rest | `media/books` read only, `media/books-library` read and write |
 | [Checkrr](https://themightytrex.github.io/starboard-plugins/help/plugins/checkrr/index.html) | Checkrr checks your films and series for damaged files each Sunday night and lists them. It only reports: it never deletes, moves or replaces a file, and reads your media read only. | about 19 MB | `media/movies` and `media/tv`, read only |
 | [Jellystat](https://themightytrex.github.io/starboard-plugins/help/plugins/jellystat/index.html) | Jellystat, the full watch statistics app for Jellyfin, with its own PostgreSQL database, kept apart from the main install. Opens on its own web page. | about 126 MB | its own only |
 | [Kavita](https://themightytrex.github.io/starboard-plugins/help/plugins/kavita/index.html) | Kavita, a reader for comics, manga and books in the browser and in e-reader apps (OPDS). It reads your books and comics folders and never changes them. | about 339 MB | `media/books` and `media/comics`, read only |
@@ -124,10 +124,10 @@ their own folders. Removing one keeps its data.
 
 ### Starboard versions
 
-Most plug-ins here need plug-in API 1.14 (Starboard 0.18.0 or newer). Some need newer: Library clean-up and Create
-your own TV channel need 1.15, Notifications and Philips Hue 1.16, and Uptime and status 1.17, for its sparkline card
-and alerts. An older Starboard is offered the version before from the catalogue, and says so when a plug-in needs a
-newer one.
+Most plug-ins here need plug-in API 1.14 (Starboard 0.18.0 or newer). Some need newer: Library clean-up 1.15,
+Notifications and Philips Hue 1.16, Backups watch, Immich and Uptime and status 1.17, Calibre-Web 1.20, Single sign-on
+1.21, UPS and power 1.24 and Create your own TV channel 1.25. An older Starboard is offered the version before from the
+catalogue, and says so when a plug-in needs a newer one.
 
 ### How plug-ins are published
 
