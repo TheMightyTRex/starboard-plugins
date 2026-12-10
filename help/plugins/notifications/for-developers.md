@@ -1,6 +1,6 @@
 # Notifications: For developers
 
-How Notifications is built, for anyone who wants to change it or make one like it. It is MIT, by TheMightyTRexUK, and works with plug-in API `>=1.14 <2.0`.
+How Notifications is built, for anyone who wants to change it or make one like it. It is MIT, by TheMightyTRexUK, and works with plug-in API `>=1.16 <2.0`.
 
 ## Its files
 

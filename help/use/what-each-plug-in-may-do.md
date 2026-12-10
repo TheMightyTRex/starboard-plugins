@@ -24,15 +24,19 @@ can do only what is listed here, and only after you agree.
 | [Direct play](../plugins/direct-play/install.md) | Jellyfin's key, Reelix's key, Home network and internet | `media/movies`, `media/tv` |
 | [Picture shrinker](../plugins/picture-shrinker/install.md) | Jellyfin's pictures and details, Jellyfin's key, Home network and internet | Jellyfin's metadata folder |
 | [Library clean-up](../plugins/library-cleanup/install.md) | Jellyfin's key, Reelix's key, Home network and internet | Your media folder: moves films and series to `media/.holding/library-cleanup` and back, never deletes |
+| [Immich](../plugins/immich/install.md) | Home network and internet, to reach your Immich server | Only its own folder |
 | [Create your own TV channel](../plugins/tv-station/install.md) | Jellyfin's key, Home network and internet, Its own web page | Only its own folder |
 | [Disk forecast](../plugins/disk-forecast/install.md) | Processor, memory and disks | Only its own folder |
 | [Notifications](../plugins/notifications/install.md) | Your apps, Downloads, Your media, Processor, memory and disks, Home network and internet | Only its own folder |
 | [Download summary](../plugins/download-summary/install.md) | Downloads | Only its own folder |
 | [VPN check](../plugins/vpn-check/install.md) | Inside your VPN | Only its own folder |
+| [Backups watch](../plugins/backups-watch/install.md) | Home network and internet; sends alerts through Starboard | Only its own folder |
 | [Remote access](../plugins/remote-access/install.md) | Your apps, Home network and internet | Only its own folder |
 | [Ad blocking](../plugins/dns-blocking/install.md) | Home network and internet | Only its own folder |
 | [Line speed](../plugins/line-speed/install.md) | Home network and internet | Only its own folder |
 | [Uptime and status](../plugins/outside-services/install.md) | Home network and internet; its own page on your home network; sends alerts through Starboard | Only its own folder |
+| [UPS and power](../plugins/ups-power/install.md) | Home network and internet, to reach NUT or PeaNUT; sends alerts through Starboard; may hold Starboard's heavy jobs while on battery | Only its own folder |
+| [Single sign-on](../plugins/single-sign-on/install.md) | Nothing: it asks for no permission | Only its own folder |
 | [Home Assistant](../plugins/home-assistant/install.md) | Home network and internet | Only its own folder |
 | [Philips Hue](../plugins/philips-hue/install.md) | Home network and internet, to reach the Hue bridge; Your media, only for the event when something starts playing | Only its own folder, and the lights, scenes and schedules on your Hue bridge |
 | [Styles](../plugins/styles/install.md) | Styles | Only its own folder |
@@ -47,6 +51,7 @@ can do only what is listed here, and only after you agree.
 | [Tdarr](../plugins/tdarr/install.md) | Home network and internet, Its own web page | `media/tdarr-cache`, `media/movies`, `media/tv` |
 | [Themearr](../plugins/themearr/install.md) | Reelix's key, Home network and internet, Its own web page | `media/movies`: adds `theme.mp3` to each film's folder |
 | [Checkrr](../plugins/checkrr/install.md) | Home network and internet, Its own web page | Only its own folder; reads `media/movies` and `media/tv` |
+| [Calibre library maker](../plugins/calibre-library/install.md) | Your books folder, to read it. No network | Only its own folder, and the `books-library` folder in your media folder |
 
 Every plug-in may also change its own folder in Starboard's data, `data/plugins/<its id>`.
 

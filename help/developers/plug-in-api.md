@@ -2,16 +2,16 @@
 <!-- help: dev / build -->
 <!-- plugin-api: 1.25 -->
 
-# Plug-in API 1.15 for the collection
+# Plug-in API for the collection
 
-The plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later, and Library clean-up uses plug-in
-API 1.15, in Starboard 0.19.0 or later. This page sums up what 1.15 and 1.14 added and how the plug-ins here use them.
+Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.25
+(each plug-in's Install page says which), and Starboard 0.43.0 has plug-in API 1.26. This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
 Starboard's help has the full references.
 
 ## When would you use it
 
 - You want to change a plug-in here, or add one, and need to know what it must do.
-- You are bringing a plug-in of your own up to 1.14, 1.15, 1.16 or 1.17.
+- You are bringing a plug-in of your own up to a newer plug-in API.
 
 ## What plug-in API 1.25 added
 
