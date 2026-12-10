@@ -24,3 +24,5 @@ body.era-luna-2001{--win-r:12px 12px 4px 4px;--tb-h:40px;--tb-font:800 16px/1.2 
 /* Mac OS 8 and 9: pinstripe title, window shade box, pill buttons */
 .era-platinum-1997 .titlebar{background-image:repeating-linear-gradient(#fff 0 1px,#aaa 1px 3px)}.era-platinum-1997 .tb-title{background:#ddd;padding:0 12px;flex:none;margin:0 auto}
 .era-platinum-1997 .btn{border-radius:99px;border-width:2px}
+.era-tiles-2012 .tbl caption{color:var(--text)}
+.era-tiles-2012[data-mode=light] .tbl caption{color:#fff}

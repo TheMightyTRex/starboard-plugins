@@ -88,7 +88,7 @@ def css_links(i, m):
     return f'<link rel="stylesheet" href="../assets/{fam_css[m["family"]]}"><link rel="stylesheet" href="../assets/eras-bold.css">'
 
 
-DEFAULT_DARK = {"era-c64-1982", "era-dos-1985", "era-snes-1991", "era-mega-1988"}  # the look the system is remembered for is the dark set
+DEFAULT_DARK = {"era-c64-1982", "era-dos-1985", "era-snes-1991", "era-mega-1988", "era-workbench-1987"}  # the look the system is remembered for is the dark set
 
 
 def page(i):

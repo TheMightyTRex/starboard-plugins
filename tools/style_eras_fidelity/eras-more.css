@@ -1,20 +1,18 @@
 /* Eras of home computers, phones and games consoles. Palettes come from the plug-in manifest (assets/palettes.css). Bold on purpose:
    decoration sits behind or around words, never over them. Controls stay 44px; borders and bevels carry the era. */
 /* ===== Amiga Workbench 1.3 (1987) ===== */
-.era-workbench-1987{--font:ui-monospace,"Topaz","Cascadia Code",Menlo,monospace;--fh:"Press Start 2P",var(--font);--hw:800;--h1:1.35rem;--h-case:uppercase;--desk:#0055aa;--hi:#fff;--lo:#000;--ctl-h:44px;--rctl:0;--rcard:0;--win-r:0;--win-bd:4px solid #fff;--win-sh:6px 6px 0 #000;
---tb-bg:#fff;--tb-fg:#0055aa;--tb-h:34px;--tb-font:800 15px/1.2 var(--font);--tb-bd:3px solid #fff;--tb-icon:#0055aa;--tbb-bd:2px solid #0055aa;--tbb-bg:#fff;--tbb-r:0;--tbb-w:24px;--tbb-h:20px;
---btn-bd:3px solid;--btn-sh:none;--press:translate(2px,2px);--btn-bg:#0055aa;--btn-fg:#fff;--p-bg:#ffcc33;--p-fg:#000;--p-bd:3px solid;--hover-f:none;--btn-bg-a:#ffcc33;--btn-fg-a:#000;
---mb-bg:#fff;--mb-bd:3px solid #000;--mb-hover:#ffcc33;--mb-hover-fg:#000;--menu-bg:#0055aa;--menu-bd:3px solid #fff;--menu-sh:5px 5px 0 #000;--menu-hover:#ffcc33;--menu-hover-fg:#000;--rmenu:0;--rmenu-i:0;
---side-bg:#0055aa;--side-bd:3px solid #fff;--side-cur:#ffcc33;--side-cur-fg:#000;--side-hover:#0a3f7a;--rside:0;--tab-bd:3px solid transparent;--tab-sel-bd:3px solid #fff;--tab-sel-bg:#0a3f7a;--tab-sel-sh:none;--tab-fg:var(--text);--rtab:0;--tabs-bd:3px solid #fff;
---card-bd:3px solid #fff;--in-bd:3px solid #fff;--ck-bd:3px solid #fff;--rck:0;--chip-bd:2px solid #fff;--rchip:0;--pg-bd:3px solid #fff;--pg-r:0;--pg-h:20px;--pg-fill:repeating-linear-gradient(90deg,#ffcc33 0 10px,#0055aa 10px 12px);--tr-r:0;--th-r:0;--th-bg:#ffcc33;--sw-bd:3px solid #fff;--sw-on:#ffcc33;--sw-knob-on:#000;--sw-off:#0a3f7a;--sw-knob:#fff;
---tbl-bd:3px solid #fff;--tbl-hbd:3px solid #fff;--thead-bg:#0a3f7a;--st-bd:3px solid #fff;--st-bg:#0a3f7a;--sb-w:18px;--sb-thumb:#ffcc33;--sb-track:#0a3f7a;--sb-th-bd:2px solid #fff;--ease:steps(5,end);--hov:0ms;--m-open:k-zoom;--m-open-dur:220ms;--m-pane:k-fade;--m-pane-dur:120ms;--fix-focus:#ffcc33}
-.era-workbench-1987[data-mode=dark]{--tb-bg:#000;--tb-fg:#ffcc33;--tb-bd:3px solid #fff;--tb-icon:#ffcc33;--desk:#000022}
-.era-workbench-1987 .btn,.era-workbench-1987 .input,.era-workbench-1987 .select{border-color:#fff #000 #000 #fff}
-.era-workbench-1987 .btn.primary{border-color:#fff #000 #000 #fff}
+.era-workbench-1987{--font:ui-monospace,"Topaz","Cascadia Code",Menlo,monospace;--fh:"Press Start 2P",var(--font);--hw:800;--h1:1.35rem;--h-case:uppercase;--desk:#0055aa;--hi:#fff;--lo:#000;--ctl-h:44px;--rctl:0;--rcard:0;--win-r:0;--win-bd:4px solid var(--border);--win-sh:6px 6px 0 #000;
+--tb-bg:#fff;--tb-fg:#0055aa;--tb-h:34px;--tb-font:800 15px/1.2 var(--font);--tb-bd:3px solid var(--border);--tb-icon:#0055aa;--tbb-bd:2px solid #0055aa;--tbb-bg:#fff;--tbb-r:0;--tbb-w:24px;--tbb-h:20px;
+--btn-bd:3px solid;--btn-sh:none;--press:translate(2px,2px);--btn-bg:var(--surface);--btn-fg:var(--text);--p-bg:#ffcc33;--p-fg:#000;--p-bd:3px solid;--hover-f:none;--btn-bg-a:#ffcc33;--btn-fg-a:#000;
+--mb-bg:var(--raised);--mb-bd:3px solid var(--border);--mb-hover:#ffcc33;--mb-hover-fg:#000;--menu-bg:var(--surface);--menu-bd:3px solid var(--border);--menu-sh:5px 5px 0 #000;--menu-hover:#ffcc33;--menu-hover-fg:#000;--rmenu:0;--rmenu-i:0;
+--side-bg:var(--surface);--side-bd:3px solid var(--border);--side-cur:#ffcc33;--side-cur-fg:#000;--side-hover:var(--raised);--rside:0;--tab-bd:3px solid transparent;--tab-sel-bd:3px solid var(--border);--tab-sel-bg:var(--raised);--tab-sel-sh:none;--tab-fg:var(--text);--rtab:0;--tabs-bd:3px solid var(--border);
+--card-bd:3px solid var(--border);--in-bd:3px solid var(--border);--ck-bd:3px solid var(--border);--rck:0;--chip-bd:2px solid var(--border);--rchip:0;--pg-bd:3px solid var(--border);--pg-r:0;--pg-h:20px;--pg-fill:repeating-linear-gradient(90deg,#ffcc33 0 10px,#0055aa 10px 12px);--tr-r:0;--th-r:0;--th-bg:#ffcc33;--sw-bd:3px solid var(--border);--sw-on:#ffcc33;--sw-knob-on:#000;--sw-off:var(--sunken);--sw-knob:var(--text);
+--tbl-bd:3px solid var(--border);--tbl-hbd:3px solid var(--border);--thead-bg:var(--raised);--st-bd:3px solid var(--border);--st-bg:var(--raised);--sb-w:18px;--sb-thumb:#ffcc33;--sb-track:var(--sunken);--sb-th-bd:2px solid var(--border);--ease:steps(5,end);--hov:0ms;--m-open:k-zoom;--m-open-dur:220ms;--m-pane:k-fade;--m-pane-dur:120ms;--fix-focus:#ffcc33}
+.era-workbench-1987 .btn,.era-workbench-1987 .input,.era-workbench-1987 .select{border-color:var(--border) #000 #000 var(--border)}
+.era-workbench-1987 .btn.primary{border-color:var(--border) #000 #000 var(--border)}
 .era-workbench-1987 .tb-title{text-align:center}
 .era-workbench-1987 .tb-btns .tb-min{display:none}.era-workbench-1987 .tb-icon{order:-1;border-radius:0;width:20px;height:18px;border:2px solid currentColor;background:#0055aa}
 .era-workbench-1987 .desk{background:#0055aa;background-image:linear-gradient(#003f80 2px,transparent 2px);background-size:100% 6px}
-.era-workbench-1987[data-mode=dark] .desk{background-color:#000022;background-image:linear-gradient(#001040 2px,transparent 2px)}
 .era-workbench-1987 .card{box-shadow:4px 4px 0 #000}
 /* ===== Amiga Workbench 3 (1994) ===== */
 .era-amiga3-1994{--font:system-ui,"Segoe UI",Arial,sans-serif;--fh:var(--font);--hw:800;--desk:#7b8fb0;--hi:#fff;--lo:#444;--rctl:0;--rcard:0;--win-r:0;--win-bd:3px solid;--win-sh:5px 5px 0 rgb(0 0 0/.55);--press:translate(1px,1px);--hover-f:none;
