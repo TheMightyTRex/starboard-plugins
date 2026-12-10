@@ -289,7 +289,7 @@ NOTES = {
     "seerr": "Adds to Jellyfin: a requests page. Reelix already has requests, so most people do not need it.",
     "single-sign-on": "Adds to Starboard: one sign-in for your apps. This first version holds only the switch and the Tailscale name.",
     "styles": "Adds to Starboard: more styles in Display. The styles that come with Starboard stay.",
-    "style-eras": "Adds to Starboard: 18 more styles in Display, from retro desktop looks to recent ones. The styles that come with Starboard stay.",
+    "style-eras": "Adds to Starboard: 32 more styles in Display, from retro computers and consoles to recent designs. Starboard's own styles stay.",
     "tdarr": "Adds to your library: a separate app that converts files to save space in quiet hours.",
     "themearr": "Adds to Jellyfin and Reelix: a theme tune in each film's folder. It needs a RapidAPI key.",
     "tv-station": "Adds to Jellyfin: your own TV channels in Live TV, made from your films and series.",

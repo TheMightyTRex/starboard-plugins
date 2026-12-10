@@ -70,6 +70,8 @@ ALLOWED = [(f, w, RENAMED) for f, w in [
 ALLOWED += [(f, w, "the television picture, not a page") for f in
             ["tv-station/README.md", "help/use/make-a-broadcast-pack.md", "help/use/use-a-broadcast-pack.md"] + [f"help/plugins/tv-station/{p}.md" for p, _ in PAGES]
             for w in ("on-screen", "On-screen", "Top right", "Top left", "Bottom right", "Bottom left")]
+# Style eras 0.2.0: "Mega Drive" is the name of the games console that inspired a style.
+ALLOWED += [(f, "Mega Drive", "the name of a games console") for f in ["style-eras/starboard-plugin.json", "style-eras/README.md", "style-eras/CHANGELOG.md"]]
 API_LINE = re.compile(r"<!--\s*plugin-api:\s*([\d.]+)\s*-->")
 
 

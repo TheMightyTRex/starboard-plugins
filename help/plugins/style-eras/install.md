@@ -1,6 +1,6 @@
 # Style eras: Install
 
-Style eras adds 18 styles to **Display**. It runs nothing: no container, no code and no network access.
+Style eras adds 32 styles to **Display**. It runs nothing: no container, no code and no network access.
 
 1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
 2. Find **Style eras** and select **Install**.
