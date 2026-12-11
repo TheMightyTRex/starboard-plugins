@@ -1,6 +1,6 @@
 # Create your own TV channel: For developers
 
-How Create your own TV channel is built, for anyone who wants to change it or make one like it. It is MIT, by TheMightyTRexUK, and works with plug-in API `>=1.15 <2.0`.
+How Create your own TV channel is built, for anyone who wants to change it or make one like it. It is MIT, by TheMightyTRexUK, and works with plug-in API `>=1.25 <2.0`.
 
 ## Its files
 

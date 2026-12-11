@@ -2,6 +2,10 @@
 
 Style eras has no settings and no buttons. You choose one of its 32 styles in **Display**.
 
+![The Display slide-out with the Style list, and Desktop classic (1984 style) from Style eras outlined (step 1)](../../images/style-eras/settings-1-display.png)
+
+![The page in Platinum (1997 style) with the dark theme chosen in Display, and the Theme choice outlined (step 2)](../../images/style-eras/settings-2-era-light-dark.png)
+
 ## Things to note
 
 - The styles are named by year, such as **Desktop classic (1984 style)** or **Tonal surfaces (2021 style)**, and each description says which system inspired it, from Amiga, Atari, Nokia, Nintendo and Sega to Apple, Google and Microsoft. They are not copies.

@@ -16,7 +16,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under Jellyfin, with Install\u2026 beside Library clean-up (step 2) outlined",
+      "alt": "The Catalogue under Jellyfin, with Install… beside Library clean-up (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html"
     },
@@ -221,7 +221,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under Home, with Install\u2026 beside Philips Hue (step 2) outlined",
+      "alt": "The Catalogue under Home, with Install… beside Philips Hue (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html"
     },
@@ -318,7 +318,7 @@
       "phase": "present",
       "file": "settings-2-email.png",
       "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; const rowOf = (txt) => { const el = [...document.querySelectorAll('main label, main .field, main li, main tr, main h3, main legend')].find((x) => x.textContent.includes(txt)); return el; }; await w(1500); await tab('Email'); const r = rowOf('Email server'); r.dataset.shot = 'host'; r.scrollIntoView({ block: 'center' }); await w(500);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const tab = async (t) => { const x = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === t); if (x) { x.click(); await w(1200); } }; const rowOf = (txt) => { const el = [...document.querySelectorAll('main label, main .field, main li, main tr, main h3, main legend')].filter((x) => x.textContent.includes(txt)).sort((a, b) => a.textContent.length - b.textContent.length)[0]; return el; }; await w(1500); await tab('Send by email (optional)'); const r = rowOf('Email server'); const f = r.closest('.field') || r; f.dataset.shot = 'host'; r.dataset.x = '1'; f.scrollIntoView({ block: 'center' }); await w(500);",
       "marks": [
         {
           "t": "$[data-shot=host]",
@@ -382,7 +382,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under System, with Install\u2026 beside Backups watch (step 2) outlined",
+      "alt": "The Catalogue under System, with Install… beside Backups watch (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "backups-watch"
@@ -542,7 +542,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under System, with Install\u2026 beside UPS and power (step 2) outlined",
+      "alt": "The Catalogue under System, with Install… beside UPS and power (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "ups-power"
@@ -702,7 +702,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under System, with Install\u2026 beside Immich (step 2) outlined",
+      "alt": "The Catalogue under System, with Install… beside Immich (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "immich"
@@ -863,7 +863,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue, with Install\u2026 beside Calibre library maker (step 2) outlined",
+      "alt": "The Catalogue, with Install… beside Calibre library maker (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html"
     },
@@ -883,7 +883,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under Apps you can add, with Install\u2026 beside Calibre-Web (step 2) outlined",
+      "alt": "The Catalogue under Apps you can add, with Install… beside Calibre-Web (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html"
     },
@@ -964,7 +964,7 @@
       "steps": [
         2
       ],
-      "alt": "Calibre-Web's Its first sign-in, with Show the password\u2026 (step 2) outlined",
+      "alt": "Calibre-Web's Its first sign-in, with Show the password… (step 2) outlined",
       "topic": "install",
       "page": "settings-plugin.html?id=calibre-web"
     },
@@ -1004,7 +1004,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under System, with Install\u2026 beside Single sign-on (step 2) outlined",
+      "alt": "The Catalogue under System, with Install… beside Single sign-on (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "single-sign-on"
@@ -1148,6 +1148,255 @@
       "topic": "dashboard-card",
       "page": "dashboard.html",
       "plugin": "single-sign-on"
+    },
+    {
+      "phase": "absent",
+      "file": "install-1-catalogue.png",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li, tbody tr')].filter((x) => x.textContent.includes('Style eras') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+      "marks": [
+        {
+          "t": "$[data-shot=lc] button",
+          "step": 2,
+          "side": "left",
+          "tail": 90
+        }
+      ],
+      "steps": [
+        2
+      ],
+      "alt": "The Catalogue under System, with Install… beside Style eras (step 2) outlined",
+      "topic": "install",
+      "page": "settings-plugins-catalogue.html",
+      "plugin": "style-eras"
+    },
+    {
+      "phase": "absent",
+      "file": "install-2-what-it-may-do.png",
+      "height": 900,
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Style eras')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /Nothing beyond|permission/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+      "marks": [
+        {
+          "t": "$#side-panel li[data-shot=media]",
+          "step": 3,
+          "side": "bottom",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        3
+      ],
+      "alt": "The Install Style eras? slide-out, with its list of what it may do (step 3) outlined",
+      "topic": "install",
+      "page": "settings-plugins-catalogue.html",
+      "plugin": "style-eras"
+    },
+    {
+      "phase": "absent",
+      "file": "install-3-password.png",
+      "height": 900,
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Style eras')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+      "marks": [
+        {
+          "t": "Install Style eras",
+          "step": 3,
+          "side": "top",
+          "tail": 70
+        }
+      ],
+      "steps": [
+        3
+      ],
+      "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Style eras (step 4) outlined",
+      "topic": "install",
+      "page": "settings-plugins-catalogue.html",
+      "plugin": "style-eras"
+    },
+    {
+      "phase": "present",
+      "plugin": "style-eras",
+      "file": "settings-1-display.png",
+      "height": 900,
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Display').click(); await w(1000); const pick = (name) => [...document.querySelectorAll('#side-panel label.option-card')].find((l) => l.textContent.includes(name)); const e = pick('Desktop classic (1984 style)'); e.dataset.shot = 'era'; e.scrollIntoView({ block: 'center' }); await w(500);",
+      "marks": [
+        {
+          "t": "$[data-shot=era]",
+          "step": 1,
+          "side": "bottom",
+          "tail": 45
+        }
+      ],
+      "steps": [
+        1
+      ],
+      "alt": "The Display slide-out with the Style list, and Desktop classic (1984 style) from Style eras outlined (step 1)",
+      "topic": "settings",
+      "page": "dashboard.html"
+    },
+    {
+      "phase": "present",
+      "plugin": "style-eras",
+      "file": "settings-2-era-light-dark.png",
+      "height": 900,
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Display').click(); await w(1000); const pick = (name) => [...document.querySelectorAll('#side-panel label.option-card')].find((l) => l.textContent.includes(name)); const radio = document.querySelector('#side-panel input[value=\"style-eras.era-platinum-1997\"]'); radio.click(); radio.dispatchEvent(new Event('change', { bubbles: true })); await w(1200); const th = [...document.querySelectorAll('#side-panel fieldset')].find((f) => f.querySelector('legend').textContent.trim() === 'Theme'); [...th.querySelectorAll('label')].find((l) => l.textContent.includes('Dark')).click(); await w(800); th.dataset.shot = 'theme'; th.scrollIntoView({ block: 'center' }); await w(500);",
+      "marks": [
+        {
+          "t": "$[data-shot=theme]",
+          "step": 2,
+          "side": "bottom",
+          "tail": 45
+        }
+      ],
+      "steps": [
+        2
+      ],
+      "alt": "The page in Platinum (1997 style) with the dark theme chosen in Display, and the Theme choice outlined (step 2)",
+      "topic": "settings",
+      "page": "dashboard.html"
+    },
+    {
+      "phase": "absent",
+      "file": "install-1-catalogue.png",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(1500); const rows = [...document.querySelectorAll('li, tbody tr')].filter((x) => x.textContent.includes('Create your own TV channel') && x.querySelector('button')).sort((a, b) => a.textContent.length - b.textContent.length); const row = rows[0]; row.dataset.shot = 'lc'; row.scrollIntoView({ block: 'center' }); await w(500);",
+      "marks": [
+        {
+          "t": "$[data-shot=lc] button",
+          "step": 2,
+          "side": "left",
+          "tail": 90
+        }
+      ],
+      "steps": [
+        2
+      ],
+      "alt": "The Catalogue under System, with Install… beside Create your own TV channel (step 2) outlined",
+      "topic": "install",
+      "page": "settings-plugins-catalogue.html",
+      "plugin": "tv-station"
+    },
+    {
+      "phase": "absent",
+      "file": "install-2-what-it-may-do.png",
+      "height": 900,
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Create your own TV channel')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /Nothing beyond|permission/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+      "marks": [
+        {
+          "t": "$#side-panel li[data-shot=media]",
+          "step": 3,
+          "side": "bottom",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        3
+      ],
+      "alt": "The Install Create your own TV channel? slide-out, with its list of what it may do (step 3) outlined",
+      "topic": "install",
+      "page": "settings-plugins-catalogue.html",
+      "plugin": "tv-station"
+    },
+    {
+      "phase": "absent",
+      "file": "install-3-password.png",
+      "height": 900,
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Create your own TV channel')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const pw = document.querySelector('#side-panel input[type=password]'); pw.value = 'example-password'; pw.closest('.field')?.scrollIntoView({ block: 'center' }); await w(400);",
+      "marks": [
+        {
+          "t": "Install Create your own TV channel",
+          "step": 4,
+          "side": "top",
+          "tail": 70
+        }
+      ],
+      "steps": [
+        4
+      ],
+      "alt": "The foot of the install slide-out, with Your Starboard password filled in and Install Create your own TV channel (step 4) outlined",
+      "topic": "install",
+      "page": "settings-plugins-catalogue.html",
+      "plugin": "tv-station"
+    },
+    {
+      "phase": "present",
+      "file": "dashboard-card-1-add.png",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Create your own TV channel)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Create your own TV channel)')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
+      "after": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); const b = btn('Cancel'); if (b) b.click();",
+      "marks": [
+        {
+          "t": "$[data-shot=add]",
+          "step": 2,
+          "side": "bottom",
+          "tail": 60
+        },
+        {
+          "t": "Save",
+          "step": 3,
+          "side": "bottom",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        2,
+        3
+      ],
+      "alt": "Edit dashboard, with What is on now (Create your own TV channel) chosen in Add a card (step 2) and Save (step 3) outlined",
+      "topic": "dashboard-card",
+      "page": "dashboard.html",
+      "plugin": "tv-station"
+    },
+    {
+      "phase": "present",
+      "file": "dashboard-card-2-light.png",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(Create your own TV channel)'))); s.value = [...s.options].find((o) => o.textContent.includes('(Create your own TV channel)')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:tv-station:now\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+      "marks": [
+        {
+          "t": "$[data-shot=card]",
+          "side": "right",
+          "tail": 70
+        }
+      ],
+      "steps": [],
+      "alt": "The What is on now card in the light theme: the band with Create your own TV channel's logo and 1 channel playing, the programme on now with its progress, and what is next",
+      "topic": "dashboard-card",
+      "page": "dashboard.html",
+      "plugin": "tv-station"
+    },
+    {
+      "phase": "present",
+      "file": "dashboard-card-3-dark.png",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); await w(1500); const card = document.querySelector('[data-card=\"plugin:tv-station:now\"]'); document.documentElement.setAttribute('data-theme', 'dark'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
+      "marks": [
+        {
+          "t": "$[data-shot=card]",
+          "side": "right",
+          "tail": 70
+        }
+      ],
+      "steps": [],
+      "alt": "The What is on now card in the dark theme: the same band, programme and next programme",
+      "topic": "dashboard-card",
+      "page": "dashboard.html",
+      "plugin": "tv-station"
+    },
+    {
+      "phase": "present",
+      "plugin": "tv-station",
+      "file": "settings-1-station.png",
+      "height": 900,
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const tb = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Station'); tb.click(); await w(1200); const f = document.querySelector('#pl-tv-station-station_name'); const r = f.closest('.field') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+      "marks": [
+        {
+          "t": "$[data-shot=x]",
+          "step": 1,
+          "side": "bottom",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        1
+      ],
+      "alt": "Create your own TV channel's settings in Starboard, with Station name outlined (step 1)",
+      "topic": "settings",
+      "page": "settings-plugin.html?id=tv-station"
     }
   ]
 }

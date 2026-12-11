@@ -26,9 +26,9 @@ you add it. What a plug-in shows in Starboard is drawn by Starboard itself, so i
 
 | Check | What it covers | Result |
 |---|---|---|
-| Starboard's plug-in tester | The words people read: labels, hints, card titles, button names; every style in light and dark | Passed for all 27 plug-ins on 15 November 2026 |
-| Logo check | Each logo's colour has at least 4.5 to 1 contrast with its white symbol, and a text description | Passed for all 27 logos (`tools/make_logos.py`) |
-| Styles | Every one of the 22 styles, in light and dark: text at least 4.5 to 1, edges, the focus ring and the hover edge on menus 3 to 1 | Passed: a style that fails cannot be added |
+| Starboard's plug-in tester | The words people read: labels, hints, card titles, button names; every style in light and dark | Passed for all 38 plug-ins on 11 December 2026 |
+| Logo check | Each logo's colour has at least 4.5 to 1 contrast with its white symbol, and a text description | Passed for all 38 logos (`tools/make_logos.py`) |
+| Styles | Every one of the 54 styles (22 in Styles, 32 in Style eras), in light and dark: text at least 4.5 to 1, edges, the focus ring and the hover edge on menus 3 to 1 | Passed: a style that fails cannot be added |
 
 ## Not checked
 
