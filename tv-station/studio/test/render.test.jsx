@@ -53,7 +53,7 @@ test("the flag rows name each programme by its title", () => {
 });
 
 test("the preview stage uses the design system's markup and names each corner", () => {
-  const html = keep(render(<PreviewStage title="Comedy preview" values={values} names={{ station: "Home TV", channel: "Comedy" }} moment="start" paused={false} replaying={false} status="Logo placed at top left." onCorner={noop} onMoment={noop} onPause={noop} onReplay={noop} />));
+  const html = keep(render(<PreviewStage title="Comedy preview" values={values} names={{ station: "Home TV", channel: "Comedy" }} moment="start_bar" paused={false} replaying={false} status="Logo placed at top left." onCorner={noop} onMoment={noop} onPause={noop} onReplay={noop} />));
   assert.match(html, /class="preview-stage"[^>]*data-logo-corner="top-left"/);
   for (const w of ["top left", "top right", "bottom left", "bottom right"]) assert.match(html, new RegExp(`aria-label="Place logo ${w}"`));
   assert.equal((html.match(/aria-pressed="true"/g) || []).length, 2, "one corner and one moment");

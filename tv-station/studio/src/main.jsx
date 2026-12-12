@@ -6,6 +6,8 @@ import { ScheduleArea } from "./schedule.jsx";
 import { Confirm, Heading } from "./common.jsx";
 import { MediaArea } from "./media.jsx";
 import { PacksArea } from "./packs.jsx";
+import { DesignsSection } from "./designs.jsx";
+import { keepStill } from "./designs-logic.js";
 import { Areas, DisplayMenu, FieldRow, FlagRow, PlainRow, PreviewStage, Tree } from "./parts.jsx";
 import { CHANNEL_SECTIONS, DEFAULT_PREFS, NETWORK_SECTIONS, applyPrefs, apiValue, fieldsOf, groupsOf, numberProblem, parseRoute, readPrefs, savePrefs } from "./logic.js";
 
@@ -40,7 +42,15 @@ function App() {
   const [said, setSaid] = useState("");
   const [open, setOpen] = useState({});
   const [problems, setProblems] = useState({});
-  const [stage, setStage] = useState({ moment: "start", paused: false, replaying: false, status: "Logo placed at top right." });
+  const [stage, setStage] = useState({ moment: "start_bar", paused: false, replaying: false, status: "Logo placed at top right." });
+  const [parts, setParts] = useState(null); // each part's design for the preview, while Animations and bumpers is open
+  const [trial, setTrial] = useState(null); // a design being tried in the picker, or played from a part
+  const reduce = useRef(window.matchMedia?.("(prefers-reduced-motion: reduce)"));
+  const still = keepStill(prefs, reduce.current?.matches);
+  const onTry = (t) => {
+    setTrial(t);
+    if (t) setStage((s) => ({ ...s, moment: t.id, status: still ? "Motion is off in Display preferences, so the last frame is shown." : "Playing. It repeats until you pause it." }));
+  };
   const head = useRef(null);
   const menuButton = useRef(null);
 
@@ -160,14 +170,14 @@ function App() {
           <p class="visually-hidden" role="status">{said}</p>
           {error && <div class="notice notice--danger" role="alert"><p>{error}</p></div>}
           {!ready && !error && <p>Loading the studio.</p>}
-          {ready && <View route={route} model={model} spec={spec} detail={detail} extra={extra} tier={model.network_tier_shown}
+          {ready && <View route={route} model={model} spec={spec} detail={detail} extra={extra} tier={model.network_tier_shown} onParts={setParts} onTry={onTry} still={still}
             onSet={onSet} onReset={onReset} onFlag={onFlag} say={setSaid} fail={setError} problems={problems} onProblem={(v) => setProblems({})} run={run} loadModel={loadModel} />}
         </main>
         {route.area === "networks" && ready && detail && (route.kind === "channel" || route.kind === "network") && (route.section === "branding" || route.section === "animations") && (
           <aside class="studio-preview" aria-label="Preview">
             <PreviewStage title={`${names.channel === "Channel" ? detail.name : detail.name || names.channel} preview`} values={detail.values} names={names} moment={stage.moment} paused={stage.paused} replaying={stage.replaying} status={stage.status}
-              onCorner={onCorner}
-              onMoment={(m) => setStage((s) => ({ ...s, moment: m.id, status: `Showing ${m.label.toLowerCase()}.` }))}
+              onCorner={onCorner} still={still} {...showOf(route.section === "animations" ? parts : null, trial, stage.moment)}
+              onMoment={(m) => { setTrial(null); setStage((s) => ({ ...s, moment: m.id, status: `Showing the ${m.label.toLowerCase()}.` })); }}
               onPause={() => setStage((s) => ({ ...s, paused: !s.paused, status: s.paused ? "Motion plays." : "Motion paused." }))}
               onReplay={() => { setStage((s) => ({ ...s, replaying: true, status: "Replaying the preview once." })); setTimeout(() => setStage((s) => ({ ...s, replaying: false, status: "Replay finished." })), 1700); }} />
           </aside>
@@ -175,6 +185,13 @@ function App() {
       </div>
     </div>
   );
+}
+
+// What the preview plays for the part shown: a design being tried, else the part's own choice.
+function showOf(parts, trial, moment) {
+  if (!parts) return {};
+  const t = trial && trial.id === moment ? trial : parts.find((p) => p.id === moment);
+  return t ? { show: t, note: t.note } : {};
 }
 
 function View(props) {
@@ -275,12 +292,12 @@ function Editor(props) {
         </div>
       )}
       {sec.id === "animations" && (
-        <div>
-          <p>How each thing comes in and goes out. The catalogue of designs and bumpers arrives in a later phase; these are today's choices.</p>
-          {groupsOf(fieldsOf(spec.fields, "animations")).map((g) => (
-            <fieldset class="field-group" key={g.name}><legend>{g.name}</legend>{rows(g.fields)}</fieldset>
-          ))}
-        </div>
+        <DesignsSection scope={scope} tid={scope === "network" ? detail.id : route.id} tier={tier} say={props.say} fail={props.fail} onParts={props.onParts} onTry={props.onTry} still={props.still}
+          rowsFor={(items) => {
+            const keys = new Set(items.flatMap((i) => ["in", "out", "speed"].map((p) => `dog_anim_${i}_${p}`)));
+            const groups = groupsOf(fieldsOf(spec.fields, "animations").filter((f) => keys.has(f.key)));
+            return groups.length ? groups.map((g) => <fieldset class="field-group" key={g.name}><legend>{g.name}</legend>{rows(g.fields)}</fieldset>) : null;
+          }} />
       )}
       {sec.id === "breaks" && <BreaksEditor cid={route.id} say={props.say} fail={props.fail} />}
     </div>

@@ -1,5 +1,7 @@
 // The studio's parts, written with the design system's classes (ds-components.css). No Tailwind.
 import { AREAS, CHANNEL_SECTIONS, NETWORK_SECTIONS, CORNER_KEYS, FLAG_CHOICES, canReset, channelHref, controlValue, cornerAttr, cornerWords, networkHref, originWords, previewOf, resetName } from "./logic.js";
+import { Thumb } from "./designs.jsx";
+import { LEGACY_MOMENT } from "./designs-logic.js";
 
 export function Chevron() {
   return (
@@ -150,17 +152,22 @@ export function FlagRow({ programme, onFlag }) {
   );
 }
 
-const MOMENTS = [
-  { id: "start", label: "Start of show" },
-  { id: "during", label: "During show" },
-  { id: "up-next", label: "Up next" },
-  { id: "bumper", label: "Break bumper" },
+// The 7 parts of the broadcast (as the catalogue names them), each a moment of the preview.
+export const MOMENTS = [
+  { id: "start_bar", label: "Start bar" },
+  { id: "during_show", label: "During the show" },
+  { id: "up_next", label: "Up next bar" },
+  { id: "trailer_card", label: "Trailer card" },
+  { id: "waiting", label: "Waiting screen" },
+  { id: "station_ident", label: "Short title clip" },
+  { id: "break_bumper", label: "Break bumper" },
 ];
 const ARROWS = { top_left: "↖", top_right: "↗", bottom_left: "↙", bottom_right: "↘" };
 
-// A still of the picture with the design system's preview stage. The full stage with moving designs is phase 5.
-export function PreviewStage({ title, values, names, moment, paused, replaying, status, onCorner, onMoment, onPause, onReplay }) {
-  const p = previewOf(values, names, moment);
+// The design system's preview stage: the picture with the corner logo, and on Animations and bumpers the design chosen (or being tried) for
+// the part shown, which plays until paused, and stays still when the person asked for less motion (phase 5).
+export function PreviewStage({ title, values, names, moment, paused, replaying, status, onCorner, onMoment, onPause, onReplay, show, note, still }) {
+  const p = previewOf(values, names, LEGACY_MOMENT[moment] || moment);
   const cls = ["preview-stage", paused ? "is-paused" : "", replaying ? "is-replaying" : ""].filter(Boolean).join(" ");
   return (
     <article class={cls} aria-label="Broadcast preview" data-logo-corner={cornerAttr(p.corner)}>
@@ -172,7 +179,8 @@ export function PreviewStage({ title, values, names, moment, paused, replaying, 
             {p.logo}{p.label && <span class="studio-logo-label"> {p.label}</span>}{p.clock && <span class="studio-logo-label"> 20:04</span>}
           </div>
         )}
-        {p.caption && <div class="preview-stage__caption" aria-hidden="true">{p.caption}</div>}
+        {show ? <Thumb move={show.move} video={show.video} look={show.look} play={!paused && !still} big />
+          : p.caption && <div class="preview-stage__caption" aria-hidden="true">{p.caption}</div>}
         <div class="preview-stage__corners" role="group" aria-label="Logo corner">
           {CORNER_KEYS.map((c) => (
             <button type="button" key={c} class="preview-stage__corner" data-corner={cornerAttr(c)} aria-pressed={p.corner === c ? "true" : "false"} aria-label={`Place logo ${cornerWords(c)}`} onClick={() => onCorner(c)}>
@@ -186,6 +194,7 @@ export function PreviewStage({ title, values, names, moment, paused, replaying, 
           <button type="button" key={m.id} class="filter-chip" aria-pressed={moment === m.id ? "true" : "false"} onClick={() => onMoment(m)}>{m.label}</button>
         ))}
       </div>
+      {note && <p class="preview-stage__note">{note}</p>}
       <div class="preview-stage__bar">
         <div class="preview-stage__controls">
           <button type="button" class="btn" aria-pressed={paused ? "true" : "false"} onClick={onPause}>Pause motion</button>

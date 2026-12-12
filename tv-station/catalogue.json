@@ -1,0 +1,1693 @@
+{
+"areas": [
+"start_bar",
+"during_show",
+"up_next",
+"trailer_card",
+"waiting",
+"station_ident",
+"break_bumper"
+],
+"designs": [
+{
+"id": "sb-01",
+"area": "start_bar",
+"n": 1,
+"name": "Accent pillar slide",
+"about": "A colour pillar comes in on the left and the title slides out from behind it.",
+"move": "left"
+},
+{
+"id": "sb-02",
+"area": "start_bar",
+"n": 2,
+"name": "Double box split",
+"about": "The title box comes down as the episode line comes up, and they meet in the middle.",
+"move": "grow"
+},
+{
+"id": "sb-03",
+"area": "start_bar",
+"n": 3,
+"name": "Classic news wipe",
+"about": "A band of colour wipes from left to right and leaves the title behind it.",
+"move": "wipe"
+},
+{
+"id": "sb-04",
+"area": "start_bar",
+"n": 4,
+"name": "Reveal track",
+"about": "The title rises from an unseen line while a thin rule draws under it.",
+"move": "bottom"
+},
+{
+"id": "sb-05",
+"area": "start_bar",
+"n": 5,
+"name": "Ribbon unfold",
+"about": "A folded strip opens out like a card to show the title.",
+"move": "grow"
+},
+{
+"id": "sb-06",
+"area": "start_bar",
+"n": 6,
+"name": "Underline draw",
+"about": "A bright line draws across first, then the title lifts from it.",
+"move": "wipe"
+},
+{
+"id": "sb-07",
+"area": "start_bar",
+"n": 7,
+"name": "Brackets",
+"about": "Two corner brackets open out from the middle around the title.",
+"move": "grow"
+},
+{
+"id": "sb-08",
+"area": "start_bar",
+"n": 8,
+"name": "Soft focus",
+"about": "The title comes in a little blurred and sharpens.",
+"move": "fade"
+},
+{
+"id": "sb-09",
+"area": "start_bar",
+"n": 9,
+"name": "Badge to bar",
+"about": "A square channel mark comes in, then stretches into the title bar.",
+"move": "grow"
+},
+{
+"id": "sb-10",
+"area": "start_bar",
+"n": 10,
+"name": "Frosted panel",
+"about": "A see-through panel drifts up from the bottom edge.",
+"move": "bottom"
+},
+{
+"id": "sb-11",
+"area": "start_bar",
+"n": 11,
+"name": "Line by line",
+"about": "The first line comes in, then the title, then the episode.",
+"move": "left"
+},
+{
+"id": "sb-12",
+"area": "start_bar",
+"n": 12,
+"name": "Diagonal slash",
+"about": "An angled colour slash sweeps across and leaves the title bar.",
+"move": "wipe"
+},
+{
+"id": "sb-13",
+"area": "start_bar",
+"n": 13,
+"name": "Typewriter",
+"about": "The title is typed out one letter at a time.",
+"move": "wipe"
+},
+{
+"id": "sb-14",
+"area": "start_bar",
+"n": 14,
+"name": "Flip up",
+"about": "The title lines turn up into place from a flat line.",
+"move": "bottom"
+},
+{
+"id": "sb-15",
+"area": "start_bar",
+"n": 15,
+"name": "Curtain",
+"about": "A colour seam opens left and right to show the bar.",
+"move": "grow"
+},
+{
+"id": "sb-16",
+"area": "start_bar",
+"n": 16,
+"name": "Drift and settle",
+"about": "The whole bar glides in from the left and slows to a stop.",
+"move": "left"
+},
+{
+"id": "sb-17",
+"area": "start_bar",
+"n": 17,
+"name": "Tracking in",
+"about": "The letters start wide apart and close up as the title fades in.",
+"move": "fade"
+},
+{
+"id": "sb-18",
+"area": "start_bar",
+"n": 18,
+"name": "Dot and line",
+"about": "A dot draws a line out, and the title card opens at its end.",
+"move": "wipe"
+},
+{
+"id": "sb-19",
+"area": "start_bar",
+"n": 19,
+"name": "Shutter blades",
+"about": "Three thin strips slide in at different speeds and lock together.",
+"move": "left"
+},
+{
+"id": "sb-20",
+"area": "start_bar",
+"n": 20,
+"name": "Hairline box",
+"about": "Thin rules draw over and under the title as it fades in.",
+"move": "fade"
+},
+{
+"id": "sb-21",
+"area": "start_bar",
+"n": 21,
+"name": "Stretch and settle",
+"about": "The bar grows a little too far, then settles back.",
+"move": "grow"
+},
+{
+"id": "sb-22",
+"area": "start_bar",
+"n": 22,
+"name": "Two-tone swipe",
+"about": "A colour block crosses the title, then leaves it on the dark bar.",
+"move": "wipe"
+},
+{
+"id": "sb-23",
+"area": "start_bar",
+"n": 23,
+"name": "Lift with shade",
+"about": "The title lifts gently as a soft shade grows behind it.",
+"move": "fade"
+},
+{
+"id": "sb-24",
+"area": "start_bar",
+"n": 24,
+"name": "Rising pillar",
+"about": "A tall colour strip grows upwards, then pushes the title out.",
+"move": "left"
+},
+{
+"id": "sb-25",
+"area": "start_bar",
+"n": 25,
+"name": "Letters drop in",
+"about": "The letters drop in one after another from left to right.",
+"move": "fade"
+},
+{
+"id": "sb-26",
+"area": "start_bar",
+"n": 26,
+"name": "Corner tab",
+"about": "The bar swings out from the left edge like a tab.",
+"move": "left"
+},
+{
+"id": "sb-27",
+"area": "start_bar",
+"n": 27,
+"name": "Light sweep",
+"about": "The bar fades in and one slow sheen crosses the words.",
+"move": "fade"
+},
+{
+"id": "sb-28",
+"area": "start_bar",
+"n": 28,
+"name": "Straight cut",
+"about": "No movement: the bar is there, then it is gone.",
+"move": "none"
+},
+{
+"id": "sb-29",
+"area": "start_bar",
+"n": 29,
+"name": "Colour tab",
+"about": "An episode tab drops down, then the title bar opens to its right.",
+"move": "grow"
+},
+{
+"id": "sb-30",
+"area": "start_bar",
+"n": 30,
+"name": "Film gate",
+"about": "Corner marks close in around the title as it fades in.",
+"move": "fade"
+},
+{
+"id": "ds-01",
+"area": "during_show",
+"n": 1,
+"name": "Gentle opacity bloom",
+"about": "Corner logo fades smoothly from 0% to target transparency after the opening delay.",
+"move": "grow"
+},
+{
+"id": "ds-02",
+"area": "during_show",
+"n": 2,
+"name": "Subtle scale settle",
+"about": "Logo enters at 90% scale and eases silently to 100% with zero bounce.",
+"move": "grow"
+},
+{
+"id": "ds-03",
+"area": "during_show",
+"n": 3,
+"name": "Corner tuck slide",
+"about": "Logo glides inward from the nearest screen edge and rests cleanly at the TV-safe margin.",
+"move": "fade"
+},
+{
+"id": "ds-04",
+"area": "during_show",
+"n": 4,
+"name": "Glass sheen periodic",
+"about": "Soft diagonal highlight sweeps gracefully across the corner mark at calm intervals.",
+"move": "wipe"
+},
+{
+"id": "ds-05",
+"area": "during_show",
+"n": 5,
+"name": "Backing box unfurl",
+"about": "A dark box slides down first; the clean logo mark fades onto it a moment later.",
+"move": "grow"
+},
+{
+"id": "ds-06",
+"area": "during_show",
+"n": 6,
+"name": "Clock flip down",
+"about": "Live time hinges gently downward beneath the logo mark as a compact secondary drawer.",
+"move": "wipe"
+},
+{
+"id": "ds-07",
+"area": "during_show",
+"n": 7,
+"name": "Label slides out",
+"about": "Programme label slides out from the inner edge of the logo, holds cleanly, then tucks back.",
+"move": "fade"
+},
+{
+"id": "ds-08",
+"area": "during_show",
+"n": 8,
+"name": "Live pulse dot",
+"about": "Quiet, steady breathing dot beside LIVE pulses gently within safe flash limits.",
+"move": "fade"
+},
+{
+"id": "ds-09",
+"area": "during_show",
+"n": 9,
+"name": "Aperture iris reveal",
+"about": "Circular mask expands gently from the centre of the corner icon to reveal the mark.",
+"move": "grow"
+},
+{
+"id": "ds-10",
+"area": "during_show",
+"n": 10,
+"name": "Wiping corner logo",
+"about": "Clean broadcast wipe unveils the logo left to right without shifting its resting position.",
+"move": "wipe"
+},
+{
+"id": "ds-11",
+"area": "during_show",
+"n": 11,
+"name": "Ambient edge breath",
+"about": "Logo transparency gently breathes up and down by a small margin for subtle presence.",
+"move": "fade"
+},
+{
+"id": "ds-12",
+"area": "during_show",
+"n": 12,
+"name": "Micro pixel shift",
+"about": "Logo glides gently a few pixels horizontally and back for living-room burn-in care.",
+"move": "fade"
+},
+{
+"id": "ds-13",
+"area": "during_show",
+"n": 13,
+"name": "Outline draw on",
+"about": "Vector logo perimeter sketches itself onto the corner first, then fills softly.",
+"move": "wipe"
+},
+{
+"id": "ds-14",
+"area": "during_show",
+"n": 14,
+"name": "Drop in crest",
+"about": "Logo descends softly into its resting point with a smooth ease-out settle.",
+"move": "bottom"
+},
+{
+"id": "ds-15",
+"area": "during_show",
+"n": 15,
+"name": "Fade through blur",
+"about": "Logo enters slightly soft-focused and sharpens quietly over 0.6s.",
+"move": "fade"
+},
+{
+"id": "ds-16",
+"area": "during_show",
+"n": 16,
+"name": "Accent border trace",
+"about": "A crisp 2px accent border traces around the dark backing box perimeter once on entry.",
+"move": "wipe"
+},
+{
+"id": "ds-17",
+"area": "during_show",
+"n": 17,
+"name": "Two-step corner logo",
+"about": "Full-colour logo appears briefly, then settles gracefully to semi-transparent monochrome white.",
+"move": "fade"
+},
+{
+"id": "ds-18",
+"area": "during_show",
+"n": 18,
+"name": "Ticker clock tick",
+"about": "Colon separator in the live clock fades smoothly on a soft sine wave each second.",
+"move": "fade"
+},
+{
+"id": "ds-19",
+"area": "during_show",
+"n": 19,
+"name": "Fold out info tab",
+"about": "Compact programme reminder slides out next to the logo briefly, then retracts cleanly.",
+"move": "fade"
+},
+{
+"id": "ds-20",
+"area": "during_show",
+"n": 20,
+"name": "Corner bracket lock",
+"about": "Two tiny accent L-brackets snap quietly around the logo on entry and dissolve away.",
+"move": "fade"
+},
+{
+"id": "ds-21",
+"area": "during_show",
+"n": 21,
+"name": "Vertical flip coin",
+"about": "Logo performs one slow 180-degree Y-axis turn on entry to reveal the mark.",
+"move": "fade"
+},
+{
+"id": "ds-22",
+"area": "during_show",
+"n": 22,
+"name": "Diagonal mask wipe",
+"about": "Soft 45-degree feathered wipe unveils the corner logo cleanly without harsh edges.",
+"move": "wipe"
+},
+{
+"id": "ds-23",
+"area": "during_show",
+"n": 23,
+"name": "Slide from top ribbon",
+"about": "Backing box drops down as a subtle bookmark tab anchored near the top safe edge.",
+"move": "bottom"
+},
+{
+"id": "ds-24",
+"area": "during_show",
+"n": 24,
+"name": "Shadow bloom reveal",
+"about": "Floating icon fades in while a soft feathered drop shadow blooms underneath for legibility.",
+"move": "bottom"
+},
+{
+"id": "ds-25",
+"area": "during_show",
+"n": 25,
+"name": "Stacked one, two, three",
+"about": "Logo fades first, live clock slides down second, and NEW label appears third in calm sequence.",
+"move": "fade"
+},
+{
+"id": "ds-26",
+"area": "during_show",
+"n": 26,
+"name": "Return from break lift",
+"about": "Logo performs a subtle upward lift as the show resumes from a mid-programme break.",
+"move": "bottom"
+},
+{
+"id": "ds-27",
+"area": "during_show",
+"n": 27,
+"name": "Teletext snap",
+"about": "Crisp instant appearance on an exact frame boundary for classic archive packs.",
+"move": "fade"
+},
+{
+"id": "ds-28",
+"area": "during_show",
+"n": 28,
+"name": "Widescreen cinema tuck",
+"about": "Logo starts slightly inset, then eases gently upward into the top letterbox margin.",
+"move": "fade"
+},
+{
+"id": "ds-29",
+"area": "during_show",
+"n": 29,
+"name": "Top of hour clock swell",
+"about": "Corner clock performs one subtle 5% swell to mark the top of the hour cleanly.",
+"move": "grow"
+},
+{
+"id": "ds-30",
+"area": "during_show",
+"n": 30,
+"name": "Fade out before the credits",
+"about": "Logo and clock quietly dissolve away before the Up Next credits bar enters.",
+"move": "fade"
+},
+{
+"id": "un-01",
+"area": "up_next",
+"n": 1,
+"name": "Bottom banner rise",
+"about": "Full-width lower strip rises cleanly from the bottom safe edge showing NEXT + title + time.",
+"move": "bottom"
+},
+{
+"id": "un-02",
+"area": "up_next",
+"n": 2,
+"name": "Credits squeeze to the left",
+"about": "Running credits smoothly scale down on the left while an UP NEXT panel slides in on the right.",
+"move": "grow"
+},
+{
+"id": "un-03",
+"area": "up_next",
+"n": 3,
+"name": "Top right continuity flag",
+"about": "Compact UP NEXT block drops down under the corner logo with show title and start time.",
+"move": "bottom"
+},
+{
+"id": "un-04",
+"area": "up_next",
+"n": 4,
+"name": "Progress countdown strip",
+"about": "Lower-third bar enters with a thin accent progress bar draining smoothly to zero.",
+"move": "fade"
+},
+{
+"id": "un-05",
+"area": "up_next",
+"n": 5,
+"name": "Dual card ribbon",
+"about": "Left displays NEXT AT 21:00 while the right wipes open LATER AT 22:00 in sequence.",
+"move": "wipe"
+},
+{
+"id": "un-06",
+"area": "up_next",
+"n": 6,
+"name": "Accent sweep bar",
+"about": "Bright colour wipe shoots across the bottom third, parting to leave crisp UP NEXT lettering.",
+"move": "wipe"
+},
+{
+"id": "un-07",
+"area": "up_next",
+"n": 7,
+"name": "Slide in from right edge",
+"about": "Horizontal banner glides smoothly from the right screen edge led by an accent chevron.",
+"move": "right"
+},
+{
+"id": "un-08",
+"area": "up_next",
+"n": 8,
+"name": "Thumbnail peek card",
+"about": "Compact 16:9 show still pops open on the left of the bar, followed by the title sliding out.",
+"move": "grow"
+},
+{
+"id": "un-09",
+"area": "up_next",
+"n": 9,
+"name": "Split screen vertical curtain",
+"about": "Translucent right-hand sidebar slides in over rolling credits listing the next two programmes.",
+"move": "grow"
+},
+{
+"id": "un-10",
+"area": "up_next",
+"n": 10,
+"name": "Flip over bar",
+"about": "Current NOW tag flips vertically on its X-axis to become UP NEXT with the incoming show.",
+"move": "fade"
+},
+{
+"id": "un-11",
+"area": "up_next",
+"n": 11,
+"name": "Reveal and pulse",
+"about": "UP NEXT badge pulses gently once while the programme name glides up from a bottom mask.",
+"move": "bottom"
+},
+{
+"id": "un-12",
+"area": "up_next",
+"n": 12,
+"name": "Lower left corner dock",
+"about": "Compact two-line notification docks in bottom-left safe area so centre credits stay clear.",
+"move": "bottom"
+},
+{
+"id": "un-13",
+"area": "up_next",
+"n": 13,
+"name": "Stacked two tier bar",
+"about": "Narrow upper bar slides in with COMING UP NEXT; wider lower bar drops down with the title.",
+"move": "bottom"
+},
+{
+"id": "un-14",
+"area": "up_next",
+"n": 14,
+"name": "Editorial thin line banner",
+"about": "Minimalist dark-scrim strip with a crisp 1px top accent line drawing outward from centre.",
+"move": "wipe"
+},
+{
+"id": "un-15",
+"area": "up_next",
+"n": 15,
+"name": "Diagonal broadcast chevron",
+"about": "Three staggered translucent chevrons glide rightward, pulling the UP NEXT bar behind them.",
+"move": "fade"
+},
+{
+"id": "un-16",
+"area": "up_next",
+"n": 16,
+"name": "Floating glass bar",
+"about": "Frosted translucent bar lifts cleanly off the bottom border with subtle depth shadow.",
+"move": "bottom"
+},
+{
+"id": "un-17",
+"area": "up_next",
+"n": 17,
+"name": "Cinema intermission ribbon",
+"about": "Slow dissolve into a letterbox-aligned bottom strip with classic tracked uppercase type.",
+"move": "wipe"
+},
+{
+"id": "un-18",
+"area": "up_next",
+"n": 18,
+"name": "Countdown counter box",
+"about": "Title bar slides in on the left while a live tabular countdown ticks cleanly on the right.",
+"move": "left"
+},
+{
+"id": "un-19",
+"area": "up_next",
+"n": 19,
+"name": "Fold up drawer",
+"about": "Bottom bar hinges upward from the lower edge like a stage cue card.",
+"move": "wipe"
+},
+{
+"id": "un-20",
+"area": "up_next",
+"n": 20,
+"name": "Kinetic word swap",
+"about": "Shows COMING UP NEXT briefly, then smoothly cross-slides upward into the incoming title.",
+"move": "bottom"
+},
+{
+"id": "un-21",
+"area": "up_next",
+"n": 21,
+"name": "Side dock poster slide",
+"about": "Vertical poster card glides in along bottom-right with NEXT 21:00 aligned underneath.",
+"move": "bottom"
+},
+{
+"id": "un-22",
+"area": "up_next",
+"n": 22,
+"name": "Wipe through highlight",
+"about": "bar dissolves in softly, then a bright accent highlight sweeps once across the title.",
+"move": "wipe"
+},
+{
+"id": "un-23",
+"area": "up_next",
+"n": 23,
+"name": "News ticker scroll",
+"about": "Smooth horizontal marquee glides across the lower bar listing the next three shows.",
+"move": "fade"
+},
+{
+"id": "un-24",
+"area": "up_next",
+"n": 24,
+"name": "Bracket callout box",
+"about": "Leader line extends upward from the bottom margin to frame the NEXT card away from credits.",
+"move": "bottom"
+},
+{
+"id": "un-25",
+"area": "up_next",
+"n": 25,
+"name": "Elastic pop up tab",
+"about": "Energetic upward ease-back suited to comedy, daytime, or entertainment channels.",
+"move": "grow"
+},
+{
+"id": "un-26",
+"area": "up_next",
+"n": 26,
+"name": "Curtain expand from centre",
+"about": "Starts as a narrow vertical accent pillar at bottom-centre and expands symmetrically outward.",
+"move": "bottom"
+},
+{
+"id": "un-27",
+"area": "up_next",
+"n": 27,
+"name": "Retro teletext strip",
+"about": "Stepped wipe revealing colour-coded NEXT time and programme title in monospace type.",
+"move": "wipe"
+},
+{
+"id": "un-28",
+"area": "up_next",
+"n": 28,
+"name": "Ghost to solid fade",
+"about": "Enters softly translucent so credits stay legible, then strengthens for the final seconds.",
+"move": "fade"
+},
+{
+"id": "un-29",
+"area": "up_next",
+"n": 29,
+"name": "Dual tone slide out",
+"about": "Accent square carrying the start time slides in first, then the dark title bar extends out.",
+"move": "fade"
+},
+{
+"id": "un-30",
+"area": "up_next",
+"n": 30,
+"name": "Dissolve into the title clip",
+"about": "Holds steady over final credits, then washes smoothly into the incoming station title clip colour.",
+"move": "fade"
+},
+{
+"id": "tc-01",
+"area": "trailer_card",
+"n": 1,
+"name": "Split screen clip and slate",
+"about": "Right 55% shows the trailer frame while the left 45% slides in a solid brand slate with title.",
+"move": "grow"
+},
+{
+"id": "tc-02",
+"area": "trailer_card",
+"n": 2,
+"name": "Slow drift over a still",
+"about": "High-resolution artwork slowly zooms and pans diagonally behind crisp foreground text.",
+"move": "grow"
+},
+{
+"id": "tc-03",
+"area": "trailer_card",
+"n": 3,
+"name": "Three slots tonight",
+"about": "Three horizontal schedule rows (20:00, 21:00, 22:00) cascade smoothly in from the left.",
+"move": "left"
+},
+{
+"id": "tc-04",
+"area": "trailer_card",
+"n": 4,
+"name": "Cinematic letterbox open",
+"about": "Black cinema bars smoothly part vertically from the centre to unveil the trailer card.",
+"move": "grow"
+},
+{
+"id": "tc-05",
+"area": "trailer_card",
+"n": 5,
+"name": "Diagonal wipe stinger in",
+"about": "Two brand-colour diagonal blades sweep across the frame to reveal the trailer slate.",
+"move": "wipe"
+},
+{
+"id": "tc-06",
+"area": "trailer_card",
+"n": 6,
+"name": "Poster card flip",
+"about": "Programme poster flips smoothly on the Y-axis from brand colour to show artwork and time.",
+"move": "fade"
+},
+{
+"id": "tc-07",
+"area": "trailer_card",
+"n": 7,
+"name": "Fullscreen glass overlay",
+"about": "Trailer visual plays full-bleed with a frosted-glass info band gliding up the lower third.",
+"move": "fade"
+},
+{
+"id": "tc-08",
+"area": "trailer_card",
+"n": 8,
+"name": "Three panel vertical triptych",
+"about": "Three vertical panels slide up in sequence displaying NEXT, LATER, and TONIGHT side by side.",
+"move": "bottom"
+},
+{
+"id": "tc-09",
+"area": "trailer_card",
+"n": 9,
+"name": "Spotlight sweep reveal",
+"about": "Warm radial light sweeps across a dark backdrop, illuminating title, time, and mark.",
+"move": "wipe"
+},
+{
+"id": "tc-10",
+"area": "trailer_card",
+"n": 10,
+"name": "Accent frame draw",
+"about": "Crisp 4px safe-area border draws around the 16:9 card while the programme title lifts inside.",
+"move": "wipe"
+},
+{
+"id": "tc-11",
+"area": "trailer_card",
+"n": 11,
+"name": "Parallax layer drift",
+"about": "Background motif drifts gently left while foreground title and poster drift slightly right.",
+"move": "fade"
+},
+{
+"id": "tc-12",
+"area": "trailer_card",
+"n": 12,
+"name": "Moving words trailer",
+"about": "Oversized programme title lines punch in rhythmically before settling into a clean time slate.",
+"move": "fade"
+},
+{
+"id": "tc-13",
+"area": "trailer_card",
+"n": 13,
+"name": "Block stack",
+"about": "Geometric blocks assemble into a grid on the left, framing the trailer preview window.",
+"move": "fade"
+},
+{
+"id": "tc-14",
+"area": "trailer_card",
+"n": 14,
+"name": "Editorial magazine grid",
+"about": "Fine architectural hairlines divide Time, Title, Blurb, and Artwork, fading in sequentially.",
+"move": "fade"
+},
+{
+"id": "tc-15",
+"area": "trailer_card",
+"n": 15,
+"name": "Instant photo drop",
+"about": "Programme still drops onto screen inside a crisp archival border frame with a gentle settle.",
+"move": "bottom"
+},
+{
+"id": "tc-16",
+"area": "trailer_card",
+"n": 16,
+"name": "Circular iris reveal",
+"about": "Trailer frame blooms outward from a circular broadcast lens mask while title slides beside it.",
+"move": "grow"
+},
+{
+"id": "tc-17",
+"area": "trailer_card",
+"n": 17,
+"name": "Vertical blind transition",
+"about": "Five vertical shutter slats rotate open in staggered order to reveal the full trailer card.",
+"move": "grow"
+},
+{
+"id": "tc-18",
+"area": "trailer_card",
+"n": 18,
+"name": "Lower band curtain lift",
+"about": "Brand colour band covers the screen, then retreats downward to the bottom quarter.",
+"move": "bottom"
+},
+{
+"id": "tc-19",
+"area": "trailer_card",
+"n": 19,
+"name": "Bursting callout",
+"about": "Key schedule tags animate radially outward from the central programme title.",
+"move": "fade"
+},
+{
+"id": "tc-20",
+"area": "trailer_card",
+"n": 20,
+"name": "Countdown bar trailer",
+"about": "Full-bleed trailer frame with a crisp top-right UP NEXT countdown and smooth bottom bar.",
+"move": "bottom"
+},
+{
+"id": "tc-21",
+"area": "trailer_card",
+"n": 21,
+"name": "Monochrome to colour wash",
+"about": "Artwork enters desaturated, then warm full colour sweeps across left to right.",
+"move": "wipe"
+},
+{
+"id": "tc-22",
+"area": "trailer_card",
+"n": 22,
+"name": "Archival film strip scroll",
+"about": "Horizontal film frames glide softly across screen, pausing smoothly on the featured film.",
+"move": "fade"
+},
+{
+"id": "tc-23",
+"area": "trailer_card",
+"n": 23,
+"name": "Dual column schedule reveal",
+"about": "Left column displays large tabular times; right column wipes in matching programme titles.",
+"move": "wipe"
+},
+{
+"id": "tc-24",
+"area": "trailer_card",
+"n": 24,
+"name": "Accent ribbon wrap",
+"about": "Sweeping translucent silk ribbon glides smoothly behind the programme title card.",
+"move": "wipe"
+},
+{
+"id": "tc-25",
+"area": "trailer_card",
+"n": 25,
+"name": "Zoom through cut",
+"about": "Scene zooms gently forward into soft focus, cross-dissolving cleanly into the trailer slate.",
+"move": "grow"
+},
+{
+"id": "tc-26",
+"area": "trailer_card",
+"n": 26,
+"name": "Corner anchor card",
+"about": "Crisp framed trailer window sits top-right while bold editorial type anchors bottom-left.",
+"move": "wipe"
+},
+{
+"id": "tc-27",
+"area": "trailer_card",
+"n": 27,
+"name": "Retro slide carousel snap",
+"about": "Classic 35mm slide-projector push sliding the old slate left as the new card snaps in.",
+"move": "fade"
+},
+{
+"id": "tc-28",
+"area": "trailer_card",
+"n": 28,
+"name": "Minimalist type focus",
+"about": "Pure calm background with zero clutter; only large, crisp typography fading smoothly in.",
+"move": "wipe"
+},
+{
+"id": "tc-29",
+"area": "trailer_card",
+"n": 29,
+"name": "Accent slice transition",
+"about": "Screen splits horizontally at midpoint, top sliding left and bottom right to reveal the card.",
+"move": "bottom"
+},
+{
+"id": "tc-30",
+"area": "trailer_card",
+"n": 30,
+"name": "Quiet hours night slate",
+"about": "Extra-slow dissolve with dimmed luminance and calm copy tailored for late-night viewing.",
+"move": "fade"
+},
+{
+"id": "wt-01",
+"area": "waiting",
+"n": 1,
+"name": "Orbital ring countdown",
+"about": "Concentric broadcast rings slowly rotate around a large tabular countdown timer.",
+"move": "fade"
+},
+{
+"id": "wt-02",
+"area": "waiting",
+"n": 2,
+"name": "Sweeping second arc",
+"about": "Crisp circular progress arc smoothly depletes around the centre mark each second.",
+"move": "wipe"
+},
+{
+"id": "wt-03",
+"area": "waiting",
+"n": 3,
+"name": "Calm aurora drift",
+"about": "Soothing multi-tone aurora haze glides slowly behind the upcoming countdown and music cue.",
+"move": "fade"
+},
+{
+"id": "wt-04",
+"area": "waiting",
+"n": 4,
+"name": "Minimalist linear timeline",
+"about": "Full-width hairline progress bar creeps steadily left to right toward the next start time.",
+"move": "fade"
+},
+{
+"id": "wt-05",
+"area": "waiting",
+"n": 5,
+"name": "Flip clock split flap",
+"about": "Classic split-flap digits smoothly hinge downward as each second ticks off.",
+"move": "grow"
+},
+{
+"id": "wt-06",
+"area": "waiting",
+"n": 6,
+"name": "Broadcast clock face",
+"about": "Authentic analogue studio clock sweep-second hand glides smoothly around 12 hour markers.",
+"move": "wipe"
+},
+{
+"id": "wt-07",
+"area": "waiting",
+"n": 7,
+"name": "Later tonight carousel",
+"about": "Holding screen smoothly cross-fades between upcoming programmes while countdown stays fixed.",
+"move": "fade"
+},
+{
+"id": "wt-08",
+"area": "waiting",
+"n": 8,
+"name": "Ambient equalizer bars",
+"about": "Low-contrast vertical acoustic bars gently sway in time with the continuity music bed.",
+"move": "fade"
+},
+{
+"id": "wt-09",
+"area": "waiting",
+"n": 9,
+"name": "Cinema intermission curtain",
+"about": "Warm sweeping theatre spotlight glides across velvet-dark tones with Intermission copy.",
+"move": "wipe"
+},
+{
+"id": "wt-10",
+"area": "waiting",
+"n": 10,
+"name": "Floating bokeh drift",
+"about": "Soft luminous out-of-focus orbs float gently upward behind crisp countdown numerals.",
+"move": "fade"
+},
+{
+"id": "wt-11",
+"area": "waiting",
+"n": 11,
+"name": "Teletext page cycle",
+"about": "Crisp retro broadcast pages step cleanly between Tonight Highlights and Live Clock.",
+"move": "fade"
+},
+{
+"id": "wt-12",
+"area": "waiting",
+"n": 12,
+"name": "Editorial split holding screen",
+"about": "Left panel holds the channel mark and countdown; right panel gently cycles show artwork.",
+"move": "grow"
+},
+{
+"id": "wt-13",
+"area": "waiting",
+"n": 13,
+"name": "Breathing halo pulse",
+"about": "Single soft radial glow expands and contracts calmly behind the centred station logo.",
+"move": "grow"
+},
+{
+"id": "wt-14",
+"area": "waiting",
+"n": 14,
+"name": "Horizon grid glide",
+"about": "Slow architectural perspective grid drifts calmly toward a luminous studio horizon.",
+"move": "fade"
+},
+{
+"id": "wt-15",
+"area": "waiting",
+"n": 15,
+"name": "Vertical fill gauge",
+"about": "Sleek vertical accent column fills smoothly from bottom to top until programme start.",
+"move": "bottom"
+},
+{
+"id": "wt-16",
+"area": "waiting",
+"n": 16,
+"name": "Typographic marquee drift",
+"about": "Ultra-subtle, oversized low-opacity channel name drifts slowly behind foreground waiting copy.",
+"move": "fade"
+},
+{
+"id": "wt-17",
+"area": "waiting",
+"n": 17,
+"name": "Starfield deep space drift",
+"about": "Calm, slow-moving starfield parallax designed for sci-fi and late-night standby screens.",
+"move": "fade"
+},
+{
+"id": "wt-18",
+"area": "waiting",
+"n": 18,
+"name": "Modern test card",
+"about": "Muted modern colour bars paired with a live studio clock and transmission standby notice.",
+"move": "fade"
+},
+{
+"id": "wt-19",
+"area": "waiting",
+"n": 19,
+"name": "Architectural hairline sweep",
+"about": "Delicate geometric grid hairlines periodically draw and dissolve quietly across the frame.",
+"move": "wipe"
+},
+{
+"id": "wt-20",
+"area": "waiting",
+"n": 20,
+"name": "Countdown digits slide up",
+"about": "Each second digit rolls smoothly upward through a clean vertical window mask.",
+"move": "bottom"
+},
+{
+"id": "wt-21",
+"area": "waiting",
+"n": 21,
+"name": "Ribbon silk loop",
+"about": "Continuous translucent silk ribbon glides seamlessly behind waiting text with zero cuts.",
+"move": "fade"
+},
+{
+"id": "wt-22",
+"area": "waiting",
+"n": 22,
+"name": "Now and next split bar",
+"about": "Bottom third holds a steady NEXT bar while the upper canvas displays calm motif and time.",
+"move": "bottom"
+},
+{
+"id": "wt-23",
+"area": "waiting",
+"n": 23,
+"name": "Film grain still",
+"about": "Subtle warm film texture over a calm still frame for ultra-low-CPU cinema standby.",
+"move": "fade"
+},
+{
+"id": "wt-24",
+"area": "waiting",
+"n": 24,
+"name": "Acoustic concentric ripples",
+"about": "Soft elliptical rings ripple gently outward from the centre emblem like radio waves.",
+"move": "fade"
+},
+{
+"id": "wt-25",
+"area": "waiting",
+"n": 25,
+"name": "Sliding schedule ticker",
+"about": "Calm central countdown paired with a slow, continuous bottom ticker of the next 6 hours.",
+"move": "bottom"
+},
+{
+"id": "wt-26",
+"area": "waiting",
+"n": 26,
+"name": "Daypart sky shift",
+"about": "Ambient background gradient smoothly transitions across dusk and evening studio hues.",
+"move": "fade"
+},
+{
+"id": "wt-27",
+"area": "waiting",
+"n": 27,
+"name": "Glass prism refraction",
+"about": "Slow beams of tinted light sweep gently diagonally across a dark minimalist backdrop.",
+"move": "wipe"
+},
+{
+"id": "wt-28",
+"area": "waiting",
+"n": 28,
+"name": "Countdown into the title clip",
+"about": "Waiting copy fades cleanly away as the centre ring expands directly into the station title clip.",
+"move": "grow"
+},
+{
+"id": "wt-29",
+"area": "waiting",
+"n": 29,
+"name": "Still picture with no movement",
+"about": "Completely static, zero-movement holding slate with 7:1 contrast and quiet clock updates.",
+"move": "none"
+},
+{
+"id": "wt-30",
+"area": "waiting",
+"n": 30,
+"name": "Looping video scrim canvas",
+"about": "Ambient motion canvas loops smoothly beneath an adjustable dark readability scrim.",
+"move": "fade"
+},
+{
+"id": "si-01",
+"area": "station_ident",
+"n": 1,
+"name": "Orbital lens convergence",
+"about": "Three translucent orbital rings glide in from screen edges, align at centre, and light the mark.",
+"move": "fade"
+},
+{
+"id": "si-02",
+"area": "station_ident",
+"n": 2,
+"name": "Blocks assemble",
+"about": "Four geometric brand-colour blocks slide along grid rails and lock cleanly into the emblem.",
+"move": "fade"
+},
+{
+"id": "si-03",
+"area": "station_ident",
+"n": 3,
+"name": "Sweeping fluid ribbons",
+"about": "Layered silk ribbons sweep diagonally across screen, parting smoothly to unveil the logo.",
+"move": "wipe"
+},
+{
+"id": "si-04",
+"area": "station_ident",
+"n": 4,
+"name": "Art deco cinema marquee",
+"about": "Concentric gold geometric arches expand outward as warm theatrical lights sweep across the logo.",
+"move": "wipe"
+},
+{
+"id": "si-05",
+"area": "station_ident",
+"n": 5,
+"name": "Feature horizon tunnel",
+"about": "Luminous perspective grid lines converge toward a glowing horizon revealing the station mark.",
+"move": "fade"
+},
+{
+"id": "si-06",
+"area": "station_ident",
+"n": 6,
+"name": "Viewfinder aperture lock",
+"about": "Four cinema camera corner brackets contract from screen edges and lock around the logo.",
+"move": "fade"
+},
+{
+"id": "si-07",
+"area": "station_ident",
+"n": 7,
+"name": "Newsroom radar arcs",
+"about": "Sweeping radar arcs trace a meridian before converging into a sharp station signature.",
+"move": "wipe"
+},
+{
+"id": "si-08",
+"area": "station_ident",
+"n": 8,
+"name": "Documentary portal frame",
+"about": "Bold vertical rectangular frame draws on in four crisp strokes around the motif and logo.",
+"move": "wipe"
+},
+{
+"id": "si-09",
+"area": "station_ident",
+"n": 9,
+"name": "Kinetic light slashes",
+"about": "High-energy angled light streaks whip past in layered depths, leaving a razor-sharp logo.",
+"move": "wipe"
+},
+{
+"id": "si-10",
+"area": "station_ident",
+"n": 10,
+"name": "Glass prism split",
+"about": "Light beam enters from left, refracts through a rotating geometric prism, and resolves the mark.",
+"move": "left"
+},
+{
+"id": "si-11",
+"area": "station_ident",
+"n": 11,
+"name": "Origami panel unfold",
+"about": "Screen unfolds cleanly from a central diamond into four balanced architectural panels.",
+"move": "grow"
+},
+{
+"id": "si-12",
+"area": "station_ident",
+"n": 12,
+"name": "Stinger wipe to logo",
+"about": "Three staggered full-screen colour wipes rush past left to right, revealing the crisp logo.",
+"move": "wipe"
+},
+{
+"id": "si-13",
+"area": "station_ident",
+"n": 13,
+"name": "Liquid ink bloom",
+"about": "Organic circular mask blooms smoothly outward across the backdrop, exposing the emblem.",
+"move": "bottom"
+},
+{
+"id": "si-14",
+"area": "station_ident",
+"n": 14,
+"name": "Monolith rise",
+"about": "Tall dark monolithic slab rises from the bottom horizon, catching a top rim light as logo glows.",
+"move": "bottom"
+},
+{
+"id": "si-15",
+"area": "station_ident",
+"n": 15,
+"name": "Kinetic shapes assembly",
+"about": "Individual brand shapes scatter softly and glide into harmonious alignment as the emblem.",
+"move": "fade"
+},
+{
+"id": "si-16",
+"area": "station_ident",
+"n": 16,
+"name": "Spotlight theatre reveal",
+"about": "Twin crossing theatrical beams sweep across a dark stage and intersect directly on the logo.",
+"move": "wipe"
+},
+{
+"id": "si-17",
+"area": "station_ident",
+"n": 17,
+"name": "Old television switch-on",
+"about": "Horizontal scanline expands vertically from a bright centre line into retro bars and logo.",
+"move": "grow"
+},
+{
+"id": "si-18",
+"area": "station_ident",
+"n": 18,
+"name": "Architectural grid draw",
+"about": "Fine blueprint lines sketch outward from centre crosshairs before filling solid logo planes.",
+"move": "wipe"
+},
+{
+"id": "si-19",
+"area": "station_ident",
+"n": 19,
+"name": "Acoustic wave crest",
+"about": "Layered audio waveforms ripple smoothly across screen, flattening into a baseline under the logo.",
+"move": "fade"
+},
+{
+"id": "si-20",
+"area": "station_ident",
+"n": 20,
+"name": "Dual curtain split",
+"about": "Two vertical half-screen panels slide gently apart from centre, unveiling the luminous mark.",
+"move": "grow"
+},
+{
+"id": "si-21",
+"area": "station_ident",
+"n": 21,
+"name": "Flip-card emblem",
+"about": "Station logo rotates smoothly 90 degrees from edge-on into view with a clean specular glint.",
+"move": "fade"
+},
+{
+"id": "si-22",
+"area": "station_ident",
+"n": 22,
+"name": "Concentric pulse rings",
+"about": "Expanding accent rings ripple outward in rhythm with the title clip sting around the logo.",
+"move": "grow"
+},
+{
+"id": "si-23",
+"area": "station_ident",
+"n": 23,
+"name": "Parallax floating shapes",
+"about": "Layered translucent circles and bars drift across depths while the logo sharpens into focus.",
+"move": "fade"
+},
+{
+"id": "si-24",
+"area": "station_ident",
+"n": 24,
+"name": "Minimalist tracking resolve",
+"about": "Wide-tracked channel emblem slowly compresses inward to balanced alignment over calm colour.",
+"move": "fade"
+},
+{
+"id": "si-25",
+"area": "station_ident",
+"n": 25,
+"name": "Shutter iris snap",
+"about": "Eight-blade camera aperture opens cleanly with rhythmic precision to expose the title clip.",
+"move": "grow"
+},
+{
+"id": "si-26",
+"area": "station_ident",
+"n": 26,
+"name": "Split screen colour blocking",
+"about": "Asymmetric Mondrian-style colour rectangles slide in from all four edges to frame the logo.",
+"move": "grow"
+},
+{
+"id": "si-27",
+"area": "station_ident",
+"n": 27,
+"name": "Starlight constellation link",
+"about": "Points of light connect via fine hairlines to sketch the logo silhouette before filling white.",
+"move": "fade"
+},
+{
+"id": "si-28",
+"area": "station_ident",
+"n": 28,
+"name": "Ribbon twist loop",
+"about": "Single continuous curved band loops smoothly across screen, tightening into the logo frame.",
+"move": "fade"
+},
+{
+"id": "si-29",
+"area": "station_ident",
+"n": 29,
+"name": "Clean broadcast cut through",
+"about": "Sharp editorial cut into a solid pack colour slate with instant, authoritative logo presence.",
+"move": "fade"
+},
+{
+"id": "si-30",
+"area": "station_ident",
+"n": 30,
+"name": "Logo moves to the corner",
+"about": "title clip holds centre-screen briefly, then scales and glides gracefully into the top-right corner logo.",
+"move": "grow"
+},
+{
+"id": "bb-01",
+"area": "break_bumper",
+"n": 1,
+"name": "End of part one",
+"about": "Clean centre slate reading End of Part One with a fluid diagonal colour ribbon sweep.",
+"move": "wipe"
+},
+{
+"id": "bb-02",
+"area": "break_bumper",
+"n": 2,
+"name": "Blocks bumper",
+"about": "Four geometric brand blocks snap cleanly inward around a crisp Back after the break card.",
+"move": "fade"
+},
+{
+"id": "bb-03",
+"area": "break_bumper",
+"n": 3,
+"name": "Sweeping blades",
+"about": "Layered angled glass blades whip swiftly across screen leaving a luminous break badge.",
+"move": "wipe"
+},
+{
+"id": "bb-04",
+"area": "break_bumper",
+"n": 4,
+"name": "Cinema intermission card",
+"about": "Velvet dark frame with Art Deco corner rules and tracked uppercase Intermission typography.",
+"move": "fade"
+},
+{
+"id": "bb-05",
+"area": "break_bumper",
+"n": 5,
+"name": "Freeze and slate",
+"about": "Left side holds the dimmed show frame while the right slides in a crisp Part Two Next slate.",
+"move": "fade"
+},
+{
+"id": "bb-06",
+"area": "break_bumper",
+"n": 6,
+"name": "Minimalist editorial card",
+"about": "Sharp, understated monochrome typography cutting cleanly in on charcoal (Back in a moment).",
+"move": "fade"
+},
+{
+"id": "bb-07",
+"area": "break_bumper",
+"n": 7,
+"name": "Triple ribbon stinger wipe",
+"about": "Three staggered brand-colour horizontal wipes rush past to unveil a crisp channel bumper.",
+"move": "wipe"
+},
+{
+"id": "bb-08",
+"area": "break_bumper",
+"n": 8,
+"name": "Part one to part two flip",
+"about": "3D horizontal flip card rotating cleanly from End of Part One to Part Two Shortly.",
+"move": "fade"
+},
+{
+"id": "bb-09",
+"area": "break_bumper",
+"n": 9,
+"name": "News break radar pulse",
+"about": "Sweeping radar ring expands smoothly behind a crisp Break - Returns in 2 minutes banner.",
+"move": "wipe"
+},
+{
+"id": "bb-10",
+"area": "break_bumper",
+"n": 10,
+"name": "Heritage break slide",
+"about": "Classic diagonal accent stripe framing bold heritage typography reading End of Part One.",
+"move": "fade"
+},
+{
+"id": "bb-11",
+"area": "break_bumper",
+"n": 11,
+"name": "Shutter blade bumper",
+"about": "Five vertical shutter blinds sweep smoothly open to unveil the short break card.",
+"move": "wipe"
+},
+{
+"id": "bb-12",
+"area": "break_bumper",
+"n": 12,
+"name": "Countdown pip bumper",
+"about": "Short break intro displaying Back in 02:30 with a smooth depleting accent bar.",
+"move": "fade"
+},
+{
+"id": "bb-13",
+"area": "break_bumper",
+"n": 13,
+"name": "Frosted glass pause card",
+"about": "Translucent frosted-glass panel drifts up over dimmed programme artwork.",
+"move": "fade"
+},
+{
+"id": "bb-14",
+"area": "break_bumper",
+"n": 14,
+"name": "Aperture camera lock",
+"about": "Four cinema viewfinder brackets contract cleanly around the channel emblem and Part 1.",
+"move": "fade"
+},
+{
+"id": "bb-15",
+"area": "break_bumper",
+"n": 15,
+"name": "Kinetic accent pillar",
+"about": "Tall vertical colour pillar grows up the left edge and pushes out Back after a short break.",
+"move": "grow"
+},
+{
+"id": "bb-16",
+"area": "break_bumper",
+"n": 16,
+"name": "Curtains meet and part",
+"about": "Two half-screen brand panels part smoothly from centre to frame the break emblem.",
+"move": "grow"
+},
+{
+"id": "bb-17",
+"area": "break_bumper",
+"n": 17,
+"name": "Neon horizon break",
+"about": "Animated perspective studio grid glowing beneath a sleek Stay Tuned break signature.",
+"move": "fade"
+},
+{
+"id": "bb-18",
+"area": "break_bumper",
+"n": 18,
+"name": "Documentary portal bumper",
+"about": "Bold vertical rectangular frame draws on in four crisp strokes framing Back Soon.",
+"move": "wipe"
+},
+{
+"id": "bb-19",
+"area": "break_bumper",
+"n": 19,
+"name": "Acoustic sting waveform",
+"about": "Layered audio level meter bars sway calmly beneath the logo during the 3-second sting.",
+"move": "fade"
+},
+{
+"id": "bb-20",
+"area": "break_bumper",
+"n": 20,
+"name": "Teletext break caption",
+"about": "Authentic Teletext-style monospace break card with colour block bar at the bottom.",
+"move": "bottom"
+},
+{
+"id": "bb-21",
+"area": "break_bumper",
+"n": 21,
+"name": "Circular iris bumper",
+"about": "Smooth circular iris blooms outward from centre revealing the break card and logo.",
+"move": "grow"
+},
+{
+"id": "bb-22",
+"area": "break_bumper",
+"n": 22,
+"name": "Diagonal slash cut in",
+"about": "Energetic 20-degree accent slash locking Break and channel mark sharply onto screen.",
+"move": "none"
+},
+{
+"id": "bb-23",
+"area": "break_bumper",
+"n": 23,
+"name": "Corner ribbon fold",
+"about": "Folded corner ribbon drops neatly from top-left to display Back after these messages.",
+"move": "bottom"
+},
+{
+"id": "bb-24",
+"area": "break_bumper",
+"n": 24,
+"name": "Spotlight stage bumper",
+"about": "Twin crossing spotlights illuminate a floating centred emblem and End of Part One.",
+"move": "fade"
+},
+{
+"id": "bb-25",
+"area": "break_bumper",
+"n": 25,
+"name": "Origami card unfold",
+"about": "Central geometric card unfolds cleanly on its Y-axis revealing Part Two Follows.",
+"move": "grow"
+},
+{
+"id": "bb-26",
+"area": "break_bumper",
+"n": 26,
+"name": "Old television snap",
+"about": "Flash-safe classic tube horizontal line expansion resolving cleanly into the break card.",
+"move": "fade"
+},
+{
+"id": "bb-27",
+"area": "break_bumper",
+"n": 27,
+"name": "Editorial hairline break",
+"about": "Top and bottom 1px rules draw outward from centre revealing calm serif Back shortly.",
+"move": "wipe"
+},
+{
+"id": "bb-28",
+"area": "break_bumper",
+"n": 28,
+"name": "Stacked triple bar bumper",
+"about": "Three staggered bars lock together: Programme name, End of Part One, and Channel mark.",
+"move": "fade"
+},
+{
+"id": "bb-29",
+"area": "break_bumper",
+"n": 29,
+"name": "Monochrome to accent wash",
+"about": "Desaturated break frame blooms gently into full brand accent colour.",
+"move": "grow"
+},
+{
+"id": "bb-30",
+"area": "break_bumper",
+"n": 30,
+"name": "Clean instant cut slate",
+"about": "Zero-movement, 7:1 contrast break card designed for calm and accessible viewing.",
+"move": "none"
+}
+]
+}

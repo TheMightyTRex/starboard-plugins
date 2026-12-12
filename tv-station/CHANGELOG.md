@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (TV channel replacement, phase 5, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- **A catalogue of 210 designs** (`catalogue.py`, `catalogue.json`): 30 for each of 7 parts of the broadcast (start bar, during the show, up next bar, trailer card, waiting screen, short title clip, break bumper). The names are plain words, with no product or broadcaster names.
+- **Animations and bumpers** in the studio: a card for each part with the design in use, where it comes from (pack, network or channel) and **Reset**; **Choose a design** opens a picker (your own video first, then the 30 designs) with **Find a design**; each part has **Logo and words** (the logo and where it goes, which lines of words, your own video and whether words go over it, **Use these for all 7 parts**) and **Plain movement on air** (the comes in, goes out and speed choices, as before).
+- **The preview** has all 7 parts and plays the design chosen or being tried, until it is paused. With **Keep still**, or a device that asks for less motion, it shows a still.
+- **The closest plain movement on air**: 0 of the 210 designs are drawn exactly in the stream yet. Choosing one sets its part's plain movements (wipe, fade, slide or grow) to its closest one, so the channel changes on air at once; every design says **Preview only** and names that movement. The logo and words choices show in the preview; the stream uses them from phase 6.
+- API: reads `catalogue` and `designs/<channel|network>/<id>`; changes `design`, `design_reset`, `look`, `look_reset`, `look_all`.
+- Tests: `tests/test_tv_station_p5.py`, `studio/test/designs.test.jsx`, and the picker, logo and words and motion checks in `tools/tv_a11y/studio.mjs`. Help: **Choose a design for each part** in Networks and channels.
+
+### Not yet
+- The preview plays each design's closest plain movement, not its own drawing: the drawings come with the recipes of phases 6 and 7.
+
 ## Unreleased (TV channel replacement, phase 4b, DASH-699; on the tv-studio branch, not part of any release yet)
 
 ### Added

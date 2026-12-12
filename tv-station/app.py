@@ -24,6 +24,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import animate
+import catalogue
 import breakgrid
 import breaks
 import credits
@@ -293,6 +294,11 @@ def studio_get(what, s=None, query=None):
                 "flags": ch.get("flags") or {},
                 "timing": {"order": str(ch.get("order") or "in_order"), "start_on": str(ch.get("start_on", 30)),
                            "break_seconds": str(ch.get("break_seconds", 0)), "mid_break_seconds": str(ch.get("mid_break_seconds") or 0)}}
+    if what == "catalogue":  # the 210 designs and the 7 parts (phase 5)
+        return catalogue.public()
+    m = re.match(r"^designs/(channel|network)/([0-9a-z-]{1,24})$", what)
+    if m:
+        return studio_designs(s, m.group(1), m.group(2))
     if what == "fields":
         return {**studiopage.fields(), "timing": studiopage.timing(START_ON, BREAKS, MID_BREAKS)}
     if what == "settings":
@@ -653,6 +659,8 @@ def studio_op(body):
             if built:
                 guards.allow(built, bool(body.get("confirm")))
         return stylepage.op(args)
+    if op in DESIGN_OPS:
+        return studio_design_op(op, body)
     if op == "pack_choose":
         return studio_pack_choose(body)
     if op == "handoff_use":
@@ -700,6 +708,84 @@ def studio_op(body):
             return {"said": "Saved"}
         said = model.change(s, body)
         save(s)
+        return {"said": said}
+
+
+DESIGN_OPS = ("design", "design_reset", "look", "look_reset", "look_all")
+
+
+def _design_holders(s, scope, tid):
+    """The channel (or None) and the network a part's choices are read from and written to."""
+    if scope == "channel":
+        ch = find(s, tid)
+        if not ch:
+            raise model.ModelError("That channel has gone")
+        net = next((n for n in s.get("networks") or [] if n.get("id") == (ch.get("network") or model.MAIN)), None) or (s.get("networks") or [{}])[0]
+        return ch, net
+    net = next((n for n in s.get("networks") or [] if n.get("id") == tid), None)
+    if not net:
+        raise model.ModelError("That network has gone")
+    return None, net
+
+
+def studio_designs(s, scope, tid):
+    """Each part's design and its logo and words, with where they come from, and the videos a part may use (phase 5)."""
+    ch, net = _design_holders(s, scope, tid)
+    parts = catalogue.resolve(net, ch) if scope == "channel" else catalogue.resolve(None, net)
+    if scope == "network":  # a network's own choices read as its own; what it does not set is the pack's
+        for p in parts:
+            for k in ("design", "look"):
+                if p[k]["origin"] == "channel":
+                    p[k]["origin"] = "network"
+    rows = filelist.rows(s, file_sizes(), plays.read(sbplugin.DATA))
+    videos = sorted({str(r.get("title") or r["id"]) for r in rows if r.get("role") in ("idents", "clips", "extras", "psa")})[:200]
+    return {"scope": scope, "id": tid, "parts": parts, "videos": videos}
+
+
+def studio_design_op(op, body):
+    """Choosing a design (or your own video) for a part, its logo and words, and putting either back (phase 5). A design
+    also sets its part's plain movements to its closest one, so the stream shows something real until it draws the design."""
+    scope = "network" if body.get("scope") == "network" else "channel"
+    tid, aid = str(body.get("id") or ""), str(body.get("area") or "")
+    with _lock:
+        s = state()
+        ch, net = _design_holders(s, scope, tid)
+        holder = ch if scope == "channel" else net
+        try:
+            a = catalogue.area(aid) if op != "look_all" else None
+            if op != "look_all" and not a:
+                raise ValueError("That is not a part of the broadcast")
+            if op == "design":
+                value = catalogue.check_design(aid, body.get("design"))
+                holder.setdefault("designs", {})[aid] = value
+                move = catalogue.fallback(value)
+                for key in catalogue.plain_keys(aid) if move else []:
+                    model.change(s, {"op": "set", "scope": scope, "id": tid, "key": key, "value": move})
+                name = "your own video" if value == catalogue.VIDEO else catalogue.BY_ID[value]["name"]
+                said = f"{a['name']}: {name} chosen" + (f". On air it uses the closest plain movement, {animate.MOVES[move][0].lower()}" if move and catalogue.plain_keys(aid) else "")
+            elif op == "design_reset":
+                (holder.get("designs") or {}).pop(aid, None)
+                for key in catalogue.plain_keys(aid):
+                    model.change(s, {"op": "reset", "scope": scope, "id": tid, "key": key})
+                said = f"{a['name']}: back to the default"
+            elif op == "look":
+                holder.setdefault("looks", {})[aid] = catalogue.check_look(body.get("look"))
+                said = f"{a['name']}: logo and words saved"
+            elif op == "look_reset":
+                (holder.get("looks") or {}).pop(aid, None)
+                said = f"{a['name']}: logo and words back to the default"
+            else:
+                look = catalogue.check_look(body.get("look"))
+                look.pop("video", None)
+                looks = holder.setdefault("looks", {})
+                for x in catalogue.AREA_IDS:
+                    looks[x] = {**(looks.get(x) or {}), **look}
+                said = "Logo and words used for all 7 parts"
+        except ValueError as e:
+            raise model.ModelError(str(e)) from None
+        save(s)
+        if ch:
+            refresh_soon(ch["id"])
         return {"said": said}
 
 
