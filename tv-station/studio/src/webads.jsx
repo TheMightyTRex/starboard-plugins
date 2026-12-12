@@ -21,7 +21,7 @@ export function WebAdverts({ channels, say, fail, reload }) {
     e.preventDefault();
     try {
       const r = await api.op({ op: "youtarr_set", url: conn.url, key: conn.key, folder: conn.folder });
-      setD(r); setConn(null); say(r.said); fail(""); focusSoon("#wa-url, #wa-connect");
+      setD(r); setConn(null); say(r.said); fail(""); focusSoon(r.connected ? "#wa-url" : "#wa-connect");
     } catch (er) {
       const m = er.message;
       const field = /key/i.test(m) ? "wa-key" : /folder/i.test(m) ? "wa-folder" : "wa-base";

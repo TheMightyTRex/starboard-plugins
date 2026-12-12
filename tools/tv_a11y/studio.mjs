@@ -14,8 +14,12 @@ const kid = (await j("kits")).kits[0]?.id;
 // The week grid is seeded by serve.py; the older pages' own checks may have changed it, so it is put back first.
 {
   const wk = await j(`schedule/${cid}`);
-  if (!wk.slots.some((x) => x.title === "Harbour lights")) await j("op", { op: "grid", args: { cid, op: "add", kind: "series", id: "a".repeat(32), day: 0, start: 19 * 60 + 30, start_mode: "first" } });
-  if (!wk.slots.some((x) => x.title === "A quiet harbour")) await j("op", { op: "grid", args: { cid, op: "add", kind: "film", id: "c".repeat(32), day: 5, start: 21 * 60 } });
+  if (wk.draft) await j("op", { op: "grid", args: { cid, op: "discard_draft" } });
+  for (const [title, kind, id, day, start] of [["Harbour lights", "series", "a".repeat(32), 0, 19 * 60 + 30], ["A quiet harbour", "film", "c".repeat(32), 5, 21 * 60]]) {
+    const got = wk.slots.find((x) => x.title === title);
+    if (!got) await j("op", { op: "grid", args: { cid, op: "add", kind, id, day, start, ...(kind === "series" ? { start_mode: "first" } : {}) } });
+    else if (got.day !== day || got.start !== start) await j("op", { op: "grid", args: { cid, op: "move", slot: got.id, day, start } });  // the older pages' keyboard checks move it
+  }
 }
 const sizes = [[1280, 800], [1024, 768]];
 const modes = [["light", {}, {}], ["dark", {}, { theme: "dark" }], ["high-contrast-light", {}, { contrast: true }], ["high-contrast-dark", {}, { theme: "dark", contrast: true }], ["forced-colors", { forcedColors: "active" }, {}]];
@@ -539,6 +543,7 @@ const appSaid = (page) => page.locator(".studio-main > p[role=status]").first().
   await page.uncheck("#sug-wd-on");
   await page.uncheck("#sug-we-on");
   await page.getByRole("button", { name: "Make a suggestion" }).click();
+  await page.waitForTimeout(400);
   check("suggest: no hours chosen is an alert in words and focus goes to the first box", /Choose hours/.test(await page.locator("#sug-panel [role=alert]").first().textContent()) && (await activeId(page)) === "sug-wd-on", [await page.locator("#sug-panel [role=alert]").allTextContents(), await activeId(page)]);
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.waitForTimeout(300);

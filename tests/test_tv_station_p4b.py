@@ -356,5 +356,22 @@ class AddressesInTheStudio(App):
         self.assertEqual(len(self.app.state()["shared"]["extras"]), 1)
 
 
+class TheImage(unittest.TestCase):
+    def test_every_module_the_plug_in_imports_is_copied_into_the_image(self):
+        """breakpreview.py (phase 3) was left out of the image's COPY line; this keeps every local module in it."""
+        import re
+        local = {f[:-3] for f in os.listdir(TV) if f.endswith(".py")}
+        wanted, todo = set(), ["app"]
+        while todo:
+            m = todo.pop()
+            if m in wanted:
+                continue
+            wanted.add(m)
+            text = open(os.path.join(TV, m + ".py"), encoding="utf-8").read()
+            todo += [x for x in re.findall(r"^\s*import (\w+)", text, re.M) + re.findall(r"^\s*from (\w+) import", text, re.M) if x in local]
+        copied = set(re.findall(r"(\w+)\.py", open(os.path.join(TV, "Dockerfile"), encoding="utf-8").read()))
+        self.assertEqual(sorted(wanted - copied), [])
+
+
 if __name__ == "__main__":
     unittest.main()
