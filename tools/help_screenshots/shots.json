@@ -1383,6 +1383,26 @@
    "state": "owed"
   },
   {
+   "article": "schedule-three-views",
+   "file": "schedule-three-views-4.png",
+   "plugin": "tv-station",
+   "page": "#/schedule/week/{cid}",
+   "marks": [
+    {
+     "t": "#mk-at",
+     "step": 1,
+     "side": "below"
+    },
+    {
+     "t": "#mk-panel .mk-move",
+     "step": 2,
+     "side": "below"
+    }
+   ],
+   "alt": "The breaks of one programme, with two marks and the Add a break at field",
+   "state": "owed"
+  },
+  {
    "article": "break-grids",
    "file": "break-grids-1.png",
    "plugin": "tv-station",
@@ -1640,6 +1660,21 @@
     }
    ],
    "alt": "Files chosen, with the assign list",
+   "state": "owed"
+  },
+  {
+   "article": "media-library",
+   "file": "media-library-4.png",
+   "plugin": "tv-station",
+   "page": "#/media/extras",
+   "marks": [
+    {
+     "t": "#wa-url",
+     "step": 1,
+     "side": "below"
+    }
+   ],
+   "alt": "Add a video from YouTube, with one address ready and one waiting",
    "state": "owed"
   },
   {

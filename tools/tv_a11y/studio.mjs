@@ -14,8 +14,12 @@ const kid = (await j("kits")).kits[0]?.id;
 // The week grid is seeded by serve.py; the older pages' own checks may have changed it, so it is put back first.
 {
   const wk = await j(`schedule/${cid}`);
-  if (!wk.slots.some((x) => x.title === "Harbour lights")) await j("op", { op: "grid", args: { cid, op: "add", kind: "series", id: "a".repeat(32), day: 0, start: 19 * 60 + 30, start_mode: "first" } });
-  if (!wk.slots.some((x) => x.title === "A quiet harbour")) await j("op", { op: "grid", args: { cid, op: "add", kind: "film", id: "c".repeat(32), day: 5, start: 21 * 60 } });
+  if (wk.draft) await j("op", { op: "grid", args: { cid, op: "discard_draft" } });
+  for (const [title, kind, id, day, start] of [["Harbour lights", "series", "a".repeat(32), 0, 19 * 60 + 30], ["A quiet harbour", "film", "c".repeat(32), 5, 21 * 60]]) {
+    const got = wk.slots.find((x) => x.title === title);
+    if (!got) await j("op", { op: "grid", args: { cid, op: "add", kind, id, day, start, ...(kind === "series" ? { start_mode: "first" } : {}) } });
+    else if (got.day !== day || got.start !== start) await j("op", { op: "grid", args: { cid, op: "move", slot: got.id, day, start } });  // the older pages' keyboard checks move it
+  }
 }
 const sizes = [[1280, 800], [1024, 768]];
 const modes = [["light", {}, {}], ["dark", {}, { theme: "dark" }], ["high-contrast-light", {}, { contrast: true }], ["high-contrast-dark", {}, { theme: "dark", contrast: true }], ["forced-colors", { forcedColors: "active" }, {}]];
@@ -539,6 +543,7 @@ const appSaid = (page) => page.locator(".studio-main > p[role=status]").first().
   await page.uncheck("#sug-wd-on");
   await page.uncheck("#sug-we-on");
   await page.getByRole("button", { name: "Make a suggestion" }).click();
+  await page.waitForTimeout(400);
   check("suggest: no hours chosen is an alert in words and focus goes to the first box", /Choose hours/.test(await page.locator("#sug-panel [role=alert]").first().textContent()) && (await activeId(page)) === "sug-wd-on", [await page.locator("#sug-panel [role=alert]").allTextContents(), await activeId(page)]);
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.waitForTimeout(300);
@@ -578,6 +583,127 @@ const appSaid = (page) => page.locator(".studio-main > p[role=status]").first().
   check("media: the list sorts by times played", (await page.locator("#md-sort").inputValue()) === "plays");
   await ctx.close();
 }
+// ---- phase 4b: break marks on the programme grid (DASH-539) and videos from YouTube addresses (DASH-544)
+async function axeHere(page, name) {
+  if (SKIP_AXE) return;
+  await page.evaluate(axeSource);
+  const r = await page.evaluate(() => axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] } }));
+  const v = r.violations.map((x) => ({ id: x.id, impact: x.impact, nodes: x.nodes.length, first: x.nodes[0]?.target?.join(" ") }));
+  out.axe.push({ view: name, size: "1280x800", mode: "as opened", violations: v });
+  if (v.length) fails.push(`axe ${name}: ${v.map((x) => x.id).join(",")}`);
+}
+for (const [mode, opts, prefs] of modes) {
+  const { ctx, page } = await open(`/schedule/week/${cid}`, { prefs, opts });
+  await page.locator("[id^=mk-open-]").first().click();
+  await page.waitForSelector("#mk-at");
+  await page.waitForTimeout(300);
+  await axeHere(page, `break-marks ${mode}`);
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(`/schedule/week/${cid}`);
+  const opener = page.locator("[id^=mk-open-]").first();
+  const openerId = await opener.getAttribute("id");
+  check("marks: each programme this week has a Breaks button named for it", /^Breaks: Harbour lights/.test(await opener.getAttribute("aria-label")), await opener.getAttribute("aria-label"));
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("#mk-at");
+  await page.waitForTimeout(300);
+  check("marks: opening moves focus to the panel's heading and the button says it is open", (await activeId(page)) === "mk-h" && (await opener.getAttribute("aria-expanded")) === "true", await activeId(page));
+  check("marks: the bar is hidden from screen readers and the typed time has a label and a hint", (await page.locator(".mk-bar").getAttribute("aria-hidden")) === "true" && /mk-at-hint/.test(await page.locator("#mk-at").getAttribute("aria-describedby")));
+  const order = await page.evaluate(() => [...document.querySelectorAll("#mk-panel h3, #mk-panel p, #mk-panel label, #mk-panel button")].map((e) => e.tagName + ":" + (e.textContent || "").trim().slice(0, 30)));
+  check("marks: reading order is heading, what it says, the field, then Add and Close", order[0].startsWith("H3:Breaks in") && order.findIndex((x) => x.startsWith("LABEL:Add a break at")) < order.findIndex((x) => x === "BUTTON:Add the break") && order[order.length - 1] === "BUTTON:Close", order);
+  await page.keyboard.press("Tab");
+  check("marks: Tab from the heading goes to the typed time", (await activeId(page)) === "mk-at", await activeId(page));
+  await page.keyboard.type("0:20");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(400);
+  check("marks: a time in the first minute is refused in an alert, the field is marked and keeps focus", (await page.locator("#mk-at-err[role=alert]").textContent()).includes("first minute") && (await page.locator("#mk-at").getAttribute("aria-invalid")) === "true" && (await activeId(page)) === "mk-at");
+  await page.fill("#mk-at", "10:00");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(700);
+  check("marks: adding by typed time is announced and focus goes to the new break's Move", /Break added at 10:00/.test(await statusOf(page)) && (await page.evaluate(() => document.activeElement.closest("tr")?.id)) === "mk-row-600", [await statusOf(page), await page.evaluate(() => document.activeElement.outerHTML.slice(0, 120))]);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check("marks: Move opens a labelled time field with focus in it", (await activeId(page)) === "mk-edit" && (await page.locator("label[for=mk-edit]").count()) === 1);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+  check("marks: Escape cancels the move and returns focus to Move", (await page.evaluate(() => document.activeElement.closest("tr")?.id)) === "mk-row-600" && (await page.evaluate(() => document.activeElement.classList.contains("mk-move"))));
+  await page.keyboard.press("Enter");
+  await page.fill("#mk-edit", "12:30");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(700);
+  check("marks: a typed move is kept, announced, and focus follows the break", /moved from 10:00 to 12:30/.test(await statusOf(page)) && (await page.evaluate(() => document.activeElement.closest("tr")?.id)) === "mk-row-750", await statusOf(page));
+  const box = await page.locator(".mk-bar").boundingBox();
+  await page.mouse.click(box.x + box.width * 0.2, box.y + box.height / 2);
+  await page.waitForTimeout(700);
+  check("marks: a click on the bar adds a break there", (await page.locator("#mk-panel tbody tr").count()) === 2, await statusOf(page));
+  const pin = page.locator(".mk-pin").last();
+  const pb = await pin.boundingBox();
+  await page.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForTimeout(700);
+  check("marks: a break dragged along the bar moves", /Break moved/.test(await statusOf(page)), await statusOf(page));
+  await page.locator("#mk-panel tbody tr").first().getByRole("button", { name: /^Remove/ }).click();
+  await page.waitForTimeout(700);
+  check("marks: Remove is announced and focus goes to the next break", /removed/.test(await statusOf(page)) && (await page.evaluate(() => document.activeElement.classList.contains("mk-move"))), await statusOf(page));
+  await page.getByRole("button", { name: "Use the automatic places" }).click();
+  await page.waitForTimeout(700);
+  check("marks: Use the automatic places takes every mark off, says so, and focus goes to the typed time", /automatic places are used again/.test(await statusOf(page)) && (await activeId(page)) === "mk-at", await statusOf(page));
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.waitForTimeout(300);
+  check("marks: Close returns focus to the Breaks button", (await activeId(page)) === openerId);
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(`/schedule/next24/${cid}`);
+  await page.waitForTimeout(400);
+  const b = page.locator("[id^=mk24-]").first();
+  check("marks: Next 24 hours has a Breaks button for each programme long enough", (await b.count()) === 1 && /^Breaks: /.test(await b.getAttribute("aria-label")));
+  await ctx.close();
+}
+for (const [mode, opts, prefs] of modes) {
+  const { ctx, page } = await open("/media/extras", { prefs, opts });
+  await page.waitForSelector("#wa-h");
+  await axeHere(page, `youtube-adverts ${mode}`);
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open("/media/extras");
+  await page.waitForSelector("#wa-h");
+  check("youtube: the panel says Youtarr is not connected and offers to connect it", (await page.getByText("Youtarr is not connected").count()) === 1 && (await page.locator("#wa-connect").count()) === 1);
+  await page.locator("#wa-connect").click();
+  await page.waitForTimeout(300);
+  check("youtube: Connect Youtarr moves focus to the first field", (await activeId(page)) === "wa-base");
+  await page.fill("#wa-base", "not an address");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  check("youtube: a wrong address is an alert tied to its field, with focus there", (await activeId(page)) === "wa-base" && (await page.locator("#wa-base").getAttribute("aria-invalid")) === "true" && /wa-base-err/.test(await page.locator("#wa-base").getAttribute("aria-describedby")));
+  const root = (await j("adverts_web")).media_root;
+  await page.fill("#wa-base", "http://127.0.0.1:9");
+  await page.fill("#wa-key", "abcdef123456");
+  await page.fill("#wa-folder", `${root}/evening`);
+  await page.getByRole("button", { name: "Save the connection" }).click();
+  await page.waitForTimeout(700);
+  check("youtube: connecting is announced and focus goes to the address field", /Youtarr is connected/.test(await appSaid(page)) && (await activeId(page)) === "wa-url", [await appSaid(page), await activeId(page)]);
+  check("youtube: the key is never sent back to the page", !(await page.content()).includes("abcdef123456"));
+  await page.fill("#wa-url", "https://vimeo.com/76979871");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(400);
+  check("youtube: a Vimeo address is refused in words, as an alert, with focus on the field", /Vimeo address cannot be added/.test(await page.locator("#wa-url-err").textContent()) && (await activeId(page)) === "wa-url");
+  await page.fill("#wa-url", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(700);
+  check("youtube: adding is announced and focus goes to the new row", /Added/.test(await appSaid(page)) && /^wa-row-/.test(await activeId(page)), [await appSaid(page), await activeId(page)]);
+  await axeHere(page, "youtube-adverts with a row");
+  await page.getByRole("button", { name: /^Take off the list/ }).click();
+  await page.waitForTimeout(700);
+  check("youtube: taking the last one off is announced and focus goes to the address field", /Taken off the list/.test(await appSaid(page)) && (await activeId(page)) === "wa-url");
+  await ctx.close();
+}
+
 // ---- the revert comes last, because it takes the station back to the older settings
 {
   const { ctx, page } = await open("/settings");

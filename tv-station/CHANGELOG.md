@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased (TV channel replacement, phase 4b, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- **Break marks on the programme grid** (DASH-539, issue #139): a **Breaks** button for each programme in **Programmes this week** and in **Next 24 hours** opens the breaks of that episode or film. Add a break by a typed time (12:30, or 1:05:00), move it with a typed time, remove it, or take every mark off with **Use the automatic places**; with a pointer, select a place on the programme's bar to add a break or drag one to move it. Marks keep clear of the first and last minute and are at least 2 minutes apart, up to 8; each wrong time says why. Marks are kept with the programme (`breaks.json`, under `manual`) and win over the automatic places; the panel says what the automatic places would be. `marks.py` holds the rules.
+- **Better clips for coming-up trailers** (DASH-540, issue #140, `promopick.py`): each programme is checked once, in quiet hours, by two cheap FFmpeg passes at the lowest priority with one thread (the speech band's level each second, sound only; scene changes and black pictures, key frames only) and kept as up to 40 candidate moments (about 700 bytes a programme, `promo-picks.json`). A trailer shows moments with speech or movement right after a scene change, never black, silent, in the titles, credits, recap or the last quarter (Jellyfin's media segments when it has them), spread over the programme. Measured on a 46 minute 1080p episode: 75 processor seconds, at most 78 MB, done once. The music's beat is found once for each music file, so clips are whole bars and every cut is on the beat.
+- Trailer sound: the music dips under a clip with speech, stays up under a quiet clip and between clips, and fades out at the end; the voice over is placed over the quietest clips and the programme's own speech is held right down while it speaks, so the two never overlap; the whole trailer is levelled to -23 LUFS like the channel. The existing sound settings keep working.
+- **Videos from YouTube as your own short videos** (DASH-544, issue #144, `youtarr.py`): **Add a video from YouTube** in the Media library. Youtarr, a separate app, fetches each address in quiet hours (its download route, a download key, its own subfolder); the plug-in finds the file in Youtarr's video folder (shared with the plug-in, inside the shared media folder), keeps the first 10 to 120 seconds, levels it to -23 LUFS and adds it like an upload. It plays from that copy, never from the site. The key is kept in its own file (readable by the plug-in only) and never sent back to a page. Vimeo addresses, playlists and channels are refused in plain words. A new quiet-hours job, **Fetch adverts from video addresses**.
+- API: reads `marks/<channel>/<programme>` and `adverts_web`; changes `marks` (add, move, remove, clear), `youtarr_set`, `web_advert_add`, `web_advert_remove`, `web_advert_again`. The week grid's slots and the guide's rows carry the programme's id and length.
+- `tools/tv_done_check.sh`: the plug-in's done-check for the tv-studio phases (all unit tests, front end tests and build, help check, accessibility run, measure).
+- Tests: `tests/test_tv_station_p4b.py` (29), `studio/test/marks.test.jsx` (6), and the break marks and YouTube checks in `tools/tv_a11y/studio.mjs`. Help: break marks in Schedule, YouTube in the Media library, how trailer clips are chosen in Settings (two pictures defined, owed).
+
+### Not yet
+- Whether a fetched video has since been taken down from YouTube cannot be asked with a Youtarr download key; the plug-in's own copy is kept either way. Youtarr's newer external API could answer it.
+- There is no Youtarr plug-in for Starboard yet (DASH-519), so the panel cannot offer to install it: it says how to connect a Youtarr you run.
+
 ## Unreleased (TV channel replacement, phase 4, DASH-699; on the tv-studio branch, not part of any release yet)
 
 ### Added

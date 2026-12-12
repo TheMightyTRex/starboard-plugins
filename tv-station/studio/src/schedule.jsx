@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import * as api from "./api.js";
+import { BreakMarks } from "./marks.jsx";
 import { FLAG_CHOICES } from "./logic.js";
 import { DAYS, RULE_DAYS, SCHEDULE_TABS, START_MODES, addCellName, gridRows, hm, lengthWords, minutesOf, pickedWords, placeCellName, programmeOf, rowOf, ruleDays, slotName, tabKey, unique } from "./schedule-logic.js";
 
@@ -125,6 +126,7 @@ function WeekGrid({ cid, setSaid, setError }) {
   const [whole, setWhole] = useState(false);
   const [start, setStart] = useState({ mode: "first", s: "1", e: "1" });
   const [copy, setCopy] = useState({ from: "0", to: [] });
+  const [marking, setMarking] = useState(null); // { item, label, opener } the programme whose breaks are being marked
   const drag = useRef("");
 
   async function act(args, words, after) {
@@ -240,6 +242,7 @@ function WeekGrid({ cid, setSaid, setError }) {
 
       <section aria-labelledby="slots-h" class="studio-block">
         <h2 id="slots-h" class="studio-h2" tabIndex={-1}>Programmes this week</h2>
+        <p class="hint">Breaks sets where the breaks inside a programme start, by a time you enter or on its bar. Marks made by hand replace the automatic places.</p>
         {slots.length === 0 ? <p>No programmes are fixed yet. Between them, the channel plays its automatic line-up.</p> : (
           <table class="table table--list"><caption class="visually-hidden">Each slot of the week, with the same changes as the grid</caption>
             <thead><tr><th scope="col">Programme</th><th scope="col">When</th><th scope="col">Change</th></tr></thead>
@@ -251,12 +254,15 @@ function WeekGrid({ cid, setSaid, setError }) {
                   <td>
                     <button type="button" class="btn btn--quiet" aria-label={`Move earlier: ${slotName(s)}`} onClick={() => act({ op: "nudge", slot: s.id, minutes: -15 }, undefined, () => focusSoon(`#slot-${s.id}`))}>Move earlier</button>{" "}
                     <button type="button" class="btn btn--quiet" aria-label={`Move later: ${slotName(s)}`} onClick={() => act({ op: "nudge", slot: s.id, minutes: 15 }, undefined, () => focusSoon(`#slot-${s.id}`))}>Move later</button>{" "}
-                    <button type="button" class="btn btn--quiet" id={`rm-${s.id}`} aria-label={`Remove: ${slotName(s)}`} onClick={removeAt(i)}>Remove</button>
+                    <button type="button" class="btn btn--quiet" id={`rm-${s.id}`} aria-label={`Remove: ${slotName(s)}`} onClick={removeAt(i)}>Remove</button>{" "}
+                    {s.item && <button type="button" class="btn btn--quiet" id={`mk-open-${s.id}`} aria-label={`Breaks: ${slotName(s)}`} aria-expanded={marking?.opener === `mk-open-${s.id}` ? "true" : "false"} aria-controls="mk-panel"
+                      onClick={() => setMarking({ item: s.item, label: `${s.title}${s.detail ? `, ${s.detail}` : ""}`, opener: `mk-open-${s.id}` })}>Breaks</button>}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>)}
+        {marking && <BreakMarks key={marking.item} cid={cid} item={marking.item} label={marking.label} say={setSaid} onClose={() => { const o = marking.opener; setMarking(null); focusSoon(`#${o}`); }} />}
       </section>
 
       {programmes.length > 0 && (
@@ -380,6 +386,7 @@ function SetTimes({ cid, setSaid, setError }) {
 
 function Next24({ cid, setSaid, setError }) {
   const [data, setData] = useState(null);
+  const [marking, setMarking] = useState(null);
   const load = useCallback(() => api.get(`guide/${cid}`).then((d) => { setData(d); setError(""); return d; }).catch((e) => setError(e.message)), [cid]);
   useEffect(() => { load(); }, [load]);
   if (!data) return <p>Loading the guide.</p>;
@@ -389,9 +396,12 @@ function Next24({ cid, setSaid, setError }) {
       <p><button type="button" class="btn" onClick={() => load().then((d) => d && setSaid(`Guide refreshed: ${d.rows.length} programme${d.rows.length === 1 ? "" : "s"} in the next 24 hours`))}>Refresh the guide</button></p>
       {data.rows.length === 0 ? <p>Nothing is on yet. Add a series or film to the channel, or fix a slot in the week grid.</p> : (
         <table class="table table--list"><caption class="visually-hidden">The next 24 hours on {data.name}</caption>
-          <thead><tr><th scope="col">Programme</th><th scope="col">When</th><th scope="col">Label</th></tr></thead>
+          <thead><tr><th scope="col">Programme</th><th scope="col">When</th><th scope="col">Label</th><th scope="col">Breaks</th></tr></thead>
           <tbody>{data.rows.map((r) => (
-            <tr key={r.start}><th scope="row">{r.title}{r.detail ? <span class="hint"> {r.detail}</span> : ""}</th><td>{r.when} to {r.until}</td><td>{r.label}</td></tr>))}</tbody></table>)}
+            <tr key={r.start}><th scope="row">{r.title}{r.detail ? <span class="hint"> {r.detail}</span> : ""}</th><td>{r.when} to {r.until}</td><td>{r.label}</td>
+              <td>{r.item && r.dur >= 15 * 60 ? <button type="button" class="btn btn--quiet" id={`mk24-${r.start}`} aria-label={`Breaks: ${r.title}, ${r.when}`} aria-expanded={marking?.opener === `mk24-${r.start}` ? "true" : "false"} aria-controls="mk-panel"
+                onClick={() => setMarking({ item: r.item, label: `${r.title}${r.detail ? `, ${r.detail}` : ""}`, opener: `mk24-${r.start}` })}>Breaks</button> : "Too short"}</td></tr>))}</tbody></table>)}
+      {marking && <BreakMarks key={marking.item} cid={cid} item={marking.item} label={marking.label} say={setSaid} onClose={() => { const o = marking.opener; setMarking(null); focusSoon(`#${o}`); }} />}
     </div>
   );
 }

@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import * as api from "./api.js";
 import { Chip, Confirm, Heading, focusSoon } from "./common.jsx";
+import { WebAdverts } from "./webads.jsx";
 import { MEDIA_SORTS, bucketHref, clock, folderState, lastWords, playedWords, queryOf, secondsOf, sizeWords, trimSummary, windowOf } from "./packs-logic.js";
 
 const BUCKET_IDS = ["idents", "bumpers", "clips", "extras", "psa", "folders", "music"];
@@ -19,10 +20,11 @@ export function MediaArea({ route, say, fail }) {
     <div>
       <Heading>Media library</Heading>
       <nav aria-label="Media buckets" class="studio-buckets"><ul>{data.buckets.map((x) => (
-        <li key={x.id}><a class="studio-link" href={bucketHref(x.id)} class="studio-bucket" aria-current={x.id === bucket ? "page" : undefined}>{x.name}<span class="visually-hidden">, {x.count} file{x.count === 1 ? "" : "s"}</span> <span class="chip" aria-hidden="true">{x.count}</span></a></li>))}</ul></nav>
+        <li key={x.id}><a href={bucketHref(x.id)} class="studio-bucket" aria-current={x.id === bucket ? "page" : undefined}>{x.name}<span class="visually-hidden">, {x.count} file{x.count === 1 ? "" : "s"}</span> <span class="chip" aria-hidden="true">{x.count}</span></a></li>))}</ul></nav>
       <h2 class="studio-h2" id="bucket-h">{b.name}</h2>
       <p>{b.about}</p>
       {bucket === "bumpers" && <p><a class="studio-link" href="#/packs">Open Broadcast packs</a> to choose a pack with its own break bumpers. This station's pack has {b.count}.</p>}
+      {bucket === "extras" && <WebAdverts channels={data.channels || []} say={say} fail={fail} reload={load} />}
       {bucket === "music" ? <MusicPool data={data} say={say} fail={fail} /> : bucket === "folders" ? <Folders say={say} fail={fail} reload={load} /> : bucket !== "bumpers" && <Files key={bucket} bucket={b} data={data} reload={load} say={say} fail={fail} />}
     </div>
   );

@@ -366,7 +366,7 @@ class Found:
             self._save(doc)
 
     def set_manual(self, item_id, marks, now=None):
-        """Marks made by hand (DASH-539, the screen for it comes later): the seconds into the programme where its breaks
+        """Marks made by hand (DASH-539; the studio's programme grid makes them, phase 4b): the seconds into the programme where its breaks
         go. An empty list takes them off, so the automatic places are used again."""
         with _lock:
             doc = dict(self._load())
@@ -380,7 +380,7 @@ class Found:
             doc[str(item_id)] = old
             self._save(doc)
 
-    def places(self, entry, how="silence", per_30=0, per_film=0):
+    def places(self, entry, how="silence", per_30=0, per_film=0, by_hand=True):
         """The seconds into the programme where its breaks go, by the channel's choice: the manual marks when there are
         any, else the places for `how` (silence, times or scene) and the number for its length. [] when the programme
         needs a search that has not been made yet, or is shorter than 15 minutes. Reads the small file only."""
@@ -388,7 +388,7 @@ class Found:
         if length < 15 * 60:
             return []
         d = self.item(entry.get("id"))
-        if d.get("manual"):
+        if d.get("manual") and by_hand:  # by_hand=False: what the channel's choice gives without the marks (the studio says it)
             return place(length, 0, manual=d["manual"])
         n = count_for(length, str(entry.get("kind")) == "Movie", per_30, per_film)
         if how == "times":

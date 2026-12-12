@@ -189,9 +189,11 @@ class TheCommand(unittest.TestCase):
         self.assertEqual(argv[len(argv) - 1 - argv[::-1].index("-i") + 1], "/tmp/v/voice0.wav")
         self.assertIn(f"[{n}:a]", graph)
         self.assertIn("adelay=600|600,apad[voice]", graph)
-        self.assertIn("[under][voice]amix=inputs=2:duration=first", graph)
-        # everything else falls to about a third from when the voice starts until it ends
-        self.assertIn(f"[a0]volume=eval=frame:volume='{promo.duck(0.3, 0.6, 5.6)}'[under]", graph)
+        self.assertIn("[bed][prog][voice]amix=inputs=3:duration=first", graph)
+        # 0.22: the music and the programme's sound fall to about a third from when the voice starts until it ends (or the programme's
+        # sound right down, over a clip with speech: tests/test_tv_station_p4b.py)
+        self.assertIn(f"*({promo.duck(0.3, 0.6, 5.6)})'[bed]", graph)
+        self.assertIn(f"apad,volume=eval=frame:volume='{promo.duck(0.3, 0.6, 5.6)}'[prog]", graph)
         self.assertEqual(argv.count("-map"), 2, "still one picture and one sound track")
         self.assertEqual(argv[argv.index("-ac") + 1], "2")
 
