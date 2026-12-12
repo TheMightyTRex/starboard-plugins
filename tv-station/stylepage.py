@@ -149,12 +149,12 @@ def upload(kid, name, length, rfile):
             _add_file(st, folder, target)
     finally:
         if zipped:
-            with_suppress_remove(path)
+            with_suppress_remove(folder, target)
         _write(kid, st)
     return overview(kid)
 
 
-def with_suppress_remove(path):
+def with_suppress_remove(folder, target):
     try:
         os.remove(path)
     except OSError:
@@ -173,7 +173,7 @@ def _add_file(st, folder, name):
             os.remove(path)
             raise ValueError(f"{name}: a logo is a PNG with a clear background. Export it again with the background turned off")
         if st.get("logo") and st["logo"] != name:
-            with_suppress_remove(os.path.join(folder, st["logo"]))
+            with_suppress_remove(folder, st["logo"])
         st["logo"] = name
         return
     given = (st.get("given") or {}).get(name) or {}
@@ -227,7 +227,7 @@ def remove_file(kid, name):
     if st["job"].get("running"):
         raise ValueError("The branding is being made. Wait for it to finish")
     st["files"] = [f for f in st["files"] if f["name"] != name]
-    with_suppress_remove(os.path.join(kit_dir(kid), "in", kit.safe_name(name)))
+    with_suppress_remove(os.path.join(kit_dir(kid), "in"), kit.safe_name(name))
     st["result"] = None
     _write(kid, st)
 
@@ -255,7 +255,7 @@ def op(body):
         if "still" in body:
             st["still"] = bool(body["still"])
         if body.get("drop_logo"):
-            with_suppress_remove(os.path.join(kit_dir(kid), "in", kit.safe_name(st.get("logo") or "")))
+            with_suppress_remove(os.path.join(kit_dir(kid), "in"), kit.safe_name(st.get("logo") or ""))
             st["logo"] = ""
         if "name" in body:
             st["name"] = draw.clean_words(body.get("name"))
