@@ -14,7 +14,7 @@ step() {
   local log="$out/${name// /-}.log" t0=$SECONDS
   if "$@" > "$log" 2>&1; then rows+=("PASS|$name|$((SECONDS - t0)) s|$(tail -n 1 "$log" | cut -c1-90)"); else rows+=("FAIL|$name|$((SECONDS - t0)) s|$(tail -n 1 "$log" | cut -c1-90)"); fi
 }
-step "unit tests" nice python3 -m unittest discover -s tests -t . -p "test_*.py"
+step "unit tests" nice python3 -m unittest discover -s tests -p "test_*.py"
 step "front end tests" tools/tv_studio_build.sh test
 step "studio build" tools/tv_studio_build.sh build
 step "help check" python3 tools/check_help.py
