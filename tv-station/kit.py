@@ -18,6 +18,7 @@ import draw
 import flash
 import lottie
 import pack
+import safepath
 
 MAX_FILE = 90 * 1024 * 1024  # one file
 MAX_FILES = 60  # in a kit
@@ -252,7 +253,7 @@ def unzip_into(zip_path, folder):
                 continue
             target = unique(folder, safe_name(leaf))
             left = info.file_size
-            with z.open(info) as src, open(os.path.join(folder, target), "wb") as out:
+            with z.open(info) as src, open(safepath.inside(folder, target), "wb") as out:
                 while True:
                     chunk = src.read(1 << 20)
                     if not chunk:
@@ -280,7 +281,7 @@ def unique(folder, name):
     if not dot:
         base, ext = name, ""
     n, out = 1, name
-    while os.path.exists(os.path.join(folder, out)):
+    while os.path.exists(safepath.inside(folder, out)):
         n += 1
         out = f"{base}-{n}" + (f".{ext}" if ext else "")
     return out

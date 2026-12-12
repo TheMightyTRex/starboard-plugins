@@ -20,6 +20,7 @@ import kit
 import pack
 import sbplugin
 import recipes
+import safepath
 
 KEEP_SECONDS = 86400
 MOST_KITS = 4
@@ -41,7 +42,7 @@ def root():
 def kit_dir(kid):
     if not _ids.match(str(kid or "")):
         raise ValueError("That kit is not here any more. Start again")
-    path = os.path.join(root(), kid)
+    path = safepath.inside(root(), kid)
     if not os.path.isdir(path):
         raise ValueError("That kit is not here any more. Start again")
     return path
@@ -129,7 +130,7 @@ def upload(kid, name, length, rfile):
         raise ValueError("The kit is over 400 MB. Take some files out first")
     folder = os.path.join(d, "in")
     target = kit.unique(folder, base)
-    path = os.path.join(folder, target)
+    path = safepath.inside(folder, target)
     left = length
     with open(path, "wb") as f:
         while left > 0:
@@ -161,7 +162,7 @@ def with_suppress_remove(path):
 
 
 def _add_file(st, folder, name):
-    path = os.path.join(folder, name)
+    path = safepath.inside(folder, name)
     try:
         info = kit.inspect(path)
     except kit.KitError as e:
