@@ -95,4 +95,4 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font-fa
 /* Break marks on the programme grid (phase 4b): the studio's own break bar, with a pointer to add and a break to drag. The table says all of it. */
 .mk-bar { cursor: crosshair; touch-action: none; }
 .mk-pin { flex: none; inline-size: 0.75rem; min-width: 0.75rem; cursor: ew-resize; }
-.mk-add { align-items: end; }
+.mk-add .input-group { max-inline-size: 32rem; }

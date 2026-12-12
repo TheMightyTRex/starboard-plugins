@@ -92,12 +92,12 @@ export function BreakMarks({ cid, item, label, onClose, say }) {
           : <span key={i} class={`break-seg mk-pin${info.manual.length ? "" : " break-seg--3"}`} onPointerDown={info.manual.length ? (ev) => pinDown(ev, info.manual[p.n - 1]) : undefined} title={markClock(p.at)} />))}
       </div>
       {drag && <p class="hint" aria-hidden="true">Moving to {markClock(drag.to)}</p>}
-      <form class="studio-row mk-add" onSubmit={add} noValidate>
+      <form class="mk-add" onSubmit={add} noValidate>
         <div class="field studio-field"><label for="mk-at">Add a break at</label>
-          <input class="input" id="mk-at" inputMode="numeric" autoComplete="off" value={typed} aria-describedby={`mk-at-hint${problem ? " mk-at-err" : ""}`} aria-invalid={problem ? "true" : undefined} onInput={(e) => { setTyped(e.currentTarget.value); setProblem(""); }} />
+          <div class="input-group"><input class="input" id="mk-at" inputMode="numeric" autoComplete="off" value={typed} aria-describedby={`mk-at-hint${problem ? " mk-at-err" : ""}`} aria-invalid={problem ? "true" : undefined} onInput={(e) => { setTyped(e.currentTarget.value); setProblem(""); }} />
+            <button type="submit" class="btn btn--primary">Add the break</button></div>
           <p class="hint" id="mk-at-hint">Minutes and seconds into the programme, such as 12:30, or hours, minutes and seconds, such as 1:05:00.</p>
           {problem && <p class="field-error" id="mk-at-err" role="alert">{problem}</p>}</div>
-        <p><button type="submit" class="btn btn--primary">Add the break</button></p>
       </form>
       {info.manual.length > 0 ? (
         <table class="table table--list"><caption class="visually-hidden">Breaks marked by hand in {label}</caption>

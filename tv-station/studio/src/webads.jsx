@@ -70,12 +70,12 @@ export function WebAdverts({ channels, say, fail, reload }) {
       )}
       {d.connected && (
         <form class="studio-row" onSubmit={add} noValidate>
-          <div class="field studio-field"><label for="wa-url">YouTube address</label><input class="input" id="wa-url" type="url" autoComplete="off" value={form.url} aria-describedby={`wa-url-hint${problem ? " wa-url-err" : ""}`} aria-invalid={problem ? "true" : undefined} onInput={(e) => { setForm({ ...form, url: e.currentTarget.value }); setProblem(""); }} />
-            <p class="hint" id="wa-url-hint">The address of one video. Vimeo addresses cannot be added, because Youtarr fetches YouTube only.</p>
-            {problem && <p class="field-error" id="wa-url-err" role="alert">{problem}</p>}</div>
           <div class="field studio-field"><label for="wa-keep">Keep the first</label><select class="select" id="wa-keep" value={form.keep} onChange={(e) => setForm({ ...form, keep: e.currentTarget.value })}>{d.keep_choices.map((k) => <option key={k} value={String(k)}>{k} seconds</option>)}</select></div>
           <div class="field studio-field"><label for="wa-to">For</label><select class="select" id="wa-to" value={form.to} onChange={(e) => setForm({ ...form, to: e.currentTarget.value })}><option value="station">Network-wide</option>{channels.map((c) => <option key={c.id} value={c.id}>{c.name} only</option>)}</select></div>
-          <p><button type="submit" class="btn btn--primary">Add the address</button></p>
+          <div class="field studio-field"><label for="wa-url">YouTube address</label><div class="input-group"><input class="input" id="wa-url" type="url" autoComplete="off" value={form.url} aria-describedby={`wa-url-hint${problem ? " wa-url-err" : ""}`} aria-invalid={problem ? "true" : undefined} onInput={(e) => { setForm({ ...form, url: e.currentTarget.value }); setProblem(""); }} />
+            <button type="submit" class="btn btn--primary">Add the address</button></div>
+            <p class="hint" id="wa-url-hint">The address of one video. Vimeo addresses cannot be added, because Youtarr fetches YouTube only.</p>
+            {problem && <p class="field-error" id="wa-url-err" role="alert">{problem}</p>}</div>
         </form>
       )}
       {d.rows.length > 0 && (
