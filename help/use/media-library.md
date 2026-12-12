@@ -36,6 +36,19 @@ A folder inside the shared media folder can be added in one go. Enter a **Folder
 
 <!-- picture owed: media-library-2.png: The server folder fields -->
 
+## Add a video from YouTube
+
+In **Your own short videos**, **Add a video from YouTube** takes the address of one YouTube video. Youtarr, a separate app on your server, fetches it in quiet hours. The plug-in then keeps the first part you choose, levels its sound and adds it to your own short videos. It plays from that copy, never from YouTube.
+
+1. Install Youtarr and make a download key in Youtarr, in **Settings**, **API Keys**. Share Youtarr's video folder with this plug-in in Starboard.
+2. Select **Connect Youtarr**. Enter Youtarr's address, the download key and Youtarr's video folder, then select **Save the connection**. The key is kept in the plug-in's folder and is never shown again.
+3. Enter the **YouTube address**, choose **Keep the first** and who it is **For**, then select **Add the address**.
+4. The list says where each one is: waiting for the next quiet hour, being fetched, ready, or not fetched and why. **Ask again** tries once more.
+
+Use only videos you have the right to show. YouTube's terms allow a download only where YouTube offers one or the owner gives permission. Vimeo addresses cannot be added, because Youtarr fetches YouTube only. **Take off the list** keeps the short video made from the address.
+
+<!-- picture owed: media-library-4.png: Add a video from YouTube, with one address ready and one waiting -->
+
 ## Assign files to channels
 
 Search and filter the list by channel, use, length and sound. Tick files, choose **Assign the chosen files to**, then select **Add** or **Remove**. Removing takes a file off that list only. The file stays in the plug-in's folder.

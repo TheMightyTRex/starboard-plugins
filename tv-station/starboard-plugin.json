@@ -295,6 +295,14 @@
    "every_hours": 1,
    "quiet_hours": true,
    "time_limit_minutes": 45
+  },
+  {
+   "id": "adverts",
+   "label": "Fetch adverts from video addresses",
+   "path": "/jobs/adverts",
+   "every_hours": 1,
+   "quiet_hours": true,
+   "time_limit_minutes": 40
   }
  ],
  "update": {

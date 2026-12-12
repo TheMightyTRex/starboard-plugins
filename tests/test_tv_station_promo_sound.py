@@ -85,7 +85,7 @@ class TheCommand(unittest.TestCase):
         self.assertEqual(sum("/Videos/" in a for a in argv), 4, "four clips for 20 seconds")
         self.assertIn("loudnorm=I=-23", fc, "the programme's sound at the same loudness as the rest")
         self.assertIn("amix=inputs=2", fc)
-        self.assertIn("1-0.800*clip(", fc, "the music at 20% under it")
+        self.assertIn("0.800*clip(", fc, "the music at 20% under it (0.22: under each clip, back up between them)")
         self.assertIn("concat=n=4:v=0:a=1", fc)
 
     def test_without_the_programmes_sound(self):

@@ -593,6 +593,6 @@ def view(doc, monday):
             detail = str(e["year"])
         out.append({"id": s["id"], "day": s["day"], "start": s["start"], "length": length(doc, s["ref"]), "kind": kind,
                     "ref": s["ref"], "title": name_of(doc, s["ref"]), "detail": detail,
-                    "minutes": int(round(float(e.get("dur") or 0) / 60))})
+                    "minutes": int(round(float(e.get("dur") or 0) / 60)), "item": str(e.get("id") or ""), "dur": float(e.get("dur") or 0)})
     series = {sid: {"name": v["name"], "start": start_words(v), "episodes": len(v["episodes"])} for sid, v in doc["series"].items()}
     return {"slots": out, "series": series}

@@ -39,6 +39,7 @@ import guide
 import inherit
 import handoff
 import library
+import marks
 import migrate
 import model
 import musicpage
@@ -46,6 +47,7 @@ import pack
 import played
 import plays
 import pool
+import promopick
 import promo
 import speak
 import sbplugin
@@ -57,6 +59,7 @@ import stream
 import styles
 import three_d
 import titles
+import youtarr
 import trim
 import tv_words
 
@@ -329,6 +332,14 @@ def studio_get(what, s=None, query=None):
         if not ch:
             raise LookupError("That channel has gone")
         return studio_breaks(s, ch)
+    m = re.match(r"^marks/([0-9a-f]{8})/([0-9A-Za-z-]{1,64})$", what)
+    if m:  # break marks made by hand in one programme (DASH-539, phase 4b)
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        return studio_marks(ch, m.group(2))
+    if what == "adverts_web":  # adverts from a YouTube address, fetched by Youtarr (DASH-544, phase 4b)
+        return webads_view(s)
     m = re.match(r"^search/(.{1,80})$", what)
     if m:
         return {"results": grid_search(urllib.parse.unquote(m.group(1)))}
@@ -365,6 +376,7 @@ def studio_guide(ch, now=None):
     for a in sched_of(ch).airings(now, now + 86400, limit=100):
         e = a["entry"]
         rows.append({"start": a["start"], "end": a["end"], "when": day_hm(a["start"], now), "until": hm(a["end"]), "title": (e.get("title") or "Programme")[:120],
+                     "item": str(e.get("id") or ""), "dur": float(e.get("dur") or 0),
                      "detail": guide.episode_words(e)[:80], "label": "New" if guide.is_new(e, a["start"]) else "Repeat"})
     return {"id": ch["id"], "name": ch["name"], "rows": rows, "status": guide_status(now), "now": now}
 
@@ -391,10 +403,238 @@ def studio_breaks(s, ch):
     return got
 
 
+def entry_by_id(ch, item):
+    """A programme this channel can show, by its Jellyfin id: from its line-up, or a series or film fixed on its grid. None if not found."""
+    item = str(item or "")
+    for era in ch.get("eras") or []:
+        for e in era.get("lineup") or []:
+            if str(e.get("id")) == item:
+                return e
+    doc = grid_doc(ch["id"]) or grid.empty()
+    for sr in (doc.get("series") or {}).values():
+        for e in sr.get("episodes") or []:
+            if str(e.get("id")) == item:
+                return e
+    for f in (doc.get("films") or {}).values():
+        if str(f.get("id")) == item:
+            return f
+    return None
+
+
+def studio_marks(ch, item, said=""):
+    """Break marks in one programme (DASH-539): the length, the marks made by hand, and the places the channel's choice gives without
+    them, so the screen can say what taking the marks off would bring back."""
+    e = entry_by_id(ch, item)
+    if not e:
+        raise LookupError("That programme is not on this channel any more")
+    length = float(e.get("dur") or 0)
+    found = found_breaks()
+    manual = sorted(float(x) for x in (found.item(item).get("manual") or []))
+    how, per_30, per_film = place_choice(ch)
+    auto = found.places(e, how, per_30, per_film, by_hand=False)
+    detail = guide.episode_words(e)[:80]
+    return {"cid": ch["id"], "item": str(item), "title": (e.get("title") or "Programme")[:120], "detail": detail, "length": length,
+            "manual": manual, "auto": auto, "how": PLACE_HOW.get(how, ""), "inside_on": bool(int(ch.get("mid_break_seconds") or 0)),
+            "searched": found.known(item), "edge": marks.EDGE, "apart": marks.APART, "most": marks.MOST, "said": said}
+
+
+def studio_marks_op(body):
+    """One change to the break marks in a programme: add, move, remove, or clear (the automatic places come back)."""
+    ch = find(state(), str(body.get("cid") or ""))
+    if not ch:
+        raise ValueError("That channel has gone")
+    item = str(body.get("item") or "")
+    e = entry_by_id(ch, item)
+    if not e:
+        raise ValueError("That programme is not on this channel any more")
+    length = float(e.get("dur") or 0)
+    found = found_breaks()
+    now = sorted(float(x) for x in (found.item(item).get("manual") or []))
+    what = str(body.get("what") or "")
+
+    def typed(key):
+        v = body.get(key)
+        got = v if isinstance(v, (int, float)) and not isinstance(v, bool) else marks.seconds_of(v)
+        if got is None:
+            raise marks.MarkError("Enter the time as minutes and seconds, such as 12:30, or hours, minutes and seconds, such as 1:05:00")
+        return float(got)
+
+    if what == "add":
+        at = typed("at")
+        new, said = marks.add(now, at, length), f"Break added at {marks.words(at)}"
+    elif what == "move":
+        at, to = typed("from"), typed("at")
+        new, said = marks.move(now, at, to, length), f"Break moved from {marks.words(at)} to {marks.words(to)}"
+    elif what == "remove":
+        at = typed("at")
+        new = marks.remove(now, at)
+        said = f"Break at {marks.words(at)} removed" + ("" if new else ". The automatic places are used again")
+    elif what == "clear":
+        new, said = [], "Every break mark is off. The automatic places are used again"
+    else:
+        raise ValueError("That change is not known")
+    found.set_manual(item, new)
+    refresh_soon(ch["id"])
+    return studio_marks(ch, item, said)
+
+
+# Adverts from a YouTube address, fetched by Youtarr (DASH-544, phase 4b) ----------------------------------------------------------------
+WEBADS_OPS = ("youtarr_set", "web_advert_add", "web_advert_remove", "web_advert_again")
+YOUTARR_KEY = "youtarr-key"  # the download key, in its own file, readable by the plug-in only, never sent back to a page
+
+
+def youtarr_key():
+    try:
+        with open(os.path.join(sbplugin.DATA, YOUTARR_KEY), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def webads_view(s, said=""):
+    """What the Add a video address panel shows: whether Youtarr is connected, and each address with its state."""
+    yt = s.get("youtarr") or {}
+    names = {c["id"]: c["name"] for c in s["channels"]}
+    rows = [{**{k: r.get(k) for k in ("id", "url", "vid", "title", "keep", "to", "status", "fetched", "dur", "added")},
+             "words": youtarr.row_words(r), "for": "Network-wide" if r.get("to") == "station" else names.get(r.get("to"), "A channel that has gone")}
+            for r in s.get("web_adverts") or []]
+    folder = yt.get("folder") or ""
+    return {"connected": bool(yt.get("url") and youtarr_key() and folder), "url": yt.get("url") or "", "folder": folder,
+            "folder_ready": bool(folder) and os.path.isdir(folder), "has_key": bool(youtarr_key()), "media_root": studiopacks.media_root(),
+            "keep_choices": list(youtarr.KEEP_CHOICES), "rows": rows, "most": youtarr.MOST, "said": said}
+
+
+def webads_op(op, body):
+    """Connect Youtarr, add an address, take one off the list, or ask again. Nothing is fetched here: the quiet hours do that."""
+    with _lock:
+        s = state()
+        if op == "youtarr_set":
+            yt = s.setdefault("youtarr", {})
+            yt["url"] = youtarr.clean_base(body.get("url"))
+            yt["folder"] = studiopacks.safe_folder(studiopacks.media_root(), body.get("folder"))
+            key = str(body.get("key") or "").strip()
+            if key:
+                if not re.fullmatch(r"[A-Za-z0-9._~+/=-]{8,200}", key):
+                    raise youtarr.AddressError("That is not a Youtarr key. Copy it again from Youtarr, in Settings, API Keys")
+                path = os.path.join(sbplugin.DATA, YOUTARR_KEY)
+                fd = os.open(path + ".part", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    f.write(key)
+                os.replace(path + ".part", path)
+            elif not youtarr_key():
+                raise youtarr.AddressError("Enter Youtarr's download key")
+            save(s)
+            return webads_view(s, "Youtarr is connected. Addresses are fetched in the quiet hours")
+        rows = s.setdefault("web_adverts", [])
+        if op == "web_advert_add":
+            if not (s.get("youtarr") or {}).get("url") or not youtarr_key():
+                raise youtarr.AddressError("Connect Youtarr first")
+            url = str(body.get("url") or "").strip()
+            vid = youtarr.video_id(url)
+            if any(r.get("vid") == vid for r in rows):
+                raise youtarr.AddressError("That video is in the list already")
+            if len(rows) >= youtarr.MOST:
+                raise youtarr.AddressError(f"The list holds up to {youtarr.MOST} addresses. Take one off first")
+            keep = int(body.get("keep") or 30)
+            if keep not in youtarr.KEEP_CHOICES:
+                raise youtarr.AddressError("Choose a length from the list")
+            to = str(body.get("to") or "station")
+            if to != "station" and not find(s, to):
+                raise youtarr.AddressError("That channel has gone")
+            rid = secrets.token_hex(4)
+            rows.append({"id": rid, "url": url[:300], "vid": vid, "title": "", "keep": keep, "to": to, "status": "waiting", "added": int(time.time())})
+            save(s)
+            return {**webads_view(s, "Added. Youtarr fetches it in the next quiet hour"), "focus": rid}
+        r = next((x for x in rows if x.get("id") == str(body.get("id") or "")), None)
+        if not r:
+            raise youtarr.AddressError("That address has gone. Refresh the list")
+        if op == "web_advert_remove":
+            s["web_adverts"] = [x for x in rows if x is not r]
+            save(s)
+            kept = " The advert made from it stays in the Adverts list" if r.get("clip") else ""
+            return webads_view(s, f"Taken off the list.{kept}")
+        r.update(status="waiting", why="")
+        save(s)
+        return webads_view(s, "It is asked for again in the next quiet hour")
+
+
+def webads_job(now=None, limit_seconds=30 * 60):
+    """In quiet hours: each waiting address is asked of Youtarr, and each one it has fetched is trimmed, levelled and added to the
+    adverts, one at a time at the lowest priority, and never while anyone is watching."""
+    now = time.time() if now is None else now
+    s = state()
+    yt, key = s.get("youtarr") or {}, youtarr_key()
+    rows = [r for r in s.get("web_adverts") or [] if r.get("status") in ("waiting", "asked")]
+    if not rows:
+        return {"said": "No video addresses to fetch"}
+    if not (yt.get("url") and key):
+        return {"said": "Youtarr is not connected, so video addresses wait"}
+    asked, added, failed, began = 0, 0, 0, time.monotonic()
+    for r in rows:
+        if time.monotonic() - began > limit_seconds or sbplugin.holding() or someone_watching():
+            break
+        change = {}
+        if r["status"] == "waiting":
+            ok, why = youtarr.ask(yt["url"], key, r["url"])
+            change = {"status": "asked", "asked": int(now), "why": ""} if ok else {"status": "failed", "why": why}
+            asked += ok
+            failed += not ok
+        else:
+            path = youtarr.find_file(yt.get("folder") or "", r["vid"])
+            if path:
+                change = webads_take(r, path)
+                added += change.get("status") == "ready"
+                failed += change.get("status") == "failed"
+            elif now - float(r.get("asked") or now) > youtarr.WAIT_DAYS * 86400:
+                change = {"status": "failed", "why": f"Youtarr has not fetched it after {youtarr.WAIT_DAYS} days. Youtarr's own page says why"}
+                failed += 1
+        if change:
+            with _lock:
+                s2 = state()
+                for x in s2.get("web_adverts") or []:
+                    if x.get("id") == r["id"]:
+                        x.update(change)
+                save(s2)
+    said = f"Asked Youtarr for {sbplugin.plural(asked, 'video')}, added {sbplugin.plural(added, 'advert')}"
+    return {"said": (said + (f", {failed} not fetched" if failed else ""))[:200]}
+
+
+def webads_take(r, path):
+    """A video Youtarr has fetched: its first seconds, levelled, made into one of the adverts (add_clip_file, as an upload is)."""
+    tmp = os.path.join(sbplugin.DATA, "tmp-web-advert.mp4")
+    title = r.get("title") or youtarr.title_from(path, r["vid"])
+    p = subprocess.run(youtarr.trim_args(path, tmp, r.get("keep") or 30), capture_output=True, timeout=1800, check=False, preexec_fn=lambda: os.nice(19))
+    if p.returncode or not os.path.isfile(tmp):
+        with contextlib.suppress(OSError):
+            os.remove(tmp)
+        return {"status": "failed", "why": "FFmpeg could not read the file Youtarr fetched"}
+    try:
+        name = re.sub(r"[^\w .()&-]", "", title)[:60].strip() or r["vid"]
+        with open(tmp, "rb") as f, _lock:
+            s = state()
+            holder = studio_holder(s, r.get("to") or "station") if (r.get("to") == "station" or find(s, r.get("to"))) else studio_holder(s, "station")
+            add_clip_file(holder, "extras", f"{name} [{r['vid']}].mp4", os.path.getsize(tmp), f)
+            save(s)
+        dur, _, _ = probe_seconds(tmp)
+        return {"status": "ready", "title": title, "fetched": int(time.time()), "dur": round(dur, 1), "clip": True, "why": ""}
+    except (ValueError, OSError) as e:
+        return {"status": "failed", "why": str(e)[:160]}
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(tmp)
+
+
 def studio_op(body):
     """One change from the studio: a model change (model.change), or going back to the old settings."""
     global _mig
     op = str(body.get("op") or "")
+    if op == "marks":
+        try:
+            return studio_marks_op(body)
+        except marks.MarkError as e:
+            raise ValueError(str(e)) from None
+    if op in WEBADS_OPS:
+        return webads_op(op, body)
     if op == "grid":  # one change to the week grid or Shows at set times: the old grid page's own operation, so both write the same files
         args = body.get("args") if isinstance(body.get("args"), dict) else {}
         return grid_op(args)
@@ -3327,6 +3567,27 @@ def promo_settings(cfg=None):
     return keep, int(days) if days in ("1", "2", "3", "7") else 2
 
 
+def promo_store():
+    return promopick.Store(os.path.join(sbplugin.DATA, promopick.FILE))
+
+
+def promo_candidates(e, c):
+    """The moments of a programme a promo may show (DASH-540): from promo-picks.json, or looked for now (two cheap FFmpeg passes at
+    the lowest priority, measured at about 75 processor seconds and 78 MB for a 46 minute 1080p episode) and kept. [] when it
+    cannot be read: the promo then spreads its clips evenly, as before. Someone starting to watch stops it (InterruptedError)."""
+    store = promo_store()
+    got = store.get(e.get("id"))
+    if got is not None:
+        return got.get("c") or []
+    breaks.begin()
+    try:
+        cands = promopick.look(c.get("url", ""), c.get("api_key", ""), e)
+    except (OSError, ValueError):
+        cands = []
+    store.put(e.get("id"), {"c": cands})
+    return cands
+
+
 def promos_job(now=None, limit_seconds=40 * 60):
     """In quiet hours, from Starboard's quiet-hours job: old promos replaced, new ones made, one at a time."""
     cfg = settings()
@@ -3381,6 +3642,14 @@ def promos_job(now=None, limit_seconds=40 * 60):
                 titles_kept().work(most=1, stop=sbplugin.holding)
                 a = {**a, "entry": localiser(lang)(a["entry"])}
             how["lang"] = lang
+            try:  # 0.22 (DASH-540): the moments worth showing, found once for each programme and kept
+                how["candidates"] = promo_candidates(a["entry"], c)
+            except InterruptedError as err:
+                failed = str(err)
+                break
+            if music and music.get("file"):
+                with contextlib.suppress(InterruptedError, OSError, ValueError):
+                    how["beat"] = promopick.music_beat(promo_store(), music["file"])
             if promo_described(cfg):  # 0.7.0: the promo's words spoken; with no speech program the promo is made without
                 length = max(promo.SHORTEST, min(promo.LONGEST, int(how["seconds"] or (pk.get("promo") or {}).get("seconds") or 15)))
                 how["voice"] = speak.fitting(promo.spoken(a, ch["name"], lang), lang, texts.folder, promo.voice_room(length))
@@ -4508,6 +4777,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(200, {"said": "Not started: the plug-in is about to be updated"})
                 with sbplugin.working("3D films"):
                     return self._json(200, three_d_job())
+            if p == "/jobs/adverts":
+                if sbplugin.holding():
+                    return self._json(200, {"said": "Not started: the plug-in is about to be updated"})
+                with sbplugin.working("adverts from video addresses"):
+                    return self._json(200, webads_job())
             if p == "/jobs/breaks":
                 if sbplugin.holding():
                     return self._json(200, {"said": "Not started: the plug-in is about to be updated"})

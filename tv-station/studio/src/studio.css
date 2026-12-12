@@ -91,3 +91,8 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font-fa
 @media (forced-colors: active) { .pack-swatch { forced-color-adjust: none; } .waveform__window { forced-color-adjust: none; border-color: Highlight; background: transparent; } }
 .studio-frame { display: block; inline-size: 160px; block-size: 90px; object-fit: cover; background: var(--color-surface-sunken); border: 1px solid var(--color-divider); }
 .studio-link { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Break marks on the programme grid (phase 4b): the studio's own break bar, with a pointer to add and a break to drag. The table says all of it. */
+.mk-bar { cursor: crosshair; touch-action: none; }
+.mk-pin { flex: none; inline-size: 0.75rem; min-width: 0.75rem; cursor: ew-resize; }
+.mk-add { align-items: end; }

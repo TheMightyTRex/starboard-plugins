@@ -451,6 +451,8 @@ Coming-up trailers are short trailers for programmes coming up. The plug-in make
 
 A coming-up trailer has a few short clips of the programme in its clip area, with its sound. It also has a background music, and the title, the day and time and the channel. It gives the day and time, such as Sunday at 21:00, as it is made days before it plays.
 
+The clips are chosen, not spread evenly. Once for each programme, in quiet hours, the plug-in listens to its sound and finds its scene changes. It then picks moments with speech or movement, right after a scene change. It leaves out black pictures, silences, the opening titles, the end credits and the last quarter, so the ending is never given away. Each clip lasts a whole number of bars of the music, so the cuts land on the beat. The music falls under a clip with speech and comes back up between clips. A voice over speaks over the quietest clips, and the programme's own speech is held down while it speaks. The whole trailer is levelled to the same loudness as the channel, and the music fades out at the end. Checking a 46 minute programme takes about a minute of one processor at the lowest priority, and is kept, so it is done once.
+
 ![A coming-up trailer from the Example TV pack: Coming soon, Kestrel Valley, Sunday at 21:00 and Comedy, with a clip of the programme in a yellow frame](../../images/tv-station/promo-pack.jpg)
 
 *A coming-up trailer made with the example pack's coming-up trailer background.*
@@ -463,9 +465,9 @@ A coming-up trailer has a few short clips of the programme in its clip area, wit
 |---|---|---|
 | **Make coming-up trailers in quiet hours** | In Starboard's quiet hours, one at a time at the lowest priority, and never while anyone is watching | Turned on |
 | **Coming-up trailer length** | How long each coming-up trailer is. Longer coming-up trailers show more clips | **As the pack says (15 seconds unless it says otherwise)**, **10 seconds**, **15 seconds**, **20 seconds**, **30 seconds**, **45 seconds** or **60 seconds**. **As the pack says** |
-| **Clips in each coming-up trailer** | Short clips from different parts of the programme, clear of its opening titles and end credits | **By its length (about one every 5 seconds)**, or **2 clips** to **6 clips**. **By its length** |
+| **Clips in each coming-up trailer** | Short clips from different parts of the programme, with speech or movement, clear of its opening titles, end credits and ending | **By its length (about one every 5 seconds)**, or **2 clips** to **6 clips**. **By its length** |
 | **Use the programme's sound in coming-up trailers** | Each clip plays with its own sound, at the same loudness as the rest. A programme with no sound has the music alone | Turned on |
-| **Music under the programme's sound** | How loud the music is while a clip's sound plays. It is at full before the first clip and after the last | **10%**, **20%**, **30%** or **50%**. **20%** |
+| **Music under the programme's sound** | How loud the music is while a clip with speech plays. Under a quiet clip it stays louder. It is at full before the first clip, between clips and after the last | **10%**, **20%**, **30%** or **50%**. **20%** |
 | **Show the station's logo on coming-up trailers** | Coming-up trailers made with a channel's own pack, or a plain design, show the station pack's logo, small, in a corner, clear of the clip and the words. Coming-up trailers made with the station's pack carry it in their design already | Turned on |
 | **Audio description on coming-up trailers** | A voice says each coming-up trailer's words, for viewers who cannot read them. [Audio description on coming-up trailers](#audio-description-on-coming-up-trailers) says what is said | Not turned on |
 | **Coming-up trailers kept for each channel** | Old ones are replaced, so they never pile up | 1 to 6. **3** |
