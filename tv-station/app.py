@@ -39,6 +39,7 @@ import library
 import musicpage
 import pack
 import played
+import safepath
 import pool
 import promo
 import speak
@@ -518,7 +519,7 @@ def clip_path(src):
 
 
 def pack_dir(name):
-    return os.path.join(sbplugin.DATA, PACKS, name)
+    return safepath.inside(os.path.join(sbplugin.DATA, PACKS), name)
 
 
 _packs = {}
@@ -2806,6 +2807,15 @@ def music_upload(length, rfile):
     return {**musicpage.overview(""), "said": f"Added {got['name']}: {sbplugin.plural(got['added'], 'new track')}" + (f", {got['had']} already there" if got["had"] else "")}
 
 
+DOWNLOAD_NAMES = ("broadcast-pack-template.zip", "placement-coming-next.png", "placement-promo.png", "placement-logo.png",
+                  "example-tv-broadcast-pack.zip")
+
+
+def download_file_name(name):
+    """The file name shown for a download: one of the fixed names above, never text from the request."""
+    return next((n for n in DOWNLOAD_NAMES if n == name), "download")
+
+
 def download(name, query):
     """The downloads on the pack's page: (bytes, type, file name)."""
     which = (query.get("pack") or [""])[0]
@@ -3628,7 +3638,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+            self.send_header("Content-Disposition", f'attachment; filename="{download_file_name(filename)}"')
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)

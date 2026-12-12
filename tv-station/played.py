@@ -14,6 +14,7 @@ import json
 import os
 import threading
 import time
+import safepath
 
 SEEN_SHARE = 0.7  # of a programme streamed to a viewer, for it to count as seen on the channel
 MOST = 5000  # entries kept for each channel, the newest
@@ -32,7 +33,7 @@ class Record:
         self.written = {}
 
     def path(self, cid):
-        return os.path.join(self.folder, f"{cid}.json")
+        return safepath.inside(self.folder, f"{cid}.json")
 
     def _load(self, cid):
         if cid not in self.cache:

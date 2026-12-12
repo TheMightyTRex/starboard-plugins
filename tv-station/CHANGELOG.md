@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.2 (not released yet)
+
+### Security
+- File paths built from a name that arrives in a request, an upload or a zip (a channel, kit, pack or music volume, a file added to a kit) are now resolved and kept inside the folder they belong to, in one shared check (safepath.py). A name that tries to leave its folder is refused. Names that were valid before work exactly as they did.
+- The file name sent with a download is always one of the fixed names, never text from the request.
+
 ## 0.21.1 (9 December 2026)
 
 ### Changed
