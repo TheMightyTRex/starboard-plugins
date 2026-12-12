@@ -704,6 +704,79 @@ for (const [mode, opts, prefs] of modes) {
   await ctx.close();
 }
 
+// ---- phase 5: the design picker, the logo and words of each part, the moving preview and motion kept still
+for (const [mode, opts, prefs] of modes) {
+  const { ctx, page } = await open(`/channel/${cid}/animations`, { prefs, opts });
+  await page.waitForSelector("#choose-start_bar");
+  await page.click("#choose-start_bar");
+  await page.waitForSelector("dialog.picker[open]");
+  await page.waitForTimeout(300);
+  await axeHere(page, `design-picker ${mode}`);
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(`/channel/${cid}/animations`);
+  await page.waitForSelector("#choose-start_bar");
+  const names = await page.evaluate(() => [...document.querySelectorAll(".area-card h3")].map((h) => h.textContent));
+  check("designs: 7 parts in order, each a list item named by its heading", names.length === 7 && names[0] === "Start bar" && names[6] === "Break bumper", names);
+  const sums = await page.evaluate(() => [...document.querySelectorAll(".area-card summary")].map((x) => x.textContent));
+  check("designs: every disclosure has its own name", new Set(sums).size === sums.length && sums.length === 14, sums.slice(0, 3));
+  await page.focus("#choose-start_bar");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("dialog.picker[open]");
+  await page.waitForTimeout(400);
+  const first = await activeId(page);
+  check("picker: opening by keyboard puts focus on the choice in use (your own video when nothing is chosen)", first === "pk-video", first);
+  const cards = await page.evaluate(() => [...document.querySelectorAll(".design-card input")].map((i) => i.value));
+  check("picker: your own video first, then the 30 designs", cards.length === 31 && cards[0] === "video" && cards[1] === "sb-01", cards.length);
+  const tops = await page.evaluate(() => [...document.querySelectorAll(".design-card")].slice(0, 4).map((c) => Math.round(c.querySelector(".design-card__tags").getBoundingClientRect().bottom)));
+  check("picker: the cards in a row line up (subgrid)", new Set(tops).size === 1, tops);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(300);
+  check("picker: an arrow key moves to the next design, which plays in the preview with a note", (await activeId(page)) === "pk-sb-01" && /Accent pillar slide, not chosen yet/.test(await page.textContent(".preview-stage__note")) && (await page.locator(".preview-stage__frame .thumb.is-playing").count()) === 1);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  check("picker: Escape closes it, keeps the old choice and returns focus to Choose a design", (await activeId(page)) === "choose-start_bar" && !(await page.isVisible("dialog.picker")) && /Plain movement/.test(await page.textContent("#ar-start_bar-now")));
+  await page.click("#choose-start_bar");
+  await page.waitForSelector("dialog.picker[open]");
+  await page.fill("#pk-find", "diagonal");
+  await page.waitForTimeout(300);
+  check("picker: Find a design narrows the list and says how many in a live region", (await page.locator(".design-card").count()) === 2 && /1 design match/.test(await page.textContent("#pk-count")) && (await page.getAttribute("#pk-count", "role")) === "status");
+  await page.check("#pk-sb-12");
+  await page.click("dialog.picker .btn--primary");
+  await page.waitForTimeout(1000);
+  check("picker: Use this design saves it, is announced with the plain movement on air, and focus returns to Choose a design",
+    (await activeId(page)) === "choose-start_bar" && /Diagonal slash chosen\. On air it uses the closest plain movement/.test(await appSaid(page)) && (await page.textContent("#ar-start_bar-now")) === "Diagonal slash", [await activeId(page), await appSaid(page)]);
+  check("designs: the part says Preview only and its movement on air, and can be reset", /Preview only/.test(await page.textContent("li[aria-labelledby=ar-start_bar] .area-card__tags")) && (await page.locator("#reset-start_bar").count()) === 1);
+  await page.click("#reset-start_bar");
+  await page.waitForTimeout(900);
+  check("designs: Reset is announced and focus goes to Choose a design", (await activeId(page)) === "choose-start_bar" && /back to the default/.test(await appSaid(page)), await appSaid(page));
+  await page.click("li[aria-labelledby=ar-waiting] summary >> nth=0");
+  await page.uncheck("#lk-waiting-logo");
+  await page.waitForTimeout(900);
+  check("logo and words: a change is saved and announced, and the place choices wait while the logo is off", /logo and words saved/.test(await appSaid(page)) && (await page.locator("input[name=lk-waiting-at]").first().isDisabled()));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(`/channel/${cid}/animations`, { prefs: { motion: "on" } });
+  await page.waitForSelector("#choose-start_bar");
+  await page.click("#choose-start_bar");
+  await page.waitForSelector("dialog.picker[open]");
+  await page.check("#pk-sb-03");
+  await page.waitForTimeout(300);
+  check("motion kept still: nothing moves in the picker or the preview, and the preview says why",
+    (await page.locator(".thumb.is-playing").count()) === 0 && /Motion is off/.test(await page.textContent(".preview-stage__status")), await page.textContent(".preview-stage__status"));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(`/channel/${cid}/animations`, { opts: { reducedMotion: "reduce" } });
+  await page.waitForSelector("#choose-start_bar");
+  await page.click("li[aria-labelledby=ar-start_bar] .area-card__actions .btn--quiet");
+  await page.waitForTimeout(300);
+  check("motion: a device that asks for less motion gets a still preview", (await page.locator(".thumb.is-playing").count()) === 0);
+  await ctx.close();
+}
+
 // ---- the revert comes last, because it takes the station back to the older settings
 {
   const { ctx, page } = await open("/settings");

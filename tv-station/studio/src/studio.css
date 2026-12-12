@@ -96,3 +96,78 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font-fa
 .mk-bar { cursor: crosshair; touch-action: none; }
 .mk-pin { flex: none; inline-size: 0.75rem; min-width: 0.75rem; cursor: ew-resize; }
 .mk-add .input-group { max-inline-size: 32rem; }
+
+/* Phase 5: Animations and bumpers, the design picker and the moving preview. The movements are stand-ins for each design's
+   own recipe (phases 6 and 7): its closest plain movement. They play only when asked and never when motion is kept still. */
+.studio-designs-note { margin-block: var(--space-4); }
+.area-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.area-card { border: 1px solid var(--color-divider); background: var(--color-surface); padding: var(--space-4); display: grid; gap: var(--space-3); }
+.area-card h3 { margin: 0; font-size: var(--text-md, 1.1rem); }
+.area-card__head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; justify-content: space-between; }
+.area-card__what { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.area-card__choice { display: grid; grid-template-columns: 9rem 1fr; gap: var(--space-3); align-items: start; }
+.area-card__choice p { margin: 0 0 var(--space-1); }
+.area-card__name { font-weight: var(--weight-strong); }
+.area-card__tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.area-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.area-card .disclosure__body { padding: var(--space-3) var(--space-4) var(--space-4); display: grid; gap: var(--space-3); }
+
+/* A small 16:9 picture of a design. */
+.thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: linear-gradient(135deg, #2b3a4a, #1a2230 60%, #3b2f3a); color: #fff; container-type: inline-size; }
+.thumb__bar { position: absolute; left: 6%; bottom: 14%; width: 58%; height: 17%; background: #0b1a2b; border-left: 1.4cqw solid #f2b632; display: grid; align-content: center; padding-inline: 3cqw; }
+.thumb__bar b { font-size: 4.2cqw; line-height: 1.1; white-space: nowrap; }
+.thumb__bar i { font-style: normal; font-size: 3cqw; opacity: 0.9; white-space: nowrap; }
+.thumb__video { position: absolute; inset: 0; display: grid; place-items: center; background: repeating-linear-gradient(90deg, #20252e 0 8%, #2a303b 8% 16%); }
+.thumb__video span { font-size: 4.5cqw; font-weight: 700; padding: 1cqw 2cqw; background: rgba(0,0,0,0.6); }
+.thumb__logo { position: absolute; top: 6%; right: 5%; font-weight: 700; font-size: 4cqw; padding: 0.5cqw 1.4cqw; background: rgba(0,0,0,0.55); }
+.thumb__logo[data-at="top-left"] { right: auto; left: 5%; }
+.thumb__logo[data-at="top-centre"] { right: auto; left: 50%; transform: translateX(-50%); }
+.thumb__logo[data-at="bottom-right"] { top: auto; bottom: 6%; }
+
+/* Stand-in movements. The real ones come from each design's recipe. They play only on hover or focus in the picker,
+   loop in the preview, and never play when motion is off. */
+@keyframes m-wipe { from { clip-path: inset(0 100% 0 0); } 40%, to { clip-path: inset(0 0 0 0); } }
+@keyframes m-slide { from { transform: translateX(-110%); } 45%, to { transform: none; } }
+@keyframes m-right { from { transform: translateX(110%); } 45%, to { transform: none; } }
+@keyframes m-rise { from { transform: translateY(60%); opacity: 0; } 45%, to { transform: none; opacity: 1; } }
+@keyframes m-fade { from { opacity: 0; } 50%, to { opacity: 1; } }
+@keyframes m-grow { from { transform: scaleX(0); } 45%, to { transform: scaleX(1); } }
+.thumb[data-move] .thumb__bar { transform-origin: left center; }
+.is-playing[data-move="wipe"] .thumb__bar { animation: m-wipe 2.4s ease-out infinite; }
+.is-playing[data-move="left"] .thumb__bar { animation: m-slide 2.4s ease-out infinite; }
+.is-playing[data-move="bottom"] .thumb__bar { animation: m-rise 2.4s ease-out infinite; }
+.is-playing[data-move="fade"] .thumb__bar { animation: m-fade 2.4s ease-in-out infinite; }
+.is-playing[data-move="grow"] .thumb__bar { animation: m-grow 2.4s ease-out infinite; }
+.is-playing[data-move="right"] .thumb__bar { animation: m-right 2.4s ease-out infinite; transform-origin: right center; }
+.pref-motion .thumb .thumb__bar { animation: none !important; }  /* Keep still in Display preferences */
+@media (prefers-reduced-motion: reduce) { :root:not(.pref-motion) .thumb .thumb__bar { animation: none !important; } }
+
+/* The picker: a wide dialog with a gallery of radio cards. Cards line up by subgrid: picture, words, tags. */
+.picker { --dialog-w: 1120px; }
+.picker .dialog__body { padding: var(--space-4) var(--space-5); display: grid; gap: var(--space-4); }
+.picker .dialog__foot { display: flex; gap: var(--space-2); justify-content: flex-end; padding: var(--space-3) var(--space-5); }
+.picker__tools { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; justify-content: space-between; }
+.picker__tools .field { margin: 0; min-width: 18rem; }
+.design-card__words strong { font-weight: var(--weight-strong); }
+.design-card .thumb { pointer-events: none; }
+.picker fieldset { border: 0; margin: 0; padding: 0; }
+.design-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; gap: var(--space-3); }
+.design-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: 0; border: 1px solid var(--color-divider); background: var(--color-surface); cursor: pointer; position: relative; }
+.design-card > .thumb { grid-row: 1; }
+.design-card__words { grid-row: 2; display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-2); padding: var(--space-3) var(--space-3) var(--space-2); align-content: start; }
+.design-card__words input { width: 22px; height: 22px; margin: 0; accent-color: var(--color-accent); }
+.design-card__words small { grid-column: 2; color: var(--color-text-muted); font-size: var(--text-sm); }
+.design-card__tags { grid-row: 3; display: flex; flex-wrap: wrap; gap: var(--space-1); padding: 0 var(--space-3) var(--space-3); align-content: end; }
+.design-card:has(input:checked) { border-color: var(--color-accent); background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.design-card:has(input:focus-visible) { outline: var(--focus-w) solid var(--color-focus); outline-offset: 2px; }
+.design-card__num { position: absolute; top: var(--space-1); left: var(--space-1); background: rgba(0,0,0,0.7); color: #fff; font-size: var(--text-xs); padding: 0 var(--space-1); }
+.picker__custom { border: 1px solid var(--color-divider); padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-2); }
+@media (max-width: 1100px) { .design-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* The preview stage: the chosen design plays in the frame. */
+.preview-stage__frame .thumb { position: absolute; inset: 0; aspect-ratio: auto; }
+.picker__title { margin: 0; font-size: var(--text-lg); }
+.picker__about, .picker__tools p { margin: 0; }
+.tag--strong { color: var(--color-text); }
+.area-card .disclosure__body > p:last-child { margin: 0; }
+.preview-stage__note { margin: 0; padding: var(--space-2) var(--space-4); font-size: var(--text-sm); border-top: 1px solid var(--color-divider); }

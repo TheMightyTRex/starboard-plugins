@@ -37,7 +37,21 @@ Until a second network exists, the network level stays out of the way. Its defau
 
 1. Choose a channel in the list. It has four sections: **Line-up and timing**, **Branding and overlays**, **Animations and bumpers** and **Breaks**.
 2. Change a setting. It is saved at once and the message at the foot says so.
-3. In **Branding and overlays** and **Animations and bumpers**, the preview beside the settings shows a still of the result. The corner buttons move the logo.
+3. In **Branding and overlays** and **Animations and bumpers**, the preview beside the settings shows the result. The corner buttons move the logo, and the buttons under the picture show each of the 7 parts of the broadcast.
+
+## Choose a design for each part
+
+**Animations and bumpers** has a card for each of the 7 parts: the start bar, during the show, the up next bar, the trailer card, the waiting screen, the short title clip and the break bumper.
+
+1. Select **Choose a design** on a part. A window opens with your own video first, then 30 designs.
+2. Move through the designs with the arrow keys or the pointer. Each one plays in the window and in the preview. Enter a word in **Find a design** to narrow the list.
+3. Select **Use this design**, or **Cancel** to keep what you had.
+
+The stream does not draw the designs yet. Each one says **Preview only** and names the plain movement used on air, such as a wipe or a fade. Choosing a design sets that plain movement for the part, so the channel changes on air straight away. To change the plain movement by hand, open **Plain movement on air** under the part.
+
+**Logo and words** under each part sets whether the channel logo shows and where, and which lines of words show. For your own video, it also sets which video and whether the words go over it. **Use these for all 7 parts** copies the choices to every part. These show in the preview now; the stream uses them once it draws the designs.
+
+With **Keep still** in **Display preferences**, or a device set to reduce motion, nothing moves: the preview shows the last frame.
 
 <!-- picture owed: networks-and-channels-2.png: A channel's four sections and its timing -->
 
