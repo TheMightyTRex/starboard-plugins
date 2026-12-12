@@ -125,14 +125,14 @@ function Look({ area, part, scope, tier, video, videos, run }) {
   const p = `lk-${area.id}`;
   const save = (change) => run({ op: "look", area: area.id, look: { ...look, ...change } });
   const check = (key, words) => (
-    <label class="check"><input type="checkbox" checked={look[key]} onChange={(e) => save({ [key]: e.currentTarget.checked })} /><span class="check__text">{words}</span></label>
+    <label class="check"><input type="checkbox" checked={look[key]} onChange={(e) => save({ [key]: e.currentTarget.checked })} /><span class="check__text">{words}<span class="visually-hidden"> {LOOK_PHRASE[area.id]}</span></span></label>
   );
   return (
     <div class="disclosure__body">
       <div class="inherit-row"><span>These show in the preview now; the stream uses them once it draws the designs.</span>
         <div class="inherit-controls"><Chip>{originWords(scope, part.look.origin, tier)}</Chip>
           {own && <button type="button" class="btn btn--quiet" aria-label={`Reset the logo and words ${LOOK_PHRASE[area.id]}`} onClick={() => run({ op: "look_reset", area: area.id }, `#${p}-logo`)}>Reset</button>}</div></div>
-      <label class="switch"><span class="check__text"><strong>Show the channel logo</strong></span><input type="checkbox" role="switch" id={`${p}-logo`} checked={look.logo} onChange={(e) => save({ logo: e.currentTarget.checked })} /></label>
+      <label class="switch"><span class="check__text"><strong>Show the channel logo</strong><span class="visually-hidden"> {LOOK_PHRASE[area.id]}</span></span><input type="checkbox" role="switch" id={`${p}-logo`} checked={look.logo} onChange={(e) => save({ logo: e.currentTarget.checked })} /></label>
       <fieldset class="field"><legend>Where the logo goes</legend><div class="studio-row">
         {LOGO_AT.map(([v, w]) => <label class="radio" key={v}><input type="radio" name={`${p}-at`} value={v} checked={look.logo_at === v} disabled={!look.logo} onChange={() => save({ logo_at: v })} /><span>{w}</span></label>)}
       </div></fieldset>
@@ -140,7 +140,7 @@ function Look({ area, part, scope, tier, video, videos, run }) {
         {check("first", "First line, such as the day")}{check("title", "Programme title")}{check("last", "Last line, such as the episode")}
       </div></fieldset>
       {video && (
-        <div class="field"><label for={`${p}-video`}>Your video</label>
+        <div class="field"><label for={`${p}-video`}>Your video<span class="visually-hidden"> {LOOK_PHRASE[area.id]}</span></label>
           {videos.length ? (
             <select class="select" id={`${p}-video`} value={look.video} onChange={(e) => save({ video: e.currentTarget.value })}>
               <option value="">Choose a video</option>{videos.map((v) => <option key={v} value={v}>{v}</option>)}
