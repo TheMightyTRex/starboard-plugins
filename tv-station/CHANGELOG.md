@@ -8,14 +8,20 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - **The studio** at `/t/<token>/studio`: networks and channels with inheritance badges and Reset, the week grid and break grids, broadcast packs, the media library, the 210 designs, a preview of every part, break marks by hand, better trailer clips, YouTube videos through Youtarr, and Go back for every change (schema 2 station file, reversible migration with a backup).
 - **210 designs drawn on air**: start bar, during the show, up next, trailer card, waiting screen, short title clip and break bumper, 30 each, from small recipes that are drawn the same way in the studio preview and in the stream. A short sound for a drawn short title clip or bumper is optional (off by default).
 
+### Changed
+- The image is built on Alpine 3.25 (Dependabot pull request 255; the four plug-in images that share the base were built and their tests run in that image). The base images stay pinned by digest, including the studio's build stage.
+- The older pages (Channels, Clips, Guide, Pack, Schedule, Animation, Grids, Files, Styles) and the settings Starboard lists for the plug-in are unchanged and still work beside the studio. They go with the 1.0.0 decision.
+
 ### Security
-- File paths built from a name that arrives in a request, an upload or a zip are resolved and kept inside the folder they belong to, in one shared check (`safepath.py`); the file name sent with a download is always one of the fixed names (the CodeQL path alerts, section 0.21.2 below). Base images are pinned by digest, including the studio's build stage.
+- File paths built from a name that arrives in a request, an upload or a zip are resolved and kept inside the folder they belong to, in one shared check (`safepath.py`); the file name sent with a download is always one of the fixed names (the CodeQL path alerts, section 0.21.2 below). The studio's own code uses the same check (seven more path alerts found in the studio code were fixed in pull request 282).
+- Base images are pinned by digest, including the studio's build stage; the Alpine 3.25 base brings its security fixes.
+- The Youtarr download key is kept in its own file, readable by the plug-in only, and is never sent back to a page.
 
 ### Cost
 - Idle memory 40 MB. The studio files are 183 KB (about 40 KB compressed). Drawn designs add measurable work only while a design moves or shows; the short title clip and the bumper are drawn live (a 5 second bumper is about 9 cpu seconds at 720p as fast as the machine goes, a 6 second title clip about 5).
 
 ### Still to do before the release
-- Help pictures (taken once, just before publishing), the release OK, version and tag; the old Starboard pages are still in place (see phase 8).
+- Merged into main (pull request 281, 4dc88ba) but not released: no version bump, no tag, no Publish. Still owed: the release OK, the version and tag, the help pictures (taken once, just before publishing), the old Starboard pages and `channel_rows` (a 1.0.0 decision, see phase 8), and the held Publish built images pull request 273 (it repins the released 0.21.1 manifest to a later image).
 
 ## Unreleased (TV channel replacement, phase 8, DASH-699; on the tv-studio branch, not part of any release yet)
 
@@ -149,14 +155,14 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
 - Matches the design system again: it uses the latest shared styles (the copy button, 24 pixel tick boxes, a clearer focus ring on tables, controls that stay in proportion at large text, Soft dark and a print rule).
 
-## 0.21.0 (not released yet)
+## 0.21.0 (30 November 2026)
 
 ### Added
 - Packs ready to use (DASH-640, owner, 28 November 2026): a pack another plug-in, such as Online sources, left in the shared tv-pack hand-off folder is listed on Branding under Packs ready to use, with the start of its LICENCE.txt. Turn it on to copy it out of the folder, check it exactly like an upload (the same size, file and zip-bomb limits, loudness step and flash guard) and use it for the station. It leaves the folder only after it is installed, and Remove takes it out without using it.
 - The folder is read only when the page is drawn or a button is pressed. Links, files that do not end in .zip, names starting with a dot (half-written files) and files over 60 MB are ignored.
 - Needs Starboard 0.41.0 or later (plug-in API 1.25): the manifest asks for the permission handoff:receive and the volume handoff/tv-pack:receive. An older Starboard refuses to install this version.
 
-## 0.20.0 (not released yet)
+## 0.20.0 (30 November 2026)
 
 ### Added
 - The music pool format (DASH-666, owner, 28 November 2026): a pool volume is a zip of pool.json (each track's title, maker, length, tags, licence, exact credit line, source link and hash), LICENCE.txt (each credit word for word) and tracks/<hash>.m4a. pool.py checks it (pool.check), installs it into /data/music-pool with each track kept once by its hash, lists it and removes a volume (never while a channel uses one of its tracks).
@@ -173,7 +179,7 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - A Music group on the Branding page links to the page and the credits.
 - tools/tv_a11y.sh now checks the music pages with axe (1280 and 1024 wide, light, dark and forced colours) and walks the chooser by keyboard.
 
-## 0.19.0 (not released yet)
+## 0.19.0 (published 30 November 2026, with 0.20.0)
 
 ### Added
 - Shows at set times (DASH-649, owner, 28 November 2026): a rules list, "Harbour lights, Monday to Friday at 19:00, 2 episodes", on a page of the plug-in's own (times.html, times.js, times.css, at /t/token/times). It adds and removes whole rules: all of a rule or none, and a clash is a sentence naming the show it would run into.
@@ -186,7 +192,7 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - What plays when lists Shows at set times first. The week grid is under More: plan every slot on a grid, and works as before.
 - The Dockerfile copies styles.py and the new page files. (0.12.0 left styles.py out, which would have stopped the image building. A test now checks every module and page is copied.)
 
-## 0.18.0 (not released yet)
+## 0.18.0 (published 30 November 2026, with 0.20.0)
 
 ### Changed
 - Branding page (DASH-648, owner, 28 November 2026): one choice, Plain, Example TV or My own branding, then the upload and downloads under My own branding, the last check, the logo in the corner with a preview frame link, the coming-up trailers kept and each channel's branding.
@@ -195,21 +201,21 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - Migration: nothing is moved. A station on the example shows Example TV, one with an uploaded zip shows My own branding, and one with neither shows Plain.
 - Not done: the corner, size and clock cannot be changed on this page, because Starboard keeps them as plain settings that a plug-in page cannot write. The preview is a link to one frame the plug-in already draws; it makes no video.
 
-## 0.17.1 (not released yet)
+## 0.17.1 (published 30 November 2026, with 0.20.0)
 
 ### Changed
 - Station and streaming simplified (DASH-647, owner, 28 November 2026): the Station tab leads with Station name, Language, Picture quality, Channels playing at once and Stop a channel when nobody is watching. The rest follow, and each says you can leave it as it is.
 - Plainer labels and hints: Picture quality is Lighter (720p) or Sharper (1080p); the Language hint is shorter. Keys, values and defaults are unchanged.
 - Not done: folding the other six under More. Starboard draws a plug-in's plain settings in the order given and has no way to fold some of them, so this needs a Starboard change (a show-more switch for settings).
 
-## 0.17.0 (not released yet)
+## 0.17.0 (published 30 November 2026, with 0.20.0)
 
 ### Changed
 - A shorter channel page (DASH-646, owner, 28 November 2026): four cards (Name and number, What it shows, What plays between programmes, What plays when) and a sub menu called More. About 20 rows show on an open channel, down from 76, and the page is about a third as tall.
 - More holds Breaks, one by one (the old break rows), Next 24 hours, Corner logo and branding, Animation, Waiting screen and coming-up trailers, and Played on this channel. The sub menu is channel~more, and replaces channel~breaks from 0.12.0.
 - Plan the week for me moved to What plays when. Every row keeps its id, so nothing a person saved is touched.
 
-## 0.16.0 (not released yet)
+## 0.16.0 (published 30 November 2026, with 0.20.0)
 
 ### Added
 - Break styles (DASH-644, owner, 28 November 2026): Quiet (1 minute, up to 2), Classic TV (2 minutes, up to 3 and one short video of your own) and Busy (5 minutes, up to 6, a short video of your own and trailers of the channel's films), in styles.py. A style sets only the break values a channel already has, so the plan is made by the code it always used.
@@ -223,7 +229,7 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - Tests for the styles, the migration and the sub menu are in tests/test_tv_station_styles.py.
 - The break length of Classic TV is 2 minutes, not about 1 minute: Quiet is 1 minute. A decision for the owner: the numbers are in styles.py.
 
-## 0.15.0 (not released yet)
+## 0.15.0 (published 30 November 2026, with 0.20.0)
 
 ### Changed
 - Fewer tabs (DASH-643, owner, 28 November 2026): the settings go from 15 tabs to Channels, What plays between programmes, What plays when, Branding and Station, plus one tab of settings for the logo, title bars and trailers, and Actions.
@@ -232,7 +238,7 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - The Logo, title bars and trailers tab is not folded into Branding because Starboard draws a plug-in's plain settings as tabs of their own, and a page of the plug-in's cannot change them. This needs a Starboard change to fold.
 - Every setting keeps its key and its saved value, so nothing needs to move. Tests check that no key is lost.
 
-## 0.14.1 (not released yet)
+## 0.14.1 (published 30 November 2026, with 0.20.0)
 
 ### Changed
 - What plays between programmes (DASH-642, owner, 28 November 2026): the page that was Idents, clips and music lists short title clips, clips, music, the waiting screen, then your own short videos, public messages and background loops, in that order.
@@ -243,7 +249,7 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - Use the example files, on a page with nothing added yet: it uses the example branding (short title clips, a logo with music, a Coming up next card) and can be stopped again.
 - Advanced is called More here, because the content rules do not allow the word advanced.
 
-## 0.14.0 (not released yet)
+## 0.14.0 (published 30 November 2026, with 0.20.0)
 
 ### Changed
 - Plain words for the television terms (DASH-641, owner, 28 November 2026): Short title clips (idents), Coming-up trailers (promos), Waiting screen (holding slide), Branding (broadcast pack), Title bars (straps), Corner logo (on-screen logo), Public messages (PSAs), Your own short videos (adverts and extra videos), Break layouts (break grids) and Plan the week for me (Create initial schedule).
@@ -255,7 +261,7 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - A one-time explainer on each page says what a new word means and what TV people call it (explain.py). Dismiss it once and it stays away on every page, and what was dismissed is kept as a short list in the station's state.
 - Tests for the words in the manifest (no trade word, no em dash, no contraction) and for the explainers (tests/test_tv_station_words.py).
 
-## 0.13.3 (not released yet)
+## 0.13.3 (published 30 November 2026, with 0.20.0)
 
 ### Added
 - Lottie import (DASH-639): in Import a kit, a Lottie animation (JSON, up to 1 MB) can be a short title clip or a bumper.
@@ -270,7 +276,7 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 ### Changed
 - Turn on and turn off: the text and the help pages now say turn on and turn off. How it works has not changed.
 
-## 0.13.1 (not released yet)
+## 0.13.1 (published 30 November 2026, with 0.20.0)
 
 ### Added
 - Make a style here (DASH-632): on Choose a style for my channel, the first question is now How do you want to start? with Make a style here (recommended) and Import a kit.
@@ -283,7 +289,7 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - The copy of the design system's components (ds-components.css) is current, with its new wizard parts.
 - Tests: tests/test_tv_station_recipes.py.
 
-## 0.13.0 (not released yet)
+## 0.13.0 (published 30 November 2026, with 0.20.0)
 
 ### Added
 - Choose a style for my channel (DASH-631): a page of the plug-in's own, for a computer, in Settings. It is a wizard built from the design system's wizard (ds-components.css).
@@ -297,7 +303,7 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - Tests: tests/test_tv_station_flash.py (flash guard, loudness) and tests/test_tv_station_kit.py (import a kit, the page).
 - Not done: Make a style here (DASH-632) and Lottie import (DASH-634), which follow. A waiting screen is not a pack part, so a kit cannot hold one.
 
-## 0.9.0 (not released yet)
+## 0.9.0 (published 27 November 2026, with 0.9.1)
 
 ### Added
 - Fit for Adverts (DASH-549): in both grids, Times shown for Adverts can be Fit, which adds whole adverts until the break is full.
@@ -334,7 +340,7 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - A clip whose length cannot be read now gets the length last seen for it.
 - That length is kept in lengths.json, a few hundred bytes, and the log says so once.
 
-## 0.8.0 (not released yet)
+## 0.8.0 (published 27 November 2026, with 0.9.1)
 
 ### Added
 - Break grids (DASH-537): each channel has two grids, In between programmes and Breaks, listed on a new Break grids page in the settings.
@@ -372,7 +378,7 @@ The release that carries phases 0 to 8 of the rebuild. The version number is cho
 - Manual marks (DASH-539, later) have a place in breaks.json ("manual"), and when a programme has any they are its breaks.
 - There is no screen for manual marks yet.
 
-## 0.7.0 (not released yet)
+## 0.7.0 (published 27 November 2026, with 0.9.1)
 
 ### Added
 - Audio description on promos (DASH-509): a setting in Promos that is not active unless you activate it.
