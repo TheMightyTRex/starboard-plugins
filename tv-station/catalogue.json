@@ -14,7 +14,7 @@
 "area": "start_bar",
 "n": 1,
 "name": "Accent pillar slide",
-"about": "A colour pillar comes in on the left and the title slides out from behind it.",
+"about": "A colour pillar slides in from the left and the title panel comes out from behind it.",
 "move": "left"
 },
 {
@@ -22,7 +22,7 @@
 "area": "start_bar",
 "n": 2,
 "name": "Double box split",
-"about": "The title box comes down as the episode line comes up, and they meet in the middle.",
+"about": "The title box comes down from the top as the episode box rises from the bottom, and they meet.",
 "move": "grow"
 },
 {
@@ -30,7 +30,7 @@
 "area": "start_bar",
 "n": 3,
 "name": "Classic news wipe",
-"about": "A band of colour wipes from left to right and leaves the title behind it.",
+"about": "A band of colour wipes across and leaves the title panel behind it.",
 "move": "wipe"
 },
 {
@@ -38,7 +38,7 @@
 "area": "start_bar",
 "n": 4,
 "name": "Reveal track",
-"about": "The title rises from an unseen line while a thin rule draws under it.",
+"about": "The title and episode rise from an unseen line while a thin rule draws under them.",
 "move": "bottom"
 },
 {
@@ -46,7 +46,7 @@
 "area": "start_bar",
 "n": 5,
 "name": "Ribbon unfold",
-"about": "A folded strip opens out like a card to show the title.",
+"about": "The panel opens out from its middle like a folded strip, then the words fade in.",
 "move": "grow"
 },
 {
@@ -54,23 +54,23 @@
 "area": "start_bar",
 "n": 6,
 "name": "Underline draw",
-"about": "A bright line draws across first, then the title lifts from it.",
+"about": "A bright line draws across first, then the title panel lifts from it.",
 "move": "wipe"
 },
 {
 "id": "sb-07",
 "area": "start_bar",
 "n": 7,
-"name": "Brackets",
-"about": "Two corner brackets open out from the middle around the title.",
+"name": "Open rules",
+"about": "Two thin rules open out from the middle, with the title panel between them.",
 "move": "grow"
 },
 {
 "id": "sb-08",
 "area": "start_bar",
 "n": 8,
-"name": "Soft focus",
-"about": "The title comes in a little blurred and sharpens.",
+"name": "Slow fade",
+"about": "The whole bar fades in slowly and fades out the same way.",
 "move": "fade"
 },
 {
@@ -78,7 +78,7 @@
 "area": "start_bar",
 "n": 9,
 "name": "Badge to bar",
-"about": "A square channel mark comes in, then stretches into the title bar.",
+"about": "A square colour badge pops in, then the title bar stretches out from it.",
 "move": "grow"
 },
 {
@@ -86,7 +86,7 @@
 "area": "start_bar",
 "n": 10,
 "name": "Frosted panel",
-"about": "A see-through panel drifts up from the bottom edge.",
+"about": "A see-through panel drifts up from the bottom edge, then the words fade in.",
 "move": "bottom"
 },
 {
@@ -94,15 +94,15 @@
 "area": "start_bar",
 "n": 11,
 "name": "Line by line",
-"about": "The first line comes in, then the title, then the episode.",
+"about": "The title comes in on its own strip, then the episode on a second strip under it.",
 "move": "left"
 },
 {
 "id": "sb-12",
 "area": "start_bar",
 "n": 12,
-"name": "Diagonal slash",
-"about": "An angled colour slash sweeps across and leaves the title bar.",
+"name": "Leading edge",
+"about": "A colour edge leads the panel across the picture as it wipes open.",
 "move": "wipe"
 },
 {
@@ -110,7 +110,7 @@
 "area": "start_bar",
 "n": 13,
 "name": "Typewriter",
-"about": "The title is typed out one letter at a time.",
+"about": "The title is typed out from left to right, then the episode fades in.",
 "move": "wipe"
 },
 {
@@ -118,7 +118,7 @@
 "area": "start_bar",
 "n": 14,
 "name": "Flip up",
-"about": "The title lines turn up into place from a flat line.",
+"about": "The panel and its lines turn up into place from a flat line.",
 "move": "bottom"
 },
 {
@@ -126,7 +126,7 @@
 "area": "start_bar",
 "n": 15,
 "name": "Curtain",
-"about": "A colour seam opens left and right to show the bar.",
+"about": "The panel opens from a seam in its middle, left and right.",
 "move": "grow"
 },
 {
@@ -141,8 +141,8 @@
 "id": "sb-17",
 "area": "start_bar",
 "n": 17,
-"name": "Tracking in",
-"about": "The letters start wide apart and close up as the title fades in.",
+"name": "Gentle grow",
+"about": "The bar grows in from a slightly smaller size as it fades in.",
 "move": "fade"
 },
 {
@@ -150,7 +150,7 @@
 "area": "start_bar",
 "n": 18,
 "name": "Dot and line",
-"about": "A dot draws a line out, and the title card opens at its end.",
+"about": "A dot draws a line out, and the title panel opens at its end.",
 "move": "wipe"
 },
 {
@@ -158,7 +158,7 @@
 "area": "start_bar",
 "n": 19,
 "name": "Shutter blades",
-"about": "Three thin strips slide in at different speeds and lock together.",
+"about": "Three strips slide in at different speeds and lock together.",
 "move": "left"
 },
 {
@@ -166,7 +166,7 @@
 "area": "start_bar",
 "n": 20,
 "name": "Hairline box",
-"about": "Thin rules draw over and under the title as it fades in.",
+"about": "Thin rules draw over and under the title panel as it fades in.",
 "move": "fade"
 },
 {
@@ -174,7 +174,7 @@
 "area": "start_bar",
 "n": 21,
 "name": "Stretch and settle",
-"about": "The bar grows a little too far, then settles back.",
+"about": "The panel grows a little too far, then settles back.",
 "move": "grow"
 },
 {
@@ -182,7 +182,7 @@
 "area": "start_bar",
 "n": 22,
 "name": "Two-tone swipe",
-"about": "A colour block crosses the title, then leaves it on the dark bar.",
+"about": "A colour block crosses the panel from the right and leaves the title on the dark bar.",
 "move": "wipe"
 },
 {
@@ -198,15 +198,15 @@
 "area": "start_bar",
 "n": 24,
 "name": "Rising pillar",
-"about": "A tall colour strip grows upwards, then pushes the title out.",
+"about": "A colour pillar grows upwards, then the title panel wipes out beside it.",
 "move": "left"
 },
 {
 "id": "sb-25",
 "area": "start_bar",
 "n": 25,
-"name": "Letters drop in",
-"about": "The letters drop in one after another from left to right.",
+"name": "Words drop in",
+"about": "The title and episode drop into place from the top of their panel.",
 "move": "fade"
 },
 {
@@ -214,7 +214,7 @@
 "area": "start_bar",
 "n": 26,
 "name": "Corner tab",
-"about": "The bar swings out from the left edge like a tab.",
+"about": "The bar slides out from the left edge at the top of the picture, like a tab.",
 "move": "left"
 },
 {
@@ -245,8 +245,8 @@
 "id": "sb-30",
 "area": "start_bar",
 "n": 30,
-"name": "Film gate",
-"about": "Corner marks close in around the title as it fades in.",
+"name": "Closing rules",
+"about": "Two thin rules close in over and under the title as it fades in.",
 "move": "fade"
 },
 {

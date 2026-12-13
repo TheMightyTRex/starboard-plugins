@@ -1,0 +1,105 @@
+{
+ "recipe": 1,
+ "id": "sb-13",
+ "area": "start_bar",
+ "name": "Typewriter",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "panel",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    1000,
+    160
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.3,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    96,
+    810,
+    1000,
+    84
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 40,
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.3,
+     "dur": 1.2,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    96,
+    888,
+    1000,
+    56
+   ],
+   "size": 32,
+   "weight": 500,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.4,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

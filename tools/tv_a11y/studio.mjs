@@ -739,15 +739,15 @@ for (const [mode, opts, prefs] of modes) {
   check("picker: Escape closes it, keeps the old choice and returns focus to Choose a design", (await activeId(page)) === "choose-start_bar" && !(await page.isVisible("dialog.picker")) && /Plain movement/.test(await page.textContent("#ar-start_bar-now")));
   await page.click("#choose-start_bar");
   await page.waitForSelector("dialog.picker[open]");
-  await page.fill("#pk-find", "diagonal");
+  await page.fill("#pk-find", "typewriter");
   await page.waitForTimeout(300);
   check("picker: Find a design narrows the list and says how many in a live region", (await page.locator(".design-card").count()) === 2 && /1 design match/.test(await page.textContent("#pk-count")) && (await page.getAttribute("#pk-count", "role")) === "status");
-  await page.check("#pk-sb-12");
+  await page.check("#pk-sb-13");
   await page.click("dialog.picker .btn--primary");
   await page.waitForTimeout(1000);
-  check("picker: Use this design saves it, is announced with the plain movement on air, and focus returns to Choose a design",
-    (await activeId(page)) === "choose-start_bar" && /Diagonal slash chosen\. On air it uses the closest plain movement/.test(await appSaid(page)) && (await page.textContent("#ar-start_bar-now")) === "Diagonal slash", [await activeId(page), await appSaid(page)]);
-  check("designs: the part says Preview only and its movement on air, and can be reset", /Preview only/.test(await page.textContent("li[aria-labelledby=ar-start_bar] .area-card__tags")) && (await page.locator("#reset-start_bar").count()) === 1);
+  check("picker: Use this design saves it, is announced as drawn on air, and focus returns to Choose a design",
+    (await activeId(page)) === "choose-start_bar" && /Typewriter chosen\. It is drawn on air as it is/.test(await appSaid(page)) && (await page.textContent("#ar-start_bar-now")) === "Typewriter", [await activeId(page), await appSaid(page)]);
+  check("designs: the part says Drawn on air, and can be reset", /Drawn on air/.test(await page.textContent("li[aria-labelledby=ar-start_bar] .area-card__tags")) && (await page.locator("#reset-start_bar").count()) === 1);
   await page.click("#reset-start_bar");
   await page.waitForTimeout(900);
   check("designs: Reset is announced and focus goes to Choose a design", (await activeId(page)) === "choose-start_bar" && /back to the default/.test(await appSaid(page)), await appSaid(page));

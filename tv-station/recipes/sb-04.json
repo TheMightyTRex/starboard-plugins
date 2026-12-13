@@ -1,0 +1,137 @@
+{
+ "recipe": 1,
+ "id": "sb-04",
+ "area": "start_bar",
+ "name": "Reveal track",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "scrim",
+   "kind": "box",
+   "rect": [
+    0,
+    700,
+    1920,
+    380
+   ],
+   "fill": "scrim",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    96,
+    840,
+    1500,
+    84
+   ],
+   "size": 68,
+   "weight": 700,
+   "padX": 0,
+   "align": "left",
+   "ink": "ink",
+   "mask": true,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 96,
+     "to": 0,
+     "at": 0.35,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 96,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    96,
+    940,
+    1500,
+    52
+   ],
+   "size": 34,
+   "weight": 500,
+   "padX": 0,
+   "align": "left",
+   "ink": "ink",
+   "mask": true,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 96,
+     "to": 0,
+     "at": 0.5,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 96,
+     "at": -0.55,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "kind": "box",
+   "rect": [
+    96,
+    930,
+    760,
+    6
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ]
+}

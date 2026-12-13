@@ -1,0 +1,108 @@
+{
+ "recipe": 1,
+ "id": "sb-25",
+ "area": "start_bar",
+ "name": "Words drop in",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "panel",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    1000,
+    160
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    96,
+    810,
+    1000,
+    84
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "mask": true,
+   "anim": [
+    {
+     "prop": "y",
+     "from": -96,
+     "to": 0,
+     "at": 0.35,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -96,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    96,
+    888,
+    1000,
+    56
+   ],
+   "size": 32,
+   "weight": 500,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "mask": true,
+   "anim": [
+    {
+     "prop": "y",
+     "from": -96,
+     "to": 0,
+     "at": 0.5,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -96,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ]
+}

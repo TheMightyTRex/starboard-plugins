@@ -10,6 +10,7 @@ import textwrap
 import time
 
 import animate
+import overlays
 import tv_words as said_in
 
 FONT = os.environ.get("TV_FONT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "atkinson-hyperlegible-next.woff2"))
@@ -83,7 +84,7 @@ def finish(raw, pack=None):
 
 def still(opts):
     """The options for one still frame (Preview a frame): nothing animates, so each thing is drawn where it rests."""
-    return {**opts, **{animate.key(i, p): ANIM_FALLBACK[p] for i in animate.ITEMS for p in animate.PARTS}}
+    return {**opts, "still": True, **{animate.key(i, p): ANIM_FALLBACK[p] for i in animate.ITEMS for p in animate.PARTS}}
 
 
 def png_size(path):
@@ -193,6 +194,20 @@ def text_layer(f, size, x, y, W, H, length, plate, draw, static=True, rest=None)
             "rest": [draw(x, y)] if rest is None else rest}
 
 
+def design_recipe(opts, area):
+    """The recipe of the design chosen for a part, when the stream draws it (overlays.py), else None."""
+    got = (opts.get("designs") or {}).get(area)
+    return overlays.load().get(got) if got else None
+
+
+def recipe_layer(opts, area, rec, s0, s1, words, programme=None):
+    """A recipe to draw over the picture, as a layer for stream.py (which compiles it with the pack's colours and the channel's logo).
+    A still frame shows it at rest."""
+    if opts.get("still") and s1 > s0:
+        s0, s1 = -(s1 - s0) / 2, (s1 - s0) / 2
+    return {"recipe": rec, "area": area, "s0": s0, "s1": s1, "words": words, "looks": (opts.get("looks") or {}).get(area) or {}}
+
+
 def overlay_chain(opts, W, H, kind, texts, names, logo=None, rel=0.0, programme=None, layers=None):
     """The filters drawn over one piece, after the picture is scaled to W x H.
 
@@ -236,6 +251,25 @@ def overlay_chain(opts, W, H, kind, texts, names, logo=None, rel=0.0, programme=
     dog_kind = opts["kind"]
     if dog_kind == "channel_logo" and not logo:
         dog_kind = "channel_name"
+    # A design of During the show that the stream draws takes the place of the corner logo, the clock and the label.
+    drawn_show = None
+    rec = design_recipe(opts, "during_show") if (kind == "programme" and programme and layers is not None and opts["kind"] != "none") else None
+    if rec:
+        end = programme["duration"] - rel
+        start = fade_at if fade_at else -rel
+        if opts["when"] == "always" and not fade_at:
+            start = -rel
+        if end - start >= rec.get("min_shown", overlays.MIN_SHOWN):
+            words = recipe_words(programme, names, clock=True)
+            if not opts["clock"]:
+                words["clock"] = ""
+            lay = recipe_layer(opts, "during_show", rec, start, end, words)
+            la = (opts.get("looks") or {}).get("during_show", {}).get("logo_at")
+            lay["logo_at"] = la or "top_right"
+            layers.append(lay)
+            drawn_show = True
+    if drawn_show:
+        return _after_show(opts, W, H, kind, texts, programme, rel, layers, margin, mx, size_h, fitted)
     if show and dog_kind == "channel_logo":
         pad = max(4, size_h // 6) if plate else 0
         got = png_size(logo) if dog_f else None
@@ -292,6 +326,13 @@ def overlay_chain(opts, W, H, kind, texts, names, logo=None, rel=0.0, programme=
                                          lambda ix, iy: _text(path, small, ix, iy, plate=True)))
             else:
                 chain.append(_text(texts.file(programme["label"]), small, x, y, plate=True, enable=f"lt(t,{until:.2f})"))
+    _straps(opts, W, H, kind, texts, programme, rel, layers, chain, margin, mx, fitted)
+    return chain, logo_filter
+
+
+def _straps(opts, W, H, kind, texts, programme, rel, layers, chain, margin, mx, fitted):
+    """The strap with the programme's name at its start and the Up next strap at its end: a design the stream draws takes the place of
+    each; otherwise the plain strap, with its plain movement."""
     # Straps: the programme's name for its first seconds, and Up next during the end credits.
     if kind == "programme" and programme:
         strap_corner = "bottom_right" if opts["corner"] == "bottom_left" else "bottom_left"
@@ -305,14 +346,42 @@ def overlay_chain(opts, W, H, kind, texts, names, logo=None, rel=0.0, programme=
                 layers.append(text_layer(sf, size, x, y, W, H, len(words), True, lambda ix, iy: _text(path, size, ix, iy, plate=True)))
             else:
                 chain.append(_text(texts.file(words), size, x, y, plate=True, enable=enable))
-        if opts["strap_start"] and programme.get("start_words") and rel < 8:
+        names = {"channel": programme.get("channel") or ""}
+        rec_s, rec_n = design_recipe(opts, "start_bar"), design_recipe(opts, "up_next")
+        if opts["strap_start"] and programme.get("start_words") and rel < 8 and rec_s and layers is not None:
+            end = min(8.0, programme["duration"]) - rel
+            if end - (-rel) >= rec_s.get("min_shown", overlays.MIN_SHOWN):
+                layers.append(recipe_layer(opts, "start_bar", rec_s, -rel, end, recipe_words(programme, names)))
+        elif opts["strap_start"] and programme.get("start_words") and rel < 8:
             strap(programme["start_words"], -rel, min(8.0, programme["duration"]) - rel, f"lt(t,{8 - rel:.2f})")
-        if opts["strap_end"] and programme.get("next_words"):
+        if opts["strap_end"] and programme.get("next_words") and rec_n and layers is not None:
+            s = programme["duration"] - opts["strap_seconds"] - rel
+            e = programme["duration"] - 1 - rel
+            if e - s >= rec_n.get("min_shown", overlays.MIN_SHOWN):
+                layers.append(recipe_layer(opts, "up_next", rec_n, s, e, recipe_words(programme, names)))
+        elif opts["strap_end"] and programme.get("next_words"):
             s = programme["duration"] - opts["strap_seconds"] - rel
             e = programme["duration"] - 1 - rel
             if e > 0:
                 strap(programme["next_words"], s, e, f"between(t,{max(0.0, s):.2f},{e:.2f})")
-    return chain, logo_filter
+
+
+def recipe_words(programme, names, clock=False):
+    """The placeholders of a recipe: the programme's title and episode, the clock, the label and what comes next."""
+    nxt = programme.get("next") or {}
+    later = programme.get("later") or {}
+    lang = programme.get("lang") or "en"
+    return {"title": programme.get("title") or "", "episode": programme.get("episode") or "", "clock": "clock" if clock else "",
+            "label": programme.get("label") or "", "next": nxt.get("title") or "", "nexttime": time.strftime("%H:%M", time.localtime(nxt["start"])) if nxt.get("start") else "",
+            "later": later.get("title") or "", "latertime": time.strftime("%H:%M", time.localtime(later["start"])) if later.get("start") else "",
+            "name": names.get("channel") or "TV"}
+
+
+def _after_show(opts, W, H, kind, texts, programme, rel, layers, margin, mx, size_h, fitted):
+    """With a drawn design for During the show the straps still apply: this is the rest of overlay_chain for them."""
+    chain = []
+    _straps(opts, W, H, kind, texts, programme, rel, layers, chain, margin, mx, fitted)
+    return chain, None
 
 
 def logo_position(opts, W, H):
