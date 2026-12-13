@@ -227,7 +227,11 @@ class StartingFromAnOldSettingsFile(unittest.TestCase):
         if not src or not os.path.isdir(src):
             self.skipTest("set STARBOARD_SRC to a Starboard checkout")
         import subprocess
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "tv_update_check.py"), "--starboard", src], capture_output=True, text=True)
+        # origin/main now holds the studio, so compare with the last main before it (573cec1, tv-station 0.21.1).
+        before = "573cec1"
+        if subprocess.run(["git", "-C", ROOT, "cat-file", "-e", before + ":tv-station/starboard-plugin.json"], capture_output=True).returncode:
+            self.skipTest("the commit before the studio is not in this clone")
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "tv_update_check.py"), "--starboard", src, "--from", before], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
