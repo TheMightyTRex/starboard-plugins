@@ -146,7 +146,7 @@ def cleanup(data_dir):
     if PLUGIN != "library-cleanup":
         real_ask = plugin_watch._ask
         plugin_watch._ask = lambda pid, main, path: "ok" if pid == PLUGIN else real_ask(pid, main, path)
-        if DRAFT:
+        if DRAFT or os.environ.get("EXAMPLE_CARDS", "1") == "1":  # cards answer with their own examples: a published plug-in's container is never started here (10 December 2026)
             real_card = plugin_cards.answer
             cards = {(c.get("id") or str(i)): c for i, c in enumerate(MANIFEST.get("cards") or [])}
 

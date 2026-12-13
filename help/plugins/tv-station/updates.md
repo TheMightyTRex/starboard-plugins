@@ -1,14 +1,28 @@
 # Create your own TV channel: Updates
 
-Create your own TV channel 0.9.1 is the latest version. It needs Starboard with plug-in API 1.15 or later. Choose from your library, the cards and saving in place need Starboard 0.24.0.
+Create your own TV channel 0.21.1 is the latest version. It needs Starboard 0.41.0 or later, which has plug-in API 1.25. Versions before 0.21.0 need plug-in API 1.15 or later. Before that, choosing from your library, the cards and saving in place needed Starboard 0.24.0.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 0.9.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | Not released yet |
-| 0.9.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | Not released yet |
-| 0.8.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | Not released yet |
+| 0.21.1 | 1.25 or later; Starboard 0.41.0 or later | 9 December 2026 |
+| 0.21.0 | 1.25 or later; Starboard 0.41.0 or later | 30 November 2026 |
+| 0.20.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.18.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.17.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.17.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.16.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.15.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.14.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.14.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.13.3 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.13.2 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.13.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.13.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.9.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 26 November 2026 |
+| 0.9.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 25 November 2026 |
+| 0.8.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 23 November 2026 |
 | 0.7.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 22 November 2026 |
 | 0.6.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 21 November 2026 |
 | 0.5.7 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 21 November 2026 |
@@ -30,9 +44,29 @@ Create your own TV channel 0.9.1 is the latest version. It needs Starboard with 
 
 The catalogue offers each Starboard the newest version it can run.
 
+## What is new in 0.21.1
+
+Changed:
+
+- **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
+- **Design system copy updated:** it uses the latest shared styles (the copy button, 24 pixel tick boxes, a clearer focus ring on tables, controls that stay in proportion at large text, Soft dark and a print rule).
+
+## What is new in 0.21.0
+
+Released on 30 November 2026.
+
+Added:
+
+- **Packs ready to use:** a pack another plug-in, such as Online sources, left in the shared hand-off folder is listed on **Branding** under **Packs ready to use**, with the start of its licence. Turn it on to copy it out of the folder, check it exactly like an upload and use it for the station. [Packs ready to use](settings.md) says how.
+- It needs Starboard 0.41.0 or later (plug-in API 1.25). An older Starboard refuses to install this version.
+
+## What is new in 0.10.0 to 0.20.0
+
+These versions were released on 28 November 2026. Each one's changes are in the plug-in's `CHANGELOG.md`.
+
 ## What is new in 0.9.0
 
-Not released yet.
+Released on 25 November 2026.
 
 Added:
 
@@ -40,7 +74,7 @@ Added:
 - **Break length for each column:** **Automatic**, or 2 to 30 minutes. A column whose items need more than that says so in words, and the programme still starts on time.
 
 - **File lists:** one page for every ident, promo clip, advert and PSA. It has a search, sorting, filters and paging. You can add several files to a channel, or take them off it, together. [File lists](settings.md#file-lists) says how.
-- **PSA:** a new kind of item for the grids, with its own files. [PSAs](settings.md#psas) says what it needs.
+- **PSA:** a new kind of item for the grids, with its own files. [File lists](settings.md#file-lists) says where its files go.
 
 Fixed:
 
@@ -48,11 +82,11 @@ Fixed:
 
 ## What is new in 0.8.0
 
-Not released yet.
+Released on 23 November 2026.
 
 Added:
 
-- **Break grids:** two grids for each channel, **In between programmes** and **Breaks**, with up to 7 columns each. Choose **Random**, **Sequence**, **Day of week**, or **Morning, afternoon and evening**. Then drag **Bumper**, **Promo**, **Adverts**, **Ident**, **Other channel promo**, **Coming soon promo**, **Holding countdown** and **Back soon** into the columns. Say how many times each is shown. Everything also works from the keyboard and with buttons. [Break grids](settings.md#break-grids) says how.
+- **Break grids:** two grids for each channel, **In between programmes** and **Breaks**, with up to 7 columns each. Choose **Random**, **Sequence**, **Day of week**, or **Morning, afternoon and evening**. Then drag **Bumper**, **Promo**, **Adverts**, **Ident**, **Other channel promo**, **Coming soon promo**, **Holding countdown** and **Back soon** into the columns. Say how many times each is shown. Everything also works from the keyboard and with buttons. [Break grids](settings.md#break-layouts) says how.
 - **Where breaks go inside a programme:** at silence, at set times or at the end of a scene. You choose how many in each 30 minutes and in a film. The plug-in finds them once for each programme in the quiet hours. [Where breaks go inside a programme](settings.md#where-breaks-go-inside-a-programme) says what each does.
 
 Nothing you have set changes. A channel that has not changed its grids plays what it always has, and the grids start from that order.
@@ -66,7 +100,7 @@ Added:
 - **Audio description on promos:** a setting in **Promos** that is not active unless you turn it on. A voice says
   each promo's words, so a blind viewer hears what is coming, on which channel, and when. The voice is made on your
   server, in the station's language, and nothing is sent anywhere. A programme that has a described sound track plays
-  that track in its clips. [Audio description on promos](settings.md#audio-description-on-promos) says what is said
+  that track in its clips. [Audio description on promos](settings.md#audio-description-on-coming-up-trailers) says what is said
   and what it costs.
 
 ## What is new in 0.6.0

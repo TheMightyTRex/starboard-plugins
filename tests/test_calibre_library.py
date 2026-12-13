@@ -113,6 +113,29 @@ class Maker(unittest.TestCase):
         self.assertEqual(len(run["left_out"]), 3)
         self.assertEqual(self.app.sb.remember("done", []), [])  # nothing is marked as handled, so a later run tries again
 
+    def test_a_batch_that_times_out_is_listed_and_the_run_carries_on(self):
+        def calibre(files):
+            raise self.app.subprocess.TimeoutExpired("calibredb", 1)
+        run = self.run_now(calibre)
+        self.assertEqual(run["state"], "ok")
+        self.assertEqual(len(run["left_out"]), 3)
+        slow = [f["file"] for f in run["left_out"] if "took too long" in f["why"]]
+        self.assertEqual(sorted(slow), ["Author One/One.epub", "Author Two/Two.epub"])  # the damaged one keeps its own reason
+        self.assertEqual(self.app.sb.remember("done", []), [])
+
+    def test_the_real_command_has_a_time_limit(self):
+        seen = {}
+        def fake(args, **kw):
+            seen.update(kw)
+            raise self.app.subprocess.TimeoutExpired(args, kw.get("timeout"))
+        self.app.subprocess.run, real = fake, self.app.subprocess.run
+        try:
+            with self.assertRaises(self.app.subprocess.TimeoutExpired):
+                self.app.calibredb(["/books/a.epub", "/books/b.epub"])
+        finally:
+            self.app.subprocess.run = real
+        self.assertEqual(seen["timeout"], 180)
+
     def test_stop_ends_the_run_after_the_batch_and_says_so(self):
         for i in range(self.app.BATCH + 1):
             epub(os.path.join(self.books, "Many", f"{i}.epub"))

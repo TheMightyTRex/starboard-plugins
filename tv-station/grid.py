@@ -22,6 +22,7 @@ import secrets
 import time
 
 import schedule
+import safepath
 
 STEP = 15  # minutes
 DAY = 24 * 60
@@ -553,7 +554,7 @@ def channel_of(ch, doc=None):
 
 # Files ------------------------------------------------------------------------------------------------------------------
 def path(folder, cid, kind=""):
-    return os.path.join(folder, f"{cid}{('.' + kind) if kind else ''}.json")
+    return safepath.inside(folder, f"{cid}{('.' + kind) if kind else ''}.json")
 
 
 def load(folder, cid, kind=""):

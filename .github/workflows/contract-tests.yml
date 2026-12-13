@@ -1,0 +1,16 @@
+# The manifest contract for all plug-ins and the tests for the small service plug-ins: standard library only, quick.
+name: Manifest contract and service plug-ins
+on:
+  push:
+    paths: ["*/starboard-plugin.json", "*/app.py", "_shared/**", "tests/test_manifest_contract.py", "tests/test_service_plugins.py", ".github/workflows/contract-tests.yml"]
+  pull_request:
+    paths: ["*/starboard-plugin.json", "*/app.py", "_shared/**", "tests/test_manifest_contract.py", "tests/test_service_plugins.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest tests.test_manifest_contract tests.test_service_plugins

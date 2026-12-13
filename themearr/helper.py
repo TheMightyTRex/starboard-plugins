@@ -225,8 +225,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
-        n = int(self.headers.get("Content-Length") or 0)
-        self.rfile.read(min(n, 65536))
+        raw = (self.headers.get("Content-Length") or "0").strip()
+        if not (raw.isascii() and raw.isdigit()):  # rfile.read(-1) would wait for the sender to close
+            return self._send(400, {"error": "The request's Content-Length is not a whole number"})
+        self.rfile.read(min(int(raw), 65536))
         if path == "/sign-in":
             return self._send(400, {"error": "Nothing here changes: copy the token into Themearr's own page"})
         return self._send(404, {"error": "Not found"})

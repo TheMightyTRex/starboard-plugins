@@ -764,12 +764,7 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
 
     def _body(self):
-        n = int(self.headers.get("Content-Length") or 0)
-        try:
-            got = json.loads(self.rfile.read(min(n, 65536)) or b"{}") if n else {}
-        except ValueError:
-            got = {}
-        return got if isinstance(got, dict) else {}
+        return sb.read_json_body(self.headers, self.rfile)
 
     def _page(self, path):
         if path in STATIC:

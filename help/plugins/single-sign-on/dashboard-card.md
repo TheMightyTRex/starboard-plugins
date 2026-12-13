@@ -7,7 +7,7 @@ Single sign-on adds 1 card you can put on your dashboard. It starts with a band:
 Shows whether single sign-on is off, needs a name, has a name that changed, or is waiting for the provider.
 
 - **How often it updates:** every 5 minutes while the dashboard is open. Nothing is asked while the browser tab is hidden.
-- **Example:** The provider will live at https://starboard.tail1234.ts.net. Passkeys will be tied to this address. The provider is not in this version yet.
+- **Example:** The provider will live at your server's Tailscale name, with `https://` in front. Passkeys will be tied to this address. The provider is not in this version yet.
 
 ![The Single sign-on card in the light theme: the band with its logo and Waiting for provider, and the address](../../images/single-sign-on/dashboard-card-2-light.png)
 

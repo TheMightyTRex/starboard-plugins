@@ -1,6 +1,6 @@
 # UPS and power: For developers
 
-How UPS and power is built, for anyone who wants to change it or make one like it. It is MIT, by TheMightyTRexUK, and works with plug-in API `>=1.17 <2.0`.
+How UPS and power is built, for anyone who wants to change it or make one like it. It is MIT, by TheMightyTRexUK, and works with plug-in API `>=1.24 <2.0`.
 
 ## Its files
 

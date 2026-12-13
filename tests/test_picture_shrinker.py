@@ -53,6 +53,19 @@ class PictureShrinker(unittest.TestCase):
         return os.path.join(self.meta.name, *parts)
 
     # The rules ------------------------------------------------------------------------------------------------
+
+    def test_a_stuck_ionice_does_not_hold_the_worker_back(self):
+        calls = []
+        def stuck(args, **kw):
+            calls.append(kw.get("timeout"))
+            raise self.app.subprocess.TimeoutExpired(args, kw.get("timeout"))
+        real_run, real_which = self.app.subprocess.run, self.app.shutil.which
+        self.app.subprocess.run, self.app.shutil.which = stuck, lambda name: "/usr/bin/ionice"
+        try:
+            self.app._lowest_priority()  # returns instead of raising
+        finally:
+            self.app.subprocess.run, self.app.shutil.which = real_run, real_which
+        self.assertEqual(calls, [10])
     def test_rules_follow_the_one_off_shrink(self):
         t = self.app.target
         self.assertEqual(t("poster", (1000, 1500), 900, 400), (600, 900))

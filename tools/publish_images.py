@@ -131,6 +131,10 @@ def pin(t, digest, root=None):
     if kind == "file":
         with open(path, "w", encoding="utf-8") as f:
             f.write(digest + "\n")
+        # Which tag the digest is of, so tools/make_examples.py (the next step of the Publish workflow) keeps the digest in the
+        # examples' manifests instead of writing the image's next tag back over it.
+        with open(os.path.join(os.path.dirname(path), "examples-digest-version.txt"), "w", encoding="utf-8") as f:
+            f.write(t["tag"] + "\n")
     else:
         _repin(path, t["repo"], digest)
     for manifest in glob.glob(os.path.join(root or ROOT, "*", "starboard-plugin.json")):

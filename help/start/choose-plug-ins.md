@@ -24,6 +24,7 @@ Starboard adds none by itself, and each one you add uses a little memory and pro
 | [Direct play](../../direct-play/README.md) | Makes files play directly on your devices, so Jellyfin does not convert them as they play | 512 MB |
 | [Picture shrinker](../../picture-shrinker/README.md) | Shrinks the posters, backdrops, logos and other pictures Jellyfin keeps | 128 MB |
 | [Library clean-up](../../library-cleanup/README.md) | Moves films and series everyone has watched, or nobody watches, to the holding folder; never deletes | 128 MB, resting when idle |
+| [Immich](../../immich/README.md) | Photo and video counts, storage used and the job queues of your Immich server, with a page to pause, resume and clear them | 32 MB |
 | [Create your own TV channel](../../tv-station/README.md) | Your own TV channels in Jellyfin's Live TV, made from your films and series | 768 MB, and nothing runs until a channel is chosen |
 
 ## Server and downloads
@@ -34,6 +35,7 @@ Starboard adds none by itself, and each one you add uses a little memory and pro
 | [Notifications](../../notifications/README.md) | Sends Starboard's events to email, Telegram, Discord and more | 48 MB, resting when idle |
 | [Download summary](../../download-summary/README.md) | How much downloaded today and this week | 48 MB |
 | [VPN check](../../vpn-check/README.md) | The address your downloads use through the VPN | 48 MB |
+| [Backups watch](../../backups-watch/README.md) | The last run, size and failures of your Backrest or Kopia backups, and an alert when one is overdue | 48 MB |
 
 ## Network and safety
 
@@ -43,6 +45,8 @@ Starboard adds none by itself, and each one you add uses a little memory and pro
 | [Ad blocking](../../dns-blocking/README.md) | How many adverts and trackers Pi-hole or AdGuard Home blocked today | 48 MB |
 | [Line speed](../../line-speed/README.md) | Your internet download speed, tested once a night | 64 MB |
 | [Uptime and status](../../outside-services/README.md) | Checks your router, NAS and websites by address, port, ping, DNS or heartbeat, with a status page | 48 MB |
+| [UPS and power](../../ups-power/README.md) | Load, battery and time left of your UPS, and an alert when the mains power is lost | 32 MB |
+| [Single sign-on](../../single-sign-on/README.md) | One sign-in for your apps and the people who use them; this first version holds the on and off switch | 32 MB |
 
 ## Home and appearance
 
@@ -70,6 +74,7 @@ plug-ins, so check the figures before you add one to a small server.
 | [Tdarr](../../tdarr/README.md) | Converts films and series to save space | 2048 MB |
 | [Themearr](../../themearr/README.md) | A theme tune on each film's page in Jellyfin | 576 MB, in two containers |
 | [Checkrr](../../checkrr/README.md) | Finds damaged films and episodes, and only reports them | 576 MB, in two containers |
+| [Calibre library maker](../../calibre-library/README.md) | Makes a Calibre library from the books in your books folder, so Calibre-Web has something to open | 320 MB, and it rests until you use it |
 
 ## Things to note
 

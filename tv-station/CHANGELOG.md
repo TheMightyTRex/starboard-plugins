@@ -1,5 +1,22 @@
 # Changelog
 
+## Next release: the TV channel studio (draft notes, DASH-699; nothing is released, no version is set until the owner agrees)
+
+The release that carries phases 0 to 8 of the rebuild. The version number is chosen at release time; the details are in the sections below, one for each phase.
+
+### Added
+- **The studio** at `/t/<token>/studio`: networks and channels with inheritance badges and Reset, the week grid and break grids, broadcast packs, the media library, the 210 designs, a preview of every part, break marks by hand, better trailer clips, YouTube videos through Youtarr, and Go back for every change (schema 2 station file, reversible migration with a backup).
+- **210 designs drawn on air**: start bar, during the show, up next, trailer card, waiting screen, short title clip and break bumper, 30 each, from small recipes that are drawn the same way in the studio preview and in the stream. A short sound for a drawn short title clip or bumper is optional (off by default).
+
+### Security
+- File paths built from a name that arrives in a request, an upload or a zip are resolved and kept inside the folder they belong to, in one shared check (`safepath.py`); the file name sent with a download is always one of the fixed names (the CodeQL path alerts, section 0.21.2 below). Base images are pinned by digest, including the studio's build stage.
+
+### Cost
+- Idle memory 40 MB. The studio files are 183 KB (about 40 KB compressed). Drawn designs add measurable work only while a design moves or shows; the short title clip and the bumper are drawn live (a 5 second bumper is about 9 cpu seconds at 720p as fast as the machine goes, a 6 second title clip about 5).
+
+### Still to do before the release
+- Help pictures (taken once, just before publishing), the release OK, version and tag; the old Starboard pages are still in place (see phase 8).
+
 ## Unreleased (TV channel replacement, phase 8, DASH-699; on the tv-studio branch, not part of any release yet)
 
 ### Added
@@ -118,6 +135,19 @@
 - 26 settings moved out of Starboard's settings into the station file (the first network's defaults): the 14 `dog_*` (corner logo, straps, cards), the 10 `promo_*` (trailers), Copy plain and Leave out 3D. Only a value that differs from its default is stored. The eight that Starboard needs stay in its settings: station name, language, picture quality, address, channels playing at once, stop after, first channel number, guide days. The first start reads Starboard's old values once and copies them. Until the studio comes (a later phase) they are changed through the API.
 - `dog.resolve` now shares its last step (`dog.finish`) with the new resolver; its answers are unchanged.
 - Measured (many-channel station, 12 channels, this computer): resident memory after start 35.4 MB to 36.5 MB, start-up processor time 226 ms to 242 ms, one settings read 32 to 65 microseconds, one channel's options 73 to 168 microseconds. Nothing runs in the background that did not before.
+
+
+## 0.21.2 (not released yet)
+
+### Security
+- File paths built from a name that arrives in a request, an upload or a zip (a channel, kit, pack or music volume, a file added to a kit) are now resolved and kept inside the folder they belong to, in one shared check (safepath.py). A name that tries to leave its folder is refused. Names that were valid before work exactly as they did.
+- The file name sent with a download is always one of the fixed names, never text from the request.
+
+## 0.21.1 (9 December 2026)
+
+### Changed
+- Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
+- Matches the design system again: it uses the latest shared styles (the copy button, 24 pixel tick boxes, a clearer focus ring on tables, controls that stay in proportion at large text, Soft dark and a print rule).
 
 ## 0.21.0 (not released yet)
 

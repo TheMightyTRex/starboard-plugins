@@ -20,6 +20,7 @@ import kit
 import pack
 import sbplugin
 import recipes
+import safepath
 
 KEEP_SECONDS = 86400
 MOST_KITS = 4
@@ -41,7 +42,7 @@ def root():
 def kit_dir(kid):
     if not _ids.match(str(kid or "")):
         raise ValueError("That kit is not here any more. Start again")
-    path = os.path.join(root(), kid)
+    path = safepath.inside(root(), kid)
     if not os.path.isdir(path):
         raise ValueError("That kit is not here any more. Start again")
     return path
@@ -147,7 +148,7 @@ def upload(kid, name, length, rfile):
         raise ValueError("The kit is over 400 MB. Take some files out first")
     folder = os.path.join(d, "in")
     target = kit.unique(folder, base)
-    path = os.path.join(folder, target)
+    path = safepath.inside(folder, target)
     left = length
     with open(path, "wb") as f:
         while left > 0:
@@ -166,12 +167,12 @@ def upload(kid, name, length, rfile):
             _add_file(st, folder, target)
     finally:
         if zipped:
-            with_suppress_remove(path)
+            with_suppress_remove(folder, target)
         _write(kid, st)
     return overview(kid)
 
 
-def with_suppress_remove(path):
+def with_suppress_remove(folder, target):
     try:
         os.remove(path)
     except OSError:
@@ -179,7 +180,7 @@ def with_suppress_remove(path):
 
 
 def _add_file(st, folder, name):
-    path = os.path.join(folder, name)
+    path = safepath.inside(folder, name)
     try:
         info = kit.inspect(path)
     except kit.KitError as e:
@@ -190,7 +191,7 @@ def _add_file(st, folder, name):
             os.remove(path)
             raise ValueError(f"{name}: a logo is a PNG with a clear background. Export it again with the background turned off")
         if st.get("logo") and st["logo"] != name:
-            with_suppress_remove(os.path.join(folder, st["logo"]))
+            with_suppress_remove(folder, st["logo"])
         st["logo"] = name
         return
     given = (st.get("given") or {}).get(name) or {}
@@ -244,7 +245,7 @@ def remove_file(kid, name):
     if st["job"].get("running"):
         raise ValueError("The branding is being made. Wait for it to finish")
     st["files"] = [f for f in st["files"] if f["name"] != name]
-    with_suppress_remove(os.path.join(kit_dir(kid), "in", kit.safe_name(name)))
+    with_suppress_remove(os.path.join(kit_dir(kid), "in"), kit.safe_name(name))
     st["result"] = None
     _write(kid, st)
 
@@ -272,7 +273,7 @@ def op(body):
         if "still" in body:
             st["still"] = bool(body["still"])
         if body.get("drop_logo"):
-            with_suppress_remove(os.path.join(kit_dir(kid), "in", kit.safe_name(st.get("logo") or "")))
+            with_suppress_remove(os.path.join(kit_dir(kid), "in"), kit.safe_name(st.get("logo") or ""))
             st["logo"] = ""
         if "name" in body:
             st["name"] = draw.clean_words(body.get("name"))

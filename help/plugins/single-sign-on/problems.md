@@ -19,7 +19,7 @@ q: What does its card say?
 ## Choose the Tailscale name
 
 1. Go to **Settings**, then **Plug-ins**, then **Single sign-on**.
-2. In **This server's Tailscale name**, enter the full name that ends in `.ts.net`, such as `starboard.tail1234.ts.net`.
+2. In **This server's Tailscale name**, enter the full name, which ends in `.ts.net`.
 3. Find the name in Tailscale's admin page under **Machines**, or run `tailscale status` on the server.
 4. A `100.` address, a port such as `:8443`, a path or a space is refused. Use only the name.
 5. Select **Save**, then **Check the name** under **Actions**.

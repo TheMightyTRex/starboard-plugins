@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.5 (9 December 2026)
+
+### Added
+- One choice for sizes and quality: Balanced, Gentle, Maximum saving or Custom. New installs start on Balanced, which is the same as the old defaults.
+
+### Changed
+- Cannot be held up at start: setting the disk priority now gives up after 10 seconds instead of waiting.
+- Reaches Starboard through its socket: when Starboard gives one (Starboard 0.22 and later), the plug-in uses it, so it works on its own network.
+- The nine size and quality numbers are now in Custom sizes and quality and are used only when you choose Custom. If you are updating, Custom is chosen for you, so nothing changes until you pick another.
+- Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
+
 ## 1.2.4 (28 November 2026)
 
 ### Changed
