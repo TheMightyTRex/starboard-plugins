@@ -1,0 +1,136 @@
+{
+ "recipe": 1,
+ "id": "sb-24",
+ "area": "start_bar",
+ "name": "Rising pillar",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "pillar",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    24,
+    160
+   ],
+   "fill": "accent",
+   "origin": "50% 100%",
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.45,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "panel",
+   "kind": "box",
+   "rect": [
+    120,
+    800,
+    960,
+    160
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.45,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    120,
+    810,
+    960,
+    84
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 36,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.6,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    120,
+    888,
+    960,
+    56
+   ],
+   "size": 32,
+   "weight": 500,
+   "padX": 36,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.7,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ]
+}

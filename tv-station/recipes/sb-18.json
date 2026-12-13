@@ -1,0 +1,198 @@
+{
+ "recipe": 1,
+ "id": "sb-18",
+ "area": "start_bar",
+ "name": "Dot and line",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "dot",
+   "kind": "box",
+   "rect": [
+    96,
+    876,
+    24,
+    24
+   ],
+   "fill": "accent",
+   "radius": 12,
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0.8,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.3,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    },
+    {
+     "prop": "scaleY",
+     "from": 0.8,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.3,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.3,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "line",
+   "kind": "box",
+   "rect": [
+    120,
+    886,
+    700,
+    4
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.25,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "panel",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    1000,
+    160
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.85,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    96,
+    810,
+    1000,
+    84
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.1,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    96,
+    888,
+    1000,
+    56
+   ],
+   "size": 32,
+   "weight": 500,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.2,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

@@ -739,7 +739,7 @@ for (const [mode, opts, prefs] of modes) {
   check("picker: Escape closes it, keeps the old choice and returns focus to Choose a design", (await activeId(page)) === "choose-start_bar" && !(await page.isVisible("dialog.picker")) && /Plain movement/.test(await page.textContent("#ar-start_bar-now")));
   await page.click("#choose-start_bar");
   await page.waitForSelector("dialog.picker[open]");
-  await page.fill("#pk-find", "diagonal");
+  await page.fill("#pk-find", "typewriter");
   await page.waitForTimeout(300);
   check("picker: Find a design narrows the list and says how many in a live region", (await page.locator(".design-card").count()) === 2 && /1 design match/.test(await page.textContent("#pk-count")) && (await page.getAttribute("#pk-count", "role")) === "status");
   await page.check("#pk-sb-12");

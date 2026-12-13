@@ -58,8 +58,9 @@ class Catalogue(unittest.TestCase):
 
     def test_no_design_is_claimed_real_until_the_stream_draws_it(self):
         """Phases 6 and 7 add to REAL with a renderer and golden frames; a release note may not claim more."""
-        self.assertEqual(catalogue.REAL, frozenset())
-        self.assertFalse(any(catalogue.is_real(d["id"]) for d in catalogue.DESIGNS))
+        import overlays
+        self.assertEqual(catalogue.REAL, overlays.real_ids())
+        self.assertTrue(all(i in catalogue.BY_ID for i in catalogue.REAL))
         notes = open(os.path.join(TV, "CHANGELOG.md"), encoding="utf-8").read()
         m = re.search(r"(\d+) of the 210 designs are drawn exactly", notes)
         self.assertEqual(int(m.group(1)) if m else 0, len(catalogue.REAL))
@@ -111,16 +112,13 @@ class Choosing(App):
         return self.app.opts_for(s, self.app.find(s, self.cid))
 
     def test_choosing_a_design_sets_its_closest_plain_movement_for_the_stream(self):
-        said = self.op(op="design", scope="channel", id=self.cid, area="start_bar", design="sb-12")
-        self.assertIn("Diagonal slash chosen", said)
-        self.assertIn("wipe on from the left", said)
-        self.assertEqual(self.parts()["start_bar"]["design"], {"value": "sb-12", "origin": "channel"})
+        """For a part whose designs the stream does not draw yet: the waiting screen (the start bar is drawn exactly, see the phase 6 tests)."""
+        said = self.op(op="design", scope="channel", id=self.cid, area="waiting", design="wt-03")
+        self.assertIn(f"{catalogue.BY_ID['wt-03']['name']} chosen", said)
+        self.assertIn("closest plain movement", said)
+        self.assertEqual(self.parts()["waiting"]["design"], {"value": "wt-03", "origin": "channel"})
         o = self.opts()
-        self.assertEqual((o["anim_straps_in"], o["anim_straps_out"]), ("wipe", "wipe"))
-        self.op(op="design", scope="channel", id=self.cid, area="during_show", design="ds-01")
-        o = self.opts()
-        for item in ("logo", "clock", "label"):
-            self.assertEqual(o[f"anim_{item}_in"], catalogue.fallback("ds-01"), item)
+        self.assertEqual((o["anim_holding_in"], o["anim_holding_out"]), (catalogue.fallback("wt-03"),) * 2)
 
     def test_reset_puts_the_design_and_its_plain_movements_back(self):
         before = self.opts()

@@ -1,0 +1,106 @@
+{
+ "recipe": 1,
+ "id": "sb-10",
+ "area": "start_bar",
+ "name": "Frosted panel",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "panel",
+   "kind": "box",
+   "rect": [
+    360,
+    800,
+    1200,
+    160
+   ],
+   "fill": "panel2",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 288,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 288,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    360,
+    810,
+    1200,
+    84
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 48,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.35,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    360,
+    888,
+    1200,
+    56
+   ],
+   "size": 32,
+   "weight": 500,
+   "padX": 48,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.45,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

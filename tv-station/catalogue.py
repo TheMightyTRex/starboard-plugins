@@ -18,10 +18,11 @@ import json
 import os
 
 import animate
+import overlays
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VIDEO = "video"
-REAL = frozenset()  # designs the stream draws exactly (none until phase 6)
+REAL = overlays.real_ids()  # designs the stream draws exactly: the ones with a recipe (phase 6 and 7)
 
 # id, name, what it is, the plain movement items it drives (animate.ITEMS), what plays on air when it is your own video
 AREAS = [

@@ -759,10 +759,14 @@ def studio_design_op(op, body):
                 value = catalogue.check_design(aid, body.get("design"))
                 holder.setdefault("designs", {})[aid] = value
                 move = catalogue.fallback(value)
+                if catalogue.is_real(value):  # drawn on air by its own recipe: no plain movement on top of it
+                    for key in catalogue.plain_keys(aid):
+                        model.change(s, {"op": "reset", "scope": scope, "id": tid, "key": key})
+                    move = None
                 for key in catalogue.plain_keys(aid) if move else []:
                     model.change(s, {"op": "set", "scope": scope, "id": tid, "key": key, "value": move})
                 name = "your own video" if value == catalogue.VIDEO else catalogue.BY_ID[value]["name"]
-                said = f"{a['name']}: {name} chosen" + (f". On air it uses the closest plain movement, {animate.MOVES[move][0].lower()}" if move and catalogue.plain_keys(aid) else "")
+                said = f"{a['name']}: {name} chosen" + (". It is drawn on air as it is" if catalogue.is_real(value) else "") + (f". On air it uses the closest plain movement, {animate.MOVES[move][0].lower()}" if move and catalogue.plain_keys(aid) else "")
             elif op == "design_reset":
                 (holder.get("designs") or {}).pop(aid, None)
                 for key in catalogue.plain_keys(aid):
@@ -1378,8 +1382,16 @@ def station_anim(s):
 
 
 def opts_for(s, ch, cfg=None, pk=None):
-    """Everything drawn on a channel: its own choices, the station's, then its broadcast pack's."""
-    return model.channel_options(s, ch, pk, settings() if cfg is None else cfg)
+    """Everything drawn on a channel: its own choices, the station's, then its broadcast pack's. With the design chosen for each part
+    (opts["designs"], only those the stream draws) and the logo and words choices of each part (opts["looks"], phase 6)."""
+    opts = model.channel_options(s, ch, pk, settings() if cfg is None else cfg)
+    net = next((n for n in s.get("networks") or [] if n.get("id") == (ch or {}).get("network")), None) or next(iter(s.get("networks") or []), None)
+    designs, looks = {}, {}
+    for p in catalogue.resolve(net, ch):
+        if catalogue.is_real(p["design"]["value"]):
+            designs[p["id"]] = p["design"]["value"]
+        looks[p["id"]] = p["look"]["value"]
+    return {**opts, "designs": designs, "looks": looks}
 
 
 def truthy(v, default=True):
@@ -1920,6 +1932,10 @@ def plan_for(cid, still=False):
             nxt = sched.airing(a["end"])
             if nxt:
                 ctx["next_words"] = tv_words.up_next(nxt["start"], (localise(nxt["entry"]) if localise else nxt["entry"]).get("title"), lang)
+                ctx["next"] = {"title": (localise(nxt["entry"]) if localise else nxt["entry"]).get("title"), "start": nxt["start"]}
+                after = sched.airing(nxt["end"])
+                if after:
+                    ctx["later"] = {"title": (localise(after["entry"]) if localise else after["entry"]).get("title"), "start": after["start"]}
         if piece["kind"] == "card":
             url = f"{c.get('url', '').rstrip('/')}/Items/{piece['airing']['entry'].get('backdrop')}/Images/Backdrop?maxWidth={W}&quality=85"
             if c.get("url") and _art_ok(url, c.get("api_key", "")):

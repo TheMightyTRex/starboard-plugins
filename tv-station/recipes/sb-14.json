@@ -1,0 +1,109 @@
+{
+ "recipe": 1,
+ "id": "sb-14",
+ "area": "start_bar",
+ "name": "Flip up",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "panel",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    1000,
+    160
+   ],
+   "fill": "panel",
+   "origin": "50% 100%",
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    96,
+    810,
+    1000,
+    84
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 1,
+     "at": 0.35,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ],
+   "origin": "50% 100%"
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    96,
+    888,
+    1000,
+    56
+   ],
+   "size": 32,
+   "weight": 500,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 1,
+     "at": 0.5,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ],
+   "origin": "50% 100%"
+  }
+ ]
+}

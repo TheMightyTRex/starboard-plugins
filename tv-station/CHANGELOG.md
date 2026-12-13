@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (TV channel replacement, phase 6, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- **Designs drawn on air**: a recipe (`overlays.py`, one small JSON file each in `recipes/`) says what a design draws and when: layers (box, words, your logo, a solid behind, the programme picture) and tweens of seven properties. It holds no colour, font or logo of its own: colours are names filled from the channel's colour, the words are placeholders and the mark is your own logo. The stream draws each layer once, small and transparent, and lays it over the picture only while it moves or shows; layers that stand still cost one overlay.
+- **Start bar**: 30 of the 210 designs are drawn exactly in the stream (batch 1 of 3). During the show and Up next follow in the next two batches.
+- **Rules every recipe passes** (`tests/test_tv_station_p6.py`): at most 6 layers, only the seven properties, tweens that do not overlap or jump, no flashing more than three times a second, and words that reach 4.5 to 1 over a white and a black programme picture because they always sit on their own panel or scrim. Reduced motion is a plain fade.
+- A chosen design that is drawn exactly resets its part's plain movements (it does not add to them).
+
 ## Unreleased (TV channel replacement, phase 5, DASH-699; on the tv-studio branch, not part of any release yet)
 
 ### Added

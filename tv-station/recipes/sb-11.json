@@ -1,0 +1,135 @@
+{
+ "recipe": 1,
+ "id": "sb-11",
+ "area": "start_bar",
+ "name": "Line by line",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "p1",
+   "kind": "box",
+   "rect": [
+    96,
+    790,
+    1000,
+    100
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    96,
+    796,
+    1000,
+    88
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.2,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "kind": "box",
+   "rect": [
+    96,
+    894,
+    780,
+    70
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.5,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    96,
+    898,
+    780,
+    62
+   ],
+   "size": 32,
+   "weight": 500,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.65,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ]
+}

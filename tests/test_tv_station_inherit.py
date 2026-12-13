@@ -96,7 +96,8 @@ class Golden(App):
                         self.assertEqual(s.get("schema"), 2)
                         self.assertEqual([c["id"] for c in s["channels"]], list(old))
                         for c in s["channels"]:
-                            self.assertEqual(self.app.opts_for(s, c, None, pack), old[c["id"]], c["name"])
+                            got = {k: v for k, v in self.app.opts_for(s, c, None, pack).items() if k not in ("designs", "looks")}  # phase 6 adds the chosen designs
+                            self.assertEqual(got, old[c["id"]], c["name"])
                             eff = model.effective_channel(s, c, pack)
                             self.assertEqual({k[4:]: v["value"] for k, v in eff.items() if k.startswith("dog_")}, old[c["id"]],
                                              "the values with their origins are the same values")

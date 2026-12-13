@@ -6,6 +6,7 @@ Each piece of the schedule (a programme, an ident, a trailer, a card) is one FFm
 time; their timestamps carry on from one to the next, so the player sees one stream.
 """
 import os
+import re
 import queue
 import shutil
 import subprocess
@@ -15,6 +16,7 @@ import time
 import animate
 import dog
 import library
+import overlays
 import played
 import tv_words as words
 from guide import episode_words, is_new
@@ -120,7 +122,8 @@ def piece_command(piece, now, ctx):
             label = words.word("live", lang)
         elif opts["label"] == "new_repeat":
             label = words.word("new" if is_new(e, piece["start"]) else "repeat", lang)
-        programme = {"duration": float(piece.get("length") or piece["airing"]["content_end"] - piece["start"]), "label": label,
+        programme = {"title": e.get("title") or "", "episode": episode_words(e, lang), "channel": ctx["names"]["channel"], "lang": lang,
+                     "next": ctx.get("next"), "later": ctx.get("later"), "duration": float(piece.get("length") or piece["airing"]["content_end"] - piece["start"]), "label": label,
                      "start_words": ctx.get("start_words") or f"{e.get('title')}" + (words.sep(lang) + episode_words(e, lang) if episode_words(e, lang) else ""),
                      "next_words": ctx.get("next_words")}
     elif kind == "clip":
@@ -231,7 +234,20 @@ def piece_command(piece, now, ctx):
             chain += [r + f":enable='{animate.at_rest(ly['f'])}'" for r in ly.get("rest") or []]
     graph = ";".join(pre + [f"[0:v]{base}" + ("," + ",".join(chain) if chain else "")])
     logo_anim = next((ly["f"] for ly in layers if ly.get("logo")), None)
-    drawn = [ly for ly in layers if not ly.get("logo")]
+    recipes = [ly for ly in layers if ly.get("recipe")]
+    drawn = [ly for ly in layers if not ly.get("logo") and not ly.get("recipe")]
+    # Designs the stream draws (overlays.py): the programme squeezed first, if one does that, then each layer over the picture.
+    # The channel's logo, when a design has a mark, is its own looped input.
+    rlogo = None
+    if recipes and ctx.get("logo") and opts.get("kind") == "channel_logo" and any(r["area"] == "during_show" for r in recipes):
+        args += ["-loop", "1", "-t", f"{most:.3f}", "-i", ctx["logo"]]
+        rlogo, n_inputs = n_inputs, n_inputs + 1
+    accent = "#" + str(ctx.get("colour"))[2:] if re.fullmatch(r"0x[0-9A-Fa-f]{6}", str(ctx.get("colour") or "")) else None
+    for j, rl in enumerate(recipes):
+        got = overlays.compile(rl["recipe"], W=W, H=H, s0=rl["s0"], s1=rl["s1"], words=rl["words"], k=overlays.kit(accent), texts=ctx["texts"],
+                               font=dog.FONT, logo_index=rlogo if rl["area"] == "during_show" else None, tag=f"d{j}", looks=rl["looks"],
+                               logo_at=rl.get("logo_at") or "top_right")
+        graph += got.pre + "".join(got.stages)
     for k, ly in enumerate(drawn):
         # Each animated thing moves on a layer of its own, only while it moves: the layer is trimmed to each animation,
         # and between them the thing is drawn straight on the picture (its "rest" filters), as with None.

@@ -1,0 +1,135 @@
+{
+ "recipe": 1,
+ "id": "sb-16",
+ "area": "start_bar",
+ "name": "Drift and settle",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "panel",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    1000,
+    160
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1120,
+     "to": 0,
+     "at": 0.0,
+     "dur": 1.1,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1120,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    96,
+    810,
+    1000,
+    84
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1120,
+     "to": 0,
+     "at": 0.04,
+     "dur": 1.1,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1120,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    96,
+    888,
+    1000,
+    56
+   ],
+   "size": 32,
+   "weight": 500,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1120,
+     "to": 0,
+     "at": 0.08,
+     "dur": 1.1,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1120,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "edge",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    14,
+    160
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -134,
+     "to": 0,
+     "at": 0.0,
+     "dur": 1.1,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -134,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  }
+ ]
+}
