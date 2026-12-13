@@ -30,9 +30,9 @@ class Reads(App):
             for did, r in got.items():
                 self.assertEqual(r, overlays.load()[did])
 
-    def test_a_part_the_stream_does_not_draw_is_not_a_read(self):
+    def test_a_name_that_is_not_a_part_is_not_a_read(self):
         with self.assertRaises(Exception):
-            self.app.studio_get("recipes/waiting")
+            self.app.studio_get("recipes/bogus")
 
 
 class Same(unittest.TestCase):

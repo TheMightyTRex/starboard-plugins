@@ -21,10 +21,11 @@ FPS = 25
 PROPS = ("x", "y", "opacity", "scaleX", "scaleY", "clipL", "clipR")
 KINDS = ("box", "text", "mark", "back", "picture")
 EASES = ("out", "inout", "linear")
-AREAS = ("start_bar", "during_show", "up_next")
+AREAS = ("start_bar", "during_show", "up_next", "trailer_card", "waiting", "station_ident", "break_bumper")
+FULL = ("station_ident", "break_bumper")  # parts with no programme picture: a flat colour is drawn on, and the recipe starts with a full-frame back box
 MAX_LAYERS = 6
 MIN_SHOWN = 4.0  # the least a recipe may ask for; a recipe with longer tweens says so in min_shown and is not used on a shorter showing
-WORDS = ("title", "episode", "clock", "label", "next", "nexttime", "later", "latertime")
+WORDS = ("title", "episode", "clock", "label", "next", "nexttime", "later", "latertime", "heading", "when", "countdown", "backsoon", "name")
 DEFAULTS = {"x": 0.0, "y": 0.0, "opacity": 1.0, "scaleX": 1.0, "scaleY": 1.0, "clipL": 0.0, "clipR": 0.0}
 CONTRAST_MIN = 4.5
 HOLD = f"trim=end_frame=1,loop=loop=-1:size=1:start=0,setpts=N/{FPS}/TB"
@@ -121,8 +122,12 @@ def check(r):
     """Problems with a recipe, in plain words; an empty list means it is allowed."""
     bad = []
     if r.get("area") not in AREAS:
-        bad.append("its part is not one of the three")
+        bad.append("its part is not one of the seven")
     layers = r.get("layers") or []
+    if r.get("area") in FULL:
+        first = layers[0] if layers else {}
+        if not (first.get("kind") == "box" and first.get("fill") == "back" and first.get("rect") == [0, 0, 1920, 1080]):
+            bad.append("it must start with a back box that covers the whole frame (the part has no programme picture)")
     if not 1 <= len(layers) <= MAX_LAYERS:
         bad.append(f"it has {len(layers)} layers; the most is {MAX_LAYERS}")
     ms = r.get("min_shown", MIN_SHOWN)
@@ -354,7 +359,13 @@ def _text_filter(ly, words, texts, font, W, H, size_fit, dy=None, clock=False):
     size = max(8, int(round(ly.get("size", 40) * sc)))
     pad = int(round(ly.get("padX", 0) * sc))
     parts = [f"fontfile={font}"]
-    if "{clock}" in raw:
+    if "{countdown}" in raw:
+        if not words.get("countdown"):
+            return None
+        parts.append(f"textfile={texts.file(words['countdown'])}")
+        parts.append("expansion=normal")
+        n = 24
+    elif "{clock}" in raw:
         parts.append(r"text='%{localtime\:%H\\\:%M}'")
         n = 5
     else:
@@ -440,6 +451,8 @@ def compile(r, *, W, H, s0, s1, words, k, texts, font, logo_index=None, tag="r",
         needs = ly.get("needs") or []
         if any(not words.get(w) for w in needs):
             continue
+        if ly.get("withLogo") and logo_index is None:  # the name under the logo is not drawn when there is no logo (the mark is the name then)
+            continue
         if ly["kind"] == "mark" and (looks.get("logo") is False):
             continue
         if ly["kind"] == "text" and ly.get("text") in ("{title}",) and looks.get("title") is False:
@@ -523,7 +536,7 @@ def _layer(ly, W, H, sx, sy, s0, shown, words, k, texts, font, logo_index, tag, 
         is_mark = False
     elif is_mark:
         out.needs_logo = True
-    dyn_text = bool(ly.get("mask")) or "{clock}" in (ly.get("text") or "")
+    dyn_text = bool(ly.get("mask")) or "{clock}" in (ly.get("text") or "") or "{countdown}" in (ly.get("text") or "")
     segs = [(0.0, shown, True)] if is_mark else segments(ly, shown)  # a logo is one stage for the whole time, on its own looped input
     for j, (a, b, moving) in enumerate(segs):
         ta, tb = s0 + a, s0 + b
@@ -545,7 +558,7 @@ def _layer(ly, W, H, sx, sy, s0, shown, words, k, texts, font, logo_index, tag, 
             if draw is None:
                 continue  # no words to put there
             steps = steps + [draw]
-        hold = is_mark or not (dyn_text and moving)
+        hold = is_mark or not dyn_text
         alpha_e = _alpha_expr(ly, s0, shown, moving, opa, cl, cr, lw) if (moving or cl or cr or opa < 0.999) else None
         # A layer that is drawn for each frame is trimmed before its words, so only the frames of this stretch are drawn.
         chain = (steps + [HOLD, _tt(ta, tb)]) if hold else ([steps[0], _tt(ta, tb)] + steps[1:])

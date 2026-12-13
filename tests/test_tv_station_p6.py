@@ -122,7 +122,7 @@ class GoldenFrames(unittest.TestCase):
     def test_every_recipe_draws_while_it_holds_and_leaves_by_its_end(self):
         for rid, r in sorted(ALL.items()):
             sh = length(r)
-            start, hold, end = frames(r, [0.0, 2.5, sh])
+            start, hold, end = frames(r, [0.0, 2.5, sh - 0.04 if r["area"] in overlays.FULL else sh])
             plain = bytes([start[0]]) * len(start) if False else None
             seen = changed(hold, start)
             if not any(a for a in r["layers"] if a.get("anim")):

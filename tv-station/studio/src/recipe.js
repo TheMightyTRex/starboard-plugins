@@ -11,7 +11,7 @@ export const KIT = { ink: "#ffffff", panel: "rgba(12,16,28,.9)", panel2: "rgba(1
   scrim: "linear-gradient(to top, rgba(8,10,18,.92) 0%, rgba(8,10,18,.8) 55%, rgba(8,10,18,0) 100%)" };
 // Made-up words for every placeholder of a recipe.
 export const SAMPLE = { title: "Harbour lights", episode: "Series 2, episode 4", clock: "20:04", label: "New", next: "A quiet harbour", nexttime: "21:00",
-  later: "The long ferry", latertime: "22:00", name: "Channel" };
+  later: "The long ferry", latertime: "22:00", name: "Channel", heading: "Coming up next", when: "Tonight at 21:00", countdown: "Next programme in 4:32", backsoon: "Back soon" };
 // The showings a person can try: how long the part stays on the picture.
 export const SHOWINGS = [4, 6, 8, 12, 20, 30, 60, 120];
 

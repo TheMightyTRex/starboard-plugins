@@ -112,13 +112,13 @@ class Choosing(App):
         return self.app.opts_for(s, self.app.find(s, self.cid))
 
     def test_choosing_a_design_sets_its_closest_plain_movement_for_the_stream(self):
-        """For a part whose designs the stream does not draw yet: the waiting screen (the start bar is drawn exactly, see the phase 6 tests)."""
+        """Every design is drawn on air since phase 7, so a choice clears the part's plain movements; the waiting screen is the example."""
         said = self.op(op="design", scope="channel", id=self.cid, area="waiting", design="wt-03")
         self.assertIn(f"{catalogue.BY_ID['wt-03']['name']} chosen", said)
-        self.assertIn("closest plain movement", said)
+        self.assertIn("drawn on air as it is", said)  # all 210 are drawn since phase 7
         self.assertEqual(self.parts()["waiting"]["design"], {"value": "wt-03", "origin": "channel"})
         o = self.opts()
-        self.assertEqual((o["anim_holding_in"], o["anim_holding_out"]), (catalogue.fallback("wt-03"),) * 2)
+        self.assertEqual((o["anim_holding_in"], o["anim_holding_out"]), ("none", "none"))
 
     def test_reset_puts_the_design_and_its_plain_movements_back(self):
         before = self.opts()
@@ -138,7 +138,7 @@ class Choosing(App):
         self.op(op="design", scope="network", id="main", area="waiting", design="wt-03")
         self.assertEqual(self.parts()["waiting"]["design"], {"value": "wt-03", "origin": "network"})
         self.assertEqual(self.parts("network", "main")["waiting"]["design"]["origin"], "network")
-        self.assertEqual(self.opts()["anim_holding_in"], catalogue.fallback("wt-03"))
+        self.assertEqual(self.opts()["designs"]["waiting"], "wt-03")
         self.op(op="design", scope="channel", id=self.cid, area="waiting", design="wt-29")
         self.assertEqual(self.parts()["waiting"]["design"], {"value": "wt-29", "origin": "channel"})
 

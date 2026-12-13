@@ -1,0 +1,210 @@
+{
+ "recipe": 1,
+ "id": "si-06",
+ "area": "station_ident",
+ "name": "Opening bars, dark",
+ "shown": 6,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "barL",
+   "kind": "box",
+   "rect": [
+    0,
+    508,
+    960,
+    40
+   ],
+   "fill": "panel2",
+   "anim": [
+    {
+     "prop": "clipL",
+     "from": 1,
+     "to": 0,
+     "at": 0.2,
+     "dur": 1.0,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "barR",
+   "kind": "box",
+   "rect": [
+    960,
+    508,
+    960,
+    40
+   ],
+   "fill": "panel2",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.2,
+     "dur": 1.0,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    700,
+    200,
+    520,
+    280
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0.8,
+     "to": 1,
+     "at": 0.9,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "scaleY",
+     "from": 0.8,
+     "to": 1,
+     "at": 0.9,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.9,
+     "dur": 0.7,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "kind": "text",
+   "text": "{name}",
+   "rect": [
+    560,
+    580,
+    800,
+    100
+   ],
+   "size": 56,
+   "weight": 800,
+   "padX": 0,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0.8,
+     "to": 1,
+     "at": 1.2,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "scaleY",
+     "from": 0.8,
+     "to": 1,
+     "at": 1.2,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.2,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ],
+   "origin": "50% 50%",
+   "withLogo": true
+  }
+ ]
+}

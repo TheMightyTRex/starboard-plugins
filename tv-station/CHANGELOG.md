@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased (TV channel replacement, phase 7, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- **The other 120 designs are drawn on air**: 210 of the 210 designs are drawn exactly in the stream now, 30 for each of the seven parts. The trailer card and the waiting screen are drawn over the card's or the holding slide's own picture (the waiting screen counts down to the programme, or says Back soon, as before). The short title clip and the break bumper are drawn live on a flat colour from the recipe: no file, no cache, no quiet-hours render job, and no sound of their own. A drawn design chosen for one of them takes the place of that part's clips, and the logo is drawn from your own logo (the channel's name when there is none).
+- Same rules as phase 6 for every recipe: at most 6 layers, the seven tween properties, words on their own panel (4.5 to 1 measured), a plain fade for reduced motion, and a showing shorter than the design needs (`min_shown`) keeps the plain card or slide. The short title clip and bumper recipes start with a back box over the whole frame.
+- The studio preview and the picker draw all 210 as the stream does, and **Preview only** is gone from every design.
+- tools/tv_make_recipes.py writes the 120 recipes from tools/tv_recipes (trailer_card.py, waiting.py, station_ident.py, break_bumper.py, full.py).
+
+### Changed
+- A countdown or clock on a recipe is drawn for every frame (it was drawn once while at rest, so a clock could stand still for a minute).
+- Designs whose names promised what the format cannot draw (rotation, particles, film grain) were redrawn with the allowed movements and renamed to say what is drawn.
+
 ## Unreleased (TV channel replacement, phase 6 follow-up, DASH-699; on the tv-studio branch, not part of any release yet)
 
 ### Changed

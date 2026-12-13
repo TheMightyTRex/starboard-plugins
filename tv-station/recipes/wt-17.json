@@ -1,0 +1,107 @@
+{
+ "recipe": 1,
+ "id": "wt-17",
+ "area": "waiting",
+ "name": "Wide band, accent, slides in from the left",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    0,
+    420,
+    1920,
+    240
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1944,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1944,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{countdown}",
+   "rect": [
+    0,
+    472,
+    1920,
+    84
+   ],
+   "size": 56,
+   "weight": 800,
+   "padX": 60,
+   "align": "center",
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1944,
+     "to": 0,
+     "at": 0.12,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1944,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    0,
+    556,
+    1920,
+    51
+   ],
+   "size": 34,
+   "weight": 500,
+   "padX": 60,
+   "align": "center",
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1944,
+     "to": 0,
+     "at": 0.24,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1944,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

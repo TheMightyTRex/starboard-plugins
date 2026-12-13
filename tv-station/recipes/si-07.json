@@ -1,0 +1,167 @@
+{
+ "recipe": 1,
+ "id": "si-07",
+ "area": "station_ident",
+ "name": "Four blocks lock",
+ "shown": 6,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "b0",
+   "kind": "box",
+   "rect": [
+    660,
+    240,
+    300,
+    300
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -984,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -984,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "b1",
+   "kind": "box",
+   "rect": [
+    960,
+    240,
+    300,
+    300
+   ],
+   "fill": "light",
+   "anim": [
+    {
+     "prop": "x",
+     "from": 984,
+     "to": 0,
+     "at": 0.15,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": 984,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "b2",
+   "kind": "box",
+   "rect": [
+    660,
+    540,
+    300,
+    300
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -984,
+     "to": 0,
+     "at": 0.3,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -984,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "b3",
+   "kind": "box",
+   "rect": [
+    960,
+    540,
+    300,
+    300
+   ],
+   "fill": "light",
+   "anim": [
+    {
+     "prop": "x",
+     "from": 984,
+     "to": 0,
+     "at": 0.44999999999999996,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": 984,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    770,
+    390,
+    380,
+    300
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.2,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

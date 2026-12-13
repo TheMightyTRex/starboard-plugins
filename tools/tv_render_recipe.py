@@ -12,7 +12,8 @@ sys.path.insert(0, os.path.join(ROOT, "tv-station"))
 import overlays  # noqa: E402
 
 WORDS = {"title": "The Long Harbour", "episode": "Series 2, episode 4: The tide turns", "clock": "21:04", "label": "NEW", "next": "Midnight Ferry",
-         "nexttime": "21:30", "later": "Harbour Lights", "latertime": "22:30", "name": "Your channel"}
+         "nexttime": "21:30", "later": "Harbour Lights", "latertime": "22:30", "name": "Your channel", "heading": "Coming up next", "when": "Tonight at 9:30",
+         "countdown": "Next programme in 4:32", "backsoon": "Back soon"}
 
 
 class Texts:
@@ -42,7 +43,7 @@ def main(argv):
     r = overlays.load()[rid]
     with tempfile.TemporaryDirectory() as d:
         g, c = graph_for(r, W, H, 0.0, r["shown"], d)
-        col = "0x1a2a4a" if pic == "dark" else "0xe6f2ff"
+        col = "0x0C101C" if r["area"] in overlays.FULL else "0x1a2a4a" if pic == "dark" else "0xe6f2ff"
         res = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c={col}:s={W}x{H}:r=25,format=yuv420p",
                         "-filter_complex", g, "-map", "[v0]", "-ss", f"{t:.2f}", "-frames:v", "1", out], capture_output=True, text=True)
         if res.returncode:

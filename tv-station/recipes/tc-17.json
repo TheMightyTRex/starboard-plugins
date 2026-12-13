@@ -1,0 +1,171 @@
+{
+ "recipe": 1,
+ "id": "tc-17",
+ "area": "trailer_card",
+ "name": "Corner card, light, slides in from the left",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    96,
+    600,
+    880,
+    384
+   ],
+   "fill": "light",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1000,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1000,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{heading}  {when}",
+   "rect": [
+    96,
+    669,
+    880,
+    60
+   ],
+   "size": 40,
+   "weight": 800,
+   "padX": 48,
+   "align": "left",
+   "ink": "onLight",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1000,
+     "to": 0,
+     "at": 0.12,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1000,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    96,
+    729,
+    880,
+    120
+   ],
+   "size": 80,
+   "weight": 800,
+   "padX": 48,
+   "align": "left",
+   "ink": "onLight",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1000,
+     "to": 0,
+     "at": 0.24,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1000,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    96,
+    849,
+    880,
+    66
+   ],
+   "size": 44,
+   "weight": 500,
+   "padX": 48,
+   "align": "left",
+   "ink": "onLight",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1000,
+     "to": 0,
+     "at": 0.36,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1000,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    96,
+    600,
+    14,
+    384
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -134,
+     "to": 0,
+     "at": 0.3,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -134,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

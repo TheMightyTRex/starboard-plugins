@@ -1,0 +1,163 @@
+{
+ "recipe": 1,
+ "id": "bb-13",
+ "area": "break_bumper",
+ "name": "Bars close",
+ "shown": 5,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "top",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    540
+   ],
+   "fill": "accent",
+   "origin": "50% 0%",
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.9,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "bot",
+   "kind": "box",
+   "rect": [
+    0,
+    540,
+    1920,
+    540
+   ],
+   "fill": "accent",
+   "origin": "50% 100%",
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.9,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "cbox",
+   "kind": "box",
+   "rect": [
+    460,
+    400,
+    1000,
+    280
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.0,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "c0",
+   "kind": "text",
+   "text": "{backsoon}",
+   "rect": [
+    460,
+    435,
+    1000,
+    150
+   ],
+   "size": 100,
+   "weight": 800,
+   "padX": 40,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.12,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "kind": "text",
+   "text": "{name}",
+   "rect": [
+    460,
+    585,
+    1000,
+    60
+   ],
+   "size": 40,
+   "weight": 500,
+   "padX": 40,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.24,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

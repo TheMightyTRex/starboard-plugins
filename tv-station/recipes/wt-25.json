@@ -1,0 +1,156 @@
+{
+ "recipe": 1,
+ "id": "wt-25",
+ "area": "waiting",
+ "name": "Corner badge, lifts in",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    1200,
+    720,
+    624,
+    270
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 28,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 28,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.8,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{countdown}",
+   "rect": [
+    1200,
+    759,
+    624,
+    126
+   ],
+   "size": 84,
+   "weight": 800,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 28,
+     "to": 0,
+     "at": 0.12,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 28,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.12,
+     "dur": 0.8,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    1200,
+    885,
+    624,
+    66
+   ],
+   "size": 44,
+   "weight": 500,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 28,
+     "to": 0,
+     "at": 0.24,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 28,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.24,
+     "dur": 0.8,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

@@ -1,0 +1,108 @@
+{
+ "recipe": 1,
+ "id": "wt-04",
+ "area": "waiting",
+ "name": "Low card, rises",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    360,
+    700,
+    1200,
+    270
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 388,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 388,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{countdown}",
+   "rect": [
+    360,
+    739,
+    1200,
+    126
+   ],
+   "size": 84,
+   "weight": 800,
+   "padX": 40,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 388,
+     "to": 0,
+     "at": 0.12,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 388,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    360,
+    865,
+    1200,
+    66
+   ],
+   "size": 44,
+   "weight": 500,
+   "padX": 40,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 388,
+     "to": 0,
+     "at": 0.24,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 388,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

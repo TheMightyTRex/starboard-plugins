@@ -1,0 +1,131 @@
+{
+ "recipe": 1,
+ "id": "si-29",
+ "area": "station_ident",
+ "name": "Logo to the corner, light",
+ "shown": 6,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "line",
+   "kind": "box",
+   "rect": [
+    360,
+    650,
+    1200,
+    8
+   ],
+   "fill": "light",
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.5,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "kind": "text",
+   "text": "{name}",
+   "rect": [
+    360,
+    400,
+    1200,
+    240
+   ],
+   "size": 120,
+   "weight": 800,
+   "padX": 0,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.3,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": 1.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    1560,
+    820,
+    300,
+    170
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.2,
+     "dur": 0.5,
+     "ease": "linear"
+    },
+    {
+     "prop": "x",
+     "from": -750,
+     "to": 0,
+     "at": 1.8,
+     "dur": 1.0,
+     "ease": "inout"
+    },
+    {
+     "prop": "y",
+     "from": -325,
+     "to": 0,
+     "at": 1.8,
+     "dur": 1.0,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}
