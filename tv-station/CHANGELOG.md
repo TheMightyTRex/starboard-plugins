@@ -1,5 +1,22 @@
 # Changelog
 
+## Next release: the TV channel studio (draft notes, DASH-699; nothing is released, no version is set until David agrees)
+
+The release that carries phases 0 to 8 of the rebuild. The version number is chosen at release time; the details are in the sections below, one for each phase.
+
+### Added
+- **The studio** at `/t/<token>/studio`: networks and channels with inheritance badges and Reset, the week grid and break grids, broadcast packs, the media library, the 210 designs, a preview of every part, break marks by hand, better trailer clips, YouTube videos through Youtarr, and Go back for every change (schema 2 station file, reversible migration with a backup).
+- **210 designs drawn on air**: start bar, during the show, up next, trailer card, waiting screen, short title clip and break bumper, 30 each, from small recipes that are drawn the same way in the studio preview and in the stream. A short sound for a drawn short title clip or bumper is optional (off by default).
+
+### Security
+- File paths built from a name that arrives in a request, an upload or a zip are resolved and kept inside the folder they belong to, in one shared check (`safepath.py`); the file name sent with a download is always one of the fixed names (the CodeQL path alerts, section 0.21.2 below). Base images are pinned by digest, including the studio's build stage.
+
+### Cost
+- Idle memory 40 MB. The studio files are 183 KB (about 40 KB compressed). Drawn designs add measurable work only while a design moves or shows; the short title clip and the bumper are drawn live (a 5 second bumper is about 9 cpu seconds at 720p as fast as the machine goes, a 6 second title clip about 5).
+
+### Still to do before the release
+- Help pictures (taken once, just before publishing), the release OK, version and tag; the old Starboard pages are still in place (see phase 8).
+
 ## Unreleased (TV channel replacement, phase 7, DASH-699; on the tv-studio branch, not part of any release yet)
 
 ### Added
