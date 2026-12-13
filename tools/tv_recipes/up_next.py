@@ -53,8 +53,8 @@ def make():
         text("title", NEXT, (1448, 340, 424, 58), 38, "panel", "drop", 0.55, padX=20),
         text("time", TIME, (1448, 396, 424, 40), 30, "panel", "drop", 0.55, padX=20, weight=500)])
     add("un-04", "Progress countdown strip", std("fade", d=0.6, h=100, y=904, extra=[
-        {"id": "progress", "kind": "box", "rect": [96, 1004, 1728, 6], "fill": "accent", "origin": "0% 50%", "anim": [
-            tw("opacity", 0, 1, 0.5, 0.4, "linear"), tw("scaleX", 1, 0, -27, 26, "linear"), tw("opacity", 1, 0, -0.45, 0.4, "linear")]}]), min_shown=29)
+        {"id": "progress", "kind": "box", "rect": [96, 1004, 1728, 6], "fill": "accent", "anim": [
+            tw("opacity", 0, 1, 0.5, 0.4, "linear"), tw("clipR", 0, 1, -27, 26, "linear"), tw("opacity", 1, 0, -0.45, 0.4, "linear")]}]), min_shown=29)
     add("un-06", "Accent sweep bar", [
         {"id": "bar", "kind": "box", "rect": [96, 900, 1728, 108], "fill": "panel", "radius": 10, "anim": [tw("clipR", 1, 0, 0.35, 0.5), tw("clipL", 0, 1, -0.5, 0.45, "inout")]},
         text("title", "NEXT  {nexttime}  {next}", (96, 900, 1728, 108), 52, "panel", "wipeR", 0.5, 0.5, padX=40),

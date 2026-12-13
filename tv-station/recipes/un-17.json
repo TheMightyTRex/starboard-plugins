@@ -1,0 +1,73 @@
+{
+ "recipe": 1,
+ "id": "un-17",
+ "area": "up_next",
+ "name": "Slow ribbon",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "scrim",
+   "kind": "box",
+   "rect": [
+    0,
+    780,
+    1920,
+    300
+   ],
+   "fill": "scrim",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.0,
+     "dur": 1.0,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "NEXT  {nexttime}  {next}",
+   "rect": [
+    96,
+    920,
+    1728,
+    90
+   ],
+   "size": 46,
+   "weight": 700,
+   "padX": 0,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.8,
+     "dur": 0.8,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}
