@@ -1,0 +1,149 @@
+{
+ "recipe": 1,
+ "id": "si-19",
+ "area": "station_ident",
+ "name": "Circle badge",
+ "shown": 6,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "disc",
+   "kind": "box",
+   "rect": [
+    720,
+    190,
+    480,
+    480
+   ],
+   "fill": "accent",
+   "radius": 240,
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0.8,
+     "to": 1,
+     "at": 0.1,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "scaleY",
+     "from": 0.8,
+     "to": 1,
+     "at": 0.1,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.1,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    780,
+    340,
+    360,
+    180
+   ],
+   "fill": "panel2",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.7,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "kind": "text",
+   "text": "{name}",
+   "rect": [
+    560,
+    730,
+    800,
+    100
+   ],
+   "size": 56,
+   "weight": 800,
+   "padX": 0,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.0,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ],
+   "withLogo": true
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "recipe": 1,
+ "id": "si-11",
+ "area": "station_ident",
+ "name": "Curtains open, wiped",
+ "shown": 6,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    700,
+    290,
+    520,
+    300
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": []
+  },
+  {
+   "id": "name",
+   "kind": "box",
+   "rect": [
+    700,
+    610,
+    520,
+    76
+   ],
+   "fill": "panel2",
+   "radius": 10,
+   "text": "{name}",
+   "size": 40,
+   "weight": 700,
+   "align": "center",
+   "padX": 0,
+   "ink": "ink",
+   "anim": [],
+   "withLogo": true
+  },
+  {
+   "id": "curL",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    960,
+    1080
+   ],
+   "fill": "light",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": 1.0,
+     "dur": 1.0,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "curR",
+   "kind": "box",
+   "rect": [
+    960,
+    0,
+    960,
+    1080
+   ],
+   "fill": "light",
+   "anim": [
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": 1.0,
+     "dur": 1.0,
+     "ease": "inout"
+    }
+   ]
+  }
+ ]
+}

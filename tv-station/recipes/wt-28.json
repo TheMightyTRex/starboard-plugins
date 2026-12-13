@@ -1,0 +1,107 @@
+{
+ "recipe": 1,
+ "id": "wt-28",
+ "area": "waiting",
+ "name": "Full dim, fades in",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "panel2",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.8,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{countdown}",
+   "rect": [
+    0,
+    444,
+    1920,
+    126
+   ],
+   "size": 84,
+   "weight": 800,
+   "padX": 120,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.12,
+     "dur": 0.8,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    0,
+    570,
+    1920,
+    66
+   ],
+   "size": 44,
+   "weight": 500,
+   "padX": 120,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.24,
+     "dur": 0.8,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

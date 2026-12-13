@@ -107,6 +107,10 @@ def piece_command(piece, now, ctx):
     programme = None
     rel = 0.0
     layout = ctx.get("layout") if kind == "card" else None
+    # A drawn design for the whole picture (phase 7): the trailer card, the waiting screen, a short title clip or a break bumper.
+    design = full_design(piece, opts, kind, into, left)
+    if design:
+        layout = None
     most = max(0.5, left) + 1.0  # every looped or made-up input stops a second after the piece
     if kind == "programme":
         e = localise(piece["airing"]["entry"])
@@ -130,7 +134,9 @@ def piece_command(piece, now, ctx):
         c = piece["clip"]
         src = c["src"]
         seek = ["-ss", f"{into:.3f}"] if into > 0.05 or still else []
-        if src.startswith("jf:"):
+        if design:  # drawn on a flat colour: no file, no sound
+            args += pace + ["-f", "lavfi", "-t", f"{most:.3f}", "-i", f"color=c=0x{overlays.BASE_KIT['back'][0][1:]}:s={W}x{H}:r={FPS}"]
+        elif src.startswith("jf:"):
             args += pace + seek + jellyfin_input(ctx["jf_url"], ctx["jf_key"], src[3:])
         else:
             args += pace + seek + ["-i", ctx["clip_path"](src)]
@@ -169,7 +175,8 @@ def piece_command(piece, now, ctx):
     pre = []
     layers = []  # animated things (0.3.0), each laid over the picture in turn
     # The card's words, and the holding slide's, animate on as the piece starts and off by its end.
-    whole = animate.fit(animate.spec(opts, "cards" if kind == "card" else "holding"), -into, left) if kind in ("card", "holding") else None
+    whole = (animate.fit(animate.spec(opts, "cards" if kind == "card" else "holding"), -into, left)
+             if kind in ("card", "holding") and not design else None)
     if layout:
         base = f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={FPS},format=yuv420p"
         sx, sy = W / 1920, H / 1080
@@ -207,7 +214,9 @@ def piece_command(piece, now, ctx):
         card = {"kicker": words.heading(piece.get("card"), ctx["names"]["channel"], lang),
                 "title": a.get("title") or "Programme", "episode": episode_words(a, lang), "when": dog.when_words(piece["airing"]["start"], now, lang),
                 "plot": a.get("plot") or "", "footer": f"{ctx['names']['station']}  ·  {ctx['names']['channel']}"}
-        chain = dog.card_chain(W, H, ctx["texts"], card, ctx.get("colour") or "0x1f5f99", layers, whole)
+        chain = [] if design else dog.card_chain(W, H, ctx["texts"], card, ctx.get("colour") or "0x1f5f99", layers, whole)
+        if design:
+            design["words"] = {"heading": card["kicker"], "title": card["title"], "episode": card["episode"], "when": card["when"], "name": ctx["names"]["channel"]}
     elif kind == "holding":
         # A holding slide (0.2.0): the picture or short video looped until the next programme, with Back soon or a
         # countdown to it, worked out from what is left of the piece, so it reaches 0:00 as the programme starts.
@@ -217,8 +226,13 @@ def piece_command(piece, now, ctx):
         title = (nxt.get("title") or "") + (words.sep(lang) + episode_words(nxt, lang) if episode_words(nxt, lang) else "")
         # 0.8.0: a break grid's holding countdown counts to the programme's start (piece["until"]) even when a promo or an
         # ident plays after it, so the clock runs through them; with no "until" it reaches 0:00 as the piece ends.
-        chain = dog.holding_chain(W, H, ctx["texts"], piece["holding"].get("words") or "countdown", title,
-                                  max(0.0, piece.get("until", piece["end"]) - now), layers, whole, lang=lang)
+        chain = [] if design else dog.holding_chain(W, H, ctx["texts"], piece["holding"].get("words") or "countdown", title,
+                                                    max(0.0, piece.get("until", piece["end"]) - now), layers, whole, lang=lang)
+        if design:
+            mode = piece["holding"].get("words") or "countdown"
+            design["words"] = {"countdown": (dog.countdown_text(max(0.0, piece.get("until", piece["end"]) - now), lang) if mode == "countdown"
+                                             else words.word("back_soon", lang) if mode == "back_soon" else ""),
+                               "next": title, "name": ctx["names"]["channel"]}
     elif kind == "slate":
         base = "setsar=1,format=yuv420p"
         chain = dog.slate_chain(W, H, ctx["texts"], f"{ctx['names']['station']}  ·  {ctx['names']['channel']}")
@@ -234,18 +248,21 @@ def piece_command(piece, now, ctx):
             chain += [r + f":enable='{animate.at_rest(ly['f'])}'" for r in ly.get("rest") or []]
     graph = ";".join(pre + [f"[0:v]{base}" + ("," + ",".join(chain) if chain else "")])
     logo_anim = next((ly["f"] for ly in layers if ly.get("logo")), None)
+    if design:
+        design.setdefault("words", {"name": ctx["names"]["channel"], "backsoon": words.word("back_soon", lang)})
+        layers.append(dog.recipe_layer(opts, design["area"], design["recipe"], -into, left, design["words"]))
     recipes = [ly for ly in layers if ly.get("recipe")]
     drawn = [ly for ly in layers if not ly.get("logo") and not ly.get("recipe")]
     # Designs the stream draws (overlays.py): the programme squeezed first, if one does that, then each layer over the picture.
     # The channel's logo, when a design has a mark, is its own looped input.
     rlogo = None
-    if recipes and ctx.get("logo") and opts.get("kind") == "channel_logo" and any(r["area"] == "during_show" for r in recipes):
+    if ctx.get("logo") and any(r["area"] != "during_show" or opts.get("kind") == "channel_logo" for r in recipes):
         args += ["-loop", "1", "-t", f"{most:.3f}", "-i", ctx["logo"]]
         rlogo, n_inputs = n_inputs, n_inputs + 1
     accent = "#" + str(ctx.get("colour"))[2:] if re.fullmatch(r"0x[0-9A-Fa-f]{6}", str(ctx.get("colour") or "")) else None
     for j, rl in enumerate(recipes):
         got = overlays.compile(rl["recipe"], W=W, H=H, s0=rl["s0"], s1=rl["s1"], words=rl["words"], k=overlays.kit(accent), texts=ctx["texts"],
-                               font=dog.FONT, logo_index=rlogo if rl["area"] == "during_show" else None, tag=f"d{j}", looks=rl["looks"],
+                               font=dog.FONT, logo_index=rlogo if (rl["area"] != "during_show" or opts.get("kind") == "channel_logo") else None, tag=f"d{j}", looks=rl["looks"],
                                logo_at=rl.get("logo_at") or "top_right")
         graph += got.pre + "".join(got.stages)
     for k, ly in enumerate(drawn):
@@ -294,6 +311,23 @@ def piece_command(piece, now, ctx):
     if audio_gain:
         args += ["-af", f"volume={audio_gain:+.1f}dB"]
     return args + output_args(W, H, ctx["kbps"], ctx["ts_offset"], left)
+
+
+FULL_PARTS = {"card": "trailer_card", "holding": "waiting"}
+
+
+def full_design(piece, opts, kind, into, left):
+    """The drawn design of this piece when it has one (a trailer card, a waiting screen, or a short title clip or break bumper made by a
+    design): {"recipe", "area"} or None. A design needs its least showing (min_shown) or the plain piece plays, as for the overlays."""
+    rec = None
+    if kind == "clip":
+        src = str((piece.get("clip") or {}).get("src") or "")
+        rec = overlays.load().get(src[7:]) if src.startswith("design:") else None
+    elif kind in FULL_PARTS:
+        rec = dog.design_recipe(opts, FULL_PARTS[kind])
+    if not rec or rec["area"] not in overlays.AREAS[3:] or into + left < rec.get("min_shown", overlays.MIN_SHOWN):
+        return None
+    return {"recipe": rec, "area": rec["area"]}
 
 
 class Busy(Exception):

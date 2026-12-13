@@ -297,7 +297,7 @@ def studio_get(what, s=None, query=None):
                            "break_seconds": str(ch.get("break_seconds", 0)), "mid_break_seconds": str(ch.get("mid_break_seconds") or 0)}}
     if what == "catalogue":  # the 210 designs and the 7 parts (phase 5)
         return catalogue.public()
-    m = re.match(r"^recipes/(start_bar|during_show|up_next)$", what)
+    m = re.match(r"^recipes/(start_bar|during_show|up_next|trailer_card|waiting|station_ident|break_bumper)$", what)
     if m:  # the recipes the stream draws for one part, so the preview draws the same (one JSON each, about 3 KB)
         return {k: r for k, r in sorted(overlays.load().items()) if r.get("area") == m.group(1)}
     m = re.match(r"^designs/(channel|network)/([0-9a-z-]{1,24})$", what)
@@ -1521,6 +1521,20 @@ def clips_made(s, ch, p=None, cfg=None):
             st = p["sting"]
             out["sting"] = {"id": "pk-sting", "src": f"pack:{name}/{st['path']}", "dur": st["dur"], "title": "The logo with music",
                             "has_audio": True, "gain": st.get("gain", 0)}
+    return drawn_clips(s, ch, out)
+
+
+def drawn_clips(s, ch, out):
+    """Phase 7: a drawn design chosen for the Short title clip or the Break bumper takes the place of the clips of that part. It is
+    drawn live on a flat colour by stream.py (no file, no cache, no sound of its own), as long as the design says."""
+    net = next((n for n in s.get("networks") or [] if n.get("id") == (ch or {}).get("network")), None) or next(iter(s.get("networks") or []), None)
+    for p in catalogue.resolve(net, ch):
+        rec = overlays.load().get(p["design"]["value"])
+        if rec and p["id"] in ("station_ident", "break_bumper"):
+            key = "idents" if p["id"] == "station_ident" else "bumpers"
+            out[key] = [{"id": f"dz-{rec['id']}", "src": f"design:{rec['id']}", "dur": float(rec["shown"]), "title": rec["name"], "has_audio": False}]
+            if key == "idents":
+                out["random_idents"] = False
     return out
 
 

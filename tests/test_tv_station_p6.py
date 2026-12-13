@@ -122,13 +122,13 @@ class GoldenFrames(unittest.TestCase):
     def test_every_recipe_draws_while_it_holds_and_leaves_by_its_end(self):
         for rid, r in sorted(ALL.items()):
             sh = length(r)
-            start, hold, end = frames(r, [0.0, 2.5, sh])
+            start, hold, end = frames(r, [0.0, 2.5, sh - 0.04 if r["area"] in overlays.FULL else sh])
             plain = bytes([start[0]]) * len(start) if False else None
             seen = changed(hold, start)
             if not any(a for a in r["layers"] if a.get("anim")):
                 continue
             self.assertGreater(seen + changed(hold, end), 0.003, f"{rid}: nothing is drawn while it holds")
-            if r["area"] != "up_next" or rid != "un-02":
+            if (r["area"] != "up_next" or rid != "un-02") and r["area"] not in overlays.FULL:  # a clip ends on a cut, not by leaving
                 self.assertLess(changed(end, start), 0.02, f"{rid}: it has not left by the end of its showing")
 
 

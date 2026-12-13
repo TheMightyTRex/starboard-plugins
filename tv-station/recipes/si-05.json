@@ -1,0 +1,144 @@
+{
+ "recipe": 1,
+ "id": "si-05",
+ "area": "station_ident",
+ "name": "Opening bars, light",
+ "shown": 6,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "barL",
+   "kind": "box",
+   "rect": [
+    0,
+    508,
+    960,
+    40
+   ],
+   "fill": "light",
+   "anim": [
+    {
+     "prop": "clipL",
+     "from": 1,
+     "to": 0,
+     "at": 0.2,
+     "dur": 1.0,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "barR",
+   "kind": "box",
+   "rect": [
+    960,
+    508,
+    960,
+    40
+   ],
+   "fill": "light",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.2,
+     "dur": 1.0,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    700,
+    200,
+    520,
+    280
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 888,
+     "to": 0,
+     "at": 0.9,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 888,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "kind": "text",
+   "text": "{name}",
+   "rect": [
+    560,
+    580,
+    800,
+    100
+   ],
+   "size": 56,
+   "weight": 800,
+   "padX": 0,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 508,
+     "to": 0,
+     "at": 1.2,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 508,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ],
+   "withLogo": true
+  }
+ ]
+}

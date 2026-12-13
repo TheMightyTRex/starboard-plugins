@@ -1,0 +1,98 @@
+{
+ "recipe": 1,
+ "id": "si-17",
+ "area": "station_ident",
+ "name": "Shutters open, light",
+ "shown": 6,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    700,
+    290,
+    520,
+    300
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": []
+  },
+  {
+   "id": "name",
+   "kind": "box",
+   "rect": [
+    700,
+    610,
+    520,
+    76
+   ],
+   "fill": "panel2",
+   "radius": 10,
+   "text": "{name}",
+   "size": 40,
+   "weight": 700,
+   "align": "center",
+   "padX": 0,
+   "ink": "ink",
+   "anim": [],
+   "withLogo": true
+  },
+  {
+   "id": "top",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    540
+   ],
+   "fill": "light",
+   "origin": "50% 0%",
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0,
+     "at": 0.8,
+     "dur": 1.0,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "bot",
+   "kind": "box",
+   "rect": [
+    0,
+    540,
+    1920,
+    540
+   ],
+   "fill": "light",
+   "origin": "50% 100%",
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0,
+     "at": 0.8,
+     "dur": 1.0,
+     "ease": "inout"
+    }
+   ]
+  }
+ ]
+}

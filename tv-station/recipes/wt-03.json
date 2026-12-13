@@ -1,0 +1,108 @@
+{
+ "recipe": 1,
+ "id": "wt-03",
+ "area": "waiting",
+ "name": "Middle card, accent, rises",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    360,
+    360,
+    1200,
+    330
+   ],
+   "fill": "accent",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 728,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 728,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{countdown}",
+   "rect": [
+    360,
+    429,
+    1200,
+    126
+   ],
+   "size": 84,
+   "weight": 800,
+   "padX": 40,
+   "align": "center",
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 728,
+     "to": 0,
+     "at": 0.12,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 728,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    360,
+    555,
+    1200,
+    66
+   ],
+   "size": 44,
+   "weight": 500,
+   "padX": 40,
+   "align": "center",
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 728,
+     "to": 0,
+     "at": 0.24,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 728,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

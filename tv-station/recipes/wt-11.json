@@ -1,0 +1,137 @@
+{
+ "recipe": 1,
+ "id": "wt-11",
+ "area": "waiting",
+ "name": "Left card, light, fades in",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    96,
+    360,
+    840,
+    330
+   ],
+   "fill": "light",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.8,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{countdown}",
+   "rect": [
+    96,
+    429,
+    840,
+    126
+   ],
+   "size": 84,
+   "weight": 800,
+   "padX": 48,
+   "align": "left",
+   "ink": "onLight",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.12,
+     "dur": 0.8,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    96,
+    555,
+    840,
+    66
+   ],
+   "size": 44,
+   "weight": 500,
+   "padX": 48,
+   "align": "left",
+   "ink": "onLight",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.24,
+     "dur": 0.8,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    96,
+    360,
+    14,
+    330
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.4,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

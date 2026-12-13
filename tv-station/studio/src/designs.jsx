@@ -137,7 +137,7 @@ function AreaCard({ area, part, ids, real, scope, tier, videos, rowsFor, run, st
       <details class="disclosure">
         <summary>Plain movement on air {LOOK_PHRASE[area.id]}</summary>
         <div class="disclosure__body">
-          {plain ? <div>{plain}</div> : <p>On air, the {area.id === "trailer_card" ? "coming-up trailers play as they are made" : area.id === "station_ident" ? "short title clips play as they are" : "break bumpers play as they are"}. Choose them in Media library and Broadcast packs.</p>}
+          {plain ? <div>{plain}</div> : real.includes(value) ? <p>On air, this design is drawn from its recipe: {area.id === "trailer_card" ? "over the programme's picture on the trailer card" : area.id === "station_ident" ? "as a short title clip drawn live on a flat colour" : "as a break bumper drawn live on a flat colour"}.</p> : <p>On air, the {area.id === "trailer_card" ? "coming-up trailers play as they are made" : area.id === "station_ident" ? "short title clips play as they are" : "break bumpers play as they are"}. Choose them in Media library and Broadcast packs.</p>}
         </div>
       </details>
     </li>

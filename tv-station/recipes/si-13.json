@@ -1,0 +1,116 @@
+{
+ "recipe": 1,
+ "id": "si-13",
+ "area": "station_ident",
+ "name": "Line draw",
+ "shown": 6,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "line",
+   "kind": "box",
+   "rect": [
+    480,
+    520,
+    960,
+    8
+   ],
+   "fill": "accent",
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.2,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    700,
+    190,
+    520,
+    290
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 898,
+     "to": 0,
+     "at": 0.9,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 898,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "kind": "text",
+   "text": "{name}",
+   "rect": [
+    480,
+    570,
+    960,
+    100
+   ],
+   "size": 60,
+   "weight": 800,
+   "padX": 0,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 518,
+     "to": 0,
+     "at": 1.3,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 518,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ],
+   "withLogo": true
+  }
+ ]
+}

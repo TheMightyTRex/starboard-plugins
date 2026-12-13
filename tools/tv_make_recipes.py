@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(HERE, "tv_recipes"))
 sys.path.insert(0, os.path.join(ROOT, "tv-station"))
 import overlays  # noqa: E402
 
-PARTS = ["start_bar", "during_show", "up_next"]
+PARTS = ["start_bar", "during_show", "up_next", "trailer_card", "waiting", "station_ident", "break_bumper"]
 ONLY = [a for a in sys.argv[1:] if a in PARTS] or PARTS  # tv_make_recipes.py start_bar
 
 

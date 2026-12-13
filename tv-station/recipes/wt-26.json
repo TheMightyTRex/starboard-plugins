@@ -1,0 +1,108 @@
+{
+ "recipe": 1,
+ "id": "wt-26",
+ "area": "waiting",
+ "name": "Corner badge, accent, slides in from the right",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    1200,
+    720,
+    624,
+    270
+   ],
+   "fill": "accent",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "x",
+     "from": 744,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": 744,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{countdown}",
+   "rect": [
+    1200,
+    759,
+    624,
+    126
+   ],
+   "size": 84,
+   "weight": 800,
+   "padX": 40,
+   "align": "left",
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": 744,
+     "to": 0,
+     "at": 0.12,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": 744,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    1200,
+    885,
+    624,
+    66
+   ],
+   "size": 44,
+   "weight": 500,
+   "padX": 40,
+   "align": "left",
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": 744,
+     "to": 0,
+     "at": 0.24,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": 744,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}
