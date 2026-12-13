@@ -3,7 +3,7 @@
 # tzdata, so times on screen and in the guide are the server's own; eSpeak NG, the voice for audio description on promos
 # (0.7.0: about 6 MB more, measured 22 November 2026, 68.9 MB to 74.9 MB unpacked on amd64). Built and published by
 # .github/workflows/tv-station-image.yml for amd64, arm64 and arm/v7.
-FROM alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 # Every package takes Alpine's fixed version at build, so a fix reaches the next build with no change here.
 RUN apk upgrade --no-cache && apk add --no-cache python3 ffmpeg tzdata espeak-ng
 # Lottie import (0.13.3, DASH-639): Pillow and rlottie-python, pinned, from a ready-built wheel only (never built here). A platform with no
