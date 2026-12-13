@@ -1,6 +1,6 @@
 # Changelog
 
-## Next release: the TV channel studio (draft notes, DASH-699; nothing is released, no version is set until David agrees)
+## Next release: the TV channel studio (draft notes, DASH-699; nothing is released, no version is set until the owner agrees)
 
 The release that carries phases 0 to 8 of the rebuild. The version number is chosen at release time; the details are in the sections below, one for each phase.
 
