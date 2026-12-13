@@ -427,6 +427,8 @@ def compile(r, *, W, H, s0, s1, words, k, texts, font, logo_index=None, tag="r",
         fx, fy = logo_at.endswith("left"), logo_at.startswith("bottom")
         if fx or fy:
             layers = [mirror(ly, fx, fy) for ly in layers]
+        if logo_at == "top_centre":  # the whole group moves to the middle of the top edge
+            layers = [dict(ly, rect=[ly["rect"][0] - 844] + list(ly["rect"][1:])) for ly in layers]
     n = 0
     picture = next((ly for ly in layers if ly["kind"] == "picture"), None)
     back = next((ly for ly in layers if ly["kind"] == "back"), None) if picture else None
@@ -466,7 +468,7 @@ def _squeeze(picture, back, W, H, s0, shown, k, tag):
 
 def _canvas(ly, w, h, k):
     """The first filters of a layer: its fill at its size."""
-    fill = paint(k, ly.get("fill")) if ly["kind"] == "box" else None
+    fill = paint(k, ly.get("fill")) if ly["kind"] in ("box", "mark") else None
     if ly["kind"] == "box" and ly.get("fill") == "scrim":
         return [f"color=c=0x{BASE_KIT['scrim'][0][1:]}@1:s={w}x{h}:r={FPS},format=yuva420p",
                 f"geq=lum='lum(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='{_scrim_alpha(h)}'"], True
@@ -506,7 +508,7 @@ def _scale_filter(ly, s0, shown, moving, scx, scy, lw, lh):
         return None
     sxe = expr(ly, "scaleX", s0, shown) if moving else _n(scx)
     sye = expr(ly, "scaleY", s0, shown) if moving else _n(scy)
-    return f"scale=w='max(2,trunc({lw}*{sxe}/2)*2)':h='max(2,trunc({lh}*{sye}/2)*2)':eval=frame"
+    return f"scale=w='max(2,trunc({lw}*{sxe}/2)*2)':h='max(2,trunc({lh}*{sye}/2)*2)':eval=frame:flags=neighbor"
 
 
 def _layer(ly, W, H, sx, sy, s0, shown, words, k, texts, font, logo_index, tag, out):

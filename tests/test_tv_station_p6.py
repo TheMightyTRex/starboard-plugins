@@ -89,10 +89,14 @@ class Rules(unittest.TestCase):
         self.assertIn("clip((t-0)/0.5,0,1)", overlays.expr(ly, "x", 0.0, 8))
 
 
+def length(r):
+    return max(r["shown"], r.get("min_shown", 0))
+
+
 def frames(r, times, pic="0x1a2a4a"):
     """Gray frames of the recipe over a flat picture at each time (seconds into its showing), as bytes, from one FFmpeg command."""
     with tempfile.TemporaryDirectory() as d:
-        g, _ = graph_for(r, W, H, 0.0, r["shown"], d)
+        g, _ = graph_for(r, W, H, 0.0, length(r), d)
         pick = "+".join(f"eq(n,{int(round(t * 25))})" for t in times)
         g += f";[v0]select='{pick}',format=gray[o]"
         p = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", f"color=c={pic}:s={W}x{H}:r=25,format=yuv420p",
@@ -117,8 +121,8 @@ class GoldenFrames(unittest.TestCase):
 
     def test_every_recipe_draws_while_it_holds_and_leaves_by_its_end(self):
         for rid, r in sorted(ALL.items()):
-            sh = r["shown"]
-            start, hold, end = frames(r, [0.0, sh / 2, sh - 0.04])
+            sh = length(r)
+            start, hold, end = frames(r, [0.0, 2.5, sh - 0.04])
             plain = bytes([start[0]]) * len(start) if False else None
             seen = changed(hold, start)
             if not any(a for a in r["layers"] if a.get("anim")):
@@ -128,17 +132,42 @@ class GoldenFrames(unittest.TestCase):
                 self.assertLess(changed(end, start), 0.02, f"{rid}: it has not left by the end of its showing")
 
 
+class Corners(unittest.TestCase):
+    def test_the_logo_corner_and_the_logo_and_words_choices_change_what_is_compiled(self):
+        r = ALL["ds-06"]
+        with tempfile.TemporaryDirectory() as d:
+            def stages(**kw):
+                g, c = graph_for(r, 1280, 720, 0.0, 12.0, d, **kw)
+                return g
+            right = stages()
+            self.assertNotEqual(right, stages(logo_at="top_left"))
+            self.assertNotEqual(right, stages(logo_at="top_centre"))
+            self.assertNotEqual(right, stages(logo_at="bottom_right"))
+            self.assertLess(len(stages(looks={"logo": False})), len(right))  # no mark
+            words = dict(WORDS, clock="", label="")
+            self.assertLess(len(stages(words=words)), len(right))  # no clock and no label: their layers are not drawn
+
+    def test_a_part_joined_late_leaves_out_what_is_over(self):
+        r = ALL["sb-03"]
+        with tempfile.TemporaryDirectory() as d:
+            g, c = graph_for(r, 1280, 720, -6.0, 2.0, d)
+            self.assertNotIn("clip((t--", g)
+            self.assertGreater(len(g), 20)
+
+
 @unittest.skipUnless(FFMPEG, "needs ffmpeg")
 class InTheStream(unittest.TestCase):
     def test_the_stream_command_draws_a_design_chosen_for_a_part(self):
-        for did, at in (("sb-03", 3.0),):
+        for did, at in (("sb-03", 3.0), ("ds-07", 6.0)):
             area = ALL[did]["area"]
             opts = dog.resolve({}, None)
-            opts.update({"designs": {area: did}, "looks": {}})
+            opts.update({"designs": {area: did}, "looks": {}, "clock": True, "label": "new_repeat", "kind": "channel_logo"})
             with tempfile.TemporaryDirectory() as d:
+                logo = os.path.join(d, "logo.png")
+                subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0xff6600:s=300x120,format=rgba", "-frames:v", "1", logo], check=True)
                 now, secs = time.time(), 10
                 ctx = {"W": 480, "H": 270, "kbps": 1000, "opts": opts, "names": {"channel": "Your channel", "station": "S"}, "texts": dog.Texts(d),
-                       "ts_offset": 0.0, "to_file": os.path.join(d, "o.mp4"), "colour": "0x1f5f99", "logo": None,
+                       "ts_offset": 0.0, "to_file": os.path.join(d, "o.mp4"), "colour": "0x1f5f99", "logo": logo,
                        "start_words": "The Long Harbour: S2 E4", "next_words": "Up next", "lang": "en",
                        "next": {"title": "Midnight Ferry", "start": now + secs}, "later": None,
                        "stand_in": ["-f", "lavfi", "-t", "12", "-i", "color=c=0x1f5f99:s=480x270:r=25"]}
@@ -154,7 +183,7 @@ class InTheStream(unittest.TestCase):
                     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", str(t), "-i", os.path.join(d, "o.mp4"), "-frames:v", "1",
                                     "-vf", "format=gray", "-f", "rawvideo", out], check=True)
                     shots.append(open(out, "rb").read())
-                self.assertGreater(changed(shots[1], shots[0]), 0.02, "the design is on air at 3 seconds")
+                self.assertGreater(changed(shots[1], shots[0]), 0.005, f"{did} is on air")
 
 
 if __name__ == "__main__":

@@ -70,9 +70,9 @@ def box(id, rect, fill, code="none", d=0.5, delay=0.0, d_out=0.45, out_early=0.0
 
 
 def text(id, words, rect, size, fill="panel", code="none", d=0.5, delay=0.0, d_out=0.45, out_early=0.0, weight=700, padX=0, align="left",
-         mask=False, needs=None):
+         mask=False, needs=None, ink=None):
     ly = {"id": id, "kind": "text", "text": words, "rect": list(rect), "size": size, "weight": weight, "padX": padX, "align": align}
-    ly["ink"] = "onAccent" if fill == "accent" else "onLight" if fill == "light" else "ink"
+    ly["ink"] = ink or ("onAccent" if fill == "accent" else "onLight" if fill == "light" else "ink")
     if mask:
         ly["mask"] = True
         ly["anim"] = pair("y", 96 if code == "riseMask" else -96, 0, d_in=d, delay=delay, d_out=d_out, hold_out=out_early, ease_out="inout")

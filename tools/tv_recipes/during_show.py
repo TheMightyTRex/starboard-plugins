@@ -95,7 +95,7 @@ def make():
         {"id": "label", "kind": "box", "rect": [1700, 72, 210, 56], "fill": "accent", "radius": 10, "text": "{label}", "ink": "onAccent", "size": 30,
          "weight": 800, "align": "left", "padX": 26, "needs": ["label"], "anim": [tw("x", 0, -150, 1.0, 0.45), tw("x", -150, 0, 6.0, 0.4, "inout")]},
         mark("mark", (1776, 48, 96, 100), "fade", 0.5), clock("fade", 1.0, rect=(1736, 152, 136, 52))], min_shown=8)
-    add("ds-20", "Closing rules", [
+    add("ds-20", "Rules close in", [
         {"id": "top", "kind": "box", "rect": [1716, 40, 176, 4], "fill": "accent", "origin": "50% 50%", "anim": [
             tw("scaleX", 1.6, 1, 0.3, 0.5), tw("opacity", 0, 1, 0.3, 0.4, "linear"), tw("opacity", 1, 0, 3.0, 0.8, "linear")]},
         {"id": "low", "kind": "box", "rect": [1716, 152, 176, 4], "fill": "accent", "origin": "50% 50%", "anim": [
@@ -116,7 +116,7 @@ def make():
     add("ds-25", "One, two, three", [
         mark("mark", MARK, "fade", 0.5), clock("drop", 1.5, 0.5), label("slideR", 3.0, 0.5)], min_shown=8)
     add("ds-26", "Lift into place", std("nudge", d=0.7, delay=0.1, clock_code="nudge", label_code="nudge"))
-    add("ds-27", "Straight cut", [mark("mark", MARK, "none"), clock("none"), label("none")])
+    add("ds-27", "Plain cut", [mark("mark", MARK, "none"), clock("none"), label("none")])
     add("ds-28", "Ease up from the margin", [
         mark("mark", MARK, "nudge", 1.2, 0.2), clock("nudge", 1.4, 1.0), label("nudge", 1.8, 1.0)])
     add("ds-29", "Clock swell", [
@@ -143,7 +143,7 @@ ABOUT = {
     "ds-09": "Your logo grows from a point at its middle, with rounded corners.",
     "ds-10": "Your logo, the clock and the label wipe on from the left.",
     "ds-11": "Your logo fades in, then its brightness rises and falls gently for the first seconds.",
-    "ds-12": "Your logo fades in, then drifts a few pixels along and back, to look after the screen.",
+    "ds-12": "Your logo fades in, then drifts a few pixels along and back, to protect the screen from burn-in.",
     "ds-13": "A colour outline draws itself round the logo first, then the logo fades in inside it.",
     "ds-14": "Your logo, the clock and the label drop softly from the top edge into place.",
     "ds-15": "Your logo grows in a little from a smaller size over a full second.",
@@ -161,5 +161,5 @@ ABOUT = {
     "ds-27": "No movement: all three are there, then they are gone.",
     "ds-28": "Your logo eases up into place slowly, a second later than the clock and label.",
     "ds-29": "The clock swells once by a tenth after a few seconds, then settles.",
-    "ds-30": "Your logo, the clock and the label leave 30 seconds before the end, so the Up next bar has the screen.",
+    "ds-30": "Your logo, the clock and the label leave about 30 seconds before the end, so the Up next bar has the screen.",
 }

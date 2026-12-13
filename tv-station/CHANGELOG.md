@@ -4,7 +4,7 @@
 
 ### Added
 - **Designs drawn on air**: a recipe (`overlays.py`, one small JSON file each in `recipes/`) says what a design draws and when: layers (box, words, your logo, a solid behind, the programme picture) and tweens of seven properties. It holds no colour, font or logo of its own: colours are names filled from the channel's colour, the words are placeholders and the mark is your own logo. The stream draws each layer once, small and transparent, and lays it over the picture only while it moves or shows; layers that stand still cost one overlay.
-- **Start bar**: 30 of the 210 designs are drawn exactly in the stream (batch 1 of 3). During the show and Up next follow in the next two batches.
+- **Start bar and During the show**: 60 of the 210 designs are drawn exactly in the stream (batches 1 and 2 of 3). Up next follows in the third batch. During the show takes the place of the corner logo, the clock and the label, follows the logo corner chosen for the part (top left, top centre, top right, bottom right) and your Logo and words choices.
 - **Rules every recipe passes** (`tests/test_tv_station_p6.py`): at most 6 layers, only the seven properties, tweens that do not overlap or jump, no flashing more than three times a second, and words that reach 4.5 to 1 over a white and a black programme picture because they always sit on their own panel or scrim. Reduced motion is a plain fade.
 - A chosen design that is drawn exactly resets its part's plain movements (it does not add to them).
 

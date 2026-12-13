@@ -1,0 +1,117 @@
+{
+ "recipe": 1,
+ "id": "ds-07",
+ "area": "during_show",
+ "name": "Label slides out",
+ "shown": 12,
+ "layers": [
+  {
+   "id": "label",
+   "kind": "box",
+   "rect": [
+    1700,
+    72,
+    210,
+    56
+   ],
+   "fill": "accent",
+   "radius": 10,
+   "text": "{label}",
+   "ink": "onAccent",
+   "size": 30,
+   "weight": 800,
+   "align": "left",
+   "padX": 26,
+   "needs": [
+    "label"
+   ],
+   "anim": [
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -150,
+     "at": 0.8,
+     "dur": 0.45,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": -150,
+     "to": 0,
+     "at": -1.2,
+     "dur": 0.4,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    1776,
+    48,
+    96,
+    100
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "clock",
+   "kind": "box",
+   "rect": [
+    1736,
+    152,
+    136,
+    52
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "text": "{clock}",
+   "size": 30,
+   "weight": 700,
+   "align": "center",
+   "padX": 0,
+   "ink": "ink",
+   "needs": [
+    "clock"
+   ],
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.0,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

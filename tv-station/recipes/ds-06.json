@@ -1,0 +1,117 @@
+{
+ "recipe": 1,
+ "id": "ds-06",
+ "area": "during_show",
+ "name": "Clock flip down",
+ "shown": 12,
+ "layers": [
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    1736,
+    48,
+    136,
+    100
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "clock",
+   "kind": "box",
+   "rect": [
+    1736,
+    152,
+    136,
+    52
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "text": "{clock}",
+   "size": 30,
+   "weight": 700,
+   "align": "center",
+   "origin": "50% 0",
+   "ink": "ink",
+   "needs": [
+    "clock"
+   ],
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 1,
+     "at": 0.7,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0,
+     "at": -0.7,
+     "dur": 0.35,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "label",
+   "kind": "box",
+   "rect": [
+    1736,
+    212,
+    136,
+    48
+   ],
+   "fill": "accent",
+   "radius": 10,
+   "text": "{label}",
+   "size": 26,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "onAccent",
+   "needs": [
+    "label"
+   ],
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.4,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}
