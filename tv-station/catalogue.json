@@ -254,7 +254,7 @@
 "area": "during_show",
 "n": 1,
 "name": "Gentle opacity bloom",
-"about": "Corner logo fades smoothly from 0% to target transparency after the opening delay.",
+"about": "Your logo fades in slowly after a short wait, with the clock and label fading in after it.",
 "move": "grow"
 },
 {
@@ -262,7 +262,7 @@
 "area": "during_show",
 "n": 2,
 "name": "Subtle scale settle",
-"about": "Logo enters at 90% scale and eases silently to 100% with zero bounce.",
+"about": "Your logo grows in from a slightly smaller size as it fades in, with no bounce.",
 "move": "grow"
 },
 {
@@ -270,15 +270,15 @@
 "area": "during_show",
 "n": 3,
 "name": "Corner tuck slide",
-"about": "Logo glides inward from the nearest screen edge and rests cleanly at the TV-safe margin.",
+"about": "Your logo, the clock and the label glide in from the edge of the picture.",
 "move": "fade"
 },
 {
 "id": "ds-04",
 "area": "during_show",
 "n": 4,
-"name": "Glass sheen periodic",
-"about": "Soft diagonal highlight sweeps gracefully across the corner mark at calm intervals.",
+"name": "Glass sheen",
+"about": "Your logo fades in, then a soft sheen crosses it once.",
 "move": "wipe"
 },
 {
@@ -286,7 +286,7 @@
 "area": "during_show",
 "n": 5,
 "name": "Backing box unfurl",
-"about": "A dark box slides down first; the clean logo mark fades onto it a moment later.",
+"about": "A dark box unfolds from the top edge, then your logo fades onto it.",
 "move": "grow"
 },
 {
@@ -294,7 +294,7 @@
 "area": "during_show",
 "n": 6,
 "name": "Clock flip down",
-"about": "Live time hinges gently downward beneath the logo mark as a compact secondary drawer.",
+"about": "Your logo fades in, then the clock hinges down beneath it.",
 "move": "wipe"
 },
 {
@@ -302,23 +302,23 @@
 "area": "during_show",
 "n": 7,
 "name": "Label slides out",
-"about": "Programme label slides out from the inner edge of the logo, holds cleanly, then tucks back.",
+"about": "Your logo fades in, then the label slides out from behind it and tucks back before the end.",
 "move": "fade"
 },
 {
 "id": "ds-08",
 "area": "during_show",
 "n": 8,
-"name": "Live pulse dot",
-"about": "Quiet, steady breathing dot beside LIVE pulses gently within safe flash limits.",
+"name": "Live dot",
+"about": "Your logo fades in and a small colour dot beats slowly beside it, well inside the flash limit.",
 "move": "fade"
 },
 {
 "id": "ds-09",
 "area": "during_show",
 "n": 9,
-"name": "Aperture iris reveal",
-"about": "Circular mask expands gently from the centre of the corner icon to reveal the mark.",
+"name": "Grow from a point",
+"about": "Your logo grows from a point at its middle, with rounded corners.",
 "move": "grow"
 },
 {
@@ -326,23 +326,23 @@
 "area": "during_show",
 "n": 10,
 "name": "Wiping corner logo",
-"about": "Clean broadcast wipe unveils the logo left to right without shifting its resting position.",
+"about": "Your logo, the clock and the label wipe on from the left.",
 "move": "wipe"
 },
 {
 "id": "ds-11",
 "area": "during_show",
 "n": 11,
-"name": "Ambient edge breath",
-"about": "Logo transparency gently breathes up and down by a small margin for subtle presence.",
+"name": "Gentle breath",
+"about": "Your logo fades in, then its brightness rises and falls gently for the first seconds.",
 "move": "fade"
 },
 {
 "id": "ds-12",
 "area": "during_show",
 "n": 12,
-"name": "Micro pixel shift",
-"about": "Logo glides gently a few pixels horizontally and back for living-room burn-in care.",
+"name": "Slow drift",
+"about": "Your logo fades in, then drifts a few pixels along and back, to protect the screen from burn-in.",
 "move": "fade"
 },
 {
@@ -350,7 +350,7 @@
 "area": "during_show",
 "n": 13,
 "name": "Outline draw on",
-"about": "Vector logo perimeter sketches itself onto the corner first, then fills softly.",
+"about": "A colour outline draws itself round the logo first, then the logo fades in inside it.",
 "move": "wipe"
 },
 {
@@ -358,39 +358,39 @@
 "area": "during_show",
 "n": 14,
 "name": "Drop in crest",
-"about": "Logo descends softly into its resting point with a smooth ease-out settle.",
+"about": "Your logo, the clock and the label drop softly from the top edge into place.",
 "move": "bottom"
 },
 {
 "id": "ds-15",
 "area": "during_show",
 "n": 15,
-"name": "Fade through blur",
-"about": "Logo enters slightly soft-focused and sharpens quietly over 0.6s.",
+"name": "Slow fade up",
+"about": "Your logo grows in a little from a smaller size over a full second.",
 "move": "fade"
 },
 {
 "id": "ds-16",
 "area": "during_show",
 "n": 16,
-"name": "Accent border trace",
-"about": "A crisp 2px accent border traces around the dark backing box perimeter once on entry.",
+"name": "Border trace",
+"about": "A colour border traces round the logo once, then clears.",
 "move": "wipe"
 },
 {
 "id": "ds-17",
 "area": "during_show",
 "n": 17,
-"name": "Two-step corner logo",
-"about": "Full-colour logo appears briefly, then settles gracefully to semi-transparent monochrome white.",
+"name": "Full colour, then quiet",
+"about": "Your logo appears at full strength, then settles to a quieter brightness.",
 "move": "fade"
 },
 {
 "id": "ds-18",
 "area": "during_show",
 "n": 18,
-"name": "Ticker clock tick",
-"about": "Colon separator in the live clock fades smoothly on a soft sine wave each second.",
+"name": "Clock slides in",
+"about": "Your logo fades in, then the clock slides in from the right.",
 "move": "fade"
 },
 {
@@ -398,95 +398,95 @@
 "area": "during_show",
 "n": 19,
 "name": "Fold out info tab",
-"about": "Compact programme reminder slides out next to the logo briefly, then retracts cleanly.",
+"about": "The label slides out beside your logo for a few seconds, then folds back.",
 "move": "fade"
 },
 {
 "id": "ds-20",
 "area": "during_show",
 "n": 20,
-"name": "Corner bracket lock",
-"about": "Two tiny accent L-brackets snap quietly around the logo on entry and dissolve away.",
+"name": "Rules close in",
+"about": "Two thin colour rules close in over and under your logo, then fade away.",
 "move": "fade"
 },
 {
 "id": "ds-21",
 "area": "during_show",
 "n": 21,
-"name": "Vertical flip coin",
-"about": "Logo performs one slow 180-degree Y-axis turn on entry to reveal the mark.",
+"name": "One turn",
+"about": "Your logo turns once on its upright edge, then settles.",
 "move": "fade"
 },
 {
 "id": "ds-22",
 "area": "during_show",
 "n": 22,
-"name": "Diagonal mask wipe",
-"about": "Soft 45-degree feathered wipe unveils the corner logo cleanly without harsh edges.",
+"name": "Wipe from the right",
+"about": "Your logo, the clock and the label wipe on from the right.",
 "move": "wipe"
 },
 {
 "id": "ds-23",
 "area": "during_show",
 "n": 23,
-"name": "Slide from top ribbon",
-"about": "Backing box drops down as a subtle bookmark tab anchored near the top safe edge.",
+"name": "Bookmark tab",
+"about": "Your logo drops in as a tab with a colour line that draws under it.",
 "move": "bottom"
 },
 {
 "id": "ds-24",
 "area": "during_show",
 "n": 24,
-"name": "Shadow bloom reveal",
-"about": "Floating icon fades in while a soft feathered drop shadow blooms underneath for legibility.",
+"name": "Soft shadow",
+"about": "A soft shadow fades in behind your logo, then the logo fades in over it.",
 "move": "bottom"
 },
 {
 "id": "ds-25",
 "area": "during_show",
 "n": 25,
-"name": "Stacked one, two, three",
-"about": "Logo fades first, live clock slides down second, and NEW label appears third in calm sequence.",
+"name": "One, two, three",
+"about": "The logo fades in first, the clock drops down second and the label slides in third.",
 "move": "fade"
 },
 {
 "id": "ds-26",
 "area": "during_show",
 "n": 26,
-"name": "Return from break lift",
-"about": "Logo performs a subtle upward lift as the show resumes from a mid-programme break.",
+"name": "Lift into place",
+"about": "Your logo, the clock and the label lift a little as they fade in.",
 "move": "bottom"
 },
 {
 "id": "ds-27",
 "area": "during_show",
 "n": 27,
-"name": "Teletext snap",
-"about": "Crisp instant appearance on an exact frame boundary for classic archive packs.",
+"name": "Plain cut",
+"about": "No movement: all three are there, then they are gone.",
 "move": "fade"
 },
 {
 "id": "ds-28",
 "area": "during_show",
 "n": 28,
-"name": "Widescreen cinema tuck",
-"about": "Logo starts slightly inset, then eases gently upward into the top letterbox margin.",
+"name": "Ease up from the margin",
+"about": "Your logo eases up into place slowly, a second later than the clock and label.",
 "move": "fade"
 },
 {
 "id": "ds-29",
 "area": "during_show",
 "n": 29,
-"name": "Top of hour clock swell",
-"about": "Corner clock performs one subtle 5% swell to mark the top of the hour cleanly.",
+"name": "Clock swell",
+"about": "The clock swells once by a tenth after a few seconds, then settles.",
 "move": "grow"
 },
 {
 "id": "ds-30",
 "area": "during_show",
 "n": 30,
-"name": "Fade out before the credits",
-"about": "Logo and clock quietly dissolve away before the Up Next credits bar enters.",
+"name": "Gone before the credits",
+"about": "Your logo, the clock and the label leave about 30 seconds before the end, so the Up next bar has the screen.",
 "move": "fade"
 },
 {

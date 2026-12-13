@@ -88,7 +88,7 @@ def make():
         text("time", TIME, (1500, 900, 290, 108), 52, "panel", "fade", 0.4, 0.6, align="right")])
     add("un-12", "Corner dock", [
         box("bar", (96, 820, 640, 150), "panel", "slideL", 0.55, radius=12),
-        text("label", "NEXT  {nexttime}", (96, 830, 640, 56), 32, "accent", "slideL", 0.55, 0.05, padX=32, weight=800),
+        text("label", "NEXT  {nexttime}", (96, 830, 640, 56), 32, "panel", "slideL", 0.55, 0.05, padX=32, weight=800, ink="accent"),
         text("title", NEXT, (96, 886, 640, 72), 46, "panel", "slideL", 0.55, 0.08, padX=32)])
     add("un-13", "Stacked two tier bar", [
         box("top", (96, 842, 560, 56), "accent", "slideL", 0.5, radius=8, text="COMING UP NEXT", size=28, weight=800, align="center"),
@@ -106,7 +106,7 @@ def make():
         text("title", "NEXT  {nexttime}  {next}", (168, 900, 1656, 108), 52, "panel", "wipeR", 0.55, 0.5, padX=40)])
     add("un-16", "Floating glass bar", std("rise", d=0.7, x=160, y=880, w=1600, h=110, fill="panel2", radius=26, tag_fill="accent"))
     add("un-17", "Slow ribbon", [
-        box("scrim", (0, 880, 1920, 200), "scrim", "wipeR", 1.0),
+        box("scrim", (0, 780, 1920, 300), "scrim", "wipeR", 1.0),
         text("title", "NEXT  {nexttime}  {next}", (96, 920, 1728, 90), 46, "scrim", "fade", 0.8, 0.8, align="center")])
     add("un-18", "Two ends", [
         box("bar", (96, 900, 1328, 108), "panel", "slideL", 0.6, radius=10),
@@ -151,7 +151,7 @@ def make():
         text("title", "NEXT  {nexttime}  {next}", (96, 900, 1728, 108), 52, "panel", "fade", 0.5, 0.85, align="center")])
     add("un-27", "Stepped strip", [
         box("bar", (96, 900, 1728, 108), "panel", "wipeR", 0.9, radius=0),
-        text("time", TIME, (96, 900, 220, 108), 56, "accent", "wipeR", 0.9, 0.1, align="center"),
+        text("time", TIME, (96, 900, 220, 108), 56, "panel", "wipeR", 0.9, 0.1, align="center", ink="accent"),
         text("title", NEXT, (336, 900, 1400, 108), 52, "panel", "wipeR", 0.9, 0.2)])
     add("un-28", "Soft start", std("fade", d=2.0))
     add("un-29", "Time square then bar", [
