@@ -1,0 +1,106 @@
+{
+ "recipe": 1,
+ "id": "un-26",
+ "area": "up_next",
+ "name": "Curtain from the middle",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "pillar",
+   "kind": "box",
+   "rect": [
+    948,
+    900,
+    24,
+    108
+   ],
+   "fill": "accent",
+   "radius": 4,
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    96,
+    900,
+    1728,
+    108
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.35,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "NEXT  {nexttime}  {next}",
+   "rect": [
+    96,
+    900,
+    1728,
+    108
+   ],
+   "size": 52,
+   "weight": 700,
+   "padX": 0,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.85,
+     "dur": 0.5,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

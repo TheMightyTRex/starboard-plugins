@@ -1,0 +1,88 @@
+{
+ "recipe": 1,
+ "id": "si-03",
+ "area": "station_ident",
+ "name": "Logo card, dark",
+ "shown": 6,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    700,
+    290,
+    520,
+    300
+   ],
+   "fill": "panel2",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.2,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "kind": "box",
+   "rect": [
+    700,
+    610,
+    520,
+    76
+   ],
+   "fill": "panel2",
+   "radius": 10,
+   "text": "{name}",
+   "size": 40,
+   "weight": 700,
+   "align": "center",
+   "padX": 0,
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.6,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ],
+   "withLogo": true
+  }
+ ]
+}

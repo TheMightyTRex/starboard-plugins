@@ -1,0 +1,120 @@
+{
+ "recipe": 1,
+ "id": "bb-16",
+ "area": "break_bumper",
+ "name": "Side tag",
+ "shown": 5,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "tag",
+   "kind": "box",
+   "rect": [
+    96,
+    420,
+    1000,
+    240
+   ],
+   "fill": "accent",
+   "text": "{backsoon}",
+   "size": 100,
+   "weight": 800,
+   "align": "left",
+   "padX": 48,
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1120,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1120,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "line",
+   "kind": "box",
+   "rect": [
+    1120,
+    536,
+    704,
+    8
+   ],
+   "fill": "accent",
+   "origin": "0% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.5,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "kind": "text",
+   "text": "{name}",
+   "rect": [
+    1120,
+    560,
+    704,
+    90
+   ],
+   "size": 48,
+   "weight": 500,
+   "padX": 0,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.0,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "recipe": 1,
+ "id": "tc-06",
+ "area": "trailer_card",
+ "name": "Centre card, accent, rises",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    360,
+    270,
+    1200,
+    450
+   ],
+   "fill": "accent",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 818,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 818,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{heading}  {when}",
+   "rect": [
+    360,
+    372,
+    1200,
+    60
+   ],
+   "size": 40,
+   "weight": 800,
+   "padX": 40,
+   "align": "center",
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 818,
+     "to": 0,
+     "at": 0.12,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 818,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    360,
+    432,
+    1200,
+    120
+   ],
+   "size": 80,
+   "weight": 800,
+   "padX": 40,
+   "align": "center",
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 818,
+     "to": 0,
+     "at": 0.24,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 818,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    360,
+    552,
+    1200,
+    66
+   ],
+   "size": 44,
+   "weight": 500,
+   "padX": 40,
+   "align": "center",
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 818,
+     "to": 0,
+     "at": 0.36,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 818,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

@@ -1,0 +1,118 @@
+{
+ "recipe": 1,
+ "id": "bb-06",
+ "area": "break_bumper",
+ "name": "Ribbon sweep, dark",
+ "shown": 5,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "band",
+   "kind": "box",
+   "rect": [
+    0,
+    410,
+    1920,
+    240
+   ],
+   "fill": "panel2",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 678,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 678,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "soon",
+   "kind": "text",
+   "text": "{backsoon}",
+   "rect": [
+    0,
+    410,
+    1920,
+    240
+   ],
+   "size": 110,
+   "weight": 800,
+   "padX": 0,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 678,
+     "to": 0,
+     "at": 0.2,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 678,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "kind": "text",
+   "text": "{name}",
+   "rect": [
+    0,
+    700,
+    1920,
+    80
+   ],
+   "size": 44,
+   "weight": 500,
+   "padX": 0,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.9,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "recipe": 1,
+ "id": "sb-02",
+ "area": "start_bar",
+ "name": "Double box split",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "top",
+   "kind": "box",
+   "rect": [
+    96,
+    790,
+    900,
+    104
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "y",
+     "from": -902,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -902,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    96,
+    796,
+    900,
+    92
+   ],
+   "size": 56,
+   "weight": 700,
+   "padX": 36,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.45,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "low",
+   "kind": "box",
+   "rect": [
+    96,
+    898,
+    700,
+    70
+   ],
+   "fill": "accent",
+   "text": "{episode}",
+   "size": 32,
+   "weight": 600,
+   "align": "left",
+   "padX": 36,
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 190,
+     "to": 0,
+     "at": 0.05,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 190,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ]
+}

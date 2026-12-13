@@ -1,0 +1,27 @@
+# The TV channel studio's front end (tv-station/studio): builds and tests it on a pull request, and reports the size.
+# The image build (tv-station-image.yml, tv-station/Dockerfile) builds the same files in a stage that is not shipped.
+name: TV studio
+on:
+  pull_request:
+    paths: ["tv-station/studio/**", "tv-station/studiopage.py", ".github/workflows/tv-studio.yml"]
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install from the lock file
+        working-directory: tv-station/studio
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Front end tests
+        working-directory: tv-station/studio
+        run: node build.mjs --test
+      - name: Build and report the size
+        working-directory: tv-station/studio
+        run: |
+          node build.mjs --out /tmp/studio-dist
+          for f in /tmp/studio-dist/*; do echo "$(basename "$f"): $(wc -c < "$f") bytes, $(gzip -9 -c "$f" | wc -c) compressed"; done | tee -a "$GITHUB_STEP_SUMMARY"

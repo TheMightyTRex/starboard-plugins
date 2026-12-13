@@ -1,0 +1,302 @@
+[
+ {
+  "name": "between, all kinds with a countdown",
+  "which": "between",
+  "gap": 240,
+  "length": 180,
+  "column": [
+   {
+    "kind": "bumper",
+    "times": 1
+   },
+   {
+    "kind": "promo",
+    "times": 2
+   },
+   {
+    "kind": "adverts",
+    "times": "fit",
+    "fit": true
+   },
+   {
+    "kind": "holding",
+    "times": 1
+   },
+   {
+    "kind": "ident",
+    "times": 1
+   }
+  ],
+  "expect": {
+   "pieces": [
+    {
+     "kind": "bumper",
+     "label": "Very short title clip",
+     "start": 0.0,
+     "seconds": 4.0,
+     "elastic": false
+    },
+    {
+     "kind": "promo",
+     "label": "Coming-up trailer 1 of 2",
+     "start": 4.0,
+     "seconds": 25.0,
+     "elastic": false
+    },
+    {
+     "kind": "promo",
+     "label": "Coming-up trailer 2 of 2",
+     "start": 29.0,
+     "seconds": 25.0,
+     "elastic": false
+    },
+    {
+     "kind": "adverts",
+     "label": "Your own short videos 1 of 4",
+     "start": 54.0,
+     "seconds": 30.0,
+     "elastic": false
+    },
+    {
+     "kind": "adverts",
+     "label": "Your own short videos 2 of 4",
+     "start": 84.0,
+     "seconds": 30.0,
+     "elastic": false
+    },
+    {
+     "kind": "adverts",
+     "label": "Your own short videos 3 of 4",
+     "start": 114.0,
+     "seconds": 20.0,
+     "elastic": false
+    },
+    {
+     "kind": "adverts",
+     "label": "Your own short videos 4 of 4",
+     "start": 134.0,
+     "seconds": 30.0,
+     "elastic": false
+    },
+    {
+     "kind": "holding",
+     "label": "Waiting screen countdown",
+     "start": 164.0,
+     "seconds": 66.0,
+     "elastic": true,
+     "counts_to": 10.0
+    },
+    {
+     "kind": "ident",
+     "label": "Short title clip",
+     "start": 230.0,
+     "seconds": 10.0,
+     "elastic": false
+    }
+   ],
+   "budget": 180.0,
+   "gap": 240.0,
+   "left_out": []
+  }
+ },
+ {
+  "name": "between, no waiting screen gets the cards",
+  "which": "between",
+  "gap": 150,
+  "length": 0,
+  "column": [
+   {
+    "kind": "bumper",
+    "times": 1
+   },
+   {
+    "kind": "promo",
+    "times": 1
+   },
+   {
+    "kind": "ident",
+    "times": 1
+   }
+  ],
+  "expect": {
+   "pieces": [
+    {
+     "kind": "bumper",
+     "label": "Very short title clip",
+     "start": 0.0,
+     "seconds": 4.0,
+     "elastic": false
+    },
+    {
+     "kind": "promo",
+     "label": "Coming-up trailer",
+     "start": 4.0,
+     "seconds": 25.0,
+     "elastic": false
+    },
+    {
+     "kind": "fill",
+     "label": "Later and Coming up next cards",
+     "start": 29.0,
+     "seconds": 111.0,
+     "elastic": true
+    },
+    {
+     "kind": "ident",
+     "label": "Short title clip",
+     "start": 140.0,
+     "seconds": 10.0,
+     "elastic": false
+    }
+   ],
+   "budget": 150.0,
+   "gap": 150.0,
+   "left_out": []
+  }
+ },
+ {
+  "name": "between, too many items are trimmed in priority order",
+  "which": "between",
+  "gap": 90,
+  "length": 60,
+  "column": [
+   {
+    "kind": "promo",
+    "times": 3
+   },
+   {
+    "kind": "adverts",
+    "times": 2
+   },
+   {
+    "kind": "bumper",
+    "times": 1
+   },
+   {
+    "kind": "ident",
+    "times": 1
+   }
+  ],
+  "expect": {
+   "pieces": [
+    {
+     "kind": "adverts",
+     "label": "Your own short videos",
+     "start": 0.0,
+     "seconds": 30.0,
+     "elastic": false
+    },
+    {
+     "kind": "bumper",
+     "label": "Very short title clip",
+     "start": 30.0,
+     "seconds": 4.0,
+     "elastic": false
+    },
+    {
+     "kind": "fill",
+     "label": "Later and Coming up next cards",
+     "start": 34.0,
+     "seconds": 46.0,
+     "elastic": true
+    },
+    {
+     "kind": "ident",
+     "label": "Short title clip",
+     "start": 80.0,
+     "seconds": 10.0,
+     "elastic": false
+    }
+   ],
+   "budget": 60.0,
+   "gap": 90.0,
+   "left_out": [
+    "Coming-up trailer",
+    "Coming-up trailer",
+    "Coming-up trailer",
+    "Your own short videos"
+   ]
+  }
+ },
+ {
+  "name": "inside, a short break with Back soon",
+  "which": "inside",
+  "gap": 120,
+  "length": 0,
+  "column": [
+   {
+    "kind": "psa",
+    "times": 1
+   },
+   {
+    "kind": "back_soon",
+    "times": 1
+   }
+  ],
+  "expect": {
+   "pieces": [
+    {
+     "kind": "psa",
+     "label": "Public message",
+     "start": 0.0,
+     "seconds": 35.0,
+     "elastic": false
+    },
+    {
+     "kind": "back_soon",
+     "label": "Back soon",
+     "start": 35.0,
+     "seconds": 85.0,
+     "elastic": true,
+     "counts_to": 0
+    }
+   ],
+   "budget": 120.0,
+   "gap": 120.0,
+   "left_out": []
+  }
+ },
+ {
+  "name": "inside, nothing fits",
+  "which": "inside",
+  "gap": 10,
+  "length": 0,
+  "column": [
+   {
+    "kind": "promo",
+    "times": 1
+   },
+   {
+    "kind": "adverts",
+    "times": 1
+   }
+  ],
+  "expect": {
+   "pieces": [],
+   "budget": 10.0,
+   "gap": 10.0,
+   "left_out": []
+  }
+ },
+ {
+  "name": "between, empty column",
+  "which": "between",
+  "gap": 120,
+  "length": 0,
+  "column": [],
+  "expect": {
+   "pieces": [
+    {
+     "kind": "fill",
+     "label": "Later and Coming up next cards",
+     "start": 0.0,
+     "seconds": 120.0,
+     "elastic": true
+    }
+   ],
+   "budget": 120.0,
+   "gap": 120.0,
+   "left_out": []
+  }
+ }
+]

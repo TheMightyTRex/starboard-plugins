@@ -1,0 +1,175 @@
+{
+ "recipe": 1,
+ "id": "sb-09",
+ "area": "start_bar",
+ "name": "Badge to bar",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "panel",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    1060,
+    160
+   ],
+   "fill": "panel",
+   "origin": "0% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.45,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "badge",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    160,
+    160
+   ],
+   "fill": "accent",
+   "text": "",
+   "size": 40,
+   "weight": 700,
+   "align": "left",
+   "padX": 0,
+   "ink": "onAccent",
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0.8,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    },
+    {
+     "prop": "scaleY",
+     "from": 0.8,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    270,
+    810,
+    880,
+    84
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 20,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.95,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    270,
+    888,
+    880,
+    56
+   ],
+   "size": 32,
+   "weight": 500,
+   "padX": 20,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.05,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

@@ -13,7 +13,7 @@ A row is {"key", "role", "id", "title", "dur", "size", "added", "audio", "held",
   used_by  the ids of the channels that play it, from what each has chosen (own, the station's, both or none)
 """
 KINDS = {"idents": "Ident", "clips": "Coming-up trailer clip", "extras": "Adverts", "psa": "PSA"}
-SORTS = {"name": "Name", "length": "Length", "added": "Date added", "size": "Size"}
+SORTS = {"name": "Name", "length": "Length", "added": "Date added", "plays": "Times played", "last": "Last played", "size": "Size"}
 SCOPES = {"all": "All channels", "this": "This channel", "unused": "Not used by any channel"}
 LENGTHS = {"any": "Any length", "short": "Too short (under 5 seconds)", "long": "Too long (over 2 minutes)"}
 SOUNDS = {"any": "With or without sound", "with": "With sound", "without": "Without sound"}
@@ -27,10 +27,11 @@ def uses(ch, role):
     return got or "none"
 
 
-def rows(state, sizes=None):
+def rows(state, sizes=None, plays=None):
     """Every file of every kind, one row for each, from the station's lists and each channel's own. sizes: {file name:
     (bytes, seconds since 1970 it was added)} for what is on disk; a file not there has no size and no date."""
     sizes = sizes or {}
+    plays = plays or {}
     found = {}
     channels = [c for c in state.get("channels") or []]
     for role in KINDS:
@@ -43,7 +44,8 @@ def rows(state, sizes=None):
                     size, added = sizes.get(base, (None, None))
                     r = found[key] = {"key": key, "role": role, "kind": KINDS[role], "id": c["id"], "title": str(c.get("title") or c["id"]),
                                       "dur": float(c.get("dur") or 0), "size": size, "added": added, "audio": bool(c.get("has_audio")),
-                                      "held": [], "used_by": []}
+                                      "held": [], "used_by": [], "gain": c.get("gain"), "plays": int((plays.get(key) or {}).get("n") or 0),
+                                      "last": int((plays.get(key) or {}).get("last") or 0) or None}
                 r["held"].append(where)
     for r in found.values():
         for ch in channels:
@@ -81,7 +83,8 @@ def query(all_rows, q="", kind="", channel="", scope="all", length="any", sound=
     if sort not in SORTS:
         sort = "name"
     name = lambda r: r["title"].lower()  # noqa: E731
-    field = {"name": name, "length": lambda r: r["dur"], "added": lambda r: r["added"], "size": lambda r: r["size"]}[sort]
+    field = {"name": name, "length": lambda r: r["dur"], "added": lambda r: r["added"], "plays": lambda r: r.get("plays", 0), "last": lambda r: r.get("last"),
+             "size": lambda r: r["size"]}[sort]
     have = sorted((r for r in got if sort in ("name", "length") or field(r) is not None), key=lambda r: (field(r), name(r)), reverse=bool(descending))
     rest = sorted((r for r in got if not (sort in ("name", "length") or field(r) is not None)), key=name)
     got = have + rest

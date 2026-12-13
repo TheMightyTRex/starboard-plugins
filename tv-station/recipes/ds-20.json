@@ -1,0 +1,194 @@
+{
+ "recipe": 1,
+ "id": "ds-20",
+ "area": "during_show",
+ "name": "Rules close in",
+ "shown": 12,
+ "layers": [
+  {
+   "id": "top",
+   "kind": "box",
+   "rect": [
+    1716,
+    40,
+    176,
+    4
+   ],
+   "fill": "accent",
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 1.6,
+     "to": 1,
+     "at": 0.3,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.3,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": 3.0,
+     "dur": 0.8,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "low",
+   "kind": "box",
+   "rect": [
+    1716,
+    152,
+    176,
+    4
+   ],
+   "fill": "accent",
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 1.6,
+     "to": 1,
+     "at": 0.3,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.3,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": 3.0,
+     "dur": 0.8,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    1736,
+    48,
+    136,
+    100
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "clock",
+   "kind": "box",
+   "rect": [
+    1736,
+    164,
+    136,
+    52
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "text": "{clock}",
+   "size": 30,
+   "weight": 700,
+   "align": "center",
+   "padX": 0,
+   "ink": "ink",
+   "needs": [
+    "clock"
+   ],
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.0,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "label",
+   "kind": "box",
+   "rect": [
+    1736,
+    224,
+    136,
+    48
+   ],
+   "fill": "accent",
+   "radius": 10,
+   "text": "{label}",
+   "size": 26,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "onAccent",
+   "needs": [
+    "label"
+   ],
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.4,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

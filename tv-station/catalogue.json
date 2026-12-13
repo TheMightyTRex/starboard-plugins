@@ -1,0 +1,1693 @@
+{
+"areas": [
+"start_bar",
+"during_show",
+"up_next",
+"trailer_card",
+"waiting",
+"station_ident",
+"break_bumper"
+],
+"designs": [
+{
+"id": "sb-01",
+"area": "start_bar",
+"n": 1,
+"name": "Accent pillar slide",
+"about": "A colour pillar slides in from the left and the title panel comes out from behind it.",
+"move": "left"
+},
+{
+"id": "sb-02",
+"area": "start_bar",
+"n": 2,
+"name": "Double box split",
+"about": "The title box comes down from the top as the episode box rises from the bottom, and they meet.",
+"move": "grow"
+},
+{
+"id": "sb-03",
+"area": "start_bar",
+"n": 3,
+"name": "Classic news wipe",
+"about": "A band of colour wipes across and leaves the title panel behind it.",
+"move": "wipe"
+},
+{
+"id": "sb-04",
+"area": "start_bar",
+"n": 4,
+"name": "Reveal track",
+"about": "The title and episode rise from an unseen line while a thin rule draws under them.",
+"move": "bottom"
+},
+{
+"id": "sb-05",
+"area": "start_bar",
+"n": 5,
+"name": "Ribbon unfold",
+"about": "The panel opens out from its middle like a folded strip, then the words fade in.",
+"move": "grow"
+},
+{
+"id": "sb-06",
+"area": "start_bar",
+"n": 6,
+"name": "Underline draw",
+"about": "A bright line draws across first, then the title panel lifts from it.",
+"move": "wipe"
+},
+{
+"id": "sb-07",
+"area": "start_bar",
+"n": 7,
+"name": "Open rules",
+"about": "Two thin rules open out from the middle, with the title panel between them.",
+"move": "grow"
+},
+{
+"id": "sb-08",
+"area": "start_bar",
+"n": 8,
+"name": "Slow fade",
+"about": "The whole bar fades in slowly and fades out the same way.",
+"move": "fade"
+},
+{
+"id": "sb-09",
+"area": "start_bar",
+"n": 9,
+"name": "Badge to bar",
+"about": "A square colour badge pops in, then the title bar stretches out from it.",
+"move": "grow"
+},
+{
+"id": "sb-10",
+"area": "start_bar",
+"n": 10,
+"name": "Frosted panel",
+"about": "A see-through panel drifts up from the bottom edge, then the words fade in.",
+"move": "bottom"
+},
+{
+"id": "sb-11",
+"area": "start_bar",
+"n": 11,
+"name": "Line by line",
+"about": "The title comes in on its own strip, then the episode on a second strip under it.",
+"move": "left"
+},
+{
+"id": "sb-12",
+"area": "start_bar",
+"n": 12,
+"name": "Leading edge",
+"about": "A colour edge leads the panel across the picture as it wipes open.",
+"move": "wipe"
+},
+{
+"id": "sb-13",
+"area": "start_bar",
+"n": 13,
+"name": "Typewriter",
+"about": "The title is typed out from left to right, then the episode fades in.",
+"move": "wipe"
+},
+{
+"id": "sb-14",
+"area": "start_bar",
+"n": 14,
+"name": "Flip up",
+"about": "The panel and its lines turn up into place from a flat line.",
+"move": "bottom"
+},
+{
+"id": "sb-15",
+"area": "start_bar",
+"n": 15,
+"name": "Curtain",
+"about": "The panel opens from a seam in its middle, left and right.",
+"move": "grow"
+},
+{
+"id": "sb-16",
+"area": "start_bar",
+"n": 16,
+"name": "Drift and settle",
+"about": "The whole bar glides in from the left and slows to a stop.",
+"move": "left"
+},
+{
+"id": "sb-17",
+"area": "start_bar",
+"n": 17,
+"name": "Gentle grow",
+"about": "The bar grows in from a slightly smaller size as it fades in.",
+"move": "fade"
+},
+{
+"id": "sb-18",
+"area": "start_bar",
+"n": 18,
+"name": "Dot and line",
+"about": "A dot draws a line out, and the title panel opens at its end.",
+"move": "wipe"
+},
+{
+"id": "sb-19",
+"area": "start_bar",
+"n": 19,
+"name": "Shutter blades",
+"about": "Three strips slide in at different speeds and lock together.",
+"move": "left"
+},
+{
+"id": "sb-20",
+"area": "start_bar",
+"n": 20,
+"name": "Hairline box",
+"about": "Thin rules draw over and under the title panel as it fades in.",
+"move": "fade"
+},
+{
+"id": "sb-21",
+"area": "start_bar",
+"n": 21,
+"name": "Stretch and settle",
+"about": "The panel grows a little too far, then settles back.",
+"move": "grow"
+},
+{
+"id": "sb-22",
+"area": "start_bar",
+"n": 22,
+"name": "Two-tone swipe",
+"about": "A colour block crosses the panel from the right and leaves the title on the dark bar.",
+"move": "wipe"
+},
+{
+"id": "sb-23",
+"area": "start_bar",
+"n": 23,
+"name": "Lift with shade",
+"about": "The title lifts gently as a soft shade grows behind it.",
+"move": "fade"
+},
+{
+"id": "sb-24",
+"area": "start_bar",
+"n": 24,
+"name": "Rising pillar",
+"about": "A colour pillar grows upwards, then the title panel wipes out beside it.",
+"move": "left"
+},
+{
+"id": "sb-25",
+"area": "start_bar",
+"n": 25,
+"name": "Words drop in",
+"about": "The title and episode drop into place from the top of their panel.",
+"move": "fade"
+},
+{
+"id": "sb-26",
+"area": "start_bar",
+"n": 26,
+"name": "Corner tab",
+"about": "The bar slides out from the left edge at the top of the picture, like a tab.",
+"move": "left"
+},
+{
+"id": "sb-27",
+"area": "start_bar",
+"n": 27,
+"name": "Light sweep",
+"about": "The bar fades in and one slow sheen crosses the words.",
+"move": "fade"
+},
+{
+"id": "sb-28",
+"area": "start_bar",
+"n": 28,
+"name": "Straight cut",
+"about": "No movement: the bar is there, then it is gone.",
+"move": "none"
+},
+{
+"id": "sb-29",
+"area": "start_bar",
+"n": 29,
+"name": "Colour tab",
+"about": "An episode tab drops down, then the title bar opens to its right.",
+"move": "grow"
+},
+{
+"id": "sb-30",
+"area": "start_bar",
+"n": 30,
+"name": "Closing rules",
+"about": "Two thin rules close in over and under the title as it fades in.",
+"move": "fade"
+},
+{
+"id": "ds-01",
+"area": "during_show",
+"n": 1,
+"name": "Gentle opacity bloom",
+"about": "Your logo fades in slowly after a short wait, with the clock and label fading in after it.",
+"move": "grow"
+},
+{
+"id": "ds-02",
+"area": "during_show",
+"n": 2,
+"name": "Subtle scale settle",
+"about": "Your logo grows in from a slightly smaller size as it fades in, with no bounce.",
+"move": "grow"
+},
+{
+"id": "ds-03",
+"area": "during_show",
+"n": 3,
+"name": "Corner tuck slide",
+"about": "Your logo, the clock and the label glide in from the edge of the picture.",
+"move": "fade"
+},
+{
+"id": "ds-04",
+"area": "during_show",
+"n": 4,
+"name": "Glass sheen",
+"about": "Your logo fades in, then a soft sheen crosses it once.",
+"move": "wipe"
+},
+{
+"id": "ds-05",
+"area": "during_show",
+"n": 5,
+"name": "Backing box unfurl",
+"about": "A dark box unfolds from the top edge, then your logo fades onto it.",
+"move": "grow"
+},
+{
+"id": "ds-06",
+"area": "during_show",
+"n": 6,
+"name": "Clock flip down",
+"about": "Your logo fades in, then the clock hinges down beneath it.",
+"move": "wipe"
+},
+{
+"id": "ds-07",
+"area": "during_show",
+"n": 7,
+"name": "Label slides out",
+"about": "Your logo fades in, then the label slides out from behind it and tucks back before the end.",
+"move": "fade"
+},
+{
+"id": "ds-08",
+"area": "during_show",
+"n": 8,
+"name": "Live dot",
+"about": "Your logo fades in and a small colour dot beats slowly beside it, well inside the flash limit.",
+"move": "fade"
+},
+{
+"id": "ds-09",
+"area": "during_show",
+"n": 9,
+"name": "Grow from a point",
+"about": "Your logo grows from a point at its middle, with rounded corners.",
+"move": "grow"
+},
+{
+"id": "ds-10",
+"area": "during_show",
+"n": 10,
+"name": "Wiping corner logo",
+"about": "Your logo, the clock and the label wipe on from the left.",
+"move": "wipe"
+},
+{
+"id": "ds-11",
+"area": "during_show",
+"n": 11,
+"name": "Gentle breath",
+"about": "Your logo fades in, then its brightness rises and falls gently for the first seconds.",
+"move": "fade"
+},
+{
+"id": "ds-12",
+"area": "during_show",
+"n": 12,
+"name": "Slow drift",
+"about": "Your logo fades in, then drifts a few pixels along and back, to protect the screen from burn-in.",
+"move": "fade"
+},
+{
+"id": "ds-13",
+"area": "during_show",
+"n": 13,
+"name": "Outline draw on",
+"about": "A colour outline draws itself round the logo first, then the logo fades in inside it.",
+"move": "wipe"
+},
+{
+"id": "ds-14",
+"area": "during_show",
+"n": 14,
+"name": "Drop in crest",
+"about": "Your logo, the clock and the label drop softly from the top edge into place.",
+"move": "bottom"
+},
+{
+"id": "ds-15",
+"area": "during_show",
+"n": 15,
+"name": "Slow fade up",
+"about": "Your logo grows in a little from a smaller size over a full second.",
+"move": "fade"
+},
+{
+"id": "ds-16",
+"area": "during_show",
+"n": 16,
+"name": "Border trace",
+"about": "A colour border traces round the logo once, then clears.",
+"move": "wipe"
+},
+{
+"id": "ds-17",
+"area": "during_show",
+"n": 17,
+"name": "Full colour, then quiet",
+"about": "Your logo appears at full strength, then settles to a quieter brightness.",
+"move": "fade"
+},
+{
+"id": "ds-18",
+"area": "during_show",
+"n": 18,
+"name": "Clock slides in",
+"about": "Your logo fades in, then the clock slides in from the right.",
+"move": "fade"
+},
+{
+"id": "ds-19",
+"area": "during_show",
+"n": 19,
+"name": "Fold out info tab",
+"about": "The label slides out beside your logo for a few seconds, then folds back.",
+"move": "fade"
+},
+{
+"id": "ds-20",
+"area": "during_show",
+"n": 20,
+"name": "Rules close in",
+"about": "Two thin colour rules close in over and under your logo, then fade away.",
+"move": "fade"
+},
+{
+"id": "ds-21",
+"area": "during_show",
+"n": 21,
+"name": "One turn",
+"about": "Your logo turns once on its upright edge, then settles.",
+"move": "fade"
+},
+{
+"id": "ds-22",
+"area": "during_show",
+"n": 22,
+"name": "Wipe from the right",
+"about": "Your logo, the clock and the label wipe on from the right.",
+"move": "wipe"
+},
+{
+"id": "ds-23",
+"area": "during_show",
+"n": 23,
+"name": "Bookmark tab",
+"about": "Your logo drops in as a tab with a colour line that draws under it.",
+"move": "bottom"
+},
+{
+"id": "ds-24",
+"area": "during_show",
+"n": 24,
+"name": "Soft shadow",
+"about": "A soft shadow fades in behind your logo, then the logo fades in over it.",
+"move": "bottom"
+},
+{
+"id": "ds-25",
+"area": "during_show",
+"n": 25,
+"name": "One, two, three",
+"about": "The logo fades in first, the clock drops down second and the label slides in third.",
+"move": "fade"
+},
+{
+"id": "ds-26",
+"area": "during_show",
+"n": 26,
+"name": "Lift into place",
+"about": "Your logo, the clock and the label lift a little as they fade in.",
+"move": "bottom"
+},
+{
+"id": "ds-27",
+"area": "during_show",
+"n": 27,
+"name": "Plain cut",
+"about": "No movement: all three are there, then they are gone.",
+"move": "fade"
+},
+{
+"id": "ds-28",
+"area": "during_show",
+"n": 28,
+"name": "Ease up from the margin",
+"about": "Your logo eases up into place slowly, a second later than the clock and label.",
+"move": "fade"
+},
+{
+"id": "ds-29",
+"area": "during_show",
+"n": 29,
+"name": "Clock swell",
+"about": "The clock swells once by a tenth after a few seconds, then settles.",
+"move": "grow"
+},
+{
+"id": "ds-30",
+"area": "during_show",
+"n": 30,
+"name": "Gone before the credits",
+"about": "Your logo, the clock and the label leave about 30 seconds before the end, so the Up next bar has the screen.",
+"move": "fade"
+},
+{
+"id": "un-01",
+"area": "up_next",
+"n": 1,
+"name": "Bottom banner rise",
+"about": "A full-width strip rises from the bottom edge with the next title and time.",
+"move": "bottom"
+},
+{
+"id": "un-02",
+"area": "up_next",
+"n": 2,
+"name": "Credits squeeze to the left",
+"about": "The programme squeezes to the left and an Up next panel slides in on the right.",
+"move": "grow"
+},
+{
+"id": "un-03",
+"area": "up_next",
+"n": 3,
+"name": "Top right flag",
+"about": "A compact Up next block drops down at the top right, under the corner logo, with the title and the start time.",
+"move": "bottom"
+},
+{
+"id": "un-04",
+"area": "up_next",
+"n": 4,
+"name": "Progress countdown strip",
+"about": "A strip fades in with a thin colour line that drains over its last half minute.",
+"move": "fade"
+},
+{
+"id": "un-05",
+"area": "up_next",
+"n": 5,
+"name": "Dual card ribbon",
+"about": "Two cards wipe open one after the other: Next, then Later.",
+"move": "wipe"
+},
+{
+"id": "un-06",
+"area": "up_next",
+"n": 6,
+"name": "Accent sweep bar",
+"about": "A bright colour wipe crosses the strip and leaves the next title and time on the dark bar.",
+"move": "wipe"
+},
+{
+"id": "un-07",
+"area": "up_next",
+"n": 7,
+"name": "Slide in from the right",
+"about": "A strip glides in from the right edge, led by a colour edge.",
+"move": "right"
+},
+{
+"id": "un-08",
+"area": "up_next",
+"n": 8,
+"name": "Square tag peek",
+"about": "A small square tag pops in on the left, then the bar stretches out from it with the title.",
+"move": "grow"
+},
+{
+"id": "un-09",
+"area": "up_next",
+"n": 9,
+"name": "Side panel",
+"about": "A see-through side panel slides in over the credits, listing the next two programmes.",
+"move": "grow"
+},
+{
+"id": "un-10",
+"area": "up_next",
+"n": 10,
+"name": "Flip over bar",
+"about": "A Now tag turns over to become Next, and the incoming title appears.",
+"move": "fade"
+},
+{
+"id": "un-11",
+"area": "up_next",
+"n": 11,
+"name": "Reveal and pulse",
+"about": "The Next tag beats once while the title rises into place.",
+"move": "bottom"
+},
+{
+"id": "un-12",
+"area": "up_next",
+"n": 12,
+"name": "Corner dock",
+"about": "A compact two-line card slides in at the bottom left, leaving the middle clear for the credits.",
+"move": "bottom"
+},
+{
+"id": "un-13",
+"area": "up_next",
+"n": 13,
+"name": "Stacked two tier bar",
+"about": "A narrow tab slides in with Coming up next, and a wider bar drops down with the title.",
+"move": "bottom"
+},
+{
+"id": "un-14",
+"area": "up_next",
+"n": 14,
+"name": "Thin line banner",
+"about": "A dark shade fades in with a thin colour line drawing out from the middle, and the words centred on it.",
+"move": "wipe"
+},
+{
+"id": "un-15",
+"area": "up_next",
+"n": 15,
+"name": "Three markers",
+"about": "Three thin colour markers slide in one after another, then the bar wipes open after them.",
+"move": "fade"
+},
+{
+"id": "un-16",
+"area": "up_next",
+"n": 16,
+"name": "Floating glass bar",
+"about": "A see-through rounded bar lifts off the bottom with the next title and time.",
+"move": "bottom"
+},
+{
+"id": "un-17",
+"area": "up_next",
+"n": 17,
+"name": "Slow ribbon",
+"about": "A dark ribbon wipes across the bottom, then the words fade in at its middle.",
+"move": "wipe"
+},
+{
+"id": "un-18",
+"area": "up_next",
+"n": 18,
+"name": "Two ends",
+"about": "The title bar slides in from the left as a colour box with the start time slides in from the right.",
+"move": "left"
+},
+{
+"id": "un-19",
+"area": "up_next",
+"n": 19,
+"name": "Fold up drawer",
+"about": "The bar opens upwards from the bottom edge like a cue card.",
+"move": "wipe"
+},
+{
+"id": "un-20",
+"area": "up_next",
+"n": 20,
+"name": "Word swap",
+"about": "It says Coming up next for a few seconds, then the words slide up into the next title.",
+"move": "bottom"
+},
+{
+"id": "un-21",
+"area": "up_next",
+"n": 21,
+"name": "Poster dock",
+"about": "A tall card slides up on the bottom right with the title and start time.",
+"move": "bottom"
+},
+{
+"id": "un-22",
+"area": "up_next",
+"n": 22,
+"name": "Highlight sweep",
+"about": "The bar fades in, then a bright highlight sweeps once across the title.",
+"move": "wipe"
+},
+{
+"id": "un-23",
+"area": "up_next",
+"n": 23,
+"name": "News ticker",
+"about": "A bar rises with a Next tag and the next programme's time and title beside it.",
+"move": "fade"
+},
+{
+"id": "un-24",
+"area": "up_next",
+"n": 24,
+"name": "Callout box",
+"about": "A colour line grows upwards from the bottom, then the Next card fades in beside it.",
+"move": "bottom"
+},
+{
+"id": "un-25",
+"area": "up_next",
+"n": 25,
+"name": "Pop up tab",
+"about": "The bar pops up a little too far, then settles, which suits light and daytime channels.",
+"move": "grow"
+},
+{
+"id": "un-26",
+"area": "up_next",
+"n": 26,
+"name": "Curtain from the middle",
+"about": "A thin pillar at the bottom middle opens out left and right into the bar.",
+"move": "bottom"
+},
+{
+"id": "un-27",
+"area": "up_next",
+"n": 27,
+"name": "Stepped strip",
+"about": "The bar wipes on in a slow sweep, with the start time in colour and the title beside it.",
+"move": "wipe"
+},
+{
+"id": "un-28",
+"area": "up_next",
+"n": 28,
+"name": "Soft start",
+"about": "The bar fades in slowly over two seconds, so the credits stay readable behind it.",
+"move": "fade"
+},
+{
+"id": "un-29",
+"area": "up_next",
+"n": 29,
+"name": "Time square then bar",
+"about": "A colour square with the start time slides in first, then the dark title bar stretches out from it.",
+"move": "fade"
+},
+{
+"id": "un-30",
+"area": "up_next",
+"n": 30,
+"name": "Slow dissolve",
+"about": "The bar dissolves in and out very slowly, holding steady over the credits.",
+"move": "fade"
+},
+{
+"id": "tc-01",
+"area": "trailer_card",
+"n": 1,
+"name": "Lower band, rises",
+"about": "A lower band over the programme's picture with the heading, day and time, title and episode.",
+"move": "grow"
+},
+{
+"id": "tc-02",
+"area": "trailer_card",
+"n": 2,
+"name": "Lower band, light, wipes in",
+"about": "A lower band over the programme's picture with the heading, day and time, title and episode.",
+"move": "grow"
+},
+{
+"id": "tc-03",
+"area": "trailer_card",
+"n": 3,
+"name": "Lower band, accent, drops in",
+"about": "A lower band over the programme's picture with the heading, day and time, title and episode.",
+"move": "left"
+},
+{
+"id": "tc-04",
+"area": "trailer_card",
+"n": 4,
+"name": "Centre card, lifts in",
+"about": "A centre card over the programme's picture with the heading, day and time, title and episode.",
+"move": "grow"
+},
+{
+"id": "tc-05",
+"area": "trailer_card",
+"n": 5,
+"name": "Centre card, light, fades in",
+"about": "A centre card over the programme's picture with the heading, day and time, title and episode.",
+"move": "wipe"
+},
+{
+"id": "tc-06",
+"area": "trailer_card",
+"n": 6,
+"name": "Centre card, accent, rises",
+"about": "A centre card over the programme's picture with the heading, day and time, title and episode.",
+"move": "fade"
+},
+{
+"id": "tc-07",
+"area": "trailer_card",
+"n": 7,
+"name": "Left side panel, slides in from the left",
+"about": "A left side panel over the programme's picture with the heading, day and time, title and episode.",
+"move": "fade"
+},
+{
+"id": "tc-08",
+"area": "trailer_card",
+"n": 8,
+"name": "Left side panel, accent, wipes in",
+"about": "A left side panel over the programme's picture with the heading, day and time, title and episode.",
+"move": "bottom"
+},
+{
+"id": "tc-09",
+"area": "trailer_card",
+"n": 9,
+"name": "Left side panel, light, fades in",
+"about": "A left side panel over the programme's picture with the heading, day and time, title and episode.",
+"move": "wipe"
+},
+{
+"id": "tc-10",
+"area": "trailer_card",
+"n": 10,
+"name": "Right side panel, slides in from the right",
+"about": "A right side panel over the programme's picture with the heading, day and time, title and episode.",
+"move": "wipe"
+},
+{
+"id": "tc-11",
+"area": "trailer_card",
+"n": 11,
+"name": "Right side panel, accent, wipes in from the right",
+"about": "A right side panel over the programme's picture with the heading, day and time, title and episode.",
+"move": "fade"
+},
+{
+"id": "tc-12",
+"area": "trailer_card",
+"n": 12,
+"name": "Right side panel, light, fades in",
+"about": "A right side panel over the programme's picture with the heading, day and time, title and episode.",
+"move": "fade"
+},
+{
+"id": "tc-13",
+"area": "trailer_card",
+"n": 13,
+"name": "Top band, drops in",
+"about": "A top band over the programme's picture with the heading, day and time, title and episode.",
+"move": "fade"
+},
+{
+"id": "tc-14",
+"area": "trailer_card",
+"n": 14,
+"name": "Top band, accent, wipes in",
+"about": "A top band over the programme's picture with the heading, day and time, title and episode.",
+"move": "fade"
+},
+{
+"id": "tc-15",
+"area": "trailer_card",
+"n": 15,
+"name": "Top band, light, fades in",
+"about": "A top band over the programme's picture with the heading, day and time, title and episode.",
+"move": "bottom"
+},
+{
+"id": "tc-16",
+"area": "trailer_card",
+"n": 16,
+"name": "Corner card, lifts in",
+"about": "A corner card over the programme's picture with the heading, day and time, title and episode.",
+"move": "grow"
+},
+{
+"id": "tc-17",
+"area": "trailer_card",
+"n": 17,
+"name": "Corner card, light, slides in from the left",
+"about": "A corner card over the programme's picture with the heading, day and time, title and episode.",
+"move": "grow"
+},
+{
+"id": "tc-18",
+"area": "trailer_card",
+"n": 18,
+"name": "Corner card, accent, rises",
+"about": "A corner card over the programme's picture with the heading, day and time, title and episode.",
+"move": "bottom"
+},
+{
+"id": "tc-19",
+"area": "trailer_card",
+"n": 19,
+"name": "Dimmed picture, fades in",
+"about": "A dimmed picture over the programme's picture with the heading, day and time, title and episode.",
+"move": "fade"
+},
+{
+"id": "tc-20",
+"area": "trailer_card",
+"n": 20,
+"name": "Dimmed picture, lifted, lifts in",
+"about": "A dimmed picture over the programme's picture with the heading, day and time, title and episode.",
+"move": "bottom"
+},
+{
+"id": "tc-21",
+"area": "trailer_card",
+"n": 21,
+"name": "Dimmed picture, wiped, wipes in",
+"about": "A dimmed picture over the programme's picture with the heading, day and time, title and episode.",
+"move": "wipe"
+},
+{
+"id": "tc-22",
+"area": "trailer_card",
+"n": 22,
+"name": "Framed card, lifts in",
+"about": "A framed card over the programme's picture with the heading, day and time, title and episode.",
+"move": "fade"
+},
+{
+"id": "tc-23",
+"area": "trailer_card",
+"n": 23,
+"name": "Framed card, light, fades in",
+"about": "A framed card over the programme's picture with the heading, day and time, title and episode.",
+"move": "wipe"
+},
+{
+"id": "tc-24",
+"area": "trailer_card",
+"n": 24,
+"name": "Framed card, accent, wipes in",
+"about": "A framed card over the programme's picture with the heading, day and time, title and episode.",
+"move": "wipe"
+},
+{
+"id": "tc-25",
+"area": "trailer_card",
+"n": 25,
+"name": "Lower right card, slides in from the right",
+"about": "A lower right card over the programme's picture with the heading, day and time, title and episode.",
+"move": "grow"
+},
+{
+"id": "tc-26",
+"area": "trailer_card",
+"n": 26,
+"name": "Lower right card, accent, rises",
+"about": "A lower right card over the programme's picture with the heading, day and time, title and episode.",
+"move": "wipe"
+},
+{
+"id": "tc-27",
+"area": "trailer_card",
+"n": 27,
+"name": "Lower right card, light, fades in",
+"about": "A lower right card over the programme's picture with the heading, day and time, title and episode.",
+"move": "fade"
+},
+{
+"id": "tc-28",
+"area": "trailer_card",
+"n": 28,
+"name": "Slim ribbon, wipes in",
+"about": "A slim ribbon over the programme's picture with the heading, day and time, title and episode.",
+"move": "wipe"
+},
+{
+"id": "tc-29",
+"area": "trailer_card",
+"n": 29,
+"name": "Slim ribbon, accent, slides in from the left",
+"about": "A slim ribbon over the programme's picture with the heading, day and time, title and episode.",
+"move": "bottom"
+},
+{
+"id": "tc-30",
+"area": "trailer_card",
+"n": 30,
+"name": "Slim ribbon, light, rises",
+"about": "A slim ribbon over the programme's picture with the heading, day and time, title and episode.",
+"move": "fade"
+},
+{
+"id": "wt-01",
+"area": "waiting",
+"n": 1,
+"name": "Middle card, lifts in",
+"about": "The countdown and the next programme's name on a middle card over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-02",
+"area": "waiting",
+"n": 2,
+"name": "Middle card, light, fades in",
+"about": "The countdown and the next programme's name on a middle card over the holding picture.",
+"move": "wipe"
+},
+{
+"id": "wt-03",
+"area": "waiting",
+"n": 3,
+"name": "Middle card, accent, rises",
+"about": "The countdown and the next programme's name on a middle card over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-04",
+"area": "waiting",
+"n": 4,
+"name": "Low card, rises",
+"about": "The countdown and the next programme's name on a low card over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-05",
+"area": "waiting",
+"n": 5,
+"name": "Low card, accent, drops in",
+"about": "The countdown and the next programme's name on a low card over the holding picture.",
+"move": "grow"
+},
+{
+"id": "wt-06",
+"area": "waiting",
+"n": 6,
+"name": "Low card, light, wipes in",
+"about": "The countdown and the next programme's name on a low card over the holding picture.",
+"move": "wipe"
+},
+{
+"id": "wt-07",
+"area": "waiting",
+"n": 7,
+"name": "High card, drops in",
+"about": "The countdown and the next programme's name on a high card over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-08",
+"area": "waiting",
+"n": 8,
+"name": "High card, light, lifts in",
+"about": "The countdown and the next programme's name on a high card over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-09",
+"area": "waiting",
+"n": 9,
+"name": "High card, accent, wipes in",
+"about": "The countdown and the next programme's name on a high card over the holding picture.",
+"move": "wipe"
+},
+{
+"id": "wt-10",
+"area": "waiting",
+"n": 10,
+"name": "Left card, slides in from the left",
+"about": "The countdown and the next programme's name on a left card over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-11",
+"area": "waiting",
+"n": 11,
+"name": "Left card, light, fades in",
+"about": "The countdown and the next programme's name on a left card over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-12",
+"area": "waiting",
+"n": 12,
+"name": "Left card, accent, wipes in",
+"about": "The countdown and the next programme's name on a left card over the holding picture.",
+"move": "grow"
+},
+{
+"id": "wt-13",
+"area": "waiting",
+"n": 13,
+"name": "Right card, slides in from the right",
+"about": "The countdown and the next programme's name on a right card over the holding picture.",
+"move": "grow"
+},
+{
+"id": "wt-14",
+"area": "waiting",
+"n": 14,
+"name": "Right card, accent, wipes in from the right",
+"about": "The countdown and the next programme's name on a right card over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-15",
+"area": "waiting",
+"n": 15,
+"name": "Right card, light, fades in",
+"about": "The countdown and the next programme's name on a right card over the holding picture.",
+"move": "bottom"
+},
+{
+"id": "wt-16",
+"area": "waiting",
+"n": 16,
+"name": "Wide band, wipes in",
+"about": "The countdown and the next programme's name on a wide band over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-17",
+"area": "waiting",
+"n": 17,
+"name": "Wide band, accent, slides in from the left",
+"about": "The countdown and the next programme's name on a wide band over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-18",
+"area": "waiting",
+"n": 18,
+"name": "Wide band, light, fades in",
+"about": "The countdown and the next programme's name on a wide band over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-19",
+"area": "waiting",
+"n": 19,
+"name": "Bottom bar, rises",
+"about": "The countdown and the next programme's name on a bottom bar over the holding picture.",
+"move": "wipe"
+},
+{
+"id": "wt-20",
+"area": "waiting",
+"n": 20,
+"name": "Bottom bar, light, wipes in",
+"about": "The countdown and the next programme's name on a bottom bar over the holding picture.",
+"move": "bottom"
+},
+{
+"id": "wt-21",
+"area": "waiting",
+"n": 21,
+"name": "Bottom bar, accent, slides in from the right",
+"about": "The countdown and the next programme's name on a bottom bar over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-22",
+"area": "waiting",
+"n": 22,
+"name": "Tall panel, fades in",
+"about": "The countdown and the next programme's name on a tall panel over the holding picture.",
+"move": "bottom"
+},
+{
+"id": "wt-23",
+"area": "waiting",
+"n": 23,
+"name": "Tall panel, light, rises",
+"about": "The countdown and the next programme's name on a tall panel over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-24",
+"area": "waiting",
+"n": 24,
+"name": "Tall panel, accent, drops in",
+"about": "The countdown and the next programme's name on a tall panel over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-25",
+"area": "waiting",
+"n": 25,
+"name": "Corner badge, lifts in",
+"about": "The countdown and the next programme's name on a corner badge over the holding picture.",
+"move": "bottom"
+},
+{
+"id": "wt-26",
+"area": "waiting",
+"n": 26,
+"name": "Corner badge, accent, slides in from the right",
+"about": "The countdown and the next programme's name on a corner badge over the holding picture.",
+"move": "fade"
+},
+{
+"id": "wt-27",
+"area": "waiting",
+"n": 27,
+"name": "Corner badge, light, rises",
+"about": "The countdown and the next programme's name on a corner badge over the holding picture.",
+"move": "wipe"
+},
+{
+"id": "wt-28",
+"area": "waiting",
+"n": 28,
+"name": "Full dim, fades in",
+"about": "The countdown and the next programme's name on a full dim over the holding picture.",
+"move": "grow"
+},
+{
+"id": "wt-29",
+"area": "waiting",
+"n": 29,
+"name": "Full dim, lifted, lifts in",
+"about": "The countdown and the next programme's name on a full dim over the holding picture.",
+"move": "none"
+},
+{
+"id": "wt-30",
+"area": "waiting",
+"n": 30,
+"name": "Full dim, wiped, wipes in",
+"about": "The countdown and the next programme's name on a full dim over the holding picture.",
+"move": "fade"
+},
+{
+"id": "si-01",
+"area": "station_ident",
+"n": 1,
+"name": "Logo card",
+"about": "A short clip on a flat colour: logo card, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-02",
+"area": "station_ident",
+"n": 2,
+"name": "Logo card, light",
+"about": "A short clip on a flat colour: logo card, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-03",
+"area": "station_ident",
+"n": 3,
+"name": "Logo card, dark",
+"about": "A short clip on a flat colour: logo card, with the channel's logo and name.",
+"move": "wipe"
+},
+{
+"id": "si-04",
+"area": "station_ident",
+"n": 4,
+"name": "Opening bars",
+"about": "A short clip on a flat colour: opening bars, with the channel's logo and name.",
+"move": "wipe"
+},
+{
+"id": "si-05",
+"area": "station_ident",
+"n": 5,
+"name": "Opening bars, light",
+"about": "A short clip on a flat colour: opening bars, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-06",
+"area": "station_ident",
+"n": 6,
+"name": "Opening bars, dark",
+"about": "A short clip on a flat colour: opening bars, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-07",
+"area": "station_ident",
+"n": 7,
+"name": "Four blocks lock",
+"about": "A short clip on a flat colour: four blocks lock, with the channel's logo and name.",
+"move": "wipe"
+},
+{
+"id": "si-08",
+"area": "station_ident",
+"n": 8,
+"name": "Four blocks lock, two colours",
+"about": "A short clip on a flat colour: four blocks lock, with the channel's logo and name.",
+"move": "wipe"
+},
+{
+"id": "si-09",
+"area": "station_ident",
+"n": 9,
+"name": "Four blocks lock, split",
+"about": "A short clip on a flat colour: four blocks lock, with the channel's logo and name.",
+"move": "wipe"
+},
+{
+"id": "si-10",
+"area": "station_ident",
+"n": 10,
+"name": "Curtains open",
+"about": "A short clip on a flat colour: curtains open, with the channel's logo and name.",
+"move": "left"
+},
+{
+"id": "si-11",
+"area": "station_ident",
+"n": 11,
+"name": "Curtains open, wiped",
+"about": "A short clip on a flat colour: curtains open, with the channel's logo and name.",
+"move": "grow"
+},
+{
+"id": "si-12",
+"area": "station_ident",
+"n": 12,
+"name": "Curtains open, shrunk",
+"about": "A short clip on a flat colour: curtains open, with the channel's logo and name.",
+"move": "wipe"
+},
+{
+"id": "si-13",
+"area": "station_ident",
+"n": 13,
+"name": "Line draw",
+"about": "A short clip on a flat colour: line draw, with the channel's logo and name.",
+"move": "bottom"
+},
+{
+"id": "si-14",
+"area": "station_ident",
+"n": 14,
+"name": "Line draw, light",
+"about": "A short clip on a flat colour: line draw, with the channel's logo and name.",
+"move": "bottom"
+},
+{
+"id": "si-15",
+"area": "station_ident",
+"n": 15,
+"name": "Line draw, pop",
+"about": "A short clip on a flat colour: line draw, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-16",
+"area": "station_ident",
+"n": 16,
+"name": "Shutters open",
+"about": "A short clip on a flat colour: shutters open, with the channel's logo and name.",
+"move": "wipe"
+},
+{
+"id": "si-17",
+"area": "station_ident",
+"n": 17,
+"name": "Shutters open, light",
+"about": "A short clip on a flat colour: shutters open, with the channel's logo and name.",
+"move": "grow"
+},
+{
+"id": "si-18",
+"area": "station_ident",
+"n": 18,
+"name": "Shutters open, dark",
+"about": "A short clip on a flat colour: shutters open, with the channel's logo and name.",
+"move": "wipe"
+},
+{
+"id": "si-19",
+"area": "station_ident",
+"n": 19,
+"name": "Circle badge",
+"about": "A short clip on a flat colour: circle badge, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-20",
+"area": "station_ident",
+"n": 20,
+"name": "Circle badge, light",
+"about": "A short clip on a flat colour: circle badge, with the channel's logo and name.",
+"move": "grow"
+},
+{
+"id": "si-21",
+"area": "station_ident",
+"n": 21,
+"name": "Circle badge, dark",
+"about": "A short clip on a flat colour: circle badge, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-22",
+"area": "station_ident",
+"n": 22,
+"name": "Banner sweep",
+"about": "A short clip on a flat colour: banner sweep, with the channel's logo and name.",
+"move": "grow"
+},
+{
+"id": "si-23",
+"area": "station_ident",
+"n": 23,
+"name": "Banner sweep, light",
+"about": "A short clip on a flat colour: banner sweep, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-24",
+"area": "station_ident",
+"n": 24,
+"name": "Banner sweep, dark",
+"about": "A short clip on a flat colour: banner sweep, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-25",
+"area": "station_ident",
+"n": 25,
+"name": "Stacked bars",
+"about": "A short clip on a flat colour: stacked bars, with the channel's logo and name.",
+"move": "grow"
+},
+{
+"id": "si-26",
+"area": "station_ident",
+"n": 26,
+"name": "Stacked bars, light",
+"about": "A short clip on a flat colour: stacked bars, with the channel's logo and name.",
+"move": "grow"
+},
+{
+"id": "si-27",
+"area": "station_ident",
+"n": 27,
+"name": "Stacked bars, wiped",
+"about": "A short clip on a flat colour: stacked bars, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-28",
+"area": "station_ident",
+"n": 28,
+"name": "Logo to the corner",
+"about": "A short clip on a flat colour: logo to the corner, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-29",
+"area": "station_ident",
+"n": 29,
+"name": "Logo to the corner, light",
+"about": "A short clip on a flat colour: logo to the corner, with the channel's logo and name.",
+"move": "fade"
+},
+{
+"id": "si-30",
+"area": "station_ident",
+"n": 30,
+"name": "Logo to the corner, dark",
+"about": "A short clip on a flat colour: logo to the corner, with the channel's logo and name.",
+"move": "grow"
+},
+{
+"id": "bb-01",
+"area": "break_bumper",
+"n": 1,
+"name": "Centre card",
+"about": "A short clip on a flat colour: centre card that says Back soon, with the channel's name.",
+"move": "wipe"
+},
+{
+"id": "bb-02",
+"area": "break_bumper",
+"n": 2,
+"name": "Centre card, light",
+"about": "A short clip on a flat colour: centre card that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-03",
+"area": "break_bumper",
+"n": 3,
+"name": "Centre card, accent",
+"about": "A short clip on a flat colour: centre card that says Back soon, with the channel's name.",
+"move": "wipe"
+},
+{
+"id": "bb-04",
+"area": "break_bumper",
+"n": 4,
+"name": "Ribbon sweep",
+"about": "A short clip on a flat colour: ribbon sweep that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-05",
+"area": "break_bumper",
+"n": 5,
+"name": "Ribbon sweep, light",
+"about": "A short clip on a flat colour: ribbon sweep that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-06",
+"area": "break_bumper",
+"n": 6,
+"name": "Ribbon sweep, dark",
+"about": "A short clip on a flat colour: ribbon sweep that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-07",
+"area": "break_bumper",
+"n": 7,
+"name": "Corner blocks",
+"about": "A short clip on a flat colour: corner blocks that says Back soon, with the channel's name.",
+"move": "wipe"
+},
+{
+"id": "bb-08",
+"area": "break_bumper",
+"n": 8,
+"name": "Corner blocks, two colours",
+"about": "A short clip on a flat colour: corner blocks that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-09",
+"area": "break_bumper",
+"n": 9,
+"name": "Corner blocks, split",
+"about": "A short clip on a flat colour: corner blocks that says Back soon, with the channel's name.",
+"move": "wipe"
+},
+{
+"id": "bb-10",
+"area": "break_bumper",
+"n": 10,
+"name": "Curtains meet",
+"about": "A short clip on a flat colour: curtains meet that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-11",
+"area": "break_bumper",
+"n": 11,
+"name": "Curtains meet, wiped",
+"about": "A short clip on a flat colour: curtains meet that says Back soon, with the channel's name.",
+"move": "wipe"
+},
+{
+"id": "bb-12",
+"area": "break_bumper",
+"n": 12,
+"name": "Curtains meet, grown",
+"about": "A short clip on a flat colour: curtains meet that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-13",
+"area": "break_bumper",
+"n": 13,
+"name": "Bars close",
+"about": "A short clip on a flat colour: bars close that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-14",
+"area": "break_bumper",
+"n": 14,
+"name": "Bars close, light",
+"about": "A short clip on a flat colour: bars close that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-15",
+"area": "break_bumper",
+"n": 15,
+"name": "Bars close, dark",
+"about": "A short clip on a flat colour: bars close that says Back soon, with the channel's name.",
+"move": "grow"
+},
+{
+"id": "bb-16",
+"area": "break_bumper",
+"n": 16,
+"name": "Side tag",
+"about": "A short clip on a flat colour: side tag that says Back soon, with the channel's name.",
+"move": "grow"
+},
+{
+"id": "bb-17",
+"area": "break_bumper",
+"n": 17,
+"name": "Side tag, light",
+"about": "A short clip on a flat colour: side tag that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-18",
+"area": "break_bumper",
+"n": 18,
+"name": "Side tag, dark",
+"about": "A short clip on a flat colour: side tag that says Back soon, with the channel's name.",
+"move": "wipe"
+},
+{
+"id": "bb-19",
+"area": "break_bumper",
+"n": 19,
+"name": "Round badge",
+"about": "A short clip on a flat colour: round badge that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-20",
+"area": "break_bumper",
+"n": 20,
+"name": "Round badge, light",
+"about": "A short clip on a flat colour: round badge that says Back soon, with the channel's name.",
+"move": "bottom"
+},
+{
+"id": "bb-21",
+"area": "break_bumper",
+"n": 21,
+"name": "Round badge, dark",
+"about": "A short clip on a flat colour: round badge that says Back soon, with the channel's name.",
+"move": "grow"
+},
+{
+"id": "bb-22",
+"area": "break_bumper",
+"n": 22,
+"name": "Corner tag",
+"about": "A short clip on a flat colour: corner tag that says Back soon, with the channel's name.",
+"move": "none"
+},
+{
+"id": "bb-23",
+"area": "break_bumper",
+"n": 23,
+"name": "Corner tag, light",
+"about": "A short clip on a flat colour: corner tag that says Back soon, with the channel's name.",
+"move": "bottom"
+},
+{
+"id": "bb-24",
+"area": "break_bumper",
+"n": 24,
+"name": "Corner tag, dark",
+"about": "A short clip on a flat colour: corner tag that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-25",
+"area": "break_bumper",
+"n": 25,
+"name": "Hairline and words",
+"about": "A short clip on a flat colour: hairline and words that says Back soon, with the channel's name.",
+"move": "grow"
+},
+{
+"id": "bb-26",
+"area": "break_bumper",
+"n": 26,
+"name": "Hairline and words, light",
+"about": "A short clip on a flat colour: hairline and words that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-27",
+"area": "break_bumper",
+"n": 27,
+"name": "Hairline and words, lifted",
+"about": "A short clip on a flat colour: hairline and words that says Back soon, with the channel's name.",
+"move": "wipe"
+},
+{
+"id": "bb-28",
+"area": "break_bumper",
+"n": 28,
+"name": "Three bars",
+"about": "A short clip on a flat colour: three bars that says Back soon, with the channel's name.",
+"move": "fade"
+},
+{
+"id": "bb-29",
+"area": "break_bumper",
+"n": 29,
+"name": "Three bars, light",
+"about": "A short clip on a flat colour: three bars that says Back soon, with the channel's name.",
+"move": "grow"
+},
+{
+"id": "bb-30",
+"area": "break_bumper",
+"n": 30,
+"name": "Three bars, wiped",
+"about": "A short clip on a flat colour: three bars that says Back soon, with the channel's name.",
+"move": "none"
+}
+]
+}

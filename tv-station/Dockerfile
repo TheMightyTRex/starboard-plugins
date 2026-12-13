@@ -3,6 +3,16 @@
 # tzdata, so times on screen and in the guide are the server's own; eSpeak NG, the voice for audio description on promos
 # (0.7.0: about 6 MB more, measured 22 November 2026, 68.9 MB to 74.9 MB unpacked on amd64). Built and published by
 # .github/workflows/tv-station-image.yml for amd64, arm64 and arm/v7.
+# The studio's front end (Preact) is built in a stage that is not shipped: only its two static files reach the image, so
+# there is no Node in it (0.23.0, DASH-699). The stage runs on the build machine, whatever the image's platform.
+FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS studio
+WORKDIR /s
+COPY studio/package.json studio/package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY studio/build.mjs ./
+COPY studio/src ./src
+RUN node build.mjs --out /out
+
 FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 # Every package takes Alpine's fixed version at build, so a fix reaches the next build with no change here.
 RUN apk upgrade --no-cache && apk add --no-cache python3 ffmpeg tzdata espeak-ng
@@ -14,7 +24,9 @@ RUN apk add --no-cache py3-pillow && apk add --no-cache --virtual .pip py3-pip \
     && apk del .pip
 ENV PYTHONPATH=/opt/lib
 WORKDIR /app
-COPY sbplugin.py app.py schedule.py guide.py dog.py animate.py played.py breaks.py three_d.py stream.py library.py pack.py promo.py example_pack.py grid.py suggest.py tv_words.py titles.py speak.py breakgrid.py filelist.py flash.py draw.py kit.py lottie.py handoff.py recipes.py stylepage.py safepath.py explain.py styles.py pool.py trim.py credits.py musicpage.py pack.schema.json grid.html grid.js grid.css breaks.html breaks.js breaks.css files.html files.js files.css style.html style.js style.css times.html times.js times.css music.html music.js music.css credits.html ds-tokens.css ds-components.css /app/
+COPY sbplugin.py app.py inherit.py model.py migrate.py studiopage.py studiopacks.py guards.py plays.py folders.py schedule.py guide.py dog.py animate.py played.py breaks.py three_d.py stream.py library.py pack.py promo.py promopick.py marks.py youtarr.py breakpreview.py example_pack.py grid.py suggest.py tv_words.py titles.py speak.py breakgrid.py filelist.py flash.py draw.py kit.py lottie.py handoff.py recipes.py overlays.py catalogue.py catalogue.json stylepage.py safepath.py sting.py explain.py styles.py pool.py trim.py credits.py musicpage.py pack.schema.json grid.html grid.js grid.css breaks.html breaks.js breaks.css files.html files.js files.css style.html style.js style.css times.html times.js times.css music.html music.js music.css credits.html ds-tokens.css ds-components.css /app/
+COPY --from=studio /out/studio.js /out/studio.css /app/studio-dist/
+COPY recipes /app/recipes/
 COPY atkinson-hyperlegible-next.woff2 LICENSE-OFL.txt /app/
 # The Python modules the app imports, compiled once here: the container's file system is read only, so otherwise
 # every start compiles them again (measured 16 November 2026 on the other plug-ins: start 0.71 to 0.15 processor seconds).

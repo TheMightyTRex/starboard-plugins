@@ -29,7 +29,23 @@ def m3u(channels, base, station):
     return "\n".join(lines) + "\n"
 
 
+FLAGS = ("auto", "new", "repeat")  # a programme's broadcast flag (0.22.0): Auto follows its premiere date
+
+
+def flag_of(entry):
+    f = (entry or {}).get("flag")
+    return f if f in FLAGS else "auto"
+
+
 def is_new(entry, at):
+    """Whether a programme is shown as New: the owner's flag when it is New or Repeat, else its premiere date."""
+    f = flag_of(entry)
+    if f != "auto":
+        return f == "new"
+    return premiered_recently(entry, at)
+
+
+def premiered_recently(entry, at):
     p = entry.get("premiere")
     if not p:
         return False

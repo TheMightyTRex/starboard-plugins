@@ -1,0 +1,108 @@
+{
+ "recipe": 1,
+ "id": "sb-29",
+ "area": "start_bar",
+ "name": "Colour tab",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "tab",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    440,
+    160
+   ],
+   "fill": "accent",
+   "text": "{episode}",
+   "size": 30,
+   "weight": 600,
+   "align": "left",
+   "padX": 24,
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": -968,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.45,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -968,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "panel",
+   "kind": "box",
+   "rect": [
+    536,
+    800,
+    800,
+    160
+   ],
+   "fill": "panel",
+   "origin": "0% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.4,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    536,
+    838,
+    800,
+    84
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 36,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.8,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

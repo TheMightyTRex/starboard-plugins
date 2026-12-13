@@ -1,0 +1,153 @@
+{
+ "recipe": 1,
+ "id": "bb-19",
+ "area": "break_bumper",
+ "name": "Round badge",
+ "shown": 5,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "disc",
+   "kind": "box",
+   "rect": [
+    660,
+    160,
+    600,
+    600
+   ],
+   "fill": "accent",
+   "radius": 300,
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0.8,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "scaleY",
+     "from": 0.8,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0.8,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "soon",
+   "kind": "box",
+   "rect": [
+    700,
+    380,
+    520,
+    160
+   ],
+   "fill": "accent",
+   "text": "{backsoon}",
+   "size": 84,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.6,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "kind": "text",
+   "text": "{name}",
+   "rect": [
+    560,
+    800,
+    800,
+    90
+   ],
+   "size": 48,
+   "weight": 500,
+   "padX": 0,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.0,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

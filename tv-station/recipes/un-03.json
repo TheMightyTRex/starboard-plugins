@@ -1,0 +1,144 @@
+{
+ "recipe": 1,
+ "id": "un-03",
+ "area": "up_next",
+ "name": "Top right flag",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    1448,
+    290,
+    424,
+    150
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "anim": [
+    {
+     "prop": "y",
+     "from": -448,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -448,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "tag",
+   "kind": "box",
+   "rect": [
+    1448,
+    290,
+    424,
+    46
+   ],
+   "fill": "accent",
+   "radius": 10,
+   "text": "UP NEXT",
+   "size": 28,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": -344,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -344,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    1448,
+    340,
+    424,
+    58
+   ],
+   "size": 38,
+   "weight": 700,
+   "padX": 20,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": -406,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -406,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "kind": "text",
+   "text": "{nexttime}",
+   "rect": [
+    1448,
+    396,
+    424,
+    40
+   ],
+   "size": 30,
+   "weight": 500,
+   "padX": 20,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": -444,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -444,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

@@ -1,0 +1,110 @@
+{
+ "recipe": 1,
+ "id": "un-18",
+ "area": "up_next",
+ "name": "Two ends",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    96,
+    900,
+    1328,
+    108
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1448,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1448,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "NEXT  {next}",
+   "rect": [
+    96,
+    900,
+    1328,
+    108
+   ],
+   "size": 52,
+   "weight": 700,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1448,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1448,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "kind": "box",
+   "rect": [
+    1448,
+    900,
+    376,
+    108
+   ],
+   "fill": "accent",
+   "radius": 10,
+   "text": "{nexttime}",
+   "size": 60,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": 496,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": 496,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

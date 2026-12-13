@@ -1,0 +1,147 @@
+{
+ "recipe": 1,
+ "id": "ds-13",
+ "area": "during_show",
+ "name": "Outline draw on",
+ "shown": 12,
+ "layers": [
+  {
+   "id": "outline",
+   "kind": "box",
+   "rect": [
+    1730,
+    42,
+    148,
+    112
+   ],
+   "fill": "accent",
+   "radius": 18,
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    1736,
+    48,
+    136,
+    100
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.7,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "clock",
+   "kind": "box",
+   "rect": [
+    1736,
+    152,
+    136,
+    52
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "text": "{clock}",
+   "size": 30,
+   "weight": 700,
+   "align": "center",
+   "padX": 0,
+   "ink": "ink",
+   "needs": [
+    "clock"
+   ],
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.4,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "label",
+   "kind": "box",
+   "rect": [
+    1736,
+    212,
+    136,
+    48
+   ],
+   "fill": "accent",
+   "radius": 10,
+   "text": "{label}",
+   "size": 26,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "onAccent",
+   "needs": [
+    "label"
+   ],
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.8,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

@@ -1,5 +1,142 @@
 # Changelog
 
+## Next release: the TV channel studio (draft notes, DASH-699; nothing is released, no version is set until the owner agrees)
+
+The release that carries phases 0 to 8 of the rebuild. The version number is chosen at release time; the details are in the sections below, one for each phase.
+
+### Added
+- **The studio** at `/t/<token>/studio`: networks and channels with inheritance badges and Reset, the week grid and break grids, broadcast packs, the media library, the 210 designs, a preview of every part, break marks by hand, better trailer clips, YouTube videos through Youtarr, and Go back for every change (schema 2 station file, reversible migration with a backup).
+- **210 designs drawn on air**: start bar, during the show, up next, trailer card, waiting screen, short title clip and break bumper, 30 each, from small recipes that are drawn the same way in the studio preview and in the stream. A short sound for a drawn short title clip or bumper is optional (off by default).
+
+### Security
+- File paths built from a name that arrives in a request, an upload or a zip are resolved and kept inside the folder they belong to, in one shared check (`safepath.py`); the file name sent with a download is always one of the fixed names (the CodeQL path alerts, section 0.21.2 below). Base images are pinned by digest, including the studio's build stage.
+
+### Cost
+- Idle memory 40 MB. The studio files are 183 KB (about 40 KB compressed). Drawn designs add measurable work only while a design moves or shows; the short title clip and the bumper are drawn live (a 5 second bumper is about 9 cpu seconds at 720p as fast as the machine goes, a 6 second title clip about 5).
+
+### Still to do before the release
+- Help pictures (taken once, just before publishing), the release OK, version and tag; the old Starboard pages are still in place (see phase 8).
+
+## Unreleased (TV channel replacement, phase 8, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- **Play a short sound** for a drawn Short title clip or Break bumper (Logo and words, under the part; off by default). FFmpeg makes it as a sound source: three soft notes that fade away, chosen from the design's number, so no file is kept and nothing is downloaded. Measured at -23.0 LUFS for a six second clip with a peak of -14 dBFS, the channel's usual loudness. The studio preview stays silent (its Web Audio auditions in Broadcast packs are unchanged).
+
+### Not done
+- The old Starboard pages (Channels, Clips, Guide, Pack, Schedule, Animation, Grids, Files, Styles) and their `channel_rows` are still in place: removing them changes what Starboard shows for the plug-in and goes with the 1.0.0 release decision.
+
+## Unreleased (TV channel replacement, phase 7, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- **The other 120 designs are drawn on air**: 210 of the 210 designs are drawn exactly in the stream now, 30 for each of the seven parts. The trailer card and the waiting screen are drawn over the card's or the holding slide's own picture (the waiting screen counts down to the programme, or says Back soon, as before). The short title clip and the break bumper are drawn live on a flat colour from the recipe: no file, no cache, no quiet-hours render job, and no sound of their own. A drawn design chosen for one of them takes the place of that part's clips, and the logo is drawn from your own logo (the channel's name when there is none).
+- Same rules as phase 6 for every recipe: at most 6 layers, the seven tween properties, words on their own panel (4.5 to 1 measured), a plain fade for reduced motion, and a showing shorter than the design needs (`min_shown`) keeps the plain card or slide. The short title clip and bumper recipes start with a back box over the whole frame.
+- The studio preview and the picker draw all 210 as the stream does, and **Preview only** is gone from every design.
+- tools/tv_make_recipes.py writes the 120 recipes from tools/tv_recipes (trailer_card.py, waiting.py, station_ident.py, break_bumper.py, full.py).
+
+### Changed
+- A countdown or clock on a recipe is drawn for every frame (it was drawn once while at rest, so a clock could stand still for a minute).
+- Designs whose names promised what the format cannot draw (rotation, particles, film grain) were redrawn with the allowed movements and renamed to say what is drawn.
+
+## Unreleased (TV channel replacement, phase 6 follow-up, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Changed
+- **The preview draws each design's own recipe**: the 90 designs that are drawn on air (Start bar, During the show, Up next) are drawn in the studio preview and in the picker from the same recipe JSON the stream compiles (`recipes/<part>` read; `studio/src/recipe.js` and `recipe.jsx`), not by their closest plain movement. The other 120 designs keep the plain movement and **Preview only**.
+- **Dark picture and Light picture** show a drawn design over a dark and a light programme picture. **Showing** sets how long it stays; a showing shorter than the design needs (`min_shown`) keeps the plain movement, as on air, and a note under the picture says so. With Keep still, or a device that asks for less motion, the preview shows the design at rest.
+- The note above the parts, the logo and words text and the help say how many designs are drawn on air.
+
+### Not yet
+- The preview draws with the default accent colour, not the broadcast pack's.
+- The audition video of a plain movement (Animation page) already draws the chosen Start bar design on Straps and the chosen During the show design on Logo, because it uses the channel's chosen designs (checked: the frames differ from the plain ones). It does not draw an Up next design: the clip is 8 seconds and every Up next design needs 14 or more, so it keeps the plain strap.
+
+## Unreleased (TV channel replacement, phase 6, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- **Designs drawn on air**: a recipe (`overlays.py`, one small JSON file each in `recipes/`) says what a design draws and when: layers (box, words, your logo, a solid behind, the programme picture) and tweens of seven properties. It holds no colour, font or logo of its own: colours are names filled from the channel's colour, the words are placeholders and the mark is your own logo. The stream draws each layer once, small and transparent, and lays it over the picture only while it moves or shows; layers that stand still cost one overlay.
+- **Start bar, During the show and Up next**: 90 of the 210 designs are drawn exactly in the stream, 30 for each of the three parts. Up next shows from the start of the strap (30 seconds before the end unless set otherwise) and uses the next and the following programme; a design that needs more time than the strap is set to show is not used, and the plain strap shows instead. During the show takes the place of the corner logo, the clock and the label, follows the logo corner chosen for the part (top left, top centre, top right, bottom right) and your Logo and words choices.
+- **Rules every recipe passes** (`tests/test_tv_station_p6.py`): at most 6 layers, only the seven properties, tweens that do not overlap or jump, no flashing more than three times a second, and words that reach 4.5 to 1 over a white and a black programme picture because they always sit on their own panel or scrim. Reduced motion is a plain fade.
+- A chosen design that is drawn exactly resets its part's plain movements (it does not add to them).
+
+## Unreleased (TV channel replacement, phase 5, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- **A catalogue of 210 designs** (`catalogue.py`, `catalogue.json`): 30 for each of 7 parts of the broadcast (start bar, during the show, up next bar, trailer card, waiting screen, short title clip, break bumper). The names are plain words, with no product or broadcaster names.
+- **Animations and bumpers** in the studio: a card for each part with the design in use, where it comes from (pack, network or channel) and **Reset**; **Choose a design** opens a picker (your own video first, then the 30 designs) with **Find a design**; each part has **Logo and words** (the logo and where it goes, which lines of words, your own video and whether words go over it, **Use these for all 7 parts**) and **Plain movement on air** (the comes in, goes out and speed choices, as before).
+- **The preview** has all 7 parts and plays the design chosen or being tried, until it is paused. With **Keep still**, or a device that asks for less motion, it shows a still.
+- **The closest plain movement on air**: 0 of the 210 designs are drawn exactly in the stream yet. Choosing one sets its part's plain movements (wipe, fade, slide or grow) to its closest one, so the channel changes on air at once; every design says **Preview only** and names that movement. The logo and words choices show in the preview; the stream uses them from phase 6.
+- API: reads `catalogue` and `designs/<channel|network>/<id>`; changes `design`, `design_reset`, `look`, `look_reset`, `look_all`.
+- Tests: `tests/test_tv_station_p5.py`, `studio/test/designs.test.jsx`, and the picker, logo and words and motion checks in `tools/tv_a11y/studio.mjs`. Help: **Choose a design for each part** in Networks and channels.
+
+### Not yet
+- The preview plays each design's closest plain movement, not its own drawing: the drawings come with the recipes of phases 6 and 7.
+
+## Unreleased (TV channel replacement, phase 4b, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- **Break marks on the programme grid** (DASH-539, issue #139): a **Breaks** button for each programme in **Programmes this week** and in **Next 24 hours** opens the breaks of that episode or film. Add a break by a typed time (12:30, or 1:05:00), move it with a typed time, remove it, or take every mark off with **Use the automatic places**; with a pointer, select a place on the programme's bar to add a break or drag one to move it. Marks keep clear of the first and last minute and are at least 2 minutes apart, up to 8; each wrong time says why. Marks are kept with the programme (`breaks.json`, under `manual`) and win over the automatic places; the panel says what the automatic places would be. `marks.py` holds the rules.
+- **Better clips for coming-up trailers** (DASH-540, issue #140, `promopick.py`): each programme is checked once, in quiet hours, by two cheap FFmpeg passes at the lowest priority with one thread (the speech band's level each second, sound only; scene changes and black pictures, key frames only) and kept as up to 40 candidate moments (about 700 bytes a programme, `promo-picks.json`). A trailer shows moments with speech or movement right after a scene change, never black, silent, in the titles, credits, recap or the last quarter (Jellyfin's media segments when it has them), spread over the programme. Measured on a 46 minute 1080p episode: 75 processor seconds, at most 78 MB, done once. The music's beat is found once for each music file, so clips are whole bars and every cut is on the beat.
+- Trailer sound: the music dips under a clip with speech, stays up under a quiet clip and between clips, and fades out at the end; the voice over is placed over the quietest clips and the programme's own speech is held right down while it speaks, so the two never overlap; the whole trailer is levelled to -23 LUFS like the channel. The existing sound settings keep working.
+- **Videos from YouTube as your own short videos** (DASH-544, issue #144, `youtarr.py`): **Add a video from YouTube** in the Media library. Youtarr, a separate app, fetches each address in quiet hours (its download route, a download key, its own subfolder); the plug-in finds the file in Youtarr's video folder (shared with the plug-in, inside the shared media folder), keeps the first 10 to 120 seconds, levels it to -23 LUFS and adds it like an upload. It plays from that copy, never from the site. The key is kept in its own file (readable by the plug-in only) and never sent back to a page. Vimeo addresses, playlists and channels are refused in plain words. A new quiet-hours job, **Fetch adverts from video addresses**.
+- API: reads `marks/<channel>/<programme>` and `adverts_web`; changes `marks` (add, move, remove, clear), `youtarr_set`, `web_advert_add`, `web_advert_remove`, `web_advert_again`. The week grid's slots and the guide's rows carry the programme's id and length.
+- `tools/tv_done_check.sh`: the plug-in's done-check for the tv-studio phases (all unit tests, front end tests and build, help check, accessibility run, measure).
+- Tests: `tests/test_tv_station_p4b.py` (29), `studio/test/marks.test.jsx` (6), and the break marks and YouTube checks in `tools/tv_a11y/studio.mjs`. Help: break marks in Schedule, YouTube in the Media library, how trailer clips are chosen in Settings (two pictures defined, owed).
+
+### Not yet
+- Whether a fetched video has since been taken down from YouTube cannot be asked with a Youtarr download key; the plug-in's own copy is kept either way. Youtarr's newer external API could answer it.
+- There is no Youtarr plug-in for Starboard yet (DASH-519), so the panel cannot offer to install it: it says how to connect a Youtarr you run.
+
+## Unreleased (TV channel replacement, phase 4, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- The studio's **Broadcast packs** area: a filterable gallery of the plug-in's real packs (your own, the example, a channel's own) and the packs waiting in the hand-off folder; **Choose a pack** for the station, a network or a channel, with where each choice comes from (origin chip) and a named Reset; the pack customiser with four tabs (Theme and background, Logo and overlays, Animations, Audio and files) on the old Style page's own kits; a live WCAG contrast ratio on each colour with a one-press fix; custom background video upload; kit.json in and out; an audition of music moods and logo sounds in the browser (Web Audio, nothing sent to the server).
+- Guards on every design before it can be chosen (`guards.py`): flashing (a warning that needs a second yes) and loudness (a sound that cannot reach -23 LUFS stops it); the result is kept beside the pack. Hand-off packs are checked in a candidate folder first and only then put in place.
+- The studio's **Media library**: buckets (Short title clips, Very short title clips from the pack, Coming-up trailers, Your own short videos, Public messages, Folders, Music pool); upload by drop or button, assign to the network or one channel, server folder mounting (copied through the same checks as an upload, inside the shared media folder only); one searchable, sortable (name, length, date added, times played, last played, size) and filterable list with first frame, length, played and which channels use each file, with tick-several add or remove; public messages are levelled to -23 LUFS; `plays.py` counts how often each break file shows.
+- Folder structure (`folders.py`): a Global folder and one folder for each channel with Breaks, Idents, Bumpers, Holding and Promo, chosen from the shared media folder; made when asked, a renamed channel's folder is copied first and then switched, nothing is moved or deleted, and the migration moves nothing.
+- The music pool with inline trim (Trim from and Trim to as plain text driving the sliders), licence and credit, and music credits.
+- Carry-overs from phase 3: **Go back to the older settings** in Station settings (with a plain confirmation), **Suggest a week** in the Schedule, and **Use the standard grid again** for break grids.
+- API: reads `packs`, `kits`, `kit/<id>`, `media`, `music`, `folders`, `browse/<path>` and `frame?key=`; changes `style`, `music`, `files` (the old pages' own functions), `pack_choose`, `handoff_use`, `handoff_remove`, `example_make`, `guard`, `mount`, `folders_set`, `folders_create`; uploads `studio/api/upload/style|media|music`.
+- Tests: `tests/test_tv_station_p4.py`, front end tests in `studio/test/packs.test.jsx`, more checks in `tools/tv_a11y/studio.mjs`. Four help articles in `help/use/` with 12 pictures defined (owed).
+
+## Unreleased (TV channel replacement, phase 3, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- The studio's **Schedule** area, with three views in a WAI-ARIA tab list (arrow keys, Home and End, roving focus): **Week grid** (a real table of half hours by seven days; drag and drop, and the same by keyboard and voice: pick up, place, Escape cancels and returns focus, a live status line; cells are named "Place Harbour lights on Monday at 19:30"; Move earlier, Move later and Remove for each slot; Undo, also Control and Z; start modes first, next not watched or a chosen episode; the New, Repeat or Auto label of each programme; copy a day; a waiting suggestion can be saved or discarded), **Shows at set times** (weekdays, weekends, every day or a specific day; the same slots as the grid) and **Next 24 hours** (the channel's live guide, with the New or Repeat label).
+- The Channel editor's **Breaks** section is now the multi-column break grid editor for In between programmes and Breaks inside programmes: up to seven columns, the four ways of choosing a column, every kind of item (Fill the time exactly for your own short videos), a break length for each column, over-length warnings as alerts, where and how many breaks go inside a programme, and a preview: a proportional bar (hidden from screen readers) beside the numbered text legend that says all of it.
+- `breakpreview.py`: the preview is worked out with the stream's own rules (`schedule.resolve_column`, `schedule.trim`), not a copy of them. `studio/test/fixtures/break_preview.json` is read by the Python tests and by the front end tests, so what the studio draws is what the stream plays.
+- API: reads `schedule/<channel>`, `guide/<channel>`, `breaks/<channel>` and `search/<words>`; changes `grid` (the old grid page's own operations) and `breakgrid` (the old break page's own operation), and the `channel` change takes `place_how`, `breaks_per_30` and `breaks_per_film`. The older pages and the studio read and write the same files.
+- Tests: `tests/test_tv_station_p3.py` (13), 14 more front end tests, 60 more checks in `tools/tv_a11y/studio.mjs`. Seven help articles for the studio (phases 2 and 3) in `help/use/`, with 21 pictures defined in `tools/help_screenshots/shots.json` (owed: taken once before the release).
+
+### Not yet
+- Undo goes back one step, as the older grid page does (one saved copy). A longer stack needs the grid file to keep a list of steps.
+- The week grid does not make a suggested week from here: the older page does.
+
+## Unreleased (TV channel replacement, phase 2, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- The studio at `/t/<token>/studio`: a small Preact front end (`studio/`, built by CI and by `tools/tv_studio_build.sh`; the image holds only `studio.js` and `studio.css`, no Node). Five areas: Networks and channels and Station settings are built; Schedule, Broadcast packs and Media library say they move here in a later phase and link the older pages, which work as before.
+- A collapsible workspace tree (a nav, `aria-expanded`, `aria-controls`, `aria-current`, never a menu) and the Channel editor with Line-up and timing (order, start time, New, Repeat or Auto for each programme or series), Branding and overlays, Animations and bumpers (today's choices) and Breaks (today's two choices; the grid editor is phase 3). Each setting shows where it comes from on a chip (Pack default, Station or Network default, Channel override) with a Reset that names the setting.
+- The Network defaults editor and "Add a network" (the network level stays out of sight until a second network exists), Station settings (the 26 moved settings, and the 8 that stay in Starboard listed with how to change them), a sticky 16:9 preview made of the design system's preview stage (a still; the corner buttons place the logo), and Display preferences (light, dark, high contrast, text size, spacing, motion, shadows) kept in the browser.
+- API reads for the studio: `fields`, `network/<id>`, `settings`, `programmes/<channel>`; the channel read carries its name and timing; one more change, `channel` (order, start_on, break_seconds, mid_break_seconds).
+- Tests: 16 front end tests (`node build.mjs --test`), `tests/test_tv_station_studio.py` (API, words, update), `tools/tv_a11y/studio.mjs` (axe in light, dark, two high contrast looks and forced colours at 1280 and 1024 wide, reading order, Tab walk, focus after actions, live regions, Label in Name, unique names, 44px, the narrow notice), `tools/tv_update_check.py` (Starboard's own update keeps the moved settings' stored values).
+
+### Changed
+- `ds-tokens.css` and `ds-components.css` are synced from the design system's `tv-additions` branch (preview stage, inheritance row, side tree, desktop notice and the TV parts).
+- Dockerfile: a build stage for the studio that is not shipped.
+
+## Unreleased (TV channel replacement, phase 1, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- Networks (the Network tier stays hidden until a second network exists): the station file is now schema 2, with a `networks` list (one network, made from the station, with its default pack and its defaults) and a `network` on every channel. A channel keeps only what it sets, so it follows its network and then its pack.
+- A resolver (`inherit.py`) that gives every value a channel is drawn with, and where it came from (channel, network or pack). It gives exactly the values 0.21.0 gave: a golden test checks every channel of eight real-shaped stations (empty, no channels, one, many, own settings, station animation, hand-off pack, example pack) against a copy of the old code, with three sets of Starboard settings (defaults, changed, odd values) and with and without a pack.
+- A backup and a way back: at the first start the station file and every schedule grid are copied to `backups/schema1-<date and time>/` before anything changes (nothing is ever deleted by the plug-in). The new file keeps every old key, so 0.21.0 can still read it. `migrate.revert` (the studio API's `revert`) puts the backup back and keeps what it replaced in `backups/schema2-...`. A damaged station file is not touched, and a copy is kept. Stopping half way is safe: the next start finishes it with the same backup.
+- Each programme can be marked New, Repeat or Auto (data and logic only; the pages come later): on a grid slot (`set_flag` in the grid's changes, kept as `flag`), and on a channel's automatic line-up (`flags`, by programme or series). Auto follows the premiere date, as before. The guide (`<new/>` and `<previously-shown/>`), the New or Repeat label, the lists and the promo order all use it.
+- A JSON API for the later studio (`/t/<token>/studio/api/`): `model`, `channel/<id>` (every value with its origin), `migration`, and one `op` route for setting and resetting values, adding, renaming, removing and choosing networks and packs, moving a channel, flags, going back and bringing the settings up to date again.
+
+### Changed
+- 26 settings moved out of Starboard's settings into the station file (the first network's defaults): the 14 `dog_*` (corner logo, straps, cards), the 10 `promo_*` (trailers), Copy plain and Leave out 3D. Only a value that differs from its default is stored. The eight that Starboard needs stay in its settings: station name, language, picture quality, address, channels playing at once, stop after, first channel number, guide days. The first start reads Starboard's old values once and copies them. Until the studio comes (a later phase) they are changed through the API.
+- `dog.resolve` now shares its last step (`dog.finish`) with the new resolver; its answers are unchanged.
+- Measured (many-channel station, 12 channels, this computer): resident memory after start 35.4 MB to 36.5 MB, start-up processor time 226 ms to 242 ms, one settings read 32 to 65 microseconds, one channel's options 73 to 168 microseconds. Nothing runs in the background that did not before.
+
+
 ## 0.21.2 (not released yet)
 
 ### Security

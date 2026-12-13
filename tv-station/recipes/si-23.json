@@ -1,0 +1,116 @@
+{
+ "recipe": 1,
+ "id": "si-23",
+ "area": "station_ident",
+ "name": "Banner sweep, light",
+ "shown": 6,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "band",
+   "kind": "box",
+   "rect": [
+    0,
+    400,
+    1920,
+    280
+   ],
+   "fill": "light",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1944,
+     "to": 0,
+     "at": 0.1,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1944,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    160,
+    430,
+    420,
+    220
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.9,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "kind": "box",
+   "rect": [
+    640,
+    430,
+    1120,
+    220
+   ],
+   "fill": "light",
+   "text": "{name}",
+   "size": 96,
+   "weight": 800,
+   "align": "left",
+   "padX": 0,
+   "ink": "onLight",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.1,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ],
+   "withLogo": true
+  }
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "recipe": 1,
+ "id": "sb-07",
+ "area": "start_bar",
+ "name": "Open rules",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "rule1",
+   "kind": "box",
+   "rect": [
+    480,
+    800,
+    960,
+    5
+   ],
+   "fill": "accent",
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "panel",
+   "kind": "box",
+   "rect": [
+    480,
+    805,
+    960,
+    150
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.2,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    480,
+    815,
+    960,
+    80
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 24,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    480,
+    890,
+    960,
+    52
+   ],
+   "size": 32,
+   "weight": 500,
+   "padX": 24,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.5,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "rule2",
+   "kind": "box",
+   "rect": [
+    480,
+    955,
+    960,
+    5
+   ],
+   "fill": "accent",
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.1,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ]
+}

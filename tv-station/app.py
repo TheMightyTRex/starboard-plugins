@@ -24,32 +24,45 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import animate
+import catalogue
 import breakgrid
 import breaks
 import credits
 import dog
 import draw
+import overlays
 import explain
 import filelist
 import flash
+import folders
 import grid
+import guards
 import guide
+import inherit
 import handoff
 import library
+import marks
+import migrate
+import model
 import musicpage
 import pack
 import played
+import plays
 import safepath
 import pool
+import promopick
 import promo
 import speak
 import sbplugin
 import stylepage
+import studiopacks
+import studiopage
 import schedule
 import stream
 import styles
 import three_d
 import titles
+import youtarr
 import trim
 import tv_words
 
@@ -113,10 +126,33 @@ def record():
 
 
 # Kept state ---------------------------------------------------------------------------------------------------------
+_mig = {}  # what the move to schema 2 did (migrate.run), once for each start
+_saves = [0]  # counts saves, so the settings read from the station file are read again only after a change
+_seen = {}
+
+
+def _upgrade_station(s):
+    """A station file that is not schema 2 yet: backed up and brought up to date (migrate.py), once; or left as it is
+    after going back to the old version."""
+    global _mig
+    with _lock:
+        got = migrate.run(sbplugin.DATA, sbplugin.settings())
+        _mig = got
+        _saves[0] += 1
+        s = sbplugin.remember("station", None)
+    return s
+
+
 def state():
     s = sbplugin.remember("station", None)
-    if not isinstance(s, dict):
+    if not model.is_v2(s) and _mig.get("state") != "reverted":
+        s = _upgrade_station(s)
+    fresh = not isinstance(s, dict)
+    if fresh:
         s = {"channels": [], "shared": {"idents": [], "clips": [], "sources": []}, "removed": []}
+        if _mig.get("state") != "reverted":
+            st = sbplugin.settings()
+            model.upgrade(s, st, st.get("station_name"))
     s.setdefault("channels", [])
     s.setdefault("shared", {"idents": [], "clips": [], "sources": []})
     s.setdefault("removed", [])
@@ -124,16 +160,27 @@ def state():
     s.setdefault("promos", [])
     if not s.get("token"):
         s["token"] = secrets.token_urlsafe(18)
-        sbplugin.keep("station", s)
+        save(s)
     return s
 
 
 def save(s):
+    model.sync(s)
+    _saves[0] += 1
     sbplugin.keep("station", s)
 
 
 def settings():
-    return sbplugin.settings()
+    """Starboard's settings, and the ones that moved into the station file (0.22.0): the network's, once on schema 2."""
+    base = sbplugin.settings()
+    p = os.path.join(sbplugin.DATA, "station.json")
+    try:
+        key = (p, _saves[0], os.stat(p).st_mtime_ns)
+    except OSError:
+        return base
+    if _seen.get("key") != key:
+        _seen["key"], _seen["raw"] = key, sbplugin.remember("station", None)
+    return model.merged_settings(base, _seen["raw"])
 
 
 def station_name(cfg=None):
@@ -230,6 +277,763 @@ def _new_channel(s, name):
             "order": "in_order", "run": 1, "start_on": 30, "break_seconds": 0, "seed": secrets.randbits(48),
             "idents": "both", "ident_order": "in_order", "trailers": False, "clips": "both", "dog": {},
             "own": {"idents": [], "clips": [], "sources": []}, "eras": [], "lineup_hash": "", "trailer_clips": [], "style": ""}
+
+
+# The studio's JSON API (0.22.0): the model, read and changed. Pages built on it come later; the old pages work as before.
+def studio_get(what, s=None, query=None):
+    """What the studio reads: 'model' (networks, channels, their overrides), 'channel/<id>' (every value with its origin),
+    'migration' (what the move to schema 2 did, and the backups kept)."""
+    s = s or state()
+    if what == "model":
+        return model.view(s, lambda pid: load_pack(pid) if pid else None)
+    m = re.match(r"^channel/([0-9a-f]{8})$", what)
+    if m:
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        got = model.effective_channel(s, ch, channel_pack(s, ch))
+        return {"id": ch["id"], "name": ch["name"], "network": ch.get("network") or model.networks(s)[0].id, "values": got,
+                "flags": ch.get("flags") or {},
+                "timing": {"order": str(ch.get("order") or "in_order"), "start_on": str(ch.get("start_on", 30)),
+                           "break_seconds": str(ch.get("break_seconds", 0)), "mid_break_seconds": str(ch.get("mid_break_seconds") or 0)}}
+    if what == "catalogue":  # the 210 designs and the 7 parts (phase 5)
+        return catalogue.public()
+    m = re.match(r"^recipes/(start_bar|during_show|up_next|trailer_card|waiting|station_ident|break_bumper)$", what)
+    if m:  # the recipes the stream draws for one part, so the preview draws the same (one JSON each, about 3 KB)
+        return {k: r for k, r in sorted(overlays.load().items()) if r.get("area") == m.group(1)}
+    m = re.match(r"^designs/(channel|network)/([0-9a-z-]{1,24})$", what)
+    if m:
+        return studio_designs(s, m.group(1), m.group(2))
+    if what == "fields":
+        return {**studiopage.fields(), "timing": studiopage.timing(START_ON, BREAKS, MID_BREAKS)}
+    if what == "settings":
+        net = model.networks(s)[0]
+        return {"network": net.id, "kept": studiopage.kept(settings()), "starboard_url": str(os.environ.get("STARBOARD_URL") or "").rstrip("/"),
+                "values": inherit.effective(inherit.network_tier({}, None, model.network_values(s, net)), None, load_pack(net.pack) if net.pack else None)}
+    m = re.match(r"^network/([a-z0-9-]{1,24})$", what)
+    if m:
+        net = next((n for n in model.networks(s) if n.id == m.group(1)), None)
+        if not net:
+            raise LookupError("That network has gone")
+        pk = load_pack(net.pack) if net.pack else None
+        return {"id": net.id, "name": net.name, "pack": net.pack, "pack_name": model.Pack.of(pk, net.pack).name,
+                "values": inherit.effective(inherit.network_tier({}, None, model.network_values(s, net)), None, pk),
+                "channels": [{"id": c["id"], "name": c["name"]} for c in s["channels"] if (c.get("network") or model.MAIN) == net.id or (net is model.networks(s)[0] and not c.get("network"))]}
+    m = re.match(r"^programmes/([0-9a-f]{8})$", what)
+    if m:
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        return {"id": ch["id"], "programmes": studiopage.programmes(ch, ch.get("flags") or {})}
+    m = re.match(r"^schedule/([0-9a-f]{8})$", what)
+    if m:  # the week grid, Shows at set times and the saved or suggested grid, as the old grid page reads them (phase 3)
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        return {**grid_state(ch["id"]), "flags": ch.get("flags") or {}, "start_modes": ["first", "unwatched", "episode"], "step": grid.STEP}
+    m = re.match(r"^guide/([0-9a-f]{8})$", what)
+    if m:
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        return studio_guide(ch)
+    m = re.match(r"^breaks/([0-9a-f]{8})$", what)
+    if m:
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        return studio_breaks(s, ch)
+    m = re.match(r"^marks/([0-9a-f]{8})/([0-9A-Za-z-]{1,64})$", what)
+    if m:  # break marks made by hand in one programme (DASH-539, phase 4b)
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        return studio_marks(ch, m.group(2))
+    if what == "adverts_web":  # adverts from a YouTube address, fetched by Youtarr (DASH-544, phase 4b)
+        return webads_view(s)
+    m = re.match(r"^search/(.{1,80})$", what)
+    if m:
+        return {"results": grid_search(urllib.parse.unquote(m.group(1)))}
+    if what == "packs":
+        return studio_packs(s)
+    if what == "kits":
+        return {"kits": stylepage.listing(), **stylepage.overview("")}
+    m = re.match(r"^kit/([0-9a-f]{12})$", what)
+    if m:
+        try:
+            return stylepage.overview(m.group(1))
+        except ValueError as e:
+            raise LookupError(str(e)) from None
+    if what == "media":
+        return studio_media(s, query or {})
+    if what == "music":
+        return musicpage.overview(str((query or {}).get("channel") or ""))
+    if what == "folders":
+        return studio_folders(s)
+    m = re.match(r"^browse/?(.{0,300})$", what)
+    if m:
+        return studio_browse(urllib.parse.unquote(m.group(1)))
+    if what == "migration":
+        root = os.path.join(sbplugin.DATA, migrate.BACKUPS)
+        return {**migrate.note(sbplugin.DATA), "said": _mig.get("said", ""),
+                "backups": sorted(os.listdir(root)) if os.path.isdir(root) else []}
+    raise LookupError("Not found")
+
+
+def studio_guide(ch, now=None):
+    """The live programme guide for one channel for the next 24 hours (the same airings the guide page and the stream use)."""
+    now = time.time() if now is None else now
+    rows = []
+    for a in sched_of(ch).airings(now, now + 86400, limit=100):
+        e = a["entry"]
+        rows.append({"start": a["start"], "end": a["end"], "when": day_hm(a["start"], now), "until": hm(a["end"]), "title": (e.get("title") or "Programme")[:120],
+                     "item": str(e.get("id") or ""), "dur": float(e.get("dur") or 0),
+                     "detail": guide.episode_words(e)[:80], "label": "New" if guide.is_new(e, a["start"]) else "Repeat"})
+    return {"id": ch["id"], "name": ch["name"], "rows": rows, "status": guide_status(now), "now": now}
+
+
+def studio_breaks(s, ch):
+    """The break grids editor's reads (phase 3): the page's own state, each column's break worked out with the stream's rules
+    (breakpreview), and where and how many breaks go inside a programme."""
+    import breakpreview
+    got = breaks_state(ch["id"])
+    shortest = breaks_shortest(s, ch)
+    gap = {"between": int(ch.get("break_seconds") or 0) or 240, "inside": int(ch.get("mid_break_seconds") or 0) or 120}
+    for g in got["grids"]:
+        doc = breakgrid.grid_of(ch, g["which"]) or breakgrid.view_of(ch, g["which"])
+        g["gap"] = gap[g["which"]]
+        for i, col in enumerate(g["columns"]):
+            col["preview"] = breakpreview.simulate(doc, i, gap[g["which"]], g["which"], shortest)
+            col["text"] = breakgrid.column_words(doc, i)
+    how, per_30, per_film = place_choice(ch)
+    got["place"] = {"how": how, "per_30": str(per_30 or ""), "per_film": str(per_film or ""), "how_choices": PLACE_HOW, "per_30_choices": PER_30,
+                    "per_film_choices": PER_FILM}
+    got["timing"] = {"break_seconds": str(ch.get("break_seconds", 0)), "mid_break_seconds": str(ch.get("mid_break_seconds") or 0),
+                     "break_choices": BREAKS, "mid_choices": MID_BREAKS}
+    got["said"] = ""
+    return got
+
+
+def entry_by_id(ch, item):
+    """A programme this channel can show, by its Jellyfin id: from its line-up, or a series or film fixed on its grid. None if not found."""
+    item = str(item or "")
+    for era in ch.get("eras") or []:
+        for e in era.get("lineup") or []:
+            if str(e.get("id")) == item:
+                return e
+    doc = grid_doc(ch["id"]) or grid.empty()
+    for sr in (doc.get("series") or {}).values():
+        for e in sr.get("episodes") or []:
+            if str(e.get("id")) == item:
+                return e
+    for f in (doc.get("films") or {}).values():
+        if str(f.get("id")) == item:
+            return f
+    return None
+
+
+def studio_marks(ch, item, said=""):
+    """Break marks in one programme (DASH-539): the length, the marks made by hand, and the places the channel's choice gives without
+    them, so the screen can say what taking the marks off would bring back."""
+    e = entry_by_id(ch, item)
+    if not e:
+        raise LookupError("That programme is not on this channel any more")
+    length = float(e.get("dur") or 0)
+    found = found_breaks()
+    manual = sorted(float(x) for x in (found.item(item).get("manual") or []))
+    how, per_30, per_film = place_choice(ch)
+    auto = found.places(e, how, per_30, per_film, by_hand=False)
+    detail = guide.episode_words(e)[:80]
+    return {"cid": ch["id"], "item": str(item), "title": (e.get("title") or "Programme")[:120], "detail": detail, "length": length,
+            "manual": manual, "auto": auto, "how": PLACE_HOW.get(how, ""), "inside_on": bool(int(ch.get("mid_break_seconds") or 0)),
+            "searched": found.known(item), "edge": marks.EDGE, "apart": marks.APART, "most": marks.MOST, "said": said}
+
+
+def studio_marks_op(body):
+    """One change to the break marks in a programme: add, move, remove, or clear (the automatic places come back)."""
+    ch = find(state(), str(body.get("cid") or ""))
+    if not ch:
+        raise ValueError("That channel has gone")
+    item = str(body.get("item") or "")
+    e = entry_by_id(ch, item)
+    if not e:
+        raise ValueError("That programme is not on this channel any more")
+    length = float(e.get("dur") or 0)
+    found = found_breaks()
+    now = sorted(float(x) for x in (found.item(item).get("manual") or []))
+    what = str(body.get("what") or "")
+
+    def typed(key):
+        v = body.get(key)
+        got = v if isinstance(v, (int, float)) and not isinstance(v, bool) else marks.seconds_of(v)
+        if got is None:
+            raise marks.MarkError("Enter the time as minutes and seconds, such as 12:30, or hours, minutes and seconds, such as 1:05:00")
+        return float(got)
+
+    if what == "add":
+        at = typed("at")
+        new, said = marks.add(now, at, length), f"Break added at {marks.words(at)}"
+    elif what == "move":
+        at, to = typed("from"), typed("at")
+        new, said = marks.move(now, at, to, length), f"Break moved from {marks.words(at)} to {marks.words(to)}"
+    elif what == "remove":
+        at = typed("at")
+        new = marks.remove(now, at)
+        said = f"Break at {marks.words(at)} removed" + ("" if new else ". The automatic places are used again")
+    elif what == "clear":
+        new, said = [], "Every break mark is off. The automatic places are used again"
+    else:
+        raise ValueError("That change is not known")
+    found.set_manual(item, new)
+    refresh_soon(ch["id"])
+    return studio_marks(ch, item, said)
+
+
+# Adverts from a YouTube address, fetched by Youtarr (DASH-544, phase 4b) ----------------------------------------------------------------
+WEBADS_OPS = ("youtarr_set", "web_advert_add", "web_advert_remove", "web_advert_again")
+YOUTARR_KEY = "youtarr-key"  # the download key, in its own file, readable by the plug-in only, never sent back to a page
+
+
+def youtarr_key():
+    try:
+        with open(os.path.join(sbplugin.DATA, YOUTARR_KEY), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def webads_view(s, said=""):
+    """What the Add a video address panel shows: whether Youtarr is connected, and each address with its state."""
+    yt = s.get("youtarr") or {}
+    names = {c["id"]: c["name"] for c in s["channels"]}
+    rows = [{**{k: r.get(k) for k in ("id", "url", "vid", "title", "keep", "to", "status", "fetched", "dur", "added")},
+             "words": youtarr.row_words(r), "for": "Network-wide" if r.get("to") == "station" else names.get(r.get("to"), "A channel that has gone")}
+            for r in s.get("web_adverts") or []]
+    folder = yt.get("folder") or ""
+    return {"connected": bool(yt.get("url") and youtarr_key() and folder), "url": yt.get("url") or "", "folder": folder,
+            "folder_ready": bool(folder) and os.path.isdir(folder), "has_key": bool(youtarr_key()), "media_root": studiopacks.media_root(),
+            "keep_choices": list(youtarr.KEEP_CHOICES), "rows": rows, "most": youtarr.MOST, "said": said}
+
+
+def webads_op(op, body):
+    """Connect Youtarr, add an address, take one off the list, or ask again. Nothing is fetched here: the quiet hours do that."""
+    with _lock:
+        s = state()
+        if op == "youtarr_set":
+            yt = s.setdefault("youtarr", {})
+            yt["url"] = youtarr.clean_base(body.get("url"))
+            yt["folder"] = studiopacks.safe_folder(studiopacks.media_root(), body.get("folder"))
+            key = str(body.get("key") or "").strip()
+            if key:
+                if not re.fullmatch(r"[A-Za-z0-9._~+/=-]{8,200}", key):
+                    raise youtarr.AddressError("That is not a Youtarr key. Copy it again from Youtarr, in Settings, API Keys")
+                path = os.path.join(sbplugin.DATA, YOUTARR_KEY)
+                fd = os.open(path + ".part", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    f.write(key)
+                os.replace(path + ".part", path)
+            elif not youtarr_key():
+                raise youtarr.AddressError("Enter Youtarr's download key")
+            save(s)
+            return webads_view(s, "Youtarr is connected. Addresses are fetched in the quiet hours")
+        rows = s.setdefault("web_adverts", [])
+        if op == "web_advert_add":
+            if not (s.get("youtarr") or {}).get("url") or not youtarr_key():
+                raise youtarr.AddressError("Connect Youtarr first")
+            url = str(body.get("url") or "").strip()
+            vid = youtarr.video_id(url)
+            if any(r.get("vid") == vid for r in rows):
+                raise youtarr.AddressError("That video is in the list already")
+            if len(rows) >= youtarr.MOST:
+                raise youtarr.AddressError(f"The list holds up to {youtarr.MOST} addresses. Take one off first")
+            keep = int(body.get("keep") or 30)
+            if keep not in youtarr.KEEP_CHOICES:
+                raise youtarr.AddressError("Choose a length from the list")
+            to = str(body.get("to") or "station")
+            if to != "station" and not find(s, to):
+                raise youtarr.AddressError("That channel has gone")
+            rid = secrets.token_hex(4)
+            rows.append({"id": rid, "url": url[:300], "vid": vid, "title": "", "keep": keep, "to": to, "status": "waiting", "added": int(time.time())})
+            save(s)
+            return {**webads_view(s, "Added. Youtarr fetches it in the next quiet hour"), "focus": rid}
+        r = next((x for x in rows if x.get("id") == str(body.get("id") or "")), None)
+        if not r:
+            raise youtarr.AddressError("That address has gone. Refresh the list")
+        if op == "web_advert_remove":
+            s["web_adverts"] = [x for x in rows if x is not r]
+            save(s)
+            kept = " The advert made from it stays in the Adverts list" if r.get("clip") else ""
+            return webads_view(s, f"Taken off the list.{kept}")
+        r.update(status="waiting", why="")
+        save(s)
+        return webads_view(s, "It is asked for again in the next quiet hour")
+
+
+def webads_job(now=None, limit_seconds=30 * 60):
+    """In quiet hours: each waiting address is asked of Youtarr, and each one it has fetched is trimmed, levelled and added to the
+    adverts, one at a time at the lowest priority, and never while anyone is watching."""
+    now = time.time() if now is None else now
+    s = state()
+    yt, key = s.get("youtarr") or {}, youtarr_key()
+    rows = [r for r in s.get("web_adverts") or [] if r.get("status") in ("waiting", "asked")]
+    if not rows:
+        return {"said": "No video addresses to fetch"}
+    if not (yt.get("url") and key):
+        return {"said": "Youtarr is not connected, so video addresses wait"}
+    asked, added, failed, began = 0, 0, 0, time.monotonic()
+    for r in rows:
+        if time.monotonic() - began > limit_seconds or sbplugin.holding() or someone_watching():
+            break
+        change = {}
+        if r["status"] == "waiting":
+            ok, why = youtarr.ask(yt["url"], key, r["url"])
+            change = {"status": "asked", "asked": int(now), "why": ""} if ok else {"status": "failed", "why": why}
+            asked += ok
+            failed += not ok
+        else:
+            path = youtarr.find_file(yt.get("folder") or "", r["vid"])
+            if path:
+                change = webads_take(r, path)
+                added += change.get("status") == "ready"
+                failed += change.get("status") == "failed"
+            elif now - float(r.get("asked") or now) > youtarr.WAIT_DAYS * 86400:
+                change = {"status": "failed", "why": f"Youtarr has not fetched it after {youtarr.WAIT_DAYS} days. Youtarr's own page says why"}
+                failed += 1
+        if change:
+            with _lock:
+                s2 = state()
+                for x in s2.get("web_adverts") or []:
+                    if x.get("id") == r["id"]:
+                        x.update(change)
+                save(s2)
+    said = f"Asked Youtarr for {sbplugin.plural(asked, 'video')}, added {sbplugin.plural(added, 'advert')}"
+    return {"said": (said + (f", {failed} not fetched" if failed else ""))[:200]}
+
+
+def webads_take(r, path):
+    """A video Youtarr has fetched: its first seconds, levelled, made into one of the adverts (add_clip_file, as an upload is)."""
+    tmp = os.path.join(sbplugin.DATA, "tmp-web-advert.mp4")
+    title = r.get("title") or youtarr.title_from(path, r["vid"])
+    p = subprocess.run(youtarr.trim_args(path, tmp, r.get("keep") or 30), capture_output=True, timeout=1800, check=False, preexec_fn=lambda: os.nice(19))
+    if p.returncode or not os.path.isfile(tmp):
+        with contextlib.suppress(OSError):
+            os.remove(tmp)
+        return {"status": "failed", "why": "FFmpeg could not read the file Youtarr fetched"}
+    try:
+        name = re.sub(r"[^\w .()&-]", "", title)[:60].strip() or r["vid"]
+        with open(tmp, "rb") as f, _lock:
+            s = state()
+            holder = studio_holder(s, r.get("to") or "station") if (r.get("to") == "station" or find(s, r.get("to"))) else studio_holder(s, "station")
+            add_clip_file(holder, "extras", f"{name} [{r['vid']}].mp4", os.path.getsize(tmp), f)
+            save(s)
+        dur, _, _ = probe_seconds(tmp)
+        return {"status": "ready", "title": title, "fetched": int(time.time()), "dur": round(dur, 1), "clip": True, "why": ""}
+    except (ValueError, OSError) as e:
+        return {"status": "failed", "why": str(e)[:160]}
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(tmp)
+
+
+def studio_op(body):
+    """One change from the studio: a model change (model.change), or going back to the old settings."""
+    global _mig
+    op = str(body.get("op") or "")
+    if op == "marks":
+        try:
+            return studio_marks_op(body)
+        except marks.MarkError as e:
+            raise ValueError(str(e)) from None
+    if op in WEBADS_OPS:
+        return webads_op(op, body)
+    if op == "grid":  # one change to the week grid or Shows at set times: the old grid page's own operation, so both write the same files
+        args = body.get("args") if isinstance(body.get("args"), dict) else {}
+        return grid_op(args)
+    if op == "breakgrid":  # one change to a break grid: the old page's own operation (breaks_op)
+        args = body.get("args") if isinstance(body.get("args"), dict) else {}
+        breaks_op(args)
+        return {"said": "Saved"}
+    if op in ("style", "music", "files"):  # the old pages' own operations, so both read and write the same files (phase 4)
+        args = body.get("args") if isinstance(body.get("args"), dict) else {}
+        if op == "files":
+            return files_op(args)
+        if op == "music":
+            return musicpage.op(args)
+        if args.get("op") == "use":  # a new design is read for flashing and loudness before it can be chosen
+            built = pack.load(os.path.join(stylepage.kit_dir(str(args.get("kit") or "")), "pack"))
+            if built:
+                guards.allow(built, bool(body.get("confirm")))
+        return stylepage.op(args)
+    if op in DESIGN_OPS:
+        return studio_design_op(op, body)
+    if op == "pack_choose":
+        return studio_pack_choose(body)
+    if op == "handoff_use":
+        return studio_handoff_use(str(body.get("name") or ""), bool(body.get("confirm")))
+    if op == "handoff_remove":
+        handoff.remove(str(body.get("name") or ""))
+        return {"said": "That pack was taken out of the hand-off folder"}
+    if op == "example_make":
+        make_example(use=False)
+        return {"said": "Making the example pack at the lowest priority: about 2 minutes" if not load_pack("example") else "The example pack is ready"}
+    if op == "guard":
+        p = studio_pack_by_id(str(body.get("pack") or ""))
+        got = guards.get(p, fresh=True)
+        return {"said": "Checked for flashing and loudness: nothing to change" if got["ok"] else "Checked: " + guards.words(got), "guard": got}
+    if op == "mount":
+        return studio_mount(body)
+    if op in ("folders_set", "folders_create"):
+        return studio_folders_op(op, body)
+    with _lock:
+        if op == "revert":
+            said = migrate.revert(sbplugin.DATA)
+            _mig = {"state": "reverted"}
+            _saves[0] += 1
+            return {"said": said}
+        if op == "again":
+            said = migrate.again(sbplugin.DATA)
+            _mig = {}
+            _saves[0] += 1
+            return {"said": said}
+        s = state()
+        if op == "channel":  # the timing of one channel: order, start_on, break_seconds, mid_break_seconds
+            ch = find(s, str(body.get("id") or ""))
+            key = str(body.get("key") or "")
+            if not ch:
+                raise model.ModelError("That channel has gone")
+            if key not in ("order", "start_on", "break_seconds", "mid_break_seconds", "place_how", "breaks_per_30", "breaks_per_film"):
+                raise model.ModelError("That cannot be changed here")
+            allowed = {"order": {"in_order": 1, "shuffle": 1}, "start_on": START_ON, "break_seconds": BREAKS, "mid_break_seconds": MID_BREAKS,
+                       "place_how": PLACE_HOW, "breaks_per_30": PER_30, "breaks_per_film": PER_FILM}[key]
+            if str(body.get("value")) not in allowed:
+                raise model.ModelError("That is not one of the choices")
+            choose(ch, key, body.get("value"))
+            save(s)
+            refresh_soon(ch["id"])
+            return {"said": "Saved"}
+        said = model.change(s, body)
+        save(s)
+        return {"said": said}
+
+
+DESIGN_OPS = ("design", "design_reset", "look", "look_reset", "look_all")
+
+
+def _design_holders(s, scope, tid):
+    """The channel (or None) and the network a part's choices are read from and written to."""
+    if scope == "channel":
+        ch = find(s, tid)
+        if not ch:
+            raise model.ModelError("That channel has gone")
+        net = next((n for n in s.get("networks") or [] if n.get("id") == (ch.get("network") or model.MAIN)), None) or (s.get("networks") or [{}])[0]
+        return ch, net
+    net = next((n for n in s.get("networks") or [] if n.get("id") == tid), None)
+    if not net:
+        raise model.ModelError("That network has gone")
+    return None, net
+
+
+def studio_designs(s, scope, tid):
+    """Each part's design and its logo and words, with where they come from, and the videos a part may use (phase 5)."""
+    ch, net = _design_holders(s, scope, tid)
+    parts = catalogue.resolve(net, ch) if scope == "channel" else catalogue.resolve(None, net)
+    if scope == "network":  # a network's own choices read as its own; what it does not set is the pack's
+        for p in parts:
+            for k in ("design", "look"):
+                if p[k]["origin"] == "channel":
+                    p[k]["origin"] = "network"
+    rows = filelist.rows(s, file_sizes(), plays.read(sbplugin.DATA))
+    videos = sorted({str(r.get("title") or r["id"]) for r in rows if r.get("role") in ("idents", "clips", "extras", "psa")})[:200]
+    return {"scope": scope, "id": tid, "parts": parts, "videos": videos}
+
+
+def studio_design_op(op, body):
+    """Choosing a design (or your own video) for a part, its logo and words, and putting either back (phase 5). A design
+    also sets its part's plain movements to its closest one, so the stream shows something real until it draws the design."""
+    scope = "network" if body.get("scope") == "network" else "channel"
+    tid, aid = str(body.get("id") or ""), str(body.get("area") or "")
+    with _lock:
+        s = state()
+        ch, net = _design_holders(s, scope, tid)
+        holder = ch if scope == "channel" else net
+        try:
+            a = catalogue.area(aid) if op != "look_all" else None
+            if op != "look_all" and not a:
+                raise ValueError("That is not a part of the broadcast")
+            if op == "design":
+                value = catalogue.check_design(aid, body.get("design"))
+                holder.setdefault("designs", {})[aid] = value
+                move = catalogue.fallback(value)
+                if catalogue.is_real(value):  # drawn on air by its own recipe: no plain movement on top of it
+                    for key in catalogue.plain_keys(aid):
+                        model.change(s, {"op": "reset", "scope": scope, "id": tid, "key": key})
+                    move = None
+                for key in catalogue.plain_keys(aid) if move else []:
+                    model.change(s, {"op": "set", "scope": scope, "id": tid, "key": key, "value": move})
+                name = "your own video" if value == catalogue.VIDEO else catalogue.BY_ID[value]["name"]
+                said = f"{a['name']}: {name} chosen" + (". It is drawn on air as it is" if catalogue.is_real(value) else "") + (f". On air it uses the closest plain movement, {animate.MOVES[move][0].lower()}" if move and catalogue.plain_keys(aid) else "")
+            elif op == "design_reset":
+                (holder.get("designs") or {}).pop(aid, None)
+                for key in catalogue.plain_keys(aid):
+                    model.change(s, {"op": "reset", "scope": scope, "id": tid, "key": key})
+                said = f"{a['name']}: back to the default"
+            elif op == "look":
+                holder.setdefault("looks", {})[aid] = catalogue.check_look(body.get("look"))
+                said = f"{a['name']}: logo and words saved"
+            elif op == "look_reset":
+                (holder.get("looks") or {}).pop(aid, None)
+                said = f"{a['name']}: logo and words back to the default"
+            else:
+                look = catalogue.check_look(body.get("look"))
+                look.pop("video", None)
+                looks = holder.setdefault("looks", {})
+                for x in catalogue.AREA_IDS:
+                    looks[x] = {**(looks.get(x) or {}), **look}
+                said = "Logo and words used for all 7 parts"
+        except ValueError as e:
+            raise model.ModelError(str(e)) from None
+        save(s)
+        if ch:
+            refresh_soon(ch["id"])
+        return {"said": said}
+
+
+PACK_ID = re.compile(r"^(station|example|ch-[0-9a-f]{8})$")
+
+
+def studio_pack_by_id(pid):
+    p = load_pack(pid) if PACK_ID.match(pid or "") else None
+    if not p:
+        raise model.ModelError("That pack is not here")
+    return p
+
+
+def studio_packs(s):
+    """The gallery (phase 4): the plug-in's real packs (its own, the example, each channel's own), the packs waiting in the hand-off
+    folder, the kits being made, and which network or channel uses what, with where each choice comes from."""
+    nets = model.networks(s)
+    first = nets[0].id if nets else ""
+    cards, ids = [], []
+    for pid, kind in [("station", "own"), ("example", "example")] + [(f"ch-{c['id']}", "channel") for c in s["channels"]]:
+        p = load_pack(pid)
+        if p:
+            name = None
+            if kind == "channel":
+                owner = next(c for c in s["channels"] if f"ch-{c['id']}" == pid)
+                name = f"{p['name']}, for {owner['name']}"
+            cards.append(studiopacks.card(pid, kind, p, guards.cached(p), name))
+            ids.append(pid)
+    net_rows = []
+    for n in nets:
+        pid = n.pack or (s.get("station_pack") or "" if n.id == first else "")
+        net_rows.append({"id": n.id, "name": n.name, "pack": pid if pid in ids else "", "pack_name": next((c["name"] for c in cards if c["id"] == pid), "None chosen")})
+    chans = []
+    for c in numbered(s):
+        mode = c.get("pack") or ""
+        net = next((x for x in net_rows if x["id"] == (c.get("network") or first)), net_rows[0] if net_rows else {"id": "", "pack": "", "pack_name": "None chosen", "name": ""})
+        own = f"ch-{c['id']}" in ids
+        eff = f"ch-{c['id']}" if mode == "own" and own else ("" if mode == "none" else net["pack"])
+        chans.append({"id": c["id"], "name": c["name"], "network": net["id"], "mode": mode, "own_pack": own, "pack": eff,
+                      "pack_name": next((x["name"] for x in cards if x["id"] == eff), "Plain: the channel name in the corner"),
+                      "origin": "channel" if mode in ("own", "none") else "network"})
+    for cd in cards:
+        cd["used_by"] = [{"scope": "network", "id": n["id"], "name": n["name"]} for n in net_rows if n["pack"] == cd["id"]] + \
+                        [{"scope": "channel", "id": c["id"], "name": c["name"]} for c in chans if c["pack"] == cd["id"] and c["origin"] == "channel"]
+    handoff_rows = [studiopacks.handoff_card(i) for i in handoff.listing()]
+    return {"packs": cards, "handoff": handoff_rows, "kits": stylepage.listing(), "networks": net_rows, "channels": chans,
+            "network_tier_shown": len(nets) > 1, "example": {"making": bool(_example["making"]), "error": str(_example["error"] or ""), "made": bool(load_pack("example"))},
+            "last_check": sbplugin.remember("pack_check", None) or {}, "playing": bool(stylepage._ctx["playing"]()),
+            "moods": list(pool.MOODS), "tempos": list(pool.TEMPOS)}
+
+
+def studio_pack_choose(body):
+    """Choose a pack for a network (a pack's folder name, or none) or for a channel ("" follows its network, "none" is plain, "own" is
+    its own pack). A pack is read for flashing and loudness first; a flashing warning needs confirm."""
+    scope, target, pid, confirm = body.get("scope"), str(body.get("id") or ""), str(body.get("pack") or ""), bool(body.get("confirm"))
+    if scope == "network" and pid:
+        guards.allow(studio_pack_by_id(pid), confirm)
+    if scope == "channel" and pid not in ("", "none", "own"):
+        raise model.ModelError("That is not one of the choices")
+    if scope == "channel" and pid == "own":
+        guards.allow(studio_pack_by_id(f"ch-{target}"), confirm)
+    with _lock:
+        s = state()
+        if scope == "network":
+            said = model.change(s, {"op": "set_pack", "id": target, "pack": pid})
+            if pid and model.networks(s)[0].id == target:
+                s.pop("pack_before_example", None)
+            words = "Pack chosen" if pid else "No pack: the channel name in the corner"
+        elif scope == "channel":
+            ch = find(s, target)
+            if not ch:
+                raise model.ModelError("That channel has gone")
+            ch["pack"] = pid
+            words = {"": "The channel follows its network's pack", "none": "The channel uses no pack", "own": "The channel uses its own pack"}[pid]
+        else:
+            raise model.ModelError("That cannot be changed here")
+        save(s)
+    return {"said": words}
+
+
+def studio_handoff_use(name, confirm):
+    """A pack from the hand-off folder: copied, checked, read for flashing and loudness in a candidate folder, and only then put in
+    place of the station's pack. When a guard stops it, the zip stays in the hand-off folder."""
+    work = os.path.join(sbplugin.DATA, PACKS, ".work")
+    zcopy = handoff.take(name, work)
+    cand = pack_dir(".candidate")
+    shutil.rmtree(cand, ignore_errors=True)
+    try:
+        try:
+            with sbplugin.working("a pack from another plug-in being checked"):
+                got = handoff.install(zcopy, cand, work)
+        except pack.PackError as e:
+            sbplugin.keep("pack_check", {"at": int(time.time()), "file": name, "ok": False, "problems": str(e).split("; ")[:12], "notes": []})
+            raise ValueError(f"{name} cannot be used: {e}"[:200]) from None
+        p = pack.load(cand)
+        guards.allow(p, confirm)
+        with _lock:
+            s = state()
+            prev = pack_dir(".previous-station")
+            shutil.rmtree(prev, ignore_errors=True)
+            if os.path.isdir(pack_dir("station")):
+                os.replace(pack_dir("station"), prev)
+            os.replace(cand, pack_dir("station"))
+            _packs.pop("station", None)
+            s["station_pack"] = "station"
+            s.pop("pack_before_example", None)
+            if model.is_v2(s):
+                s["networks"][0]["pack"] = "station"
+            save(s)
+        sbplugin.keep("pack_check", {"at": int(time.time()), "file": name, "ok": True, "problems": [], "notes": got["notes"]})
+        handoff.remove(name)
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(zcopy)
+        shutil.rmtree(cand, ignore_errors=True)
+    return {"said": f"{got['pack']['name']} is the station's pack: {pack.summary(got['pack']).lower()}"[:200]}
+
+
+def studio_media(s, query):
+    """The Media library's reads (phase 4): the old file lists page's own answer, with the buckets in plain words and what a server folder may be."""
+    got = files_state(query)
+    played = plays.read(sbplugin.DATA)
+    for r in got["rows"]:
+        r["plays"], r["last"] = int((played.get(r["key"]) or {}).get("n") or 0), int((played.get(r["key"]) or {}).get("last") or 0) or None
+    rows = filelist.rows(s, file_sizes(), plays.read(sbplugin.DATA))
+    sp = station_pack(s)
+    buckets = []
+    for b in studiopacks.BUCKETS:
+        n = (len([c for c in s['channels'] if c['id'] in (s.get('media_folders') or {}).get('names', {})]) if b["id"] == "folders" else len([r for r in rows if r["role"] == b["role"]]) if b["role"] else len((sp or {}).get("bumpers") or []) if b["id"] == "bumpers" else len(musicpage.pool_tracks()))
+        buckets.append({**b, "count": n})
+    got["kinds"] = {b["role"]: b["name"] for b in studiopacks.BUCKETS if b["role"]}
+    root = studiopacks.media_root()
+    return {**got, "buckets": buckets, "mount": {"root": root, "ready": os.path.isdir(root), "most": studiopacks.MOUNT_MOST}}
+
+
+def studio_holder(s, to):
+    if to in ("", "station", "network"):
+        return s.setdefault("shared", {"idents": [], "clips": []})
+    ch = find(s, to)
+    if not ch:
+        raise ValueError("That channel has gone")
+    return ch.setdefault("own", {"idents": [], "clips": [], "sources": []})
+
+
+def studio_media_upload(role, to, name, length, rfile):
+    """One file dropped or chosen in the Media library, kept for the station or one channel. The same function the old page's upload uses."""
+    if role not in ("idents", "clips", "extras", "psa"):
+        raise ValueError("That kind of file is not known")
+    with _lock:
+        s = state()
+        said = add_clip_file(studio_holder(s, to), role, name, length, rfile)
+        save(s)
+    return {**studio_media(state(), {}), "said": said}
+
+
+def studio_mount(body):
+    """Server folder mounting (phase 4): the video files in a folder under the shared media folder are copied in, one at a time, through
+    the same checks as an upload. The folder is never changed, and nothing outside the shared folder is read."""
+    role, to = str(body.get("role") or ""), str(body.get("to") or "station")
+    if role not in ("idents", "clips", "extras", "psa"):
+        raise ValueError("That kind of file is not known")
+    folder = studiopacks.safe_folder(studiopacks.media_root(), body.get("path"))
+    files = studiopacks.folder_files(folder)
+    if not files:
+        raise ValueError("There are no video files in that folder")
+    added, skipped = 0, []
+    with sbplugin.working("files being added from a server folder"):
+        for path in files:
+            try:
+                with open(path, "rb") as f, _lock:
+                    s = state()
+                    add_clip_file(studio_holder(s, to), role, os.path.basename(path), os.path.getsize(path), f)
+                    save(s)
+                added += 1
+            except (ValueError, OSError) as e:
+                skipped.append(f"{os.path.basename(path)}: {e}"[:200])
+    said = f"Added {sbplugin.plural(added, 'file')} from {str(body.get('label') or 'the folder')[:40]}" + (f". Left out {len(skipped)}: {skipped[0]}" if skipped else "")
+    return {**studio_media(state(), {}), "said": said, "skipped": skipped}
+
+
+def studio_folders(s):
+    """The folder structure (DASH-551): where it is kept, one row for Global and each channel, and what is missing."""
+    mf = s.get("media_folders") or {}
+    root = mf.get("root") or ""
+    chans = [{"id": c["id"], "name": c["name"]} for c in numbered(s)]
+    return {"root": root, "media_root": studiopacks.media_root(), "ready": os.path.isdir(studiopacks.media_root()), "sub": list(folders.SUB),
+            "rows": folders.status(root, chans, mf.get("names") or {}) if root else [], "in_order": bool(root) and all(not r["missing"] and not r["renamed"] for r in folders.status(root, chans, mf.get("names") or {}))}
+
+
+def studio_browse(path):
+    """The folders directly inside a folder under the shared media folder, for choosing one (a file picker made of buttons)."""
+    base = studiopacks.safe_folder(studiopacks.media_root(), path or studiopacks.media_root())
+    root = os.path.realpath(studiopacks.media_root())
+    subs = sorted(e.name for e in os.scandir(base) if e.is_dir(follow_symlinks=False) and not e.name.startswith("."))[:200]
+    return {"path": base, "root": root, "up": os.path.dirname(base) if base != root else "", "folders": [{"name": n, "path": os.path.join(base, n)} for n in subs]}
+
+
+def studio_folders_op(op, body):
+    """Choose the folder (folders_set), or make what is missing and follow renamed channels (folders_create). Never moves or deletes."""
+    with _lock:
+        s = state()
+        mf = s.setdefault("media_folders", {})
+        if op == "folders_set":
+            mf["root"] = studiopacks.safe_folder(studiopacks.media_root(), body.get("path"))
+            mf.setdefault("names", {})
+            save(s)
+            return {"said": "The folder is chosen. Nothing was moved. Select Make the folders to add what is missing", **studio_folders(s)}
+        if not mf.get("root"):
+            raise ValueError("Choose a folder first")
+        chans = [{"id": c["id"], "name": c["name"]} for c in numbered(s)]
+        try:
+            names, made, copied = folders.create(studiopacks.safe_folder(studiopacks.media_root(), mf["root"]), chans, mf.get("names") or {})
+        except folders.FolderPlanError as e:
+            raise ValueError(str(e)) from None
+        mf["names"] = names
+        save(s)
+        words = f"Made {sbplugin.plural(made, 'folder')}" + (f". Copied {sbplugin.plural(len(copied), 'renamed channel folder')} to the new name; the old ones are still there" if copied else "")
+        return {"said": words, **studio_folders(s)}
+
+
+def studio_frame(key):
+    """The first frame of one break file as a small PNG, made once and kept (DASH-546)."""
+    role, _, fid = str(key).partition(":")
+    if role not in filelist.KINDS:
+        raise LookupError("Not found")
+    s = state()
+    rec = next((c for h in [s.get("shared") or {}] + [(x.get("own") or {}) for x in s["channels"]] for c in h.get(role) or [] if c["id"] == fid), None)
+    src = str((rec or {}).get("src") or "")
+    if not src.startswith("file:") or "/" in src[5:] or ".." in src[5:]:
+        raise LookupError("Not found")
+    video = os.path.join(sbplugin.DATA, CLIPS, src[5:])
+    out = os.path.join(sbplugin.DATA, "frames", f"{hashlib.sha256(src.encode()).hexdigest()[:16]}.png")
+    if not os.path.isfile(out):
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        r = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", video, "-vf", "scale=-1:90", "-frames:v", "1", "-y", out], capture_output=True, timeout=30, check=False)
+        if r.returncode or not os.path.isfile(out):
+            raise LookupError("Not found")
+    with open(out, "rb") as f:
+        return f.read()
 
 
 # Jellyfin -----------------------------------------------------------------------------------------------------------
@@ -583,8 +1387,16 @@ def station_anim(s):
 
 
 def opts_for(s, ch, cfg=None, pk=None):
-    """Everything drawn on a channel: its own choices, the station's, then its broadcast pack's."""
-    return dog.resolve({**(settings() if cfg is None else cfg), **station_anim(s)}, ch, pk)
+    """Everything drawn on a channel: its own choices, the station's, then its broadcast pack's. With the design chosen for each part
+    (opts["designs"], only those the stream draws) and the logo and words choices of each part (opts["looks"], phase 6)."""
+    opts = model.channel_options(s, ch, pk, settings() if cfg is None else cfg)
+    net = next((n for n in s.get("networks") or [] if n.get("id") == (ch or {}).get("network")), None) or next(iter(s.get("networks") or []), None)
+    designs, looks = {}, {}
+    for p in catalogue.resolve(net, ch):
+        if catalogue.is_real(p["design"]["value"]):
+            designs[p["id"]] = p["design"]["value"]
+        looks[p["id"]] = p["look"]["value"]
+    return {**opts, "designs": designs, "looks": looks}
 
 
 def truthy(v, default=True):
@@ -710,6 +1522,20 @@ def clips_made(s, ch, p=None, cfg=None):
             st = p["sting"]
             out["sting"] = {"id": "pk-sting", "src": f"pack:{name}/{st['path']}", "dur": st["dur"], "title": "The logo with music",
                             "has_audio": True, "gain": st.get("gain", 0)}
+    return drawn_clips(s, ch, out)
+
+
+def drawn_clips(s, ch, out):
+    """Phase 7: a drawn design chosen for the Short title clip or the Break bumper takes the place of the clips of that part. It is
+    drawn live on a flat colour by stream.py (no file, no cache, no sound of its own), as long as the design says."""
+    net = next((n for n in s.get("networks") or [] if n.get("id") == (ch or {}).get("network")), None) or next(iter(s.get("networks") or []), None)
+    for p in catalogue.resolve(net, ch):
+        rec = overlays.load().get(p["design"]["value"])
+        if rec and p["id"] in ("station_ident", "break_bumper"):
+            key = "idents" if p["id"] == "station_ident" else "bumpers"
+            out[key] = [{"id": f"dz-{rec['id']}", "src": f"design:{rec['id']}", "dur": float(rec["shown"]), "title": rec["name"], "has_audio": False}]
+            if key == "idents":
+                out["random_idents"] = False
     return out
 
 
@@ -1125,6 +1951,10 @@ def plan_for(cid, still=False):
             nxt = sched.airing(a["end"])
             if nxt:
                 ctx["next_words"] = tv_words.up_next(nxt["start"], (localise(nxt["entry"]) if localise else nxt["entry"]).get("title"), lang)
+                ctx["next"] = {"title": (localise(nxt["entry"]) if localise else nxt["entry"]).get("title"), "start": nxt["start"]}
+                after = sched.airing(nxt["end"])
+                if after:
+                    ctx["later"] = {"title": (localise(after["entry"]) if localise else after["entry"]).get("title"), "start": after["start"]}
         if piece["kind"] == "card":
             url = f"{c.get('url', '').rstrip('/')}/Items/{piece['airing']['entry'].get('backdrop')}/Images/Backdrop?maxWidth={W}&quality=85"
             if c.get("url") and _art_ok(url, c.get("api_key", "")):
@@ -2126,8 +2956,12 @@ def add_clip_file(holder, role, name, length, rfile):
     if dur > 600:
         raise ValueError(f"{base} is over 10 minutes: too long for a break")
     cid = hashlib.sha256(base.encode()).hexdigest()[:10]
-    holder[role] = [c for c in holder.get(role) or [] if c["id"] != cid] + [
-        {"id": cid, "src": f"file:{base}", "dur": round(dur, 2), "title": base, "role": role, "has_audio": has_audio, "audio": None}]
+    rec = {"id": cid, "src": f"file:{base}", "dur": round(dur, 2), "title": base, "role": role, "has_audio": has_audio, "audio": None}
+    if role == "psa" and has_audio:  # levelled to -23 LUFS like every other sound (DASH-545); the stream applies "gain"
+        lufs = pack.loudness(path)
+        if lufs is not None:
+            rec["lufs"], rec["gain"] = round(lufs, 1), pack.gain_for(lufs)
+    holder[role] = [c for c in holder.get(role) or [] if c["id"] != cid] + [rec]
     warn = flash.words(flash.check(path)) if has_video else ""  # 0.13.0: said, never refused
     return f"Added {base}, {round(dur)} seconds" + (f". Warning: {warn}" if warn else "")
 
@@ -2863,6 +3697,27 @@ def promo_settings(cfg=None):
     return keep, int(days) if days in ("1", "2", "3", "7") else 2
 
 
+def promo_store():
+    return promopick.Store(os.path.join(sbplugin.DATA, promopick.FILE))
+
+
+def promo_candidates(e, c):
+    """The moments of a programme a promo may show (DASH-540): from promo-picks.json, or looked for now (two cheap FFmpeg passes at
+    the lowest priority, measured at about 75 processor seconds and 78 MB for a 46 minute 1080p episode) and kept. [] when it
+    cannot be read: the promo then spreads its clips evenly, as before. Someone starting to watch stops it (InterruptedError)."""
+    store = promo_store()
+    got = store.get(e.get("id"))
+    if got is not None:
+        return got.get("c") or []
+    breaks.begin()
+    try:
+        cands = promopick.look(c.get("url", ""), c.get("api_key", ""), e)
+    except (OSError, ValueError):
+        cands = []
+    store.put(e.get("id"), {"c": cands})
+    return cands
+
+
 def promos_job(now=None, limit_seconds=40 * 60):
     """In quiet hours, from Starboard's quiet-hours job: old promos replaced, new ones made, one at a time."""
     cfg = settings()
@@ -2917,6 +3772,14 @@ def promos_job(now=None, limit_seconds=40 * 60):
                 titles_kept().work(most=1, stop=sbplugin.holding)
                 a = {**a, "entry": localiser(lang)(a["entry"])}
             how["lang"] = lang
+            try:  # 0.22 (DASH-540): the moments worth showing, found once for each programme and kept
+                how["candidates"] = promo_candidates(a["entry"], c)
+            except InterruptedError as err:
+                failed = str(err)
+                break
+            if music and music.get("file"):
+                with contextlib.suppress(InterruptedError, OSError, ValueError):
+                    how["beat"] = promopick.music_beat(promo_store(), music["file"])
             if promo_described(cfg):  # 0.7.0: the promo's words spoken; with no speech program the promo is made without
                 length = max(promo.SHORTEST, min(promo.LONGEST, int(how["seconds"] or (pk.get("promo") or {}).get("seconds") or 15)))
                 how["voice"] = speak.fitting(promo.spoken(a, ch["name"], lang), lang, texts.folder, promo.voice_room(length))
@@ -2997,6 +3860,11 @@ def note_played(cid, piece, seconds):
         return
     a = piece.get("airing") or {}
     e = a.get("entry") or {}
+    if piece.get("kind") == "clip":  # a break file showed to someone watching: counted for the Media library (DASH-545)
+        role = {"ident": "idents", "advert": "extras", "extra": "extras"}.get(str(piece.get("role")), str(piece.get("role") or ""))
+        if role in filelist.KINDS and (piece.get("clip") or {}).get("id"):
+            plays.note(sbplugin.DATA, f"{role}:{piece['clip']['id']}", seconds)
+        return
     if e.get("id") and a.get("content_end"):
         record().note(cid, e, a["start"], a["content_end"] - a["start"], seconds)
 
@@ -3110,6 +3978,8 @@ def grid_op(body, now=None):
             focus = ""
         elif op == "move":
             doc, said = grid.move(doc, focus, _int(body.get("day"), 0, 6, "a day"), _int(body.get("start"), 0, grid.DAY - grid.STEP, "a time"), now)
+        elif op == "set_flag":
+            doc, said = grid.set_flag(doc, focus, str(body.get("flag") or ""), now)
         elif op == "nudge":
             doc, said = grid.nudge(doc, focus, _int(body.get("minutes"), -grid.DAY, grid.DAY, "how far"), now)
         elif op == "remove":
@@ -3469,7 +4339,7 @@ def files_state(query, said=""):
         page = int(query.get("page") or 1)
     except ValueError:
         page = 1
-    got = filelist.query(filelist.rows(s, file_sizes()), str(query.get("q") or "")[:80], one("kind", filelist.KINDS, ""), cid,
+    got = filelist.query(filelist.rows(s, file_sizes(), plays.read(sbplugin.DATA)), str(query.get("q") or "")[:80], one("kind", filelist.KINDS, ""), cid,
                          one("scope", filelist.SCOPES, "all"), one("length", filelist.LENGTHS, "any"), one("sound", filelist.SOUNDS, "any"),
                          one("sort", filelist.SORTS, "name"), str(query.get("order") or "") == "desc", page)
     for r in got["rows"]:
@@ -3622,6 +4492,18 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^stream/([0-9a-f]{8})\.ts$", rest)
         if m:
             return self._stream(m.group(1))
+        if rest == "studio" or rest.startswith("studio/assets/"):
+            return self._studio_page(token, rest)
+        if rest == "studio/api/frame":
+            try:
+                return self._bytes(200, studio_frame(query.get("key", [""])[0]), "image/png", "max-age=3600")
+            except (LookupError, OSError, subprocess.SubprocessError):
+                return self._json(404, {"error": "Not found"})
+        if rest.startswith("studio/api/"):
+            try:
+                return self._json(200, studio_get(rest[len("studio/api/"):], s, {k: (v or [""])[0] for k, v in query.items()}))
+            except LookupError as e:
+                return self._json(404, {"error": str(e)})
         if rest == "grid" or rest.startswith(("grid/", "times")):
             return self._grid_get(rest, query)
         if rest == "breaks" or rest.startswith("breaks/"):
@@ -3812,6 +4694,25 @@ class Handler(BaseHTTPRequestHandler):
                 left -= len(chunk)
         return None
 
+    def _studio_page(self, token, rest):
+        """The studio's page and its static files (0.23.0): built in CI into studio-dist/, so nothing here needs Node."""
+        if rest == "studio":
+            data, kind = studiopage.page(token).encode(), "text/html; charset=utf-8"
+        else:
+            got = studiopage.asset(rest[len("studio/assets/"):])
+            if got is None:
+                return self._json(404, {"error": "Not found"})
+            data, kind = got
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(data)
+        return None
+
     def _style_get(self, rest, query):
         """The style page's own page (0.13.0), its script, styles and font, and the answer it reads."""
         static = {"style": ("style.html", "text/html; charset=utf-8"), "style/style.js": ("style.js", "text/javascript; charset=utf-8"),
@@ -3915,6 +4816,34 @@ class Handler(BaseHTTPRequestHandler):
                 if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
                     return self._json(415, {"error": "Send JSON"})
                 return self._json(200, grid_op(self._body()))
+            m = re.match(r"^/t/([A-Za-z0-9_-]+)/studio/api/op$", p)
+            if m:
+                if not secrets.compare_digest(m.group(1), state()["token"]):
+                    return self._json(404, {"error": "Not found"})
+                if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
+                    return self._json(415, {"error": "Send JSON"})
+                try:
+                    return self._json(200, studio_op(self._body()))
+                except trim.TrimError as e:
+                    return self._json(400, {"error": str(e)[:300], "fields": e.errors})
+                except (model.ModelError, grid.GridError, breakgrid.GridError, FileNotFoundError, OSError, ValueError) as e:  # ValueError: the sentences of guards, kits, files and music
+                    return self._json(400, {"error": str(e)[:300]})
+            m = re.match(r"^/t/([A-Za-z0-9_-]+)/studio/api/upload/(style|media|music)$", p)
+            if m:  # a file chosen or dropped in the studio: streamed to disk by the same functions the old pages use (phase 4)
+                if not secrets.compare_digest(m.group(1), state()["token"]):
+                    return self._json(404, {"error": "Not found"})
+                q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items() if v}
+                try:
+                    n = sbplugin.content_length(self.headers)  # a bad length is refused, never read (the shared check)
+                    if m.group(2) == "style":
+                        with sbplugin.working("a file being added"):
+                            return self._json(200, stylepage.upload(q.get("kit", ""), q.get("name", ""), n, self.rfile))
+                    if m.group(2) == "music":
+                        return self._json(200, music_upload(n, self.rfile))
+                    with sbplugin.working("a file being added"):
+                        return self._json(200, studio_media_upload(q.get("role", ""), q.get("to", "station"), q.get("name", ""), n, self.rfile))
+                except (ValueError, OSError) as e:
+                    return self._json(400, {"error": str(e)[:300]})
             m = re.match(r"^/t/([A-Za-z0-9_-]+)/files/api/op$", p)
             if m:
                 if not secrets.compare_digest(m.group(1), state()["token"]):
@@ -3973,6 +4902,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(200, {"said": "Not started: the plug-in is about to be updated"})
                 with sbplugin.working("3D films"):
                     return self._json(200, three_d_job())
+            if p == "/jobs/adverts":
+                if sbplugin.holding():
+                    return self._json(200, {"said": "Not started: the plug-in is about to be updated"})
+                with sbplugin.working("adverts from video addresses"):
+                    return self._json(200, webads_job())
             if p == "/jobs/breaks":
                 if sbplugin.holding():
                     return self._json(200, {"said": "Not started: the plug-in is about to be updated"})
@@ -4021,7 +4955,9 @@ def _safe(fn):
 
 def main():
     os.makedirs(os.path.join("/tmp", "tv-station"), exist_ok=True)
-    state()
+    state()  # brings the station file to schema 2 first, with a backup (migrate.py)
+    if _mig.get("said"):
+        print(_mig["said"], flush=True)
     # Once after a start, the channels are added to Jellyfin if they are not there yet. Nothing else runs at rest.
     threading.Timer(20, lambda: _safe(connect_jellyfin)).start()
     port = int(os.environ.get("PORT", 8080))

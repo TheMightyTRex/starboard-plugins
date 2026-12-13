@@ -1,0 +1,107 @@
+{
+ "recipe": 1,
+ "id": "tc-29",
+ "area": "trailer_card",
+ "name": "Slim ribbon, accent, slides in from the left",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    0,
+    860,
+    1920,
+    160
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1944,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1944,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{heading}  {when}",
+   "rect": [
+    0,
+    880,
+    1920,
+    45
+   ],
+   "size": 30,
+   "weight": 800,
+   "padX": 96,
+   "align": "left",
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1944,
+     "to": 0,
+     "at": 0.12,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1944,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    0,
+    925,
+    1920,
+    75
+   ],
+   "size": 50,
+   "weight": 800,
+   "padX": 96,
+   "align": "left",
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1944,
+     "to": 0,
+     "at": 0.24,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1944,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

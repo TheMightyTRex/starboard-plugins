@@ -18,6 +18,7 @@ import time
 import dog
 import library
 import pack
+import promopick
 import schedule
 import tv_words as said_in
 from guide import episode_words, is_new
@@ -183,8 +184,25 @@ def duck(level, start, end):
     return f"1-{1 - level:.3f}*clip(min((t-{a:.2f})/{RAMP},({b:.2f}-t)/{RAMP}),0,1)"
 
 
+def duck_windows(spans, base=1.0):
+    """A volume expression of t from several (start, end, level) spans: `base` outside them, each span's level inside it,
+    with RAMP seconds to fall and to rise, so the music dips under each clip with speech and comes back up between them."""
+    terms = [f"{base - lv:.3f}*clip(min((t-{a - RAMP:.2f})/{RAMP},({b + RAMP:.2f}-t)/{RAMP}),0,1)" for a, b, lv in spans if base - lv > 0.001]
+    if not terms:
+        return f"{base:.3f}"
+    expr = terms[0]
+    for x in terms[1:]:
+        expr = f"max({expr},{x})"
+    return f"{base:.3f}-{expr}"
+
+
+QUIET_CLIP = 0.55  # the music's share under a clip with little speech (0.22): it carries the promo there
+SPEECH_CLIP = 0.3  # a clip counts as having speech above this share of it
+HOLD_UNDER_VOICE = 0.0  # the programme's sound under the voice over, over a clip with speech: none, so the two never overlap
+
+
 def command(p, airing, channel_name, music, W, H, jf_url, jf_key, texts, out, seed=0, seconds=None, background=None,
-            level=0.2, clips=None, clip_sound=True, station_logo=None, lang="en", voice=None):
+            level=0.2, clips=None, clip_sound=True, station_logo=None, lang="en", voice=None, candidates=None, beat=None):
     """The FFmpeg command for one promo, written to `out` (an MP4).
 
     seconds:    the setting Promo length (0.3.0), else the pack's own, else 15; 10 to 60
@@ -198,6 +216,9 @@ def command(p, airing, channel_name, music, W, H, jf_url, jf_key, texts, out, se
     voice:      audio description (0.7.0): {"file", "dur"}, the promo's words spoken (speak.py), mixed into the one
                 sound track from VOICE_AT, with the music and the programme's sound held under it while it speaks.
                 With a voice, a clip's sound is the programme's own described track when it has one.
+    candidates: the moments this programme may show (0.22, DASH-540, promopick.look): [[seconds, score, speech share]]; the best
+                spread over it are shown (promopick.pick). Without them, or with too few, the clips are spread evenly as before
+    beat:       the music's beat in seconds (promopick.music_beat), so each clip is whole bars and every cut is on the beat
     """
     lay = p["promo"]
     seconds = max(SHORTEST, min(LONGEST, int(seconds or lay.get("seconds") or 15)))
@@ -219,8 +240,15 @@ def command(p, airing, channel_name, music, W, H, jf_url, jf_key, texts, out, se
     e = airing["entry"]
     dur = float(e.get("dur") or 1800)
     n_clips = clip_count(seconds, clips)
-    each = (seconds - 2 * LEAD_IN) / n_clips
-    for start in clip_starts(dur, n_clips, seed):
+    lead, each = promopick.fit(seconds, n_clips, beat if music else None, LEAD_IN)
+    has_voice = bool(voice and voice.get("file") and 0 < float(voice.get("dur") or 0) <= voice_room(seconds))
+    chosen = promopick.pick(candidates or [], n_clips, dur, seed)
+    speechy_under_voice = False
+    if chosen and has_voice:
+        chosen, speechy_under_voice = promopick.voice_first(chosen, VOICE_AT + float(voice["dur"]), lead, each)
+    starts = [c[0] for c in chosen] if chosen else clip_starts(dur, n_clips, seed)
+    speech = [c[2] for c in chosen] if chosen else [1.0] * n_clips
+    for start in starts:
         args += one + ["-ss", f"{start:.2f}", "-t", f"{each + 0.5:.2f}", "-headers", f'Authorization: MediaBrowser Token="{jf_key}"\r\n',
                  "-i", f"{jf_url.rstrip('/')}/Videos/{e['id']}/stream?static=true"]
     n = 1 + n_clips
@@ -233,14 +261,14 @@ def command(p, airing, channel_name, music, W, H, jf_url, jf_key, texts, out, se
         logo_in = n + 1
         args += ["-loop", "1", "-framerate", str(pack.FPS), "-t", str(seconds), "-i", station_logo]
     voice_in = None
-    if voice and voice.get("file") and 0 < float(voice.get("dur") or 0) <= voice_room(seconds):
+    if has_voice:
         voice_in = n + 1 + (1 if station_logo else 0)
         args += ["-i", voice["file"]]
     parts = [f"[0:v]scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={pack.FPS},format=yuv420p[bg]"]
     for i in range(n_clips):
         parts.append(f"[{i + 1}:v]scale={cw}:{ch}:force_original_aspect_ratio=increase,crop={cw}:{ch},setsar=1,fps={pack.FPS},"
                      f"format=yuv420p,trim=duration={each:.2f},setpts=PTS-STARTPTS[c{i}]")
-    parts.append("".join(f"[c{i}]" for i in range(n_clips)) + f"concat=n={n_clips}:v=1:a=0,setpts=PTS-STARTPTS+{LEAD_IN}/TB[clips]")
+    parts.append("".join(f"[c{i}]" for i in range(n_clips)) + f"concat=n={n_clips}:v=1:a=0,setpts=PTS-STARTPTS+{lead:.3f}/TB[clips]")
     said = words(airing, channel_name, lang)
     chain = []
     for name, style in (lay.get("fields") or {}).items():
@@ -267,32 +295,45 @@ def command(p, airing, channel_name, music, W, H, jf_url, jf_key, texts, out, se
         parts.append(f"[b1][sl]overlay=x={lx}:y={ly}:format=auto:shortest=1," + ",".join(chain) + "[v]")
     gain = float((music or {}).get("gain") or 0)
     stereo = "aresample=48000,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo"
-    bed = f"[{n}:a]{stereo},volume={gain:+.1f}dB"
+    voice_end = VOICE_AT + float(voice["dur"]) if voice_in is not None else 0.0
+    # The music bed (0.22, DASH-540): under each clip with speech it falls to `level`, under a quiet clip only to QUIET_CLIP, and
+    # between clips and before and after them it is at full; under the voice over it falls to VOICE_UNDER; it fades out at the end.
+    lvl = music_level(level)
+    spans = []
+    if clip_sound:
+        spans = [(lead + i * each, lead + (i + 1) * each, lvl if speech[i] > SPEECH_CLIP else max(lvl, QUIET_CLIP)) for i in range(n_clips)]
+    bed_expr = duck_windows(spans)
+    if voice_in is not None:
+        bed_expr = f"({bed_expr})*({duck(VOICE_UNDER, VOICE_AT, voice_end)})"
+    parts.append(f"[{n}:a]{stereo},volume={gain:+.1f}dB,volume=eval=frame:volume='{bed_expr}'[bed]")
+    mix = ["[bed]"]
     if clip_sound:
         # The programme's sound for each clip, faded in and out a little so the joins do not click, brought to -23 LUFS
-        # like the music, and laid under the clips; the music falls to `level` while it plays (0.3.0).
-        # The sound track in the station's language when the file has one, else its default (0.6.0, library.sound_for).
+        # like the music. The sound track in the station's language when the file has one, else its default (0.6.0, library.sound_for).
         track = library.sound_for(e, lang, described=voice_in is not None)
         pick = f":{int(track)}" if isinstance(track, int) and track > 0 else ""
         for i in range(n_clips):
             parts.append(f"[{i + 1}:a{pick}]{stereo},atrim=duration={each:.2f},asetpts=PTS-STARTPTS,"
                          f"afade=t=in:st=0:d=0.12,afade=t=out:st={max(0.0, each - 0.15):.2f}:d=0.15[s{i}]")
-        delay = int(LEAD_IN * 1000)
-        parts.append("".join(f"[s{i}]" for i in range(n_clips)) + f"concat=n={n_clips}:v=0:a=1,loudnorm=I=-23:TP=-2:LRA=11,aresample=48000,adelay={delay}|{delay},apad[prog]")
-        lvl = music_level(level)
-        parts.append(f"{bed},volume=eval=frame:volume='{duck(lvl, LEAD_IN, LEAD_IN + n_clips * each)}'[bed]")
-        parts.append("[bed][prog]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
-                     f"alimiter=limit=0.95,afade=t=in:st=0:d=0.5,afade=t=out:st={seconds - 1.5}:d=1.5[a]")
-    else:
-        parts.append(f"{bed},afade=t=in:st=0:d=0.5,afade=t=out:st={seconds - 1.5}:d=1.5[a]")
+        delay = int(lead * 1000)
+        prog = "".join(f"[s{i}]" for i in range(n_clips)) + f"concat=n={n_clips}:v=0:a=1,loudnorm=I=-23:TP=-2:LRA=11,aresample=48000,adelay={delay}|{delay},apad"
+        if voice_in is not None:
+            # Under the voice the programme's sound falls too; over a clip with speech it is held right down, so the voice over never
+            # talks over a line of dialogue (the quietest clips are put under the voice first, promopick.voice_first).
+            under = HOLD_UNDER_VOICE if speechy_under_voice else VOICE_UNDER
+            prog += f",volume=eval=frame:volume='{duck(under, VOICE_AT, voice_end)}'"
+        parts.append(prog + "[prog]")
+        mix.append("[prog]")
     if voice_in is not None:
-        # Audio description (0.7.0): everything else falls to VOICE_UNDER while the voice speaks, and rises after it.
-        end = VOICE_AT + float(voice["dur"])
         at = int(VOICE_AT * 1000)
-        parts[-1] = parts[-1][:-len("[a]")] + "[a0]"
-        parts.append(f"[a0]volume=eval=frame:volume='{duck(VOICE_UNDER, VOICE_AT, end)}'[under]")
         parts.append(f"[{voice_in}:a]{stereo},volume={VOICE_GAIN:+.1f}dB,adelay={at}|{at},apad[voice]")
-        parts.append("[under][voice]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[a]")
+        mix.append("[voice]")
+    # The whole promo levelled to -23 LUFS like the channel (0.22), then the limiter, and the fade in and out.
+    tail = f"loudnorm=I=-23:TP=-2:LRA=11,aresample=48000,alimiter=limit=0.95,afade=t=in:st=0:d=0.5,afade=t=out:st={seconds - 1.5}:d=1.5[a]"
+    if len(mix) > 1:
+        parts.append("".join(mix) + f"amix=inputs={len(mix)}:duration=first:dropout_transition=0:normalize=0,{tail}")
+    else:
+        parts.append(f"[bed]{tail}")
     args += ["-filter_complex", ";".join(parts), "-map", "[v]", "-map", "[a]", "-t", str(seconds), "-threads", "1",
              "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-g", str(pack.FPS * 2),
              "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", "-f", "mp4", out]

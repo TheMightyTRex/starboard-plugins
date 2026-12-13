@@ -1,0 +1,137 @@
+{
+ "recipe": 1,
+ "id": "wt-23",
+ "area": "waiting",
+ "name": "Tall panel, light, rises",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    660,
+    0,
+    600,
+    1080
+   ],
+   "fill": "light",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 1088,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 1088,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{countdown}",
+   "rect": [
+    660,
+    444,
+    600,
+    126
+   ],
+   "size": 84,
+   "weight": 800,
+   "padX": 40,
+   "align": "center",
+   "ink": "onLight",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 1088,
+     "to": 0,
+     "at": 0.12,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 1088,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    660,
+    570,
+    600,
+    66
+   ],
+   "size": 44,
+   "weight": 500,
+   "padX": 40,
+   "align": "center",
+   "ink": "onLight",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 1088,
+     "to": 0,
+     "at": 0.24,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 1088,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    660,
+    0,
+    10,
+    1080
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 1088,
+     "to": 0,
+     "at": 0.4,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 1088,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

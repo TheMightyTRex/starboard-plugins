@@ -1,0 +1,135 @@
+{
+ "recipe": 1,
+ "id": "sb-06",
+ "area": "start_bar",
+ "name": "Underline draw",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "rule",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    960,
+    6
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "panel",
+   "kind": "box",
+   "rect": [
+    96,
+    806,
+    960,
+    154
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 282,
+     "to": 0,
+     "at": 0.35,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 282,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    96,
+    816,
+    960,
+    84
+   ],
+   "size": 60,
+   "weight": 700,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.7,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "episode",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    96,
+    894,
+    960,
+    56
+   ],
+   "size": 32,
+   "weight": 500,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.8,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

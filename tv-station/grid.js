@@ -162,11 +162,13 @@
     b.dataset.day = s.day;
     b.dataset.start = s.start;
     b.draggable = true;
-    b.setAttribute("aria-label", `${st.days[s.day]} ${hm(s.start)} to ${hm(s.start + s.length)}: ${s.title}${s.detail ? ", " + s.detail : ""}. ` +
+    // The name starts with the words on the button, so voice control and Label in Name agree (phase 4b), then says the day and the end.
+    const shown = s.detail || (s.kind === "film" ? "Film" : "");
+    b.setAttribute("aria-label", `${hm(s.start)} ${s.title}${shown ? " " + shown : ""}, ${st.days[s.day]} to ${hm(s.start + s.length)}. ` +
       `${s.kind === "series" ? "Series" : "Film"}, ${s.minutes} minutes. Open its actions`);
     const t = document.createElement("span"); t.className = "t"; t.textContent = `${hm(s.start)} ${s.title}`;
-    const dd = document.createElement("span"); dd.className = "d"; dd.textContent = s.detail || (s.kind === "film" ? "Film" : "");
-    b.append(t, dd);
+    const dd = document.createElement("span"); dd.className = "d"; dd.textContent = shown;
+    b.append(t, " ", dd);
     b.addEventListener("click", () => openSlot(s, b));
     b.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", s.id); e.dataTransfer.effectAllowed = "move"; b.classList.add("dragging"); });
     b.addEventListener("dragend", () => b.classList.remove("dragging"));

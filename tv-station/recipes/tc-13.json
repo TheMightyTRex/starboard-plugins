@@ -1,0 +1,171 @@
+{
+ "recipe": 1,
+ "id": "tc-13",
+ "area": "trailer_card",
+ "name": "Top band, drops in",
+ "shown": 16,
+ "layers": [
+  {
+   "id": "pbox",
+   "kind": "box",
+   "rect": [
+    96,
+    72,
+    1728,
+    240
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "y",
+     "from": -320,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -320,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p0",
+   "kind": "text",
+   "text": "{heading}  {when}",
+   "rect": [
+    96,
+    96,
+    1728,
+    51
+   ],
+   "size": 34,
+   "weight": 800,
+   "padX": 56,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": -320,
+     "to": 0,
+     "at": 0.12,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -320,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "text",
+   "text": "{title}",
+   "rect": [
+    96,
+    147,
+    1728,
+    90
+   ],
+   "size": 60,
+   "weight": 800,
+   "padX": 56,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": -320,
+     "to": 0,
+     "at": 0.24,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -320,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "kind": "text",
+   "text": "{episode}",
+   "rect": [
+    96,
+    237,
+    1728,
+    51
+   ],
+   "size": 34,
+   "weight": 500,
+   "padX": 56,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": -320,
+     "to": 0,
+     "at": 0.36,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -320,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    96,
+    300,
+    1728,
+    12
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": -320,
+     "to": 0,
+     "at": 0.3,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -320,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 8
+}

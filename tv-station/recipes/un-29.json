@@ -1,0 +1,111 @@
+{
+ "recipe": 1,
+ "id": "un-29",
+ "area": "up_next",
+ "name": "Time square then bar",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "sq",
+   "kind": "box",
+   "rect": [
+    96,
+    900,
+    190,
+    108
+   ],
+   "fill": "accent",
+   "radius": 10,
+   "text": "{nexttime}",
+   "size": 48,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -310,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -310,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    286,
+    900,
+    1538,
+    108
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "origin": "0% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.45,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    326,
+    900,
+    1400,
+    108
+   ],
+   "size": 52,
+   "weight": 700,
+   "padX": 0,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.9,
+     "dur": 0.5,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

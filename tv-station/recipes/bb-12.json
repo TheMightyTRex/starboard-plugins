@@ -1,0 +1,101 @@
+{
+ "recipe": 1,
+ "id": "bb-12",
+ "area": "break_bumper",
+ "name": "Curtains meet, grown",
+ "shown": 5,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": []
+  },
+  {
+   "id": "curL",
+   "kind": "box",
+   "rect": [
+    0,
+    0,
+    960,
+    1080
+   ],
+   "fill": "panel2",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 1.0,
+     "ease": "inout"
+    }
+   ],
+   "origin": "0% 50%"
+  },
+  {
+   "id": "curR",
+   "kind": "box",
+   "rect": [
+    960,
+    0,
+    960,
+    1080
+   ],
+   "fill": "panel2",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 1.0,
+     "ease": "inout"
+    }
+   ],
+   "origin": "100% 50%"
+  },
+  {
+   "id": "soon",
+   "kind": "box",
+   "rect": [
+    460,
+    430,
+    1000,
+    220
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "text": "{backsoon}",
+   "size": 100,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.1,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.5,
+     "dur": 0.5,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

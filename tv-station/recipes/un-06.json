@@ -1,0 +1,112 @@
+{
+ "recipe": 1,
+ "id": "un-06",
+ "area": "up_next",
+ "name": "Accent sweep bar",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    96,
+    900,
+    1728,
+    108
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.35,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.5,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "NEXT  {nexttime}  {next}",
+   "rect": [
+    96,
+    900,
+    1728,
+    108
+   ],
+   "size": 52,
+   "weight": 700,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.5,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "band",
+   "kind": "box",
+   "rect": [
+    96,
+    900,
+    1728,
+    108
+   ],
+   "fill": "accent",
+   "radius": 10,
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0,
+     "dur": 0.45,
+     "ease": "inout"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": 0.4,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": 0.9,
+     "dur": 0.01,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

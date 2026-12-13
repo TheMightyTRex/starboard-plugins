@@ -1,0 +1,108 @@
+{
+ "recipe": 1,
+ "id": "sb-19",
+ "area": "start_bar",
+ "name": "Shutter blades",
+ "shown": 8,
+ "layers": [
+  {
+   "id": "b1",
+   "kind": "box",
+   "rect": [
+    96,
+    800,
+    960,
+    78
+   ],
+   "fill": "panel",
+   "text": "{title}",
+   "size": 50,
+   "weight": 700,
+   "align": "left",
+   "padX": 36,
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1080,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1080,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "b2",
+   "kind": "box",
+   "rect": [
+    96,
+    882,
+    760,
+    56
+   ],
+   "fill": "panel",
+   "text": "{episode}",
+   "size": 30,
+   "weight": 500,
+   "align": "left",
+   "padX": 36,
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -880,
+     "to": 0,
+     "at": 0.1,
+     "dur": 0.6,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -880,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "b3",
+   "kind": "box",
+   "rect": [
+    96,
+    942,
+    1100,
+    8
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -1220,
+     "to": 0,
+     "at": 0.2,
+     "dur": 0.8,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -1220,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "recipe": 1,
+ "id": "ds-23",
+ "area": "during_show",
+ "name": "Bookmark tab",
+ "shown": 12,
+ "layers": [
+  {
+   "id": "mark",
+   "kind": "mark",
+   "rect": [
+    1736,
+    48,
+    136,
+    100
+   ],
+   "fill": "panel",
+   "radius": 14,
+   "anim": [
+    {
+     "prop": "y",
+     "from": -156,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -156,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "tab",
+   "kind": "box",
+   "rect": [
+    1736,
+    148,
+    136,
+    6
+   ],
+   "fill": "accent",
+   "origin": "0% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.7,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "clock",
+   "kind": "box",
+   "rect": [
+    1736,
+    164,
+    136,
+    52
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "text": "{clock}",
+   "size": 30,
+   "weight": 700,
+   "align": "center",
+   "padX": 0,
+   "ink": "ink",
+   "needs": [
+    "clock"
+   ],
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.2,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "label",
+   "kind": "box",
+   "rect": [
+    1736,
+    224,
+    136,
+    48
+   ],
+   "fill": "accent",
+   "radius": 10,
+   "text": "{label}",
+   "size": 26,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "onAccent",
+   "needs": [
+    "label"
+   ],
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.6,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

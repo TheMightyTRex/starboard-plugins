@@ -149,6 +149,8 @@ def clean(raw):
             slot = {"id": str(s["id"])[:16], "day": int(s["day"]), "start": int(s["start"]), "ref": str(s["ref"])}
         except (KeyError, TypeError, ValueError):
             continue
+        if s.get("flag") in ("new", "repeat"):
+            slot["flag"] = s["flag"]  # 0.22.0: the owner's New or Repeat for this slot; Auto is no key
         kind, _, rid = slot["ref"].partition(":")
         if 0 <= slot["day"] < 7 and 0 <= slot["start"] < DAY and slot["start"] % STEP == 0 and (
                 (kind == "s" and rid in doc["series"]) or (kind == "f" and rid in doc["films"])):
@@ -269,6 +271,19 @@ def move(doc, slot_id, day, start, now):
     return doc, f"Moved {name_of(doc, s['ref'])} to {where(day, start)}"
 
 
+def set_flag(doc, slot_id, flag, now):
+    """Marks a slot's programme as New, Repeat or Auto (0.22.0). Auto follows the programme's premiere date."""
+    if flag not in ("auto", "new", "repeat"):
+        raise GridError("Choose Auto, New or Repeat")
+    doc = copy.deepcopy(doc)
+    s = find(doc, slot_id)
+    if flag == "auto":
+        s.pop("flag", None)
+    else:
+        s["flag"] = flag
+    return doc, f"{name_of(doc, s['ref'])} at {where(s['day'], s['start'])} is {'set by its premiere date' if flag == 'auto' else 'shown as ' + flag.capitalize()}"
+
+
 def nudge(doc, slot_id, minutes, now):
     """Moves a slot earlier or later by 15 minutes or more, across midnight into the day before or after."""
     s = find(doc, slot_id)
@@ -302,7 +317,8 @@ def copy_day(doc, from_day, to_days, now):
     for d in to_days:
         for s in source:
             _place(doc, d, s["start"], s["ref"])
-            doc["slots"].append({"id": secrets.token_hex(4), "day": d, "start": s["start"], "ref": s["ref"]})
+            doc["slots"].append({"id": secrets.token_hex(4), "day": d, "start": s["start"], "ref": s["ref"],
+                                **({"flag": s["flag"]} if s.get("flag") else {})})
     days = ", ".join(DAYS[d] for d in to_days)
     said = f"Copied {DAYS[from_day]} to {days}"
     if replaced:
@@ -443,6 +459,8 @@ def week(doc, monday):
             entry = doc["films"].get(rid)
             if not entry:
                 continue
+        if s.get("flag") in ("new", "repeat"):
+            entry = {**entry, "flag": s["flag"]}
         start = at(monday, s["day"], s["start"])
         out.append({"slot": s["id"], "start": start, "end": start + length(doc, s["ref"]) * 60,
                     "content_end": start + float(entry.get("dur") or 0), "entry": entry})
@@ -576,6 +594,6 @@ def view(doc, monday):
             detail = str(e["year"])
         out.append({"id": s["id"], "day": s["day"], "start": s["start"], "length": length(doc, s["ref"]), "kind": kind,
                     "ref": s["ref"], "title": name_of(doc, s["ref"]), "detail": detail,
-                    "minutes": int(round(float(e.get("dur") or 0) / 60))})
+                    "minutes": int(round(float(e.get("dur") or 0) / 60)), "item": str(e.get("id") or ""), "dur": float(e.get("dur") or 0)})
     series = {sid: {"name": v["name"], "start": start_words(v), "episodes": len(v["episodes"])} for sid, v in doc["series"].items()}
     return {"slots": out, "series": series}
