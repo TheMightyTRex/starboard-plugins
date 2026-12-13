@@ -128,7 +128,7 @@ class GoldenFrames(unittest.TestCase):
             if not any(a for a in r["layers"] if a.get("anim")):
                 continue
             self.assertGreater(seen + changed(hold, end), 0.003, f"{rid}: nothing is drawn while it holds")
-            if r["area"] != "up_next" or rid != "un-02":
+            if (r["area"] != "up_next" or rid != "un-02") and r["area"] not in overlays.FULL:  # a clip ends on a cut, not by leaving
                 self.assertLess(changed(end, start), 0.02, f"{rid}: it has not left by the end of its showing")
 
 
