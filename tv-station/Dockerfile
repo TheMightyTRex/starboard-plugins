@@ -13,7 +13,7 @@ COPY studio/build.mjs ./
 COPY studio/src ./src
 RUN node build.mjs --out /out
 
-FROM alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 # Every package takes Alpine's fixed version at build, so a fix reaches the next build with no change here.
 RUN apk upgrade --no-cache && apk add --no-cache python3 ffmpeg tzdata espeak-ng
 # Lottie import (0.13.3, DASH-639): Pillow and rlottie-python, pinned, from a ready-built wheel only (never built here). A platform with no
