@@ -38,7 +38,7 @@ AREAS = [
 AREA_IDS = tuple(a["id"] for a in AREAS)
 LOGO_AT = ("top_left", "top_centre", "top_right", "bottom_right")
 # The logo and words choices of one part, at their defaults.
-LOOK = {"logo": True, "logo_at": "top_right", "first": True, "title": True, "last": True, "over_video": True, "video": ""}
+LOOK = {"logo": True, "logo_at": "top_right", "first": True, "title": True, "last": True, "over_video": True, "video": "", "sound": False}
 
 
 def _load():

@@ -174,6 +174,7 @@ function Look({ area, part, scope, tier, video, videos, run }) {
         </div>
       )}
       {video && check("over_video", "Show the words over my video")}
+      {(area.id === "station_ident" || area.id === "break_bumper") && !video && <div class="field"><label class="switch"><span class="check__text"><strong>Play a short sound</strong><span class="visually-hidden"> {LOOK_PHRASE[area.id]}</span></span><input type="checkbox" role="switch" id={`${p}-sound`} checked={Boolean(look.sound)} onChange={(e) => save({ sound: e.currentTarget.checked })} /></label><p class="hint">Three soft notes made for the design, at the channel's usual loudness. The preview stays silent.</p></div>}
       <p><button type="button" class="btn" onClick={() => run({ op: "look_all", look }, `#${p}-logo`)}>Use these for all 7 parts<span class="visually-hidden">, from the {area.name.toLowerCase()}</span></button></p>
     </div>
   );

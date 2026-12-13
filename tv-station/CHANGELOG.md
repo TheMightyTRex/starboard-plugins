@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (TV channel replacement, phase 8, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Added
+- **Play a short sound** for a drawn Short title clip or Break bumper (Logo and words, under the part; off by default). FFmpeg makes it as a sound source: three soft notes that fade away, chosen from the design's number, so no file is kept and nothing is downloaded. Measured at -23.0 LUFS for a six second clip with a peak of -14 dBFS, the channel's usual loudness. The studio preview stays silent (its Web Audio auditions in Broadcast packs are unchanged).
+
+### Not done
+- The old Starboard pages (Channels, Clips, Guide, Pack, Schedule, Animation, Grids, Files, Styles) and their `channel_rows` are still in place: removing them changes what Starboard shows for the plug-in and goes with the 1.0.0 release decision.
+
 ## Unreleased (TV channel replacement, phase 7, DASH-699; on the tv-studio branch, not part of any release yet)
 
 ### Added
