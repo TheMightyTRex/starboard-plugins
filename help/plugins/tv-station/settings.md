@@ -8,6 +8,9 @@ Each section here says what each setting does, its choices and the one it starts
 
 ## Settings at a glance
 
+![Create your own TV channel's settings in Starboard, with Station name outlined (step 1)](../../images/tv-station/settings-1-station.png)
+
+
 | Section | Where it is | What it sets |
 |---|---|---|
 | [Channels](#channels) | **Channels** | Add, name, number and order your channels |

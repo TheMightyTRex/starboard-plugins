@@ -18,6 +18,23 @@ from sbplugin import band, fetch, keep, remember, serve, setting, settings, star
 SECRETS = ("smtp_password", "telegram_token", "discord_webhook", "pushover_user", "pushover_token", "ntfy_token", "webhooks")
 CHANNELS = {"email": "Email", "telegram": "Telegram", "discord": "Discord", "signal": "Signal", "pushover": "Pushover",
             "ntfy": "ntfy", "webhook": "Webhooks"}
+# One choice for what to send (1.5.0). Recommended is what the switches were before; Custom uses the switches.
+BUNDLES = {
+    "recommended": {"send_requests": True, "tell_requester": True, "send_failed": True, "send_apps": True, "send_disk": True,
+                    "send_disk_changes": True, "send_updates": True, "send_weekly": False},
+    "important": {"send_requests": False, "tell_requester": False, "send_failed": True, "send_apps": True, "send_disk": True,
+                  "send_disk_changes": True, "send_updates": False, "send_weekly": False},
+    "everything": {"send_requests": True, "tell_requester": True, "send_failed": True, "send_apps": True, "send_disk": True,
+                   "send_disk_changes": True, "send_updates": True, "send_weekly": True},
+}
+
+
+def wants(key, default=True):
+    """Whether this kind is on: the chosen bundle says, unless it is Custom, when the kind's own switch does."""
+    bundle = BUNDLES.get(str(setting("what_to_send", "custom") or "custom"))  # not saved yet: the switches, whose defaults are Recommended
+    return (bundle[key] if bundle and key in bundle else setting(key, default)) is True
+
+
 KINDS = {"request.available": "send_requests", "download.failed": "send_failed", "app.down": "send_apps", "app.up": "send_apps",
          "disk.nearly_full": "send_disk", "disk.changed": "send_disk_changes", "update.available": "send_updates", "weekly": "send_weekly"}
 TIMEOUT = 8  # a Test button has 10 seconds
@@ -345,7 +362,7 @@ def release(force=False):
         sent, failed = deliver(f"{n} thing{'s' if n != 1 else ''} while you were away", "Held in the quiet hours:\n\n" + summary_words(held),
                                "info", kind="summary")
         if sent or not active():  # with no channel active there is nothing to wait for either
-            if setting("tell_requester", True) is True:
+            if wants("tell_requester"):
                 for x in [x for x in held if x["event"] == "request.available" and x.get("by")][:20]:
                     tell_person({"by": x["by"]}, x["title"], x["body"], x["tone"])
             keep("held", [])
@@ -366,7 +383,7 @@ def _handle(body):
                      "type": str(data.get("type") or "")[:20], "year": data.get("year") or ""})
         keep("week", week)
         return {"ok": True}
-    if KINDS.get(event) and setting(KINDS[event], True) is not True:
+    if KINDS.get(event) and not wants(KINDS[event]):
         return {"ok": True, "said": "Not sent: this kind is off"}
     title, body_text, tone = words(event, data)
     if in_quiet() and not (event in URGENT and setting("quiet_urgent", True) is True):
@@ -427,7 +444,7 @@ def weekly(force=False):
 
 def _weekly(force):
     if not force:
-        if setting("send_weekly", False) is not True:
+        if not wants("send_weekly", False):
             return {"said": "The weekly message is off"}
         if time.time() - float(remember("weekly_sent", 0) or 0) < 20 * 3600:  # Starboard's retry or a double start
             return {"said": "Already sent today"}

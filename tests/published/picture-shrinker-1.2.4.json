@@ -1,0 +1,131 @@
+{
+ "manifest_version": 1,
+ "id": "picture-shrinker",
+ "name": "Picture shrinker",
+ "version": "1.2.4",
+ "starboard_api": ">=1.14 <2.0",
+ "permissions": [
+  "jellyfin:metadata",
+  "jellyfin:key",
+  "network:lan"
+ ],
+ "settings": [
+  {
+   "key": "saved",
+   "type": "custom"
+  },
+  {
+   "key": "by_type",
+   "type": "custom"
+  },
+  {
+   "key": "originals",
+   "type": "choice"
+  },
+  {
+   "key": "shrink_all",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "posters",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "people",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "backdrops",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "thumbs",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "logos",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "banners",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "discs",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "clearart",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "poster_height",
+   "type": "number",
+   "default": 900
+  },
+  {
+   "key": "person_width",
+   "type": "number",
+   "default": 400
+  },
+  {
+   "key": "backdrop_width",
+   "type": "number",
+   "default": 1920
+  },
+  {
+   "key": "thumb_width",
+   "type": "number",
+   "default": 1280
+  },
+  {
+   "key": "logo_width",
+   "type": "number",
+   "default": 800
+  },
+  {
+   "key": "banner_width",
+   "type": "number",
+   "default": 1000
+  },
+  {
+   "key": "disc_width",
+   "type": "number",
+   "default": 500
+  },
+  {
+   "key": "clearart_width",
+   "type": "number",
+   "default": 800
+  },
+  {
+   "key": "quality",
+   "type": "number",
+   "default": 85
+  },
+  {
+   "key": "when",
+   "type": "schedule",
+   "default": {
+    "every": "week",
+    "day": "sunday",
+    "time": "03:30"
+   }
+  },
+  {
+   "key": "new_pictures",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "_note": "What was published as picture-shrinker 1.2.4 (the manifest at commit 4aeb26e, the last Publish), cut down to its settings: tests/test_update_from_published.py updates from it with Starboard's own update code."
+}

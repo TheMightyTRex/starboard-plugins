@@ -1,0 +1,16 @@
+# Every Dockerfile pins its base image by tag and digest (FROM python:3.12-alpine@sha256:...), so a build never changes
+# under us. Dependabot opens a pull request when a newer digest or tag exists; read what changed, then merge it.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories: ["/", "/*"]
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      base-images:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly

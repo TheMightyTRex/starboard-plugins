@@ -16,7 +16,7 @@ jobs:
   in-step:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Fetch the Jellyfin version's rules and test pictures
         run: git clone --depth 1 https://github.com/TheMightyTRex/jellyfin-plugins.git /tmp/jellyfin-plugins
       - name: Same rules.json and test pictures

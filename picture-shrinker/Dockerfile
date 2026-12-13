@@ -1,7 +1,7 @@
 # Picture shrinker: Python and Pillow from Alpine (built for every processor Alpine has, so no compiler is needed),
 # and tzdata so the schedule is in the server's own time zone. Built and published by
 # .github/workflows/picture-shrinker-image.yml.
-FROM alpine:3.21
+FROM alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
 # Every package takes Alpine's fixed version at build, so a fix reaches the next build with no change here.
 RUN apk upgrade --no-cache && apk add --no-cache python3 py3-pillow tzdata
 WORKDIR /app

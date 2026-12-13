@@ -1,7 +1,7 @@
 # Direct play: Python's standard library, ffmpeg (ffprobe included) from Alpine to probe and convert films and
 # series, and tzdata so weekends and quiet hours are in the server's own time zone.
 # Built and published by .github/workflows/direct-play-image.yml.
-FROM python:3.12-alpine
+FROM python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
 # Every package of the base image takes Alpine's fixed version at build (as Starboard does), so a fix reaches the next
 # build with no change here.
 RUN apk upgrade --no-cache

@@ -50,7 +50,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 ## Set it up
 
 1. Go to **Settings**, then **Plug-ins**, then **Uptime and status**, then **Checks**.
-2. In **Add a check**, enter one line, such as `Router: ping 192.168.1.1 in Home`, and select **Add**. Read [Settings](settings.md) for every kind.
+2. In **Add a check**, enter one line, such as `Router: ping 192.168.1.21 in Home`, and select **Add**. Read [Settings](settings.md) for every kind.
 3. Add more, then put its cards on your dashboard. Read [Dashboard card](dashboard-card.md).
 4. Open the status page from the plug-in's tab with **Open**.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (9 December 2026)
+
+### Changed
+- Preview first: the daily move waits until you have opened Preview with the rules as they are now, and again after you change a rule. The turn on switch is the last setting, and the card and Preview say Nothing is deleted. A plug-in that has already moved items carries on as before.
+- Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
+
 ## 1.0.5 (28 November 2026)
 
 ### Changed

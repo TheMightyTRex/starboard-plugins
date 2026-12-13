@@ -1,0 +1,83 @@
+{
+ "manifest_version": 1,
+ "id": "library-cleanup",
+ "name": "Library clean-up",
+ "version": "1.0.5",
+ "starboard_api": ">=1.15 <2.0",
+ "permissions": [
+  "jellyfin:key",
+  "reelix:key",
+  "library:holding",
+  "network:lan"
+ ],
+ "settings": [
+  {
+   "key": "active",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "key": "watched",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "watched_days",
+   "type": "number",
+   "default": 90
+  },
+  {
+   "key": "ended",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "unwatched",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "unwatched_months",
+   "type": "number",
+   "default": 12
+  },
+  {
+   "key": "ignore_people",
+   "type": "list",
+   "default": []
+  },
+  {
+   "key": "libraries",
+   "type": "custom"
+  },
+  {
+   "key": "keep_favourites",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "keep_in_progress",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "keep_collections",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "key": "keep_tag",
+   "type": "text",
+   "default": "keep"
+  },
+  {
+   "key": "preview",
+   "type": "custom"
+  },
+  {
+   "key": "held",
+   "type": "custom"
+  }
+ ],
+ "_note": "What was published as library-cleanup 1.0.5 (the manifest at commit 4aeb26e, the last Publish), cut down to its settings: tests/test_update_from_published.py updates from it with Starboard's own update code."
+}

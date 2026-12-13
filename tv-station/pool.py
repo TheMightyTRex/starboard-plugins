@@ -22,6 +22,7 @@ import tempfile
 import zipfile
 
 import pack
+import safepath
 
 POOL = 1
 # The licences a track may carry (style-library/README.md, rules of 28 November 2026). Share-alike, GPL family, NonCommercial,
@@ -379,9 +380,15 @@ def install(zip_path, root, measure=True):
 def remove(root, vid, in_use=lambda tid: []):
     """Removes a volume and the track files no other volume holds. in_use(track id) gives the names of the channels that use it: any
     use blocks the removal with a sentence naming them. Returns the number of track files removed."""
-    if not ID.fullmatch(str(vid)) or not os.path.isdir(os.path.join(root, "volumes", vid)):
+    if not ID.fullmatch(str(vid)):
         raise PoolError("That volume is not installed")
-    doc = _read_json(os.path.join(root, "volumes", vid, "pool.json"), {}) or {}
+    try:
+        vdir = safepath.inside(os.path.join(root, "volumes"), vid)
+    except ValueError:
+        raise PoolError("That volume is not installed") from None
+    if not os.path.isdir(vdir):
+        raise PoolError("That volume is not installed")
+    doc = _read_json(os.path.join(vdir, "pool.json"), {}) or {}
     others = set()
     for other in volumes(root):
         if other["id"] != vid:
@@ -404,7 +411,7 @@ def remove(root, vid, in_use=lambda tid: []):
                 gone += 1
             except OSError:
                 pass
-    shutil.rmtree(os.path.join(root, "volumes", vid), ignore_errors=True)
+    shutil.rmtree(vdir, ignore_errors=True)
     rebuild_index(root)
     return gone
 

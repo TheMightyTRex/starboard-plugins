@@ -111,6 +111,19 @@
 - `dog.resolve` now shares its last step (`dog.finish`) with the new resolver; its answers are unchanged.
 - Measured (many-channel station, 12 channels, this computer): resident memory after start 35.4 MB to 36.5 MB, start-up processor time 226 ms to 242 ms, one settings read 32 to 65 microseconds, one channel's options 73 to 168 microseconds. Nothing runs in the background that did not before.
 
+
+## 0.21.2 (not released yet)
+
+### Security
+- File paths built from a name that arrives in a request, an upload or a zip (a channel, kit, pack or music volume, a file added to a kit) are now resolved and kept inside the folder they belong to, in one shared check (safepath.py). A name that tries to leave its folder is refused. Names that were valid before work exactly as they did.
+- The file name sent with a download is always one of the fixed names, never text from the request.
+
+## 0.21.1 (9 December 2026)
+
+### Changed
+- Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
+- Matches the design system again: it uses the latest shared styles (the copy button, 24 pixel tick boxes, a clearer focus ring on tables, controls that stay in proportion at large text, Soft dark and a print rule).
+
 ## 0.21.0 (not released yet)
 
 ### Added

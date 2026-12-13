@@ -42,7 +42,7 @@ Your Starboard's plug-in API is outside what this version works with, so Starboa
 
 ## Write the check again
 
-**Add a check** says what it could not read, such as "Write it as 192.168.1.5:445". Each check is a name, a colon, a kind and what to check: `NAS: tcp 192.168.1.5:445`. Words with spaces go between quote marks. Read [Settings](settings.md) for every kind.
+**Add a check** says what it could not read, such as "Write it as 192.168.1.20:445". Each check is a name, a colon, a kind and what to check: `NAS: tcp 192.168.1.20:445`. Words with spaces go between quote marks. Read [Settings](settings.md) for every kind.
 
 ## Check what is down
 
