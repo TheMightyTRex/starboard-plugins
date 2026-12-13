@@ -1,0 +1,104 @@
+{
+ "recipe": 1,
+ "id": "un-24",
+ "area": "up_next",
+ "name": "Callout box",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "line",
+   "kind": "box",
+   "rect": [
+    112,
+    840,
+    6,
+    80
+   ],
+   "fill": "accent",
+   "origin": "50% 100%",
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    96,
+    920,
+    1100,
+    100
+   ],
+   "fill": "panel",
+   "radius": 8,
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.4,
+     "dur": 0.5,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "NEXT  {nexttime}  {next}",
+   "rect": [
+    96,
+    920,
+    1100,
+    100
+   ],
+   "size": 46,
+   "weight": 700,
+   "padX": 36,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.6,
+     "dur": 0.5,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

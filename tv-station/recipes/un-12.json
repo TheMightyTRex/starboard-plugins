@@ -1,0 +1,108 @@
+{
+ "recipe": 1,
+ "id": "un-12",
+ "area": "up_next",
+ "name": "Corner dock",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    96,
+    820,
+    640,
+    150
+   ],
+   "fill": "panel",
+   "radius": 12,
+   "anim": [
+    {
+     "prop": "x",
+     "from": -760,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -760,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "label",
+   "kind": "text",
+   "text": "NEXT  {nexttime}",
+   "rect": [
+    96,
+    830,
+    640,
+    56
+   ],
+   "size": 32,
+   "weight": 800,
+   "padX": 32,
+   "align": "left",
+   "ink": "accent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -760,
+     "to": 0,
+     "at": 0.05,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -760,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    96,
+    886,
+    640,
+    72
+   ],
+   "size": 46,
+   "weight": 700,
+   "padX": 32,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -760,
+     "to": 0,
+     "at": 0.08,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -760,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

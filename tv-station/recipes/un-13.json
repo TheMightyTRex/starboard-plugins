@@ -1,0 +1,144 @@
+{
+ "recipe": 1,
+ "id": "un-13",
+ "area": "up_next",
+ "name": "Stacked two tier bar",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "top",
+   "kind": "box",
+   "rect": [
+    96,
+    842,
+    560,
+    56
+   ],
+   "fill": "accent",
+   "radius": 8,
+   "text": "COMING UP NEXT",
+   "size": 28,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -680,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -680,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "low",
+   "kind": "box",
+   "rect": [
+    96,
+    902,
+    1300,
+    96
+   ],
+   "fill": "panel",
+   "radius": 8,
+   "anim": [
+    {
+     "prop": "y",
+     "from": -1006,
+     "to": 0,
+     "at": 0.3,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -1006,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    96,
+    902,
+    1000,
+    96
+   ],
+   "size": 50,
+   "weight": 700,
+   "padX": 36,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": -1006,
+     "to": 0,
+     "at": 0.35,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -1006,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "kind": "text",
+   "text": "{nexttime}",
+   "rect": [
+    1100,
+    902,
+    270,
+    96
+   ],
+   "size": 50,
+   "weight": 700,
+   "padX": 0,
+   "align": "right",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": -1006,
+     "to": 0,
+     "at": 0.35,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -1006,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

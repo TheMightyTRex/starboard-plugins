@@ -1,0 +1,206 @@
+{
+ "recipe": 1,
+ "id": "un-05",
+ "area": "up_next",
+ "name": "Dual card ribbon",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "a",
+   "kind": "box",
+   "rect": [
+    96,
+    880,
+    780,
+    120
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": -0.55,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "aedge",
+   "kind": "box",
+   "rect": [
+    96,
+    880,
+    14,
+    120
+   ],
+   "fill": "accent",
+   "radius": 4,
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0,
+     "dur": 0.2,
+     "ease": "inout"
+    },
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": -0.55,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "alabel",
+   "kind": "text",
+   "text": "NEXT  {nexttime}",
+   "rect": [
+    136,
+    886,
+    740,
+    44
+   ],
+   "size": 28,
+   "weight": 800,
+   "padX": 0,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.25,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": -0.55,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "atitle",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    136,
+    930,
+    740,
+    62
+   ],
+   "size": 44,
+   "weight": 700,
+   "padX": 0,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.3,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": -0.55,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "kind": "box",
+   "rect": [
+    900,
+    880,
+    780,
+    120
+   ],
+   "fill": "panel2",
+   "radius": 10,
+   "needs": [
+    "later"
+   ],
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.4,
+     "dur": 0.5,
+     "ease": "inout"
+    },
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": -0.7,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "btext",
+   "kind": "text",
+   "text": "LATER  {latertime}  {later}",
+   "rect": [
+    940,
+    886,
+    740,
+    100
+   ],
+   "size": 34,
+   "weight": 700,
+   "ink": "ink",
+   "needs": [
+    "later"
+   ],
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.7,
+     "dur": 0.4,
+     "ease": "out"
+    },
+    {
+     "prop": "clipR",
+     "from": 0,
+     "to": 1,
+     "at": -0.7,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

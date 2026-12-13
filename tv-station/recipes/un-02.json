@@ -1,0 +1,220 @@
+{
+ "recipe": 1,
+ "id": "un-02",
+ "area": "up_next",
+ "name": "Credits squeeze to the left",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "back",
+   "kind": "back",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fill": "back",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0,
+     "dur": 0.3,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.4,
+     "dur": 0.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "picture",
+   "kind": "picture",
+   "rect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0.62,
+     "at": 0,
+     "dur": 0.7,
+     "ease": "inout"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0.62,
+     "at": 0,
+     "dur": 0.7,
+     "ease": "inout"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": 64,
+     "at": 0,
+     "dur": 0.7,
+     "ease": "inout"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 206,
+     "at": 0,
+     "dur": 0.7,
+     "ease": "inout"
+    },
+    {
+     "prop": "scaleX",
+     "from": 0.62,
+     "to": 1,
+     "at": -0.7,
+     "dur": 0.7,
+     "ease": "inout"
+    },
+    {
+     "prop": "scaleY",
+     "from": 0.62,
+     "to": 1,
+     "at": -0.7,
+     "dur": 0.7,
+     "ease": "inout"
+    },
+    {
+     "prop": "x",
+     "from": 64,
+     "to": 0,
+     "at": -0.7,
+     "dur": 0.7,
+     "ease": "inout"
+    },
+    {
+     "prop": "y",
+     "from": 206,
+     "to": 0,
+     "at": -0.7,
+     "dur": 0.7,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "tag",
+   "kind": "box",
+   "rect": [
+    1316,
+    206,
+    220,
+    64
+   ],
+   "fill": "accent",
+   "radius": 8,
+   "text": "UP NEXT",
+   "ink": "onAccent",
+   "size": 32,
+   "weight": 800,
+   "align": "center",
+   "anim": [
+    {
+     "prop": "x",
+     "from": 620,
+     "to": 0,
+     "at": 0.45,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": 620,
+     "at": -0.9,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "box",
+   "rect": [
+    1316,
+    290,
+    560,
+    160
+   ],
+   "fill": "panel",
+   "radius": 8,
+   "text": "{next}",
+   "size": 52,
+   "weight": 700,
+   "padX": 24,
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "x",
+     "from": 620,
+     "to": 0,
+     "at": 0.55,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": 620,
+     "at": -0.85,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "kind": "box",
+   "rect": [
+    1316,
+    460,
+    560,
+    70
+   ],
+   "fill": "panel",
+   "radius": 8,
+   "text": "{nexttime}",
+   "size": 44,
+   "weight": 600,
+   "padX": 24,
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "x",
+     "from": 620,
+     "to": 0,
+     "at": 0.65,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": 620,
+     "at": -0.8,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

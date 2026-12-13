@@ -1,0 +1,107 @@
+{
+ "recipe": 1,
+ "id": "un-23",
+ "area": "up_next",
+ "name": "News ticker",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    0,
+    940,
+    1920,
+    80
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 148,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 148,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "tag",
+   "kind": "box",
+   "rect": [
+    0,
+    940,
+    220,
+    80
+   ],
+   "fill": "accent",
+   "text": "NEXT",
+   "ink": "onAccent",
+   "size": 36,
+   "weight": 800,
+   "align": "center",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 140,
+     "to": 0,
+     "at": 0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 140,
+     "at": -0.5,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "kind": "box",
+   "rect": [
+    220,
+    940,
+    1700,
+    80
+   ],
+   "fill": "panel",
+   "text": "{nexttime}  {next}",
+   "size": 44,
+   "weight": 700,
+   "padX": 40,
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 140,
+     "to": 0,
+     "at": 0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 140,
+     "at": -0.5,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

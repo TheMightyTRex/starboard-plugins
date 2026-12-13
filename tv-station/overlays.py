@@ -85,7 +85,7 @@ def kit(accent="#FFC83D"):
     """The colours a recipe uses, from the channel's accent: the accent is lightened until it reads on the dark panel (4.5 to 1), and
     the words on it are black or white, whichever reads best."""
     accent = accent.upper() if re.fullmatch(r"#[0-9A-Fa-f]{6}", str(accent or "")) else "#FFC83D"
-    on_panel = BASE_KIT["panel"][0]
+    on_panel = _mix(BASE_KIT["panel"][0], "#FFFFFF", 1 - BASE_KIT["panel"][1])  # the panel over the lightest picture
     a = accent
     for _ in range(20):
         if ratio(a, on_panel) >= CONTRAST_MIN:
@@ -460,8 +460,8 @@ def _squeeze(picture, back, W, H, s0, shown, k, tag):
     col = paint(k, back["fill"]) if back else ("#0C101C", 1.0)
     sxe, sye = expr(picture, "scaleX", s0, shown), expr(picture, "scaleY", s0, shown)
     xe, ye = expr(picture, "x", s0, shown, W / 1920), expr(picture, "y", s0, shown, H / 1080)
-    return (f"[{tag}a];[{tag}a]split[{tag}m][{tag}n];color=c=0x{col[0][1:]}:s={W}x{H}:r={FPS},format=yuv420p,{_tt(a, b)}[{tag}bg];"
-            f"[{tag}n]{_tt(a, b)},scale=w='max(2,trunc({W}*{sxe}/2)*2)':h='max(2,trunc({H}*{sye}/2)*2)':eval=frame,format=yuv420p[{tag}s];"
+    return (f"[{tag}a];[{tag}a]split[{tag}m][{tag}n];color=c=0x{col[0][1:]}:s={W}x{H}:r={FPS},format=yuv420p[{tag}bg];"
+            f"[{tag}n]scale=w='max(2,trunc({W}*{sxe}/2)*2)':h='max(2,trunc({H}*{sye}/2)*2)':eval=frame[{tag}s];"
             f"[{tag}bg][{tag}s]overlay=x='{xe}':y='{ye}':eof_action=pass:shortest=0[{tag}t];"
             f"[{tag}m][{tag}t]overlay=eof_action=pass:enable='between(t,{_n(max(0.0, a))},{_n(b)})'")
 
@@ -513,7 +513,7 @@ def _scale_filter(ly, s0, shown, moving, scx, scy, lw, lh):
 
 def _layer(ly, W, H, sx, sy, s0, shown, words, k, texts, font, logo_index, tag, out):
     x, y, w, h = ly["rect"]
-    lw, lh = _even(w * sx), _even(h * sy)
+    lw, lh = max(4, _even(w * sx)), max(4, _even(h * sy))  # thinner than 4 pixels, the colour planes of a layer go wrong
     rx, ry = int(round(x * sx)), int(round(y * sy))
     ox, oy = _origin(ly)
     stages = []

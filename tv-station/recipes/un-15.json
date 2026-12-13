@@ -1,0 +1,160 @@
+{
+ "recipe": 1,
+ "id": "un-15",
+ "area": "up_next",
+ "name": "Three markers",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "m1",
+   "kind": "box",
+   "rect": [
+    96,
+    900,
+    14,
+    108
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -134,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -134,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "kind": "box",
+   "rect": [
+    120,
+    900,
+    14,
+    108
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -158,
+     "to": 0,
+     "at": 0.1,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -158,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "kind": "box",
+   "rect": [
+    144,
+    900,
+    14,
+    108
+   ],
+   "fill": "accent",
+   "anim": [
+    {
+     "prop": "x",
+     "from": -182,
+     "to": 0,
+     "at": 0.2,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "x",
+     "from": 0,
+     "to": -182,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    168,
+    900,
+    1656,
+    108
+   ],
+   "fill": "panel",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.35,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "NEXT  {nexttime}  {next}",
+   "rect": [
+    168,
+    900,
+    1656,
+    108
+   ],
+   "size": 52,
+   "weight": 700,
+   "padX": 40,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "clipR",
+     "from": 1,
+     "to": 0,
+     "at": 0.5,
+     "dur": 0.55,
+     "ease": "out"
+    },
+    {
+     "prop": "clipL",
+     "from": 0,
+     "to": 1,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

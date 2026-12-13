@@ -1,0 +1,196 @@
+{
+ "recipe": 1,
+ "id": "un-10",
+ "area": "up_next",
+ "name": "Flip over bar",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    96,
+    900,
+    1728,
+    108
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 188,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 188,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "now",
+   "kind": "box",
+   "rect": [
+    96,
+    900,
+    190,
+    108
+   ],
+   "fill": "light",
+   "radius": 10,
+   "text": "NOW",
+   "size": 38,
+   "weight": 800,
+   "align": "center",
+   "ink": "onLight",
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 1,
+     "at": 0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0,
+     "at": 1.2,
+     "dur": 0.35,
+     "ease": "inout"
+    },
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 0,
+     "at": 1.55,
+     "dur": 0.1,
+     "ease": "out"
+    }
+   ]
+  },
+  {
+   "id": "tag",
+   "kind": "box",
+   "rect": [
+    96,
+    900,
+    190,
+    108
+   ],
+   "fill": "accent",
+   "radius": 10,
+   "text": "NEXT",
+   "ink": "onAccent",
+   "size": 38,
+   "weight": 800,
+   "align": "center",
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 0,
+     "at": 0,
+     "dur": 0.1,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 0,
+     "to": 1,
+     "at": 1.55,
+     "dur": 0.35,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleY",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.4,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    318,
+    900,
+    1100,
+    108
+   ],
+   "size": 52,
+   "weight": 700,
+   "padX": 0,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.6,
+     "dur": 0.5,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "kind": "text",
+   "text": "{nexttime}",
+   "rect": [
+    1500,
+    900,
+    290,
+    108
+   ],
+   "size": 52,
+   "weight": 700,
+   "padX": 0,
+   "align": "right",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 1.6,
+     "dur": 0.5,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

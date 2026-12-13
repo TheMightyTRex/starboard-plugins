@@ -494,7 +494,7 @@
 "area": "up_next",
 "n": 1,
 "name": "Bottom banner rise",
-"about": "Full-width lower strip rises cleanly from the bottom safe edge showing NEXT + title + time.",
+"about": "A full-width strip rises from the bottom edge with the next title and time.",
 "move": "bottom"
 },
 {
@@ -502,15 +502,15 @@
 "area": "up_next",
 "n": 2,
 "name": "Credits squeeze to the left",
-"about": "Running credits smoothly scale down on the left while an UP NEXT panel slides in on the right.",
+"about": "The programme squeezes to the left and an Up next panel slides in on the right.",
 "move": "grow"
 },
 {
 "id": "un-03",
 "area": "up_next",
 "n": 3,
-"name": "Top right continuity flag",
-"about": "Compact UP NEXT block drops down under the corner logo with show title and start time.",
+"name": "Top right flag",
+"about": "A compact Up next block drops down at the top right, under the corner logo, with the title and the start time.",
 "move": "bottom"
 },
 {
@@ -518,7 +518,7 @@
 "area": "up_next",
 "n": 4,
 "name": "Progress countdown strip",
-"about": "Lower-third bar enters with a thin accent progress bar draining smoothly to zero.",
+"about": "A strip fades in with a thin colour line that drains over its last half minute.",
 "move": "fade"
 },
 {
@@ -526,7 +526,7 @@
 "area": "up_next",
 "n": 5,
 "name": "Dual card ribbon",
-"about": "Left displays NEXT AT 21:00 while the right wipes open LATER AT 22:00 in sequence.",
+"about": "Two cards wipe open one after the other: Next, then Later.",
 "move": "wipe"
 },
 {
@@ -534,31 +534,31 @@
 "area": "up_next",
 "n": 6,
 "name": "Accent sweep bar",
-"about": "Bright colour wipe shoots across the bottom third, parting to leave crisp UP NEXT lettering.",
+"about": "A bright colour wipe crosses the strip and leaves the next title and time on the dark bar.",
 "move": "wipe"
 },
 {
 "id": "un-07",
 "area": "up_next",
 "n": 7,
-"name": "Slide in from right edge",
-"about": "Horizontal banner glides smoothly from the right screen edge led by an accent chevron.",
+"name": "Slide in from the right",
+"about": "A strip glides in from the right edge, led by a colour edge.",
 "move": "right"
 },
 {
 "id": "un-08",
 "area": "up_next",
 "n": 8,
-"name": "Thumbnail peek card",
-"about": "Compact 16:9 show still pops open on the left of the bar, followed by the title sliding out.",
+"name": "Square tag peek",
+"about": "A small square tag pops in on the left, then the bar stretches out from it with the title.",
 "move": "grow"
 },
 {
 "id": "un-09",
 "area": "up_next",
 "n": 9,
-"name": "Split screen vertical curtain",
-"about": "Translucent right-hand sidebar slides in over rolling credits listing the next two programmes.",
+"name": "Side panel",
+"about": "A see-through side panel slides in over the credits, listing the next two programmes.",
 "move": "grow"
 },
 {
@@ -566,7 +566,7 @@
 "area": "up_next",
 "n": 10,
 "name": "Flip over bar",
-"about": "Current NOW tag flips vertically on its X-axis to become UP NEXT with the incoming show.",
+"about": "A Now tag turns over to become Next, and the incoming title appears.",
 "move": "fade"
 },
 {
@@ -574,15 +574,15 @@
 "area": "up_next",
 "n": 11,
 "name": "Reveal and pulse",
-"about": "UP NEXT badge pulses gently once while the programme name glides up from a bottom mask.",
+"about": "The Next tag beats once while the title rises into place.",
 "move": "bottom"
 },
 {
 "id": "un-12",
 "area": "up_next",
 "n": 12,
-"name": "Lower left corner dock",
-"about": "Compact two-line notification docks in bottom-left safe area so centre credits stay clear.",
+"name": "Corner dock",
+"about": "A compact two-line card slides in at the bottom left, leaving the middle clear for the credits.",
 "move": "bottom"
 },
 {
@@ -590,23 +590,23 @@
 "area": "up_next",
 "n": 13,
 "name": "Stacked two tier bar",
-"about": "Narrow upper bar slides in with COMING UP NEXT; wider lower bar drops down with the title.",
+"about": "A narrow tab slides in with Coming up next, and a wider bar drops down with the title.",
 "move": "bottom"
 },
 {
 "id": "un-14",
 "area": "up_next",
 "n": 14,
-"name": "Editorial thin line banner",
-"about": "Minimalist dark-scrim strip with a crisp 1px top accent line drawing outward from centre.",
+"name": "Thin line banner",
+"about": "A dark shade fades in with a thin colour line drawing out from the middle, and the words centred on it.",
 "move": "wipe"
 },
 {
 "id": "un-15",
 "area": "up_next",
 "n": 15,
-"name": "Diagonal broadcast chevron",
-"about": "Three staggered translucent chevrons glide rightward, pulling the UP NEXT bar behind them.",
+"name": "Three markers",
+"about": "Three thin colour markers slide in one after another, then the bar wipes open after them.",
 "move": "fade"
 },
 {
@@ -614,23 +614,23 @@
 "area": "up_next",
 "n": 16,
 "name": "Floating glass bar",
-"about": "Frosted translucent bar lifts cleanly off the bottom border with subtle depth shadow.",
+"about": "A see-through rounded bar lifts off the bottom with the next title and time.",
 "move": "bottom"
 },
 {
 "id": "un-17",
 "area": "up_next",
 "n": 17,
-"name": "Cinema intermission ribbon",
-"about": "Slow dissolve into a letterbox-aligned bottom strip with classic tracked uppercase type.",
+"name": "Slow ribbon",
+"about": "A dark ribbon wipes across the bottom, then the words fade in at its middle.",
 "move": "wipe"
 },
 {
 "id": "un-18",
 "area": "up_next",
 "n": 18,
-"name": "Countdown counter box",
-"about": "Title bar slides in on the left while a live tabular countdown ticks cleanly on the right.",
+"name": "Two ends",
+"about": "The title bar slides in from the left as a colour box with the start time slides in from the right.",
 "move": "left"
 },
 {
@@ -638,95 +638,95 @@
 "area": "up_next",
 "n": 19,
 "name": "Fold up drawer",
-"about": "Bottom bar hinges upward from the lower edge like a stage cue card.",
+"about": "The bar opens upwards from the bottom edge like a cue card.",
 "move": "wipe"
 },
 {
 "id": "un-20",
 "area": "up_next",
 "n": 20,
-"name": "Kinetic word swap",
-"about": "Shows COMING UP NEXT briefly, then smoothly cross-slides upward into the incoming title.",
+"name": "Word swap",
+"about": "It says Coming up next for a few seconds, then the words slide up into the next title.",
 "move": "bottom"
 },
 {
 "id": "un-21",
 "area": "up_next",
 "n": 21,
-"name": "Side dock poster slide",
-"about": "Vertical poster card glides in along bottom-right with NEXT 21:00 aligned underneath.",
+"name": "Poster dock",
+"about": "A tall card slides up on the bottom right with the title and start time.",
 "move": "bottom"
 },
 {
 "id": "un-22",
 "area": "up_next",
 "n": 22,
-"name": "Wipe through highlight",
-"about": "bar dissolves in softly, then a bright accent highlight sweeps once across the title.",
+"name": "Highlight sweep",
+"about": "The bar fades in, then a bright highlight sweeps once across the title.",
 "move": "wipe"
 },
 {
 "id": "un-23",
 "area": "up_next",
 "n": 23,
-"name": "News ticker scroll",
-"about": "Smooth horizontal marquee glides across the lower bar listing the next three shows.",
+"name": "News ticker",
+"about": "A bar rises with a Next tag and the next programme's time and title beside it.",
 "move": "fade"
 },
 {
 "id": "un-24",
 "area": "up_next",
 "n": 24,
-"name": "Bracket callout box",
-"about": "Leader line extends upward from the bottom margin to frame the NEXT card away from credits.",
+"name": "Callout box",
+"about": "A colour line grows upwards from the bottom, then the Next card fades in beside it.",
 "move": "bottom"
 },
 {
 "id": "un-25",
 "area": "up_next",
 "n": 25,
-"name": "Elastic pop up tab",
-"about": "Energetic upward ease-back suited to comedy, daytime, or entertainment channels.",
+"name": "Pop up tab",
+"about": "The bar pops up a little too far, then settles, which suits light and daytime channels.",
 "move": "grow"
 },
 {
 "id": "un-26",
 "area": "up_next",
 "n": 26,
-"name": "Curtain expand from centre",
-"about": "Starts as a narrow vertical accent pillar at bottom-centre and expands symmetrically outward.",
+"name": "Curtain from the middle",
+"about": "A thin pillar at the bottom middle opens out left and right into the bar.",
 "move": "bottom"
 },
 {
 "id": "un-27",
 "area": "up_next",
 "n": 27,
-"name": "Retro teletext strip",
-"about": "Stepped wipe revealing colour-coded NEXT time and programme title in monospace type.",
+"name": "Stepped strip",
+"about": "The bar wipes on in a slow sweep, with the start time in colour and the title beside it.",
 "move": "wipe"
 },
 {
 "id": "un-28",
 "area": "up_next",
 "n": 28,
-"name": "Ghost to solid fade",
-"about": "Enters softly translucent so credits stay legible, then strengthens for the final seconds.",
+"name": "Soft start",
+"about": "The bar fades in slowly over two seconds, so the credits stay readable behind it.",
 "move": "fade"
 },
 {
 "id": "un-29",
 "area": "up_next",
 "n": 29,
-"name": "Dual tone slide out",
-"about": "Accent square carrying the start time slides in first, then the dark title bar extends out.",
+"name": "Time square then bar",
+"about": "A colour square with the start time slides in first, then the dark title bar stretches out from it.",
 "move": "fade"
 },
 {
 "id": "un-30",
 "area": "up_next",
 "n": 30,
-"name": "Dissolve into the title clip",
-"about": "Holds steady over final credits, then washes smoothly into the incoming station title clip colour.",
+"name": "Slow dissolve",
+"about": "The bar dissolves in and out very slowly, holding steady over the credits.",
 "move": "fade"
 },
 {

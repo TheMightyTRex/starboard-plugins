@@ -1,0 +1,184 @@
+{
+ "recipe": 1,
+ "id": "un-20",
+ "area": "up_next",
+ "name": "Word swap",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    96,
+    900,
+    1728,
+    108
+   ],
+   "fill": "panel",
+   "radius": 10,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 188,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 188,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "tag",
+   "kind": "box",
+   "rect": [
+    96,
+    900,
+    190,
+    108
+   ],
+   "fill": "accent",
+   "radius": 10,
+   "text": "NEXT",
+   "size": 38,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 188,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 188,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "first",
+   "kind": "text",
+   "text": "COMING UP NEXT",
+   "rect": [
+    318,
+    900,
+    1100,
+    108
+   ],
+   "size": 52,
+   "weight": 700,
+   "ink": "ink",
+   "mask": true,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 96,
+     "to": 0,
+     "at": 0.5,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": -108,
+     "at": 3.5,
+     "dur": 0.5,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    318,
+    900,
+    1100,
+    108
+   ],
+   "size": 52,
+   "weight": 700,
+   "ink": "ink",
+   "mask": true,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 108,
+     "to": 108,
+     "at": 0,
+     "dur": 0.1,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 108,
+     "to": 0,
+     "at": 3.5,
+     "dur": 0.5,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 96,
+     "at": -0.45,
+     "dur": 0.4,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "kind": "text",
+   "text": "{nexttime}",
+   "rect": [
+    1500,
+    900,
+    290,
+    108
+   ],
+   "size": 52,
+   "weight": 700,
+   "padX": 0,
+   "align": "right",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.8,
+     "dur": 0.4,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

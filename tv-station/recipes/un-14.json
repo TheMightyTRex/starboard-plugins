@@ -1,0 +1,103 @@
+{
+ "recipe": 1,
+ "id": "un-14",
+ "area": "up_next",
+ "name": "Thin line banner",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "scrim",
+   "kind": "box",
+   "rect": [
+    0,
+    760,
+    1920,
+    320
+   ],
+   "fill": "scrim",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.0,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "line",
+   "kind": "box",
+   "rect": [
+    96,
+    928,
+    1728,
+    3
+   ],
+   "fill": "accent",
+   "origin": "50% 50%",
+   "anim": [
+    {
+     "prop": "scaleX",
+     "from": 0,
+     "to": 1,
+     "at": 0.2,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "scaleX",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "NEXT  {nexttime}  {next}",
+   "rect": [
+    96,
+    940,
+    1728,
+    90
+   ],
+   "size": 50,
+   "weight": 700,
+   "padX": 0,
+   "align": "center",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "opacity",
+     "from": 0,
+     "to": 1,
+     "at": 0.6,
+     "dur": 0.6,
+     "ease": "linear"
+    },
+    {
+     "prop": "opacity",
+     "from": 1,
+     "to": 0,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}

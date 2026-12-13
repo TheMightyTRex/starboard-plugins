@@ -1,0 +1,144 @@
+{
+ "recipe": 1,
+ "id": "un-16",
+ "area": "up_next",
+ "name": "Floating glass bar",
+ "shown": 14,
+ "layers": [
+  {
+   "id": "bar",
+   "kind": "box",
+   "rect": [
+    160,
+    880,
+    1600,
+    110
+   ],
+   "fill": "panel2",
+   "radius": 26,
+   "anim": [
+    {
+     "prop": "y",
+     "from": 208,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 208,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "tag",
+   "kind": "box",
+   "rect": [
+    160,
+    880,
+    190,
+    110
+   ],
+   "fill": "accent",
+   "radius": 26,
+   "text": "NEXT",
+   "size": 38,
+   "weight": 800,
+   "align": "center",
+   "padX": 0,
+   "ink": "onAccent",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 208,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 208,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "text",
+   "text": "{next}",
+   "rect": [
+    382,
+    880,
+    1100,
+    110
+   ],
+   "size": 52,
+   "weight": 700,
+   "padX": 0,
+   "align": "left",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 208,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 208,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "kind": "text",
+   "text": "{nexttime}",
+   "rect": [
+    1564,
+    880,
+    290,
+    110
+   ],
+   "size": 52,
+   "weight": 700,
+   "padX": 0,
+   "align": "right",
+   "ink": "ink",
+   "anim": [
+    {
+     "prop": "y",
+     "from": 208,
+     "to": 0,
+     "at": 0.0,
+     "dur": 0.7,
+     "ease": "out"
+    },
+    {
+     "prop": "y",
+     "from": 0,
+     "to": 208,
+     "at": -0.45,
+     "dur": 0.45,
+     "ease": "inout"
+    }
+   ]
+  }
+ ],
+ "min_shown": 14
+}
