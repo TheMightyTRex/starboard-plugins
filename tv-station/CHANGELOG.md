@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (TV channel replacement, phase 6 follow-up, DASH-699; on the tv-studio branch, not part of any release yet)
+
+### Changed
+- **The preview draws each design's own recipe**: the 90 designs that are drawn on air (Start bar, During the show, Up next) are drawn in the studio preview and in the picker from the same recipe JSON the stream compiles (`recipes/<part>` read; `studio/src/recipe.js` and `recipe.jsx`), not by their closest plain movement. The other 120 designs keep the plain movement and **Preview only**.
+- **Dark picture and Light picture** show a drawn design over a dark and a light programme picture. **Showing** sets how long it stays; a showing shorter than the design needs (`min_shown`) keeps the plain movement, as on air, and a note under the picture says so. With Keep still, or a device that asks for less motion, the preview shows the design at rest.
+- The note above the parts, the logo and words text and the help say how many designs are drawn on air.
+
+### Not yet
+- The preview draws with the default accent colour, not the broadcast pack's.
+- The audition video of a plain movement (Animation page) already draws the chosen Start bar design on Straps and the chosen During the show design on Logo, because it uses the channel's chosen designs (checked: the frames differ from the plain ones). It does not draw an Up next design: the clip is 8 seconds and every Up next design needs 14 or more, so it keeps the plain strap.
+
 ## Unreleased (TV channel replacement, phase 6, DASH-699; on the tv-studio branch, not part of any release yet)
 
 ### Added

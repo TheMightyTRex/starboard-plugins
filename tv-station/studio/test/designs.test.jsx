@@ -73,3 +73,17 @@ test("the preview has the 7 parts as moments and plays the design shown, still w
     onCorner={() => {}} onMoment={() => {}} onPause={() => {}} onReplay={() => {}} />);
   assert.doesNotMatch(still, /is-playing/);
 });
+
+test("a design drawn on air gets the picture, showing and short-showing controls in the preview, and a plain thumbnail until its recipe is read", () => {
+  const show = { id: "start_bar", area: "start_bar", value: "sb-01", real: true, move: "slide", video: false, look, note: "Start bar: Accent pillar slide. Drawn on air." };
+  const html = keep(render(<PreviewStage title="Comedy preview" values={values} names={{ station: "Home TV", channel: "Comedy" }} moment="start_bar" paused={false} replaying={false}
+    status="" show={show} note={show.note} still={false} onCorner={() => {}} onMoment={() => {}} onPause={() => {}} onReplay={() => {}} />));
+  assert.match(html, /aria-label="Programme picture"/);
+  assert.match(html, /<label for="pv-showing">Showing<\/label>/);
+  assert.match(html, /role="status"/);
+  assert.match(html, /aria-pressed="true">Dark picture/);
+  assert.match(html, /disabled/, "the showing waits for the recipe");
+  const plain = render(<PreviewStage title="C" values={values} names={{ station: "S", channel: "C" }} moment="start_bar" paused={false} replaying={false} status="" show={{ ...show, real: false }} still={false}
+    onCorner={() => {}} onMoment={() => {}} onPause={() => {}} onReplay={() => {}} />);
+  assert.doesNotMatch(plain, /Programme picture/, "a design that is not drawn has no picture or showing choice");
+});

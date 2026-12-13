@@ -1,7 +1,10 @@
 // The studio's parts, written with the design system's classes (ds-components.css). No Tailwind.
 import { AREAS, CHANNEL_SECTIONS, NETWORK_SECTIONS, CORNER_KEYS, FLAG_CHOICES, canReset, channelHref, controlValue, cornerAttr, cornerWords, networkHref, originWords, previewOf, resetName } from "./logic.js";
+import { useEffect, useState } from "preact/hooks";
 import { Thumb } from "./designs.jsx";
-import { LEGACY_MOMENT } from "./designs-logic.js";
+import { LEGACY_MOMENT, MOVE_WORDS } from "./designs-logic.js";
+import { RecipeFrame, loadRecipes } from "./recipe.jsx";
+import { SHOWINGS, longEnough, ownSeconds, shortNote } from "./recipe.js";
 
 export function Chevron() {
   return (
@@ -168,18 +171,35 @@ const ARROWS = { top_left: "↖", top_right: "↗", bottom_left: "↙", bottom_r
 // the part shown, which plays until paused, and stays still when the person asked for less motion (phase 5).
 export function PreviewStage({ title, values, names, moment, paused, replaying, status, onCorner, onMoment, onPause, onReplay, show, note, still }) {
   const p = previewOf(values, names, LEGACY_MOMENT[moment] || moment);
+  // A design the stream draws exactly is drawn here from the same recipe (phase 6 follow-up); the rest play their closest plain movement.
+  const [recipe, setRecipe] = useState(null);
+  const [pic, setPic] = useState("dark");
+  const [showing, setShowing] = useState("");
+  const [run, setRun] = useState(0);
+  const want = show?.real ? show.value : "";
+  useEffect(() => {
+    setRecipe(null);
+    if (!want) return undefined;
+    let live = true;
+    loadRecipes(show.area).then((all) => live && setRecipe(all[want] || null)).catch(() => {});
+    return () => { live = false; };
+  }, [want]);
+  const seconds = recipe ? (Number(showing) || ownSeconds(recipe)) : 0;
+  const tooShort = Boolean(recipe) && !longEnough(recipe, seconds);
+  const drawn = recipe && !tooShort;
   const cls = ["preview-stage", paused ? "is-paused" : "", replaying ? "is-replaying" : ""].filter(Boolean).join(" ");
   return (
     <article class={cls} aria-label="Broadcast preview" data-logo-corner={cornerAttr(p.corner)}>
       <div class="preview-stage__head"><h2 class="preview-stage__title">{title}</h2><span class="chip">16:9 safe area shown</span></div>
       <div class="preview-stage__frame">
         <div class="preview-stage__safe-area" aria-hidden="true" />
-        {p.logo && (
+        {p.logo && !(drawn && recipe.area === "during_show") && (
           <div class="preview-stage__logo" aria-hidden="true" style={{ opacity: p.opacity, fontSize: `${p.size * 0.45}cqw`, background: p.plate ? "rgb(0 0 0 / 0.55)" : "transparent" }}>
             {p.logo}{p.label && <span class="studio-logo-label"> {p.label}</span>}{p.clock && <span class="studio-logo-label"> 20:04</span>}
           </div>
         )}
-        {show ? <Thumb move={show.move} video={show.video} look={show.look} play={!paused && !still} big />
+        {drawn ? <RecipeFrame recipe={recipe} shown={seconds} pic={pic} look={show.look} logoAt={show.look.logo_at} play={!paused && !still} run={run} />
+          : show ? <Thumb move={show.move} video={show.video} look={show.look} play={!paused && !still} big />
           : p.caption && <div class="preview-stage__caption" aria-hidden="true">{p.caption}</div>}
         <div class="preview-stage__corners" role="group" aria-label="Logo corner">
           {CORNER_KEYS.map((c) => (
@@ -194,11 +214,28 @@ export function PreviewStage({ title, values, names, moment, paused, replaying, 
           <button type="button" key={m.id} class="filter-chip" aria-pressed={moment === m.id ? "true" : "false"} onClick={() => onMoment(m)}>{m.label}</button>
         ))}
       </div>
+      {show?.real && (
+        <div class="preview-stage__drawn">
+          <div class="preview-stage__pic" role="group" aria-label="Programme picture">
+            {[["dark", "Dark picture"], ["light", "Light picture"]].map(([v, w]) => (
+              <button type="button" key={v} class="filter-chip" aria-pressed={pic === v ? "true" : "false"} onClick={() => setPic(v)}>{w}</button>
+            ))}
+          </div>
+          <div class="field preview-stage__showing">
+            <label for="pv-showing">Showing</label>
+            <select class="select" id="pv-showing" value={showing} disabled={!recipe} onChange={(e) => { setShowing(e.currentTarget.value); setRun((n) => n + 1); }}>
+              <option value="">{recipe ? `As drawn, ${ownSeconds(recipe)} seconds` : "As drawn"}</option>
+              {SHOWINGS.map((n) => <option key={n} value={n}>{n} seconds</option>)}
+            </select>
+          </div>
+        </div>
+      )}
+      {show?.real && <div class="preview-stage__short" role="status">{tooShort && <p>{shortNote(recipe, seconds, MOVE_WORDS[show.move] || "movement")}</p>}</div>}
       {note && <p class="preview-stage__note">{note}</p>}
       <div class="preview-stage__bar">
         <div class="preview-stage__controls">
           <button type="button" class="btn" aria-pressed={paused ? "true" : "false"} onClick={onPause}>Pause motion</button>
-          <button type="button" class="btn" onClick={onReplay}>Replay preview</button>
+          <button type="button" class="btn" onClick={() => { setRun((n) => n + 1); onReplay(); }}>Replay preview</button>
         </div>
         <p class="preview-stage__status" role="status">{status}</p>
       </div>

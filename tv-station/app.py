@@ -30,6 +30,7 @@ import breaks
 import credits
 import dog
 import draw
+import overlays
 import explain
 import filelist
 import flash
@@ -296,6 +297,9 @@ def studio_get(what, s=None, query=None):
                            "break_seconds": str(ch.get("break_seconds", 0)), "mid_break_seconds": str(ch.get("mid_break_seconds") or 0)}}
     if what == "catalogue":  # the 210 designs and the 7 parts (phase 5)
         return catalogue.public()
+    m = re.match(r"^recipes/(start_bar|during_show|up_next)$", what)
+    if m:  # the recipes the stream draws for one part, so the preview draws the same (one JSON each, about 3 KB)
+        return {k: r for k, r in sorted(overlays.load().items()) if r.get("area") == m.group(1)}
     m = re.match(r"^designs/(channel|network)/([0-9a-z-]{1,24})$", what)
     if m:
         return studio_designs(s, m.group(1), m.group(2))

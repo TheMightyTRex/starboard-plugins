@@ -733,7 +733,8 @@ for (const [mode, opts, prefs] of modes) {
   check("picker: the cards in a row line up (subgrid)", new Set(tops).size === 1, tops);
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(300);
-  check("picker: an arrow key moves to the next design, which plays in the preview with a note", (await activeId(page)) === "pk-sb-01" && /Accent pillar slide, not chosen yet/.test(await page.textContent(".preview-stage__note")) && (await page.locator(".preview-stage__frame .thumb.is-playing").count()) === 1);
+  check("picker: an arrow key moves to the next design, which plays in the preview with a note", (await activeId(page)) === "pk-sb-01" && /Accent pillar slide, not chosen yet/.test(await page.textContent(".preview-stage__note")) && (await page.locator(".preview-stage__frame .rframe").count()) === 1);
+  check("preview: a design drawn on air is drawn from its recipe, with the picture and showing choices named", (await page.getByRole("group", { name: "Programme picture" }).count()) === 1 && (await page.getByLabel("Showing").isEnabled()) && /Harbour lights/.test(await page.textContent(".preview-stage__frame .rframe")), await page.textContent(".preview-stage__frame .rframe"));
   await page.keyboard.press("Escape");
   await page.waitForTimeout(400);
   check("picker: Escape closes it, keeps the old choice and returns focus to Choose a design", (await activeId(page)) === "choose-start_bar" && !(await page.isVisible("dialog.picker")) && /Plain movement/.test(await page.textContent("#ar-start_bar-now")));
@@ -766,6 +767,48 @@ for (const [mode, opts, prefs] of modes) {
   await page.waitForTimeout(300);
   check("motion kept still: nothing moves in the picker or the preview, and the preview says why",
     (await page.locator(".thumb.is-playing").count()) === 0 && /Motion is off/.test(await page.textContent(".preview-stage__status")), await page.textContent(".preview-stage__status"));
+  await ctx.close();
+}
+{
+  // The preview draws the design (phase 6 follow-up): the picture, the showing, a showing too short for the design, and a still when motion is off.
+  const { ctx, page } = await open(`/channel/${cid}/animations`);
+  await page.waitForSelector("#choose-up_next");
+  await page.click("#choose-up_next");
+  await page.waitForSelector("dialog.picker[open]");
+  await page.check("#pk-un-01");
+  await page.click("dialog.picker .btn--primary");
+  await page.waitForTimeout(1000);
+  await page.click("li[aria-labelledby=ar-up_next] .area-card__actions .btn--quiet");
+  await page.waitForTimeout(500);
+  check("drawn preview: the part shown is Up next, drawn from its recipe, with no short note", (await page.locator(".preview-stage__frame .rframe").count()) === 1 && (await page.locator(".preview-stage__short p").count()) === 0);
+  await axeHere(page, "design-preview drawn dark");
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.locator(".studio-preview").screenshot({ path: `${SHOTS}/drawn-up-next-dark.png` }); }
+
+  await page.getByRole("button", { name: "Light picture" }).click();
+  check("drawn preview: the light picture is pressed and drawn", (await page.getByRole("button", { name: "Light picture" }).getAttribute("aria-pressed")) === "true" && (await page.getAttribute(".preview-stage__frame .rframe", "data-pic")) === "light");
+  await axeHere(page, "design-preview drawn light");
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.locator(".studio-preview").screenshot({ path: `${SHOTS}/drawn-up-next-light.png` }); }
+
+  await page.focus("#pv-showing");
+  await page.getByLabel("Showing").selectOption("8");
+  await page.waitForTimeout(300);
+  check("drawn preview: a showing shorter than the design needs says so in a live region and shows the plain movement",
+    /needs at least 14/.test(await page.textContent(".preview-stage__short[role=status]")) && (await page.locator(".preview-stage__frame .rframe").count()) === 0 && (await page.locator(".preview-stage__frame .thumb").count()) === 1 && (await activeId(page)) === "pv-showing", await page.textContent(".preview-stage__short"));
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.locator(".studio-preview").screenshot({ path: `${SHOTS}/short-showing.png` }); }
+  await page.getByLabel("Showing").selectOption("20");
+  await page.waitForTimeout(300);
+  check("drawn preview: a long enough showing draws the design again and clears the note", (await page.locator(".preview-stage__frame .rframe").count()) === 1 && (await page.locator(".preview-stage__short p").count()) === 0);
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(`/channel/${cid}/animations`, { prefs: { motion: "on" } });
+  await page.waitForSelector("#choose-up_next");
+  await page.click("li[aria-labelledby=ar-up_next] .area-card__actions .btn--quiet");
+  await page.waitForTimeout(500);
+  const a = await page.getAttribute(".preview-stage__frame .rframe .lay", "style");
+  await page.waitForTimeout(1200);
+  const b = await page.getAttribute(".preview-stage__frame .rframe .lay", "style");
+  check("motion kept still: a drawn design stays at rest in the preview", a === b && (await page.locator(".preview-stage__frame .rframe").count()) === 1 && /Motion is off/.test(await page.textContent(".preview-stage__status")), [a, b]);
   await ctx.close();
 }
 {
