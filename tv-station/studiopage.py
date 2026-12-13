@@ -10,6 +10,7 @@ import re
 import animate
 import dog
 import inherit
+import safepath
 
 DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "studio-dist")
 ASSETS = {"studio.js": "text/javascript; charset=utf-8", "studio.css": "text/css; charset=utf-8",
@@ -128,9 +129,9 @@ def asset(name):
         if name == "font.woff2":
             return _read("atkinson-hyperlegible-next.woff2"), ASSETS[name]
         if name in ASSETS:
-            with open(os.path.join(DIST, name), "rb") as f:
+            with open(safepath.inside(DIST, name), "rb") as f:
                 return f.read(), ASSETS[name]
-    except OSError:
+    except (OSError, ValueError):
         return None
     return None
 
