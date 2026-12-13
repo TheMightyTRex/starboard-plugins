@@ -49,9 +49,11 @@ Until a second network exists, the network level stays out of the way. Its defau
 
 Some designs are drawn on air exactly as the picker shows them: they say **Drawn on air**. The Start bar, During the show and Up next designs are all drawn on air; the other parts follow. The rest say **Preview only** and name the plain movement used on air, such as a wipe or a fade. Choosing a design that is only previewed sets that plain movement for the part, so the channel changes on air straight away; choosing one that is drawn on air clears the plain movement, because the design has its own. Your logo and your colour fill the design in, and words always sit on their own panel so they can be read over any picture. To change the plain movement by hand, open **Plain movement on air** under the part.
 
-**Logo and words** under each part sets whether the channel logo shows and where, and which lines of words show. For your own video, it also sets which video and whether the words go over it. **Use these for all 7 parts** copies the choices to every part. These show in the preview now; the stream uses them once it draws the designs.
+The preview draws a design that is drawn on air from the same recipe the stream uses. **Dark picture** and **Light picture** show it over a dark and a light programme picture, and **Showing** sets how long the part is shown. A few designs need a longer showing than the one chosen, such as a long turn of the logo. For a showing shorter than that, the stream uses the plain movement, and the preview says so under the picture and shows that movement instead.
 
-With **Keep still** in **Display preferences**, or a device set to reduce motion, nothing moves: the preview shows the last frame.
+**Logo and words** under each part sets whether the channel logo shows and where, and which lines of words show. For your own video, it also sets which video and whether the words go over it. **Use these for all 7 parts** copies the choices to every part. These show in the preview. On air they apply to the designs that are drawn on air.
+
+With **Keep still** in **Display preferences**, or a device set to reduce motion, nothing moves: the preview shows the design at rest, the last frame.
 
 <!-- picture owed: networks-and-channels-2.png: A channel's four sections and its timing -->
 

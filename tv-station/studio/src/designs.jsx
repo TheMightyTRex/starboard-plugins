@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import * as api from "./api.js";
 import { Chip, focusSoon } from "./common.jsx";
 import { originWords } from "./logic.js";
+import { RecipeFrame, loadRecipes } from "./recipe.jsx";
+import { ownSeconds } from "./recipe.js";
 import { LOGO_AT, LOOK_PHRASE, VIDEO, byId, choiceName, countWords, findDesigns, moveOf, ownHere, tagsOf, wordsOf } from "./designs-logic.js";
 
 let catalogueOnce = null;
@@ -23,6 +25,28 @@ export function Thumb({ move, video, play, look, big }) {
   );
 }
 
+// The recipes of one part, once read (null until then, and when the part has none the stream draws).
+function useRecipes(areaId, real) {
+  const [got, setGot] = useState(null);
+  useEffect(() => {
+    let live = true;
+    if (real) loadRecipes(areaId).then((r) => live && setGot(r)).catch(() => {});
+    return () => { live = false; };
+  }, [areaId, real]);
+  return got;
+}
+
+// A choice's small picture: the design as the stream draws it (a still, or moving while asked) when it is drawn on air, else the plain movement.
+function Pic({ recipes, id, move, video, play, look }) {
+  const r = recipes && recipes[id];
+  if (!r) return <Thumb move={move} video={video} play={play} look={look} />;
+  return (
+    <div class="thumb thumb--recipe" aria-hidden="true">
+      <RecipeFrame recipe={r} shown={ownSeconds(r)} pic="dark" look={look} logoAt={look?.logo_at} play={play} />
+    </div>
+  );
+}
+
 function Tags({ tags, id }) {
   return <span class="area-card__tags" id={id}>{tags.map((t) => <span key={t.words} class={`tag${t.strong ? " tag--strong" : ""}`}>{t.words}</span>)}</span>;
 }
@@ -32,7 +56,7 @@ function forPreview(cat, aid, value, look, trying) {
   const ids = byId(cat.designs);
   const area = cat.areas.find((a) => a.id === aid);
   const tags = tagsOf(value, ids, area, cat.real).map((t) => t.words.replace(/^On air: /, "on air: ")).join("; ");
-  return { id: aid, value, look, move: moveOf(value, ids), video: value === VIDEO,
+  return { id: aid, value, look, move: moveOf(value, ids), video: value === VIDEO, real: cat.real.includes(value), area: aid,
     note: `${area.name}: ${choiceName(value, ids)}${trying ? ", not chosen yet" : ""}. ${tags}.` };
 }
 
@@ -62,7 +86,7 @@ export function DesignsSection({ scope, tid, tier, rowsFor, say, fail, onParts, 
   return (
     <div>
       <p>Choose a design for each part of the broadcast: 30 designs for each of 7 parts, or your own video.</p>
-      <div class="notice studio-designs-note" role="note"><p><strong>The stream does not draw these designs yet.</strong> They play here in the preview. On air, each one uses the closest plain movement, which is named on the design. Plain movements can be changed under each part.</p></div>
+      <div class="notice studio-designs-note" role="note"><p><strong>{cat.real.length} of the {cat.designs.length} designs are drawn on air.</strong> The preview draws each of them from the same recipe the stream uses. The others play here only; on air each uses the closest plain movement, which is named on the design. Plain movements can be changed under each part.</p></div>
       <ul class="area-list">
         {cat.areas.map((a) => {
           const part = data.parts.find((p) => p.id === a.id);
@@ -87,6 +111,7 @@ function AreaCard({ area, part, ids, real, scope, tier, videos, rowsFor, run, st
   const value = part.design.value;
   const video = value === VIDEO;
   const plain = rowsFor(area.items);
+  const recipes = useRecipes(area.id, real.includes(value));
   return (
     <li class="area-card" aria-labelledby={`ar-${area.id}`}>
       <div class="area-card__head">
@@ -98,7 +123,7 @@ function AreaCard({ area, part, ids, real, scope, tier, videos, rowsFor, run, st
       </div>
       <p class="area-card__what">{area.about}</p>
       <div class="area-card__choice">
-        <Thumb move={moveOf(value, ids)} video={video} play={false} look={part.look.value} />
+        <Pic recipes={recipes} id={value} move={moveOf(value, ids)} video={video} play={false} look={part.look.value} />
         <div><p class="area-card__name" id={`ar-${area.id}-now`}>{choiceName(value, ids)}</p><Tags tags={tagsOf(value, ids, area, real)} /></div>
       </div>
       <div class="area-card__actions">
@@ -129,7 +154,7 @@ function Look({ area, part, scope, tier, video, videos, run }) {
   );
   return (
     <div class="disclosure__body">
-      <div class="inherit-row"><span>These show in the preview now; the stream uses them once it draws the designs.</span>
+      <div class="inherit-row"><span>These show in the preview. On air they apply to the designs drawn on air.</span>
         <div class="inherit-controls"><Chip>{originWords(scope, part.look.origin, tier)}</Chip>
           {own && <button type="button" class="btn btn--quiet" aria-label={`Reset the logo and words ${LOOK_PHRASE[area.id]}`} onClick={() => run({ op: "look_reset", area: area.id }, `#${p}-logo`)}>Reset</button>}</div></div>
       <label class="switch"><span class="check__text"><strong>Show the channel logo</strong><span class="visually-hidden"> {LOOK_PHRASE[area.id]}</span></span><input type="checkbox" role="switch" id={`${p}-logo`} checked={look.logo} onChange={(e) => save({ logo: e.currentTarget.checked })} /></label>
@@ -161,6 +186,7 @@ function Picker({ cat, area, part, designs, ids, real, still, onTry, onClose }) 
   const [typed, setTyped] = useState("");
   const [pick, setPick] = useState(part.design.value || "");
   const [hover, setHover] = useState("");
+  const recipes = useRecipes(area.id, true);
   const shown = findDesigns(designs, area.id, typed);
   useEffect(() => {
     const d = ref.current;
@@ -173,7 +199,7 @@ function Picker({ cat, area, part, designs, ids, real, still, onTry, onClose }) 
   const choose = (v) => { setPick(v); onTry(forPreview(cat, area.id, v, part.look.value, v !== part.design.value)); };
   const card = (v, name, about, n) => (
     <label class="design-card" key={v} onMouseEnter={() => setHover(v)} onMouseLeave={() => setHover("")}>
-      <Thumb move={moveOf(v, ids)} video={v === VIDEO} play={!still && (hover === v || pick === v)} />
+      <Pic recipes={recipes} id={v} move={moveOf(v, ids)} video={v === VIDEO} play={!still && (hover === v || pick === v)} />
       {n && <span class="design-card__num" aria-hidden="true">{n}</span>}
       <span class="design-card__words">
         <input type="radio" name={`pk-${area.id}`} id={`pk-${v}`} value={v} checked={pick === v} aria-describedby={`pk-${v}-tags`} onChange={() => choose(v)} />
