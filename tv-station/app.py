@@ -4833,8 +4833,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not secrets.compare_digest(m.group(1), state()["token"]):
                     return self._json(404, {"error": "Not found"})
                 q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items() if v}
-                n = int(self.headers.get("Content-Length") or 0)
                 try:
+                    n = sbplugin.content_length(self.headers)  # a bad length is refused, never read (the shared check)
                     if m.group(2) == "style":
                         with sbplugin.working("a file being added"):
                             return self._json(200, stylepage.upload(q.get("kit", ""), q.get("name", ""), n, self.rfile))
