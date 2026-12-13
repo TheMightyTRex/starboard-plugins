@@ -6,6 +6,7 @@ import os
 
 import draw
 import pack
+import safepath
 
 TARGET = 7.0  # WCAG 1.4.6 (AAA), the level the plug-in's own recipes bring every colour to; 4.5 is AA (1.4.3)
 
@@ -70,9 +71,13 @@ def safe_folder(root, path):
     if not path or "\x00" in path or len(path) > 300:
         raise FolderError("Enter the path of a folder on the server")
     real_root = os.path.realpath(root)
-    real = os.path.realpath(path if os.path.isabs(path) else os.path.join(root, path))
-    if real != real_root and not real.startswith(real_root + os.sep):
-        raise FolderError(f"That folder is not one this plug-in may read. Use a folder inside {root}")
+    if os.path.realpath(path if os.path.isabs(path) else os.path.join(root, path)) == real_root:
+        real = real_root
+    else:
+        try:
+            real = safepath.inside(root, path)
+        except ValueError:
+            raise FolderError(f"That folder is not one this plug-in may read. Use a folder inside {root}") from None
     if not os.path.isdir(real):
         raise FolderError("That folder is not there")
     return real
@@ -81,6 +86,7 @@ def safe_folder(root, path):
 def folder_files(folder):
     """The video files directly in a folder (not inside folders, not links), at most MOUNT_MOST, by name."""
     out = []
+    folder = safe_folder(media_root(), folder)  # whoever calls, the folder is read only when it is inside the shared media folder
     for e in sorted(os.scandir(folder), key=lambda x: x.name.lower()):
         if e.is_file(follow_symlinks=False) and e.name.rsplit(".", 1)[-1].lower() in MEDIA_EXT and not e.name.startswith("."):
             out.append(e.path)

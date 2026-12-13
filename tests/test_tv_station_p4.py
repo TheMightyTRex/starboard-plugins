@@ -114,7 +114,14 @@ class Folders(unittest.TestCase):
             os.makedirs(os.path.join(t, "sub"))
             open(os.path.join(t, "sub", "c.mp4"), "w").write("x")
             os.symlink(os.path.join(t, "b.mp4"), os.path.join(t, "link.mp4"))
-            self.assertEqual([os.path.basename(p) for p in studiopacks.folder_files(t)], ["a.MOV", "b.mp4"])
+            old = os.environ.get("TV_MEDIA_ROOT")
+            os.environ["TV_MEDIA_ROOT"] = t
+            try:
+                self.assertEqual([os.path.basename(p) for p in studiopacks.folder_files(t)], ["a.MOV", "b.mp4"])
+                with self.assertRaises(studiopacks.FolderError):  # a folder outside the shared media folder is never read
+                    studiopacks.folder_files(os.path.dirname(t))
+            finally:
+                os.environ.pop("TV_MEDIA_ROOT") if old is None else os.environ.update(TV_MEDIA_ROOT=old)
 
 
 class Api(App):

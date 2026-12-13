@@ -22,6 +22,7 @@ import zipfile
 import draw
 import kit
 import pack
+import safepath
 
 DIR = os.environ.get("TV_HANDOFF", "/handoff/tv-pack")
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()-]{0,100}\.zip$")
@@ -59,8 +60,13 @@ def listing(folder=None):
 
 def licence_of(folder, name, most=4000):
     """The text of LICENCE.txt inside a waiting zip, read from the zip without unpacking it, so the person can read where each file came from."""
-    path = os.path.join(folder or DIR, name)
-    if not NAME.match(name) or not _regular(path):
+    if not NAME.match(name or ""):
+        return ""
+    try:
+        path = safepath.inside(folder or DIR, name)
+    except ValueError:
+        return ""
+    if not _regular(path):
         return ""
     return _licence_in(path, most)
 
@@ -82,7 +88,10 @@ def take(name, work, folder=None):
     folder = folder or DIR
     if not NAME.match(name or ""):
         raise HandoffError("That is not a name a pack zip has")
-    src = os.path.join(folder, name)
+    try:
+        src = safepath.inside(folder, name)
+    except ValueError:
+        raise HandoffError("That pack is not in the folder any more") from None
     st = _regular(src)
     if not st:
         raise HandoffError("That pack is not in the folder any more")
@@ -158,6 +167,9 @@ def remove(name, folder=None):
     folder = folder or DIR
     if not NAME.match(name or ""):
         raise HandoffError("That is not a name a pack zip has")
-    path = os.path.join(folder, name)
+    try:
+        path = safepath.inside(folder, name)
+    except ValueError:
+        raise HandoffError("That is not a name a pack zip has") from None
     if _regular(path):
         os.remove(path)
