@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import * as api from "./api.js";
 import { BreaksEditor } from "./breaks.jsx";
 import { ScheduleArea } from "./schedule.jsx";
-import { Confirm, Heading } from "./common.jsx";
+import { Heading } from "./common.jsx";
+import { Basics, ChannelsHome, Shows } from "./channels.jsx";
 import { MediaArea } from "./media.jsx";
 import { PacksArea } from "./packs.jsx";
 import { DesignsSection } from "./designs.jsx";
@@ -114,6 +115,7 @@ function App() {
   const scope = route.kind === "network" ? "network" : route.area === "settings" ? "network" : "channel";
   const targetId = route.kind === "channel" ? route.id : route.kind === "network" ? route.id : detail && extra?.network;
 
+  const refresh = useCallback(() => Promise.all([loadDetail(), loadModel()]), [loadDetail, loadModel]);
   const focusLater = (id) => requestAnimationFrame(() => document.getElementById(id)?.focus());
   async function run(body, words, focus) {
     try {
@@ -171,7 +173,7 @@ function App() {
           {error && <div class="notice notice--danger" role="alert"><p>{error}</p></div>}
           {!ready && !error && <p>Loading the studio.</p>}
           {ready && <View route={route} model={model} spec={spec} detail={detail} extra={extra} tier={model.network_tier_shown} onParts={setParts} onTry={onTry} still={still}
-            onSet={onSet} onReset={onReset} onFlag={onFlag} say={setSaid} fail={setError} problems={problems} onProblem={(v) => setProblems({})} run={run} loadModel={loadModel} />}
+            onSet={onSet} onReset={onReset} onFlag={onFlag} say={setSaid} fail={setError} problems={problems} onProblem={(v) => setProblems({})} run={run} loadModel={loadModel} refresh={refresh} />}
         </main>
         {route.area === "networks" && ready && detail && (route.kind === "channel" || route.kind === "network") && (route.section === "branding" || route.section === "animations") && (
           <aside class="studio-preview" aria-label="Preview">
@@ -196,7 +198,7 @@ function showOf(parts, trial, moment) {
 
 function View(props) {
   const { route, model, spec, detail, extra } = props;
-  if (route.kind === "home") return <Home model={model} />;
+  if (route.kind === "home") return <ChannelsHome model={model} refresh={props.refresh} say={props.say} fail={props.fail} />;
   if (route.kind === "add") return <AddNetwork model={model} run={props.run} />;
   if (route.kind === "area" && route.area === "schedule") return <ScheduleArea route={route} model={model} />;
   if (route.kind === "area" && route.area === "packs") return <PacksArea route={route} model={model} say={props.say} fail={props.fail} />;
@@ -205,24 +207,6 @@ function View(props) {
   if (!detail) return <Heading>{route.kind === "channel" ? model.channels.find((c) => c.id === route.id)?.name || "Channel" : model.networks.find((n) => n.id === route.id)?.name || "Network"}</Heading>;
   if (route.kind === "network") return <Editor {...props} title={`${detail.name}: network defaults`} sections={NETWORK_SECTIONS} scope="network" />;
   return <Editor {...props} title={detail.name} sections={CHANNEL_SECTIONS} scope="channel" />;
-}
-
-function Home({ model }) {
-  return (
-    <div>
-      <Heading>Networks and channels</Heading>
-      <p>Choose a channel in the list to change its line-up, branding, animations and breaks.{model.network_tier_shown ? "" : " Every channel follows the station's defaults in Station settings until you add a network."}</p>
-      {model.network_tier_shown && (
-        <section aria-labelledby="home-networks"><h2 id="home-networks">Networks</h2>
-          <ul>{model.networks.map((n) => <li key={n.id}><a href={`#/network/${n.id}/branding`}>{n.name}</a></li>)}</ul>
-        </section>
-      )}
-      <section aria-labelledby="home-channels"><h2 id="home-channels">Channels</h2>
-        {model.channels.length === 0 ? <p>This station has no channels yet. Add one in Starboard, in Settings, Plug-ins, Channels.</p>
-          : <ul>{model.channels.map((c) => <li key={c.id}><a href={`#/channel/${c.id}/lineup`}>{c.name}</a></li>)}</ul>}
-      </section>
-    </div>
-  );
 }
 
 function AddNetwork({ model, run }) {
@@ -271,13 +255,15 @@ function Editor(props) {
     <div>
       <Heading>{title}</Heading>
       <h2 class="studio-h2" id="section-heading">{sec.label}</h2>
+      {sec.id === "basics" && <Basics detail={detail} model={props.model} refresh={props.refresh} loadModel={props.loadModel} say={props.say} fail={props.fail} />}
+      {sec.id === "shows" && <Shows detail={detail} refresh={props.refresh} say={props.say} fail={props.fail} />}
       {sec.id === "lineup" && (
         <div>
           {timing("order", "Order", "How the channel plays its programmes.")}
           {timing("start_on", "Programmes start", "When each programme begins on the clock.")}
           <section aria-labelledby="flags-h"><h3 id="flags-h">Label on each programme</h3>
             <p class="hint">Auto marks a programme New for its first weeks after its premiere date, then Repeat. Choose New or Repeat to set it for every episode of a series. The label shows beside the corner logo when Label is on.</p>
-            {extra && extra.programmes.length === 0 ? <p>No programmes on this channel yet. Add series or films in Starboard, in Settings, Plug-ins, Channels.</p> : (
+            {extra && extra.programmes.length === 0 ? <p>No programmes on this channel yet. Choose them in <a href={`#/channel/${route.id}/shows`}>What it shows</a>.</p> : (
               <table class="table table--list"><caption class="visually-hidden">Programmes and their label</caption>
                 <thead><tr><th scope="col">Programme</th><th scope="col">Kind</th><th scope="col">Label on screen</th></tr></thead>
                 <tbody>{(extra?.programmes || []).map((p) => <FlagRow key={p.id} programme={p} onFlag={onFlag} />)}</tbody>
@@ -304,38 +290,6 @@ function Editor(props) {
   );
 }
 
-// Going back to the settings the plug-in had before the studio: the API's revert, made a button with a plain confirmation.
-function GoBack({ say, fail }) {
-  const [info, setInfo] = useState(null);
-  const [ask, setAsk] = useState(false);
-  const [state, setState] = useState("");
-  useEffect(() => { api.get("migration").then(setInfo).catch(() => setInfo({})); }, []);
-  const gone = state === "reverted" || info?.state === "reverted";
-  const can = Boolean(info?.backup);
-  async function go(op, words) {
-    try {
-      const r = await api.op({ op });
-      setAsk(false); setState(op === "revert" ? "reverted" : "done"); say(r.said || words); fail("");
-      requestAnimationFrame(() => document.getElementById("goback-done")?.focus());
-    } catch (e) { fail(e.message); say(""); }
-  }
-  return (
-    <section aria-labelledby="ss-back" class="studio-block"><h2 id="ss-back" class="studio-h2">Go back to the older settings</h2>
-      {state === "reverted" || (gone && state !== "done") ? (
-        <div><p id="goback-done" tabIndex={-1}>The older settings are back in use{state === "reverted" ? ". Open this studio again from Starboard to see them" : ""}. Your channels, files and packs are as they were.</p>
-          <p><button type="button" class="btn" onClick={() => go("again", "The new settings are used again")}>Use the new settings again</button></p></div>
-      ) : state === "done" ? <p id="goback-done" tabIndex={-1}>The new settings are in use again. Open this studio again from Starboard to carry on.</p> : (
-        <div>
-          <p>This puts back the settings the plug-in had before the studio, from the copy made when it moved over. Your channels, files and packs stay as they are. Changes made in the studio since then go into a backup, so nothing is lost, and you can use the new settings again later. The channels keep playing, but the older pages are gone, so nothing can be changed until you use the new settings again. To go back to an earlier version of the plug-in, use Roll back in Starboard.</p>
-          {!can && <p class="hint">There is no copy to go back to on this station.</p>}
-          <p><button type="button" class="btn" id="goback-ask" disabled={!can} aria-expanded={ask ? "true" : "false"} aria-controls="goback-confirm" onClick={() => setAsk(true)}>Go back to the older settings</button></p>
-          {ask && <div id="goback-confirm"><Confirm id="goback" words="Go back to the older settings? The studio will stop working until you use the new settings again." yes="Go back" no="Stay with the new settings" onYes={() => go("revert", "The older settings are back")} onNo={() => { setAsk(false); requestAnimationFrame(() => document.getElementById("goback-ask")?.focus()); }} /></div>}
-        </div>
-      )}
-    </section>
-  );
-}
-
 function StationSettings(props) {
   const { spec, detail, extra, tier } = props;
   const sections = ["branding", "playing", "trailers"];
@@ -348,7 +302,7 @@ function StationSettings(props) {
           <Rows {...props} scope="network" fields={fieldsOf(spec.fields, s)} />
         </section>
       ))}
-      <GoBack say={props.say} fail={props.fail} />
+      <p class="hint" id="roll-back-note">To go back to an earlier version of this plug-in, use Roll back on its page in Starboard.</p>
       <section aria-labelledby="ss-kept" class="studio-block"><h2 id="ss-kept" class="studio-h2">Kept in Starboard</h2>
         <p>These {extra.kept.length} stay in Starboard because it shows them in its own Settings.{" "}
           {extra.starboard_url ? <a href={`${extra.starboard_url}/settings`}>Open Starboard's settings</a> : "Open Starboard, then Settings, Plug-ins, TV channel, to change them."}</p>

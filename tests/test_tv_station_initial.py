@@ -66,58 +66,9 @@ class TheButton(App):
         self.app.suggest_for = fake
         return cid, calls
 
-    def test_the_row_and_its_form(self):
-        cid, _ = self.make(episodes("aa", 6, 1500))
-        rows = {it["id"]: it for it in self.app.channels_page(now=NOW)["items"]}
-        it = rows[f"{cid}:initial"]
-        self.assertEqual(it["title"], "Plan the week for me")
-        self.assertEqual(it["group"], "What plays when")
-        self.assertEqual(it["actions"], ["attach"])
-        self.assertEqual(it["attach"]["label"], "Plan the week for me")
-        self.assertEqual(it["attach"]["value"], "Weekdays 18:00 to 23:00, weekends 12:00 to 23:00")
-        self.assertIn(f"/grid?channel={cid}", it["link"]["url"])
-        self.assertLessEqual(len(it["detail"]), 200)
 
-    def test_it_makes_an_unsaved_week_to_change_in_the_grid(self):
-        lineup = episodes("aa", 30, 1500) + [film(F)]
-        cid, calls = self.make(lineup)
-        page = self.app.channels_post({"action": "attach", "id": f"{cid}:initial", "value": "Weekdays 19:00 to 22:00, weekends 14:00 to 23:00"}, now=NOW)
-        self.assertIn("Made a schedule of", page["said"])
-        self.assertEqual(calls[0][0], "channel")
-        self.assertEqual(calls[0][1], {"weekdays": (19 * 60, 22 * 60), "weekends": (14 * 60, 23 * 60)})
-        draft = self.app.grid_doc(cid, "draft")
-        self.assertTrue(draft["slots"])
-        self.assertIsNone(self.app.grid_doc(cid), "nothing saved until the owner saves it in the grid")
-        st = self.app.grid_state(cid)
-        self.assertEqual(st["suggest_from"], "channel")
-        self.assertEqual(st["suggest_hours"], {"weekdays": ["19:00", "22:00"], "weekends": ["14:00", "23:00"]})
-        row = {it["id"]: it for it in self.app.channels_page(now=NOW)["items"]}[f"{cid}:initial"]
-        self.assertEqual(row["state_label"], "Waiting to be saved")
-        self.assertEqual(row["attach"]["value"], "Weekdays 19:00 to 22:00, weekends 14:00 to 23:00", "the hours are remembered")
 
-    def test_a_saved_grid_stays_until_the_new_one_is_saved(self):
-        lineup = episodes("aa", 30, 1500)
-        cid, _ = self.make(lineup)
-        saved = grid.empty()
-        saved["slots"] = [{"id": "x1", "day": 2, "start": 600, "ref": "f:" + F}]
-        saved["films"] = {F: film(F)}
-        self.app.grid.store(self.app.grid_folder(), cid, saved)
-        page = self.app.channels_post({"action": "attach", "id": f"{cid}:initial", "value": "Weekdays 18:00 to 23:00"}, now=NOW)
-        self.assertIn("Your saved grid stays as it is until then", page["said"])
-        self.assertEqual(self.app.grid_doc(cid)["slots"][0]["id"], "x1")
 
-    def test_words_it_refuses(self):
-        cid, _ = self.make(episodes("aa", 6, 1500))
-        with self.assertRaises(ValueError) as e:
-            self.app.channels_post({"action": "attach", "id": f"{cid}:initial", "value": "evenings"}, now=NOW)
-        self.assertIn("start and an end", str(e.exception))
-        with self.assertRaises(ValueError) as e:
-            self.app.channels_post({"action": "attach", "id": f"{cid}:initial", "value": "Weekdays 23:00 to 18:00"}, now=NOW)
-        self.assertIn("end time after the start time", str(e.exception))
-        empty = self.channel("Empty")
-        with self.assertRaises(ValueError) as e:
-            self.app.channels_post({"action": "attach", "id": f"{empty}:initial", "value": "Weekdays 18:00 to 23:00"}, now=NOW)
-        self.assertIn("shows nothing yet", str(e.exception))
 
     def test_the_real_line_up_is_read_in_order_once_each(self):
         lineup = episodes("aa", 4, 1500) + [film(F), {**film("e" * 32), "title": "Film ff"}] + episodes("bb", 4, 1500)
@@ -146,12 +97,6 @@ class TheButton(App):
             orders.add(tuple(n for _, _, n in got["pool"]))
         self.assertGreater(len(orders), 1, "a shuffled channel gets a shuffled week")
 
-    def test_reading_the_hours(self):
-        h = self.app.initial_hours
-        self.assertEqual(h("Weekdays 18:00 to 23:00, weekends 12:00 to 23:00"), {"weekdays": ["18:00", "23:00"], "weekends": ["12:00", "23:00"]})
-        self.assertEqual(h("19.30 to 22.00"), {"weekdays": ["19:30", "22:00"], "weekends": ["19:30", "22:00"]})
-        self.assertEqual(h("weekends 10:00 to 14:00"), {"weekdays": None, "weekends": ["10:00", "14:00"]})
-        self.assertEqual(h("weekdays 9:00 to 11:00"), {"weekdays": ["09:00", "11:00"], "weekends": None})
 
 
 if __name__ == "__main__":

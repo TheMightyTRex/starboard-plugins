@@ -23,7 +23,7 @@ This page is for a computer. It is not made for phones.
 
 ## Add a music volume
 
-1. Go to **Branding**, then **Music**, and select **Open Music for your channel**.
+1. In the studio, open **Media library**, then **Music pool**.
 2. Under **Music volumes**, choose a volume zip of up to 60 MB, and select **Add the volume**.
 3. The plug-in checks every track before it keeps any. It refuses a track with no credit line, no source link or a licence that is not on the allowed list: MIT, Apache 2.0, BSD, ISC, CC0, Unlicense, CC BY 3.0 and 4.0, and OFL. When it refuses, it says which track and why, and nothing is added.
 4. When it passes, the page says how many new tracks were added. A track already in the pool is not added again.
@@ -80,7 +80,7 @@ Music you uploaded before, for the station or for a channel, is listed with the 
 
 Many licences, such as Creative Commons Attribution, ask you to show the credit where people can find it. A credit shown only inside a pack is not found while someone watches.
 
-1. Go to **Branding**, then **Music**, and select **Open the Music credits**.
+1. In the studio, open **Media library**, then **Music pool**, and find **Music credits**.
 2. Each track in use is listed once, with where it is used, its credit line and what you changed.
 3. Select **Copy** beside a track, or **Copy all the credits**, and paste them into your channel's description or a page you share. **Open as plain text** shows the same lines as a text file.
 
@@ -88,9 +88,9 @@ Many licences, such as Creative Commons Attribution, ask you to show the credit 
 
 This makes a copy of a channel's branding that carries only the tracks you use.
 
-1. Open **Music for your channel**, and choose the channel.
-2. Under **Export with the music I use**, select the button.
-3. When it is ready, select the link to download the zip.
+1. In the studio, open **Media library**, then **Music pool**, and choose the channel under **Music for the channel**.
+2. Under **Export with the music I use**, select **Make the pack with my music**.
+3. When it is ready, select **Download** to get the zip.
 
 In the copy:
 

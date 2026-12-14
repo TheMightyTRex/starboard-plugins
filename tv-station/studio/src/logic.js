@@ -9,6 +9,8 @@ export const AREAS = [
 ];
 
 export const CHANNEL_SECTIONS = [
+  { id: "basics", label: "Basics" },
+  { id: "shows", label: "What it shows" },
   { id: "lineup", label: "Line-up and timing" },
   { id: "branding", label: "Branding and overlays" },
   { id: "animations", label: "Animations and bumpers" },
@@ -73,7 +75,7 @@ export function parseRoute(hash) {
   const parts = String(hash || "").replace(/^#\/?/, "").split("/").filter(Boolean);
   const [a, id, section, last] = parts;
   if (a === "channel" && /^[0-9a-f]{8}$/.test(id || "")) {
-    return { area: "networks", kind: "channel", id, section: CHANNEL_SECTIONS.some((s) => s.id === section) ? section : "lineup" };
+    return { area: "networks", kind: "channel", id, section: CHANNEL_SECTIONS.some((s) => s.id === section) ? section : "basics" };
   }
   if (a === "network" && /^[a-z0-9-]{1,24}$/.test(id || "")) {
     return { area: "networks", kind: "network", id, section: NETWORK_SECTIONS.some((s) => s.id === section) ? section : "branding" };

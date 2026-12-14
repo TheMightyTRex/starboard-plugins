@@ -272,24 +272,6 @@ class TheChooser(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(folder, "LICENCE.txt")))
         self.assertTrue(pack.check(folder)["ok"])  # and the pack is as valid with them as without
 
-    def test_the_branding_page_has_a_music_group_after_the_logo(self):
-        self.mp.install_volume(self.vzip)
-        os.environ["STARBOARD_HOME_ADDRESS"] = "http://tv.local:8790"
-        try:
-            page = self.app.pack_page()
-        finally:
-            del os.environ["STARBOARD_HOME_ADDRESS"]
-        groups = []
-        for it in page["items"]:
-            if "menu" not in it and it["group"] not in groups:
-                groups.append(it["group"])
-        self.assertLess(groups.index("The logo in the corner"), groups.index("Music"))
-        music = next(i for i in page["items"] if i["id"] == "music")
-        credit = next(i for i in page["items"] if i["id"] == "music-credits")
-        self.assertEqual(music["state_label"], "3 in the pool")
-        self.assertTrue(music["link"]["url"].endswith("/music?channel=" + self.cid))
-        self.assertTrue(credit["link"]["url"].endswith("/music/credits"))
-        self.assertEqual(credit["state_label"], "1 track in use")  # the pack's own music is the one in use
 
     def test_the_pack_zip_still_passes_the_upload_check_with_suggestions(self):
         got = pack.check(self.app.pack_dir("station"))
@@ -504,107 +486,6 @@ class TheChooser(unittest.TestCase):
         self.assertIn("Suggested music (not included)", open(os.path.join(dest, "LICENCE.txt"), encoding="utf-8").read())
 
 
-@unittest.skipUnless(HAS_FFMPEG, "needs FFmpeg")
-class ThePage(unittest.TestCase):
-    """The real server: the pages, the answers they read, a track served in ranges, an upload and a change."""
-
-    def setUp(self):
-        import threading
-        from http.server import ThreadingHTTPServer
-        self.tmp = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, self.tmp, True)
-        self.app = load_app(self.tmp)
-        work = os.path.join(self.tmp, "w")
-        os.makedirs(work)
-        tracks = fixtures.volume(os.path.join(work, "vol"))
-        self.vzip = fixtures.zip_folder(os.path.join(work, "vol"), os.path.join(work, "vol.zip"))
-        fixtures.tiny_pack(os.path.join(work, "pack"), suggested=tracks[:2])
-        s = self.app.state()
-        self.ch = self.app.new_channel(s, "Comedy")
-        s["channels"].append(self.ch)
-        s["station_pack"] = "station"
-        self.app.save(s)
-        os.makedirs(os.path.dirname(self.app.pack_dir("station")), exist_ok=True)
-        pack.install_zip(fixtures.zip_folder(os.path.join(work, "pack"), os.path.join(work, "pack.zip")), self.app.pack_dir("station"), os.path.join(self.tmp, "stage"))
-        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), self.app.Handler)
-        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
-        self.addCleanup(self.srv.shutdown)
-        self.base = f"http://127.0.0.1:{self.srv.server_address[1]}/t/{s['token']}"
-
-    def get(self, path, headers=None):
-        req = urllib.request.Request(f"{self.base}/{path}", headers=headers or {})
-        try:
-            with urllib.request.urlopen(req) as r:
-                return r.status, dict(r.headers), r.read()
-        except urllib.error.HTTPError as e:
-            return e.code, dict(e.headers), e.read()
-
-    def post(self, path, data, kind="application/json"):
-        req = urllib.request.Request(f"{self.base}/{path}", data=data, headers={"Content-Type": kind}, method="POST")
-        try:
-            with urllib.request.urlopen(req) as r:
-                return r.status, json.loads(r.read())
-        except urllib.error.HTTPError as e:
-            return e.code, json.loads(e.read())
-
-    def test_the_pages_and_their_files_are_served_with_a_tight_policy(self):
-        for path, kind in (("music", "text/html"), ("music/credits", "text/html"), ("music/music.js", "text/javascript"), ("music/music.css", "text/css"),
-                           ("music/tokens.css", "text/css"), ("music/components.css", "text/css"), ("music/font.woff2", "font/woff2")):
-            status, headers, body = self.get(path)
-            self.assertEqual(status, 200, path)
-            self.assertTrue(headers["Content-Type"].startswith(kind), path)
-            self.assertIn("default-src 'self'", headers["Content-Security-Policy"])
-            self.assertIn("media-src 'self'", headers["Content-Security-Policy"])
-        self.assertNotIn(b"<script>", self.get("music")[2])  # no inline script
-        self.assertEqual(self.get("music/nope")[0], 404)
-        self.assertEqual(self.get("music/api/state")[0], 200)
-        wrong = self.base.replace("/t/", "/t/x") + "/music"
-        with self.assertRaises(urllib.error.HTTPError):
-            urllib.request.urlopen(wrong)
-
-    def test_upload_state_audio_in_ranges_and_credits_text(self):
-        status, got = self.post("music/api/upload", open(self.vzip, "rb").read(), "application/octet-stream")
-        self.assertEqual(status, 200, got)
-        self.assertIn("Added Calm and warm: 3 new tracks", got["said"])
-        status, _, body = self.get("music/api/state")
-        state = json.loads(body)
-        card = state["pack_tracks"][1]
-        self.assertEqual(card["state"], "Suggested")
-        status, headers, whole = self.get(card["audio"] + f"&channel={state['cid']}")
-        self.assertEqual((status, headers["Accept-Ranges"]), (200, "bytes"))
-        status, headers, part = self.get(card["audio"] + f"&channel={state['cid']}", {"Range": "bytes=100-199"})
-        self.assertEqual((status, len(part), headers["Content-Range"]), (206, 100, f"bytes 100-199/{len(whole)}"))
-        self.assertEqual(part, whole[100:200])
-        self.assertEqual(self.get(card["audio"] + "&channel=x", {"Range": f"bytes={len(whole) + 5}-"})[0], 416)
-        self.assertEqual(self.get("music/api/audio?ref=pool:nope")[0], 404)
-        self.assertEqual(self.get("music/api/audio?ref=pool:../../x")[0], 404)
-        # a change, with the field messages in the answer
-        body = json.dumps({"action": "save_ident", "cid": state["cid"], "pack_file": "*", "track": "pool:one", "from": "0:10", "to": "0:99"}).encode()
-        status, err = self.post("music/api/op", body)
-        self.assertEqual(status, 400)
-        self.assertEqual(err["fields"][0]["field"], "to")
-        body = json.dumps({"action": "save_ident", "cid": state["cid"], "pack_file": "*", "track": "pool:one", "from": "0:10", "to": "0:15"}).encode()
-        self.assertEqual(self.post("music/api/op", body)[0], 200)
-        text = self.get("music/credits.txt")[2].decode()
-        self.assertIn("Morning Kevin MacLeod (incompetech.com)", text)
-        self.assertIn("Changes: part from 0:10 to 0:15, fades added.", text)
-        self.assertEqual(self.post("music/api/op", body, "text/plain")[0], 415)
-        # export then download
-        status, got = self.post("music/api/op", json.dumps({"action": "export", "cid": state["cid"]}).encode())
-        self.assertEqual(status, 200, got)
-        status, headers, data = self.get(got["export"]["link"])
-        self.assertEqual(status, 200)
-        self.assertTrue(zipfile.is_zipfile(io.BytesIO(data)))
-        self.assertIn("attachment", headers["Content-Disposition"])
-
-    def test_a_bad_volume_is_refused_with_a_sentence_and_installs_nothing(self):
-        buf = io.BytesIO()
-        with zipfile.ZipFile(buf, "w") as z:
-            z.writestr("pool.json", "{}")
-        status, got = self.post("music/api/upload", buf.getvalue(), "application/octet-stream")
-        self.assertEqual(status, 400)
-        self.assertTrue(got["error"])
-        self.assertEqual(json.loads(self.get("music/api/state")[2])["pool"]["tracks"], 0)
 
 
 class TheUnpackKeepsTwoFiles(unittest.TestCase):

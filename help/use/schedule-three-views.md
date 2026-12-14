@@ -70,4 +70,4 @@ Marks made by hand replace the automatic places for that programme. **Use the au
 
 ## Check it
 
-Select a cell and the line at the foot says what it did. Open the older **Schedule grid** page. It shows the same week. Add a break at 10:00 in a programme, then open **Breaks** again: it lists the break at 10:00.
+Select a cell and the line at the foot says what it did. Add a break at 10:00 in a programme, then open **Breaks** in the channel's sections: it lists the break at 10:00.

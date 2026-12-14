@@ -8,7 +8,7 @@ The first time the new version starts, it copies your station file and every sch
 ## When would you use it
 
 - You updated the plug-in and want to know your old settings are safe.
-- You want to go back to how things were before the studio.
+- You want to go back to an earlier version of the plug-in.
 
 ## What is copied
 
@@ -23,7 +23,7 @@ The first time the new version starts, it copies your station file and every sch
 
 Going back puts the backup in place and keeps what it replaced in a second folder, so nothing is lost either way. The plug-in then leaves your settings alone until you ask it to bring them up to date again.
 
-In the studio, open **Station settings** and find **Go back to the older settings**. Select the button. The studio asks first: going back stops the studio working until you use the new settings again. Select **Go back** to confirm, or **Stay with the new settings** to leave things as they are. When it is done, **Use the new settings again** brings the settings up to date once more.
+The way back is **Roll back** in Starboard, on the plug-in's page in **Settings**, then **Plug-ins**. It puts back the earlier version of the plug-in and its settings. Your channels, files and packs stay as they are.
 
 <!-- picture owed: back-up-and-go-back-2.png: The studio home after the move -->
 

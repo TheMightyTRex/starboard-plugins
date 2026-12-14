@@ -15,6 +15,7 @@ import re
 import secrets
 import shutil
 import subprocess
+import tempfile
 import threading
 import time
 import urllib.error
@@ -271,7 +272,28 @@ def studio_get(what, s=None, query=None):
     'migration' (what the move to schema 2 did, and the backups kept)."""
     s = s or state()
     if what == "model":
-        return model.view(s, lambda pid: load_pack(pid) if pid else None)
+        got = model.view(s, lambda pid: load_pack(pid) if pid else None)
+        for c in got["channels"]:
+            ch = find(s, c["id"])
+            c.update(studio_channel_facts(s, ch))
+        got["first_number"] = int(settings().get("first_number") or 1)
+        return got
+    m = re.match(r"^sources/([0-9a-f]{8})$", what)
+    if m:
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        return studio_sources(ch)
+    m = re.match(r"^library/([0-9a-f]{8})$", what)
+    if m:  # a page of the library for the picker: what the channel has already cannot be ticked again
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        q = query or {}
+        try:
+            return browse(ch, str(q.get("q") or "")[:80], str(q.get("kind") or ""), q.get("start"))
+        except (LookupError, urllib.error.URLError, OSError, ValueError) as e:
+            raise LookupError(f"The library did not answer: {str(e)[:120]}") from None
     m = re.match(r"^channel/([0-9a-f]{8})$", what)
     if m:
         ch = find(s, m.group(1))
@@ -279,6 +301,7 @@ def studio_get(what, s=None, query=None):
             raise LookupError("That channel has gone")
         got = model.effective_channel(s, ch, channel_pack(s, ch))
         return {"id": ch["id"], "name": ch["name"], "network": ch.get("network") or model.networks(s)[0].id, "values": got,
+                "basics": studio_channel_facts(s, ch),
                 "flags": ch.get("flags") or {},
                 "timing": {"order": str(ch.get("order") or "in_order"), "start_on": str(ch.get("start_on", 30)),
                            "break_seconds": str(ch.get("break_seconds", 0)), "mid_break_seconds": str(ch.get("mid_break_seconds") or 0)}}
@@ -697,9 +720,238 @@ def studio_op(body):
             save(s)
             refresh_soon(ch["id"])
             return {"said": "Saved"}
+        if op in CHANNEL_OPS:
+            return studio_channel_op(s, op, body)
         said = model.change(s, body)
         save(s)
         return {"said": said}
+
+
+# Managing channels (DASH-772): the studio's own way to add, rename, number, put in order, turn off and remove a channel, choose what it
+# shows, and set its own logo and colour. Each is one change, saved at once, in the same file the stream reads.
+CHANNEL_OPS = ("channel_add", "channel_set", "channel_order", "channel_remove", "logo_remove", "source_add", "source_remove", "source_order")
+LOGO_TYPES = (".png",)
+LOGO_MOST = 2 * 1024 * 1024
+
+
+def studio_channel_facts(s, ch):
+    """What the channel list and Basics show about one channel: its number (and whether you set it), on or off air, its colour, its own logo."""
+    own = os.path.isfile(os.path.join(sbplugin.DATA, LOGOS, f"{ch['id']}.png"))
+    return {"number": number(s, ch), "number_set": int(ch.get("number_set") or 0), "on": bool(ch.get("on", True)), "sources": len(ch.get("sources") or []),
+            "colour": str(ch.get("colour") or ""), "colour_name": COLOURS.get(str(ch.get("colour") or ""), ""), "own_logo": own,
+            "colours": [{"value": k, "label": v} for k, v in COLOURS.items()]}
+
+
+def studio_sources(ch):
+    """What a channel shows, in order, with a note on any that Jellyfin no longer has."""
+    out = [{"kind": x["kind"], "kind_word": library.KINDS.get(x["kind"], "Source"), "id": str(x["id"]), "name": str(x.get("name") or x["id"])[:120],
+            "detail": str(x.get("detail") or "")[:160], "missing": False} for x in ch.get("sources") or []]
+    ids = [x["id"] for x in out if x["kind"] not in ("genre", "decade") and library.ID.match(x["id"])]
+    if ids:
+        try:
+            found = library.names(jf, ids)
+            for x in out:
+                if x["id"] in ids and x["id"] not in found:
+                    x["missing"] = True
+        except (LookupError, urllib.error.URLError, OSError, ValueError):
+            pass  # Jellyfin is not answering: nothing is marked missing on a guess
+    return {"id": ch["id"], "name": ch["name"], "sources": out, "kinds": [{"value": k, "label": v} for k, v in PICK_KINDS]}
+
+
+def _channel_number(raw, s, ch=None):
+    """A number from 1 to 9999 or 0 for none, refusing one another channel already has."""
+    v = str(raw if raw is not None else "").strip()
+    if not v:
+        return 0
+    if not (v.isdigit() and 1 <= int(v) <= 9999):
+        raise model.ModelError("Use a whole number from 1 to 9999, or leave it empty")
+    for c in s["channels"]:
+        if c is not ch and number(s, c) == int(v):
+            raise model.ModelError(f"{v} is already used by {c['name']}. Choose another number, or leave it empty.")
+    return int(v)
+
+
+def studio_channel_op(s, op, body):
+    """One change to a channel or the list of channels (under the lock). Raises ModelError in plain words."""
+    if op == "channel_add":
+        name = str(body.get("name") or "").strip()[:40]
+        if not name:
+            raise model.ModelError("Give the channel a name")
+        ch = new_channel(s, name)
+        s["channels"].append(ch)
+        ch["number_set"] = _channel_number(body.get("number"), s, ch)
+        save(s)
+        later_jellyfin()
+        return {"said": f"Added {ch['name']}", "id": ch["id"]}
+    if op == "channel_order":
+        ids = [str(i) for i in body.get("order") or []]
+        if sorted(ids) != sorted(c["id"] for c in s["channels"]):
+            raise model.ModelError("The list of channels changed. Open the list again")
+        by = {c["id"]: c for c in s["channels"]}
+        s["channels"][:] = [by[i] for i in ids]
+        save(s)
+        later_jellyfin()
+        return {"said": "Order saved", "numbers": {c["id"]: number(s, c) for c in s["channels"]}}
+    ch = find(s, str(body.get("id") or ""))
+    if not ch:
+        raise model.ModelError("That channel has gone")
+    if op == "channel_set":
+        key, value = str(body.get("key") or ""), body.get("value")
+        if key == "name":
+            name = str(value or "").strip()[:40]
+            if not name:
+                raise model.ModelError("Give the channel a name")
+            ch["name"] = name
+            said = f"Name: saved"
+        elif key == "number":
+            ch["number_set"] = _channel_number(value, s, ch)
+            said = f"Number: {number(s, ch)}, saved" if ch["number_set"] else f"Number: by its place ({number(s, ch)}), saved"
+        elif key == "on":
+            ch["on"] = bool(value)
+            said = f"{ch['name']}: {'on' if ch['on'] else 'off'} air, saved"
+        elif key == "colour":
+            if str(value) not in COLOURS:
+                raise model.ModelError("That is not one of the colours")
+            ch["colour"] = str(value)
+            said = f"Colour: {COLOURS[str(value)]}, saved"
+        else:
+            raise model.ModelError("That cannot be changed here")
+        save(s)
+        later_jellyfin()
+        return {"said": said, **studio_channel_facts(s, ch), "name": ch["name"]}
+    if op == "channel_remove":
+        s["channels"].remove(ch)
+        s["removed"] = (s["removed"] + [{**ch, "removed": int(time.time())}])[-10:]
+        save(s)
+        later_jellyfin()
+        return {"said": f"{ch['name']} was removed"}
+    if op == "logo_remove":
+        with contextlib.suppress(OSError):
+            os.remove(os.path.join(sbplugin.DATA, LOGOS, f"{ch['id']}.png"))
+        return {"said": "The channel's own logo was removed. It uses the logo from its pack", **studio_channel_facts(s, ch)}
+    srcs = ch.setdefault("sources", [])
+    if op == "source_add" and isinstance(body.get("restore"), dict):  # Undo: the one that was removed, back in its place
+        r = body["restore"]
+        kind, iid = str(r.get("kind") or ""), str(r.get("id") or "")
+        if kind not in dict(PICK_KINDS) or not iid or len(iid) > 80 or any(x["kind"] == kind and str(x["id"]) == iid for x in srcs):
+            raise model.ModelError("That is on this channel already")
+        srcs.insert(max(0, min(len(srcs), int(r.get("index") or 0))), {"kind": kind, "id": iid, "name": str(r.get("name") or iid)[:120]})
+        said = f"Put back {srcs[max(0, min(len(srcs) - 1, int(r.get('index') or 0)))]['name']}"
+    elif op == "source_add":
+        said = pick_sources(ch, body.get("ids") or [])
+    elif op == "source_remove":
+        i = int(body.get("index") if isinstance(body.get("index"), int) else -1)
+        if not 0 <= i < len(srcs):
+            raise model.ModelError("That is not on this channel any more")
+        gone = srcs.pop(i)
+        said = f"Removed {gone.get('name')}"
+    else:  # source_order
+        order = [int(i) for i in body.get("order") or [] if isinstance(i, int)]
+        if sorted(order) != list(range(len(srcs))):
+            raise model.ModelError("The list changed. Open it again")
+        srcs[:] = [srcs[i] for i in order]
+        said = "Order saved"
+    save(s)
+    refresh_soon(ch["id"])
+    return {"said": said}
+
+
+def pick_sources(ch, ids):
+    """Adds every ticked series, film, collection, playlist, genre or decade (up to 100 at once) to what the channel shows."""
+    wanted = []
+    for raw in [str(i) for i in ids][:100]:
+        kind, _, iid = raw.partition(":")
+        if kind not in dict(PICK_KINDS) or not iid or len(iid) > 80:
+            continue
+        if kind not in ("genre", "decade") and not library.ID.match(iid):
+            continue
+        if kind == "decade" and not re.fullmatch(r"(1[89]|20)[0-9]0", iid):
+            continue
+        if any(src["kind"] == kind and str(src["id"]) == iid for src in ch["sources"]) or (kind, iid) in wanted:
+            continue
+        wanted.append((kind, iid))
+    if not wanted:
+        raise model.ModelError("Tick at least one that is not on this channel already")
+    found = library.names(jf, [iid for kind, iid in wanted if kind not in ("genre", "decade")])
+    added = []
+    for kind, iid in wanted:
+        name = iid if kind == "genre" else f"The {iid}s" if kind == "decade" else found.get(iid)
+        if not name:
+            continue
+        ch["sources"].append({"kind": kind, "id": iid, "name": name})
+        added.append(name)
+    if not added:
+        raise model.ModelError("Jellyfin did not find the ones ticked. Open the picker again")
+    words = ", ".join(added[:-1]) + f" and {added[-1]}" if len(added) > 1 else added[0]
+    return f"Added {len(added)} to {ch['name']}: {words}"[:160]
+
+
+def studio_pack_zip(to, filename, length, rfile):
+    """Add a pack from a zip (DASH-773) for the station ("station") or for one channel (its id). The zip is saved, unpacked and checked in a
+    work folder; the pack that is there stays until the new one has passed. A pack that fails changes nothing and is answered in full
+    (ok false and every problem), not as an error, so the studio can list them."""
+    s = state()
+    if to == "station":
+        name, owner = "station", None
+    elif re.fullmatch(r"[0-9a-f]{8}", to or "") and find(s, to):
+        name, owner = f"ch-{to}", find(s, to)
+    else:
+        raise ValueError("That channel has gone")
+    work = os.path.join(sbplugin.DATA, PACKS, ".work")
+    os.makedirs(work, exist_ok=True)
+    if length > pack.MAX_ZIP:
+        raise ValueError(f"Choose a zip of up to {pack.MAX_ZIP // (1024 * 1024)} MB")
+    zpath, base = save_upload(filename, length, rfile, work, (".zip",), most=pack.MAX_ZIP)
+    before = load_pack(name)
+    try:
+        got = pack.install_zip(zpath, pack_dir(name), work)
+    except pack.PackError as e:
+        problems = str(e).split("; ")[:12]
+        sbplugin.keep("pack_check", {"at": int(time.time()), "file": base, "ok": False, "problems": problems, "notes": []})
+        return {"ok": False, "file": base, "problems": problems, "said": f"{base} was not added: {len(problems)} problem{'' if len(problems) == 1 else 's'}"}
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(zpath)
+    _packs.pop(name, None)
+    sbplugin.keep("pack_check", {"at": int(time.time()), "file": base, "ok": True, "problems": [], "notes": got["notes"]})
+    with _lock:
+        s = state()
+        if owner is None:
+            s["station_pack"] = "station"
+            s.pop("pack_before_example", None)
+        else:
+            c = find(s, to)
+            if c:
+                c["pack"] = "own"
+        save(s)
+    new = load_pack(name)
+    try:
+        guard = guards.get(new, fresh=True)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        guard = None
+    return {"ok": True, "file": base, "name": got["pack"]["name"], "summary": pack.summary(got["pack"]), "notes": got["notes"], "guard": guard,
+            "replaced": (before or {}).get("name") or "", "target": "the station" if owner is None else owner["name"],
+            "said": f"{got['pack']['name']} was added for {'the station' if owner is None else owner['name']}"}
+
+
+def studio_logo_upload(cid, name, length, rfile):
+    """A channel's own logo (a PNG up to 2 MB), scaled to 256 pixels tall as the old page did, then shown from the studio's own route."""
+    path, base = save_upload(name, length, rfile, os.path.join(tempfile.gettempdir(), "tv-station", "up"), LOGO_TYPES, most=LOGO_MOST)
+    try:
+        with _lock:
+            ch = find(state(), cid)
+            if not ch:
+                raise ValueError("That channel has gone")
+        out = os.path.join(sbplugin.DATA, LOGOS, f"{cid}.png")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        r = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", path, "-vf", "scale=-1:256", "-frames:v", "1", "-y", out],
+                           capture_output=True, timeout=30, check=False)
+        if r.returncode != 0:
+            raise ValueError(f"{base} could not be read as a picture. Choose a PNG")
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(path)
+    return {"said": f"Logo: {base} saved", **studio_channel_facts(state(), find(state(), cid))}
 
 
 DESIGN_OPS = ("design", "design_reset", "look", "look_reset", "look_all")
@@ -3032,6 +3284,14 @@ class Handler(BaseHTTPRequestHandler):
             return self._stream(m.group(1))
         if rest == "studio" or rest.startswith("studio/assets/"):
             return self._studio_page(token, rest)
+        m = re.match(r"^studio/api/logo/([0-9a-f]{8})$", rest)
+        if m:
+            p = os.path.join(sbplugin.DATA, LOGOS, f"{m.group(1)}.png")
+            try:
+                with open(p, "rb") as f:
+                    return self._bytes(200, f.read(), "image/png", "no-cache")
+            except OSError:
+                return self._json(404, {"error": "Not found"})
         if rest == "studio/api/frame":
             try:
                 return self._bytes(200, studio_frame(query.get("key", [""])[0]), "image/png", "max-age=3600")
@@ -3215,7 +3475,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(400, {"error": str(e)[:300], "fields": e.errors})
                 except (model.ModelError, grid.GridError, breakgrid.GridError, FileNotFoundError, OSError, ValueError) as e:  # ValueError: the sentences of guards, kits, files and music
                     return self._json(400, {"error": str(e)[:300]})
-            m = re.match(r"^/t/([A-Za-z0-9_-]+)/studio/api/upload/(style|media|music)$", p)
+            m = re.match(r"^/t/([A-Za-z0-9_-]+)/studio/api/upload/(style|media|music|logo|packzip)$", p)
             if m:  # a file chosen or dropped in the studio: streamed to disk by the same functions the old pages use (phase 4)
                 if not secrets.compare_digest(m.group(1), state()["token"]):
                     return self._json(404, {"error": "Not found"})
@@ -3227,6 +3487,12 @@ class Handler(BaseHTTPRequestHandler):
                             return self._json(200, stylepage.upload(q.get("kit", ""), q.get("name", ""), n, self.rfile))
                     if m.group(2) == "music":
                         return self._json(200, music_upload(n, self.rfile))
+                    if m.group(2) == "logo":
+                        with sbplugin.working("a logo being added"):
+                            return self._json(200, studio_logo_upload(q.get("channel", ""), q.get("name", ""), n, self.rfile))
+                    if m.group(2) == "packzip":
+                        with sbplugin.working("a pack being checked"):
+                            return self._json(200, studio_pack_zip(q.get("to", "station"), q.get("name", ""), n, self.rfile))
                     with sbplugin.working("a file being added"):
                         return self._json(200, studio_media_upload(q.get("role", ""), q.get("to", "station"), q.get("name", ""), n, self.rfile))
                 except (ValueError, OSError) as e:

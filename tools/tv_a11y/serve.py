@@ -34,12 +34,20 @@ app.library.search = lambda jf, kind, words: [(SID, "Harbour lights")] if kind =
 app.library.lineup = lambda jf, src: eps(12) if src[0]["kind"] == "series" else [
     {"id": FID, "dur": 6000, "title": "A quiet harbour", "group": FID, "kind": "Movie", "year": 1999}]
 app.jf = lambda *a, **k: {}
+# The library picker and the names of what a channel shows (DASH-772): a made-up library of 30 series, 6 films and the decades.
+_LIB = {"series": [(SID, "Harbour lights", "1 season, 12 episodes")] + [(f"{i:032x}", f"Series number {i}", "2 seasons, 20 episodes") for i in range(1, 31)],
+        "film": [(FID, "A quiet harbour", "1999")] + [(f"{0xf00 + i:032x}", f"Film number {i}", "1 h 40 min") for i in range(1, 7)]}
+app.library.browse = lambda jf, kind, words, start: ([x for x in _LIB.get(kind, []) if words.lower() in x[1].lower()][start:start + 12],
+                                                      len([x for x in _LIB.get(kind, []) if words.lower() in x[1].lower()]))
+app.library.names = lambda jf, ids: {i: n for k in _LIB.values() for i, n, _ in k if i in ids}
 app.later_jellyfin = lambda: None
 app.refresh_soon = lambda cid: None
 if not app.state()["channels"]:
-    app.channels_post({"action": "add", "value": "Comedy"})
+    app.studio_op({"op": "channel_add", "name": "Comedy"})
+    app.studio_op({"op": "channel_add", "name": "Films"})
+    app.studio_op({"op": "channel_add", "name": "Late night"})
     st = app.state()  # the studio's line-up view needs programmes read: one series and one film on the first channel (0.23.0)
-    st["channels"][0]["sources"] = [{"kind": "series", "id": SID, "title": "Harbour lights"}, {"kind": "film", "id": FID, "title": "A quiet harbour"}]
+    st["channels"][0]["sources"] = [{"kind": "series", "id": SID, "name": "Harbour lights"}, {"kind": "film", "id": FID, "name": "A quiet harbour"}]
     app.save(st)
     try:
         app.refresh_channel(st["channels"][0]["id"])

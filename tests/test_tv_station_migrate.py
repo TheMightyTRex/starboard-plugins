@@ -290,7 +290,7 @@ class Manifest(unittest.TestCase):
         self.assertEqual([k for k in keys if k in inherit.KEPT], sorted(inherit.KEPT, key=keys.index))
         self.assertEqual(len([k for k in keys if k in inherit.KEPT]), 8)
         self.assertFalse(set(keys) & set(inherit.MOVED))
-        self.assertEqual(set(keys) - set(inherit.KEPT), {"channels", "clips", "schedule", "pack", "styles"})
+        self.assertEqual(set(keys) - set(inherit.KEPT), {"channels"})
         defaults = {x["key"]: x.get("default") for x in m["settings"]}
         self.assertEqual({k: defaults[k] for k in ("station_name", "language", "picture", "most_at_once", "stop_after", "first_number", "guide_days")},
                          {k: DEFAULT_SETTINGS[k] for k in ("station_name", "language", "picture", "most_at_once", "stop_after", "first_number", "guide_days")})

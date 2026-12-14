@@ -13,62 +13,63 @@ Branding gives the channels in [Create your own TV channel](../../tv-station/REA
 
 ## Before you start
 
-- You have added Create your own TV channel in Starboard, with at least one channel. Its pages are in **Settings**, then **Plug-ins**, then **Create your own TV channel**.
+- You have added Create your own TV channel in Starboard, with at least one channel. Open its studio from **Settings**, then **Plug-ins**, then **Create your own TV channel**, then **Open the studio**.
 - A pack is one zip of up to 60 MB, made from the template. Nothing in a pack is ever run. FFmpeg only reads its pictures and sounds.
+- Everything on this page is in the studio's **Broadcast packs**.
 
 ## Try the example pack
 
 The example pack, Example TV, is a made-up channel that the plug-in draws in code. It has a logo, the logo with music, 3 short title clips, a Coming up next card, a coming-up trailer with 2 music beds and 3 transitions. It holds nothing of anyone else's.
 
-1. Go to **Branding**.
-2. Under **The station's pack**, turn on **Try the example pack**.
-3. The first time, the plug-in makes it at the lowest priority. This takes about 2 minutes while no channel is playing. The row says **Being made**, then **In use**.
-4. Every channel without a pack of its own now uses it. Open a channel and select **Preview a frame** or **Preview a Coming up next card**, or watch a channel in Jellyfin's Live TV.
+1. Open **Broadcast packs**. Under **Make a pack**, select **Make the example pack**.
+2. The first time, the plug-in makes it at the lowest priority. This takes about 2 minutes while no channel is playing. The text says it is being made. Open **Broadcast packs** again when it is done.
+3. Under **Choose a pack**, choose **Example TV** for the station, or for one channel. A channel that follows the station uses it too.
+4. Watch a channel in Jellyfin's Live TV, or open its **Animations and bumpers** to check the preview.
 
 ![A made-up landscape with the Example TV logo in the corner of the picture](../images/tv-station/dog-default.jpg)
 
 ![A Coming up next card from the Example TV pack: the programme's title, episode, Today at 21:00 and a synopsis, with its picture in a yellow frame](../images/tv-station/card-pack.jpg)
 
-To stop trying it, turn off **Try the example pack**. The channels go back to the station's own pack, or to none.
+To stop using it, choose another pack, or **None chosen**, under **Choose a pack**.
 
-To start your own pack from it, go to **Downloads** and select **The example pack, as a zip**. Unzip it, change its files, and upload it as your own.
+To start your own pack from it, select **Download the example pack** under **Add a pack from a zip**. Unzip it, change its files, and add it as your own.
 
-## Add a pack for every channel
+## Add a pack from a zip
 
-1. Go to **Branding**.
-2. Under **The station's pack**, select **Upload a pack**, and choose the zip.
-3. The pack is checked before anything in it is used. When it passes, **Station's pack** shows its name and its logo, and every channel without a pack of its own uses it at once. Anything to change is listed under **The last pack checked**.
-4. When it does not pass, the pack in use stays, and each problem is listed under **The last pack checked**. [What each problem means](make-a-broadcast-pack.md#what-each-problem-means) says how to put each right.
+1. Open **Broadcast packs** and find **Add a pack from a zip**.
+2. Under **Add it for**, choose **The station**, or one channel. The station's pack is used by every channel that has none of its own.
+3. Select **Choose a file**, choose the zip, then select **Upload and check**.
+4. The pack is checked before anything changes. The result is a table. **Passed** rows are in order, **Warning** rows say what to check, and **Problem** rows stop the pack being added. A pack that does not pass changes nothing, and the pack in use stays. [What each problem means](make-a-broadcast-pack.md#what-each-problem-means) says how to put each right.
+5. When it passes, a notice says it was added and for whom. Its own logo, colours and parts are in use at once.
 
-Coming-up trailers made with the old pack stop showing at once. The plug-in makes them again with the new pack in the next quiet hour, or when you select **Make coming-up trailers now**.
+If the station or the channel already has a pack, the studio asks before it replaces it, naming the pack. The old files are deleted when the new pack passes, and cannot be brought back.
+
+Coming-up trailers made with the old pack stop showing at once. The plug-in makes them again with the new pack in the next quiet hour.
 
 ## Give one channel its own pack
 
-1. Go to **Channels** and open the channel.
-2. On the **Corner logo and branding** card, select **Upload its own pack**, and choose the zip. The plug-in checks it the same way.
-3. In **Branding** on the same card, choose **Its own pack**.
+1. Under **Add a pack from a zip**, choose the channel under **Add it for**, and add the zip the same way.
+2. The channel now uses its own pack. In **Choose a pack**, a channel has three choices: the station's pack, its own pack, or no pack. **No pack** is for a channel with no branding. It shows its own logo or name in the corner, plain Coming up next cards, and plain coming-up trailers when there is music for them.
 
-A channel's **Branding** has two other choices. **The station's pack** is the one it starts with. **No pack** is for a channel with no branding. It shows its own logo or name in the corner, plain Coming up next cards, and plain coming-up trailers when there is music for coming-up trailers. **Each channel's pack**, on the **Branding** page, lists which pack each channel uses.
-
-A channel's own logo, added with **Add logo** on the same card, takes the place of the pack's logo. The channel keeps the rest of the pack.
+A channel's own logo, set in its **Basics**, takes the place of the pack's logo. The channel keeps the rest of the pack.
 
 ## Music a pack suggests
 
 A pack can suggest tracks from the music pool besides its own music. They are not inside the pack: the pack lists each track and the credit it needs, so the credit is known even when the track is not installed. In [Choose music for your channel](choose-music-for-your-channel.md), the pack's own music comes first and then its suggestions. A suggestion whose track is not in your pool says **Not installed**. Add the music volume that holds it, and it can be chosen.
 
-To share a pack with the music you chose, use **Export with the music I use** on the same page.
+To share a pack with the music you chose, use **Export with the music I use** in the **Music pool** of the **Media library**.
 
 ## Replace a pack
 
-Upload the new zip in the same place: **Upload a pack** for the station, or **Upload its own pack** for a channel. The plug-in checks the new pack first. It takes the old one's place only when it passes, so a pack with a problem never leaves the channels with nothing.
+Add the new zip in the same place, with **Add it for** set to the same station or channel, and confirm **Replace**. The plug-in checks the new pack first. It takes the old one's place only when it passes, so a pack with a problem never leaves the channels with nothing.
 
-To change one file, such as a new short title clip, change it in your copy of the pack's folder, zip the folder again and upload it.
+To change one file, such as a new short title clip, change it in your copy of the pack's folder, zip the folder again and add it.
 
-## Remove a pack
+## Stop using a pack
 
-- **The station's pack:** in **Branding**, select **Stop using the pack**. Channels left at **The station's pack** then have no pack. One copy is kept in the plug-in's folder until the next is removed.
-- **A channel's own pack:** on the channel's **Corner logo and branding** card, select **Remove its pack**. The channel uses the station's pack.
-- **For one channel only, without removing it:** choose **No pack** in **Branding** on the channel's card.
+- **The station's pack:** under **Choose a pack**, choose **None chosen** for the station. Channels left on the station's pack then have no pack.
+- **A channel's own pack:** under **Choose a pack**, choose **The station's pack** for the channel.
+- **For one channel only:** choose **No pack** for the channel.
 
 ## What changes on the channels
 
@@ -95,5 +96,5 @@ To change one file, such as a new short title clip, change it in your copy of th
 
 - [Choose music for your channel](choose-music-for-your-channel.md)
 - [Make branding](make-a-broadcast-pack.md)
-- [Create your own TV channel: Settings](../plugins/tv-station/settings.md#broadcast-pack)
+- [Create your own TV channel: Settings](../plugins/tv-station/settings.md)
 - [Create your own TV channel: Problems](../plugins/tv-station/problems.md)

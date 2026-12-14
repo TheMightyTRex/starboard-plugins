@@ -257,6 +257,14 @@ function MusicPool({ data, say, fail }) {
         {m.volumes.length > 0 && <ul>{m.volumes.map((v) => <li key={v.id}>{v.name}, {v.tracks.length} tracks <button type="button" class="btn btn--quiet" onClick={() => setOff(v.id)}>Remove<span class="visually-hidden"> {v.name}</span></button></li>)}</ul>}
         {off && <Confirm id="mu-off" words="Remove this volume and its track files? Tracks in use by a channel stop it being removed. This cannot be undone." yes="Remove the volume" no="Keep it" onNo={() => { setOff(false); focusSoon("#mu-add"); }} onYes={async () => { const v = off; setOff(false); await run({ action: "remove_volume", volume: v }, "Removed", "#mu-add"); }} />}
       </section>
+      <section class="studio-block" aria-labelledby="mu-exp-h"><h3 id="mu-exp-h">Export with the music I use</h3>
+        <p class="hint">A copy of the channel's pack that carries only the tracks you use, each with its credit word for word.</p>
+        <p class="studio-tools"><button type="button" class="btn" id="mu-exp" disabled={!m.pack} onClick={() => run({ action: "export" }, "The pack with your music is ready", "#mu-exp-link")}>Make the pack with my music</button></p>
+        {m.export && (
+          <div><p><a class="btn" id="mu-exp-link" href={`${api.rootUrl()}/${m.export.link}`}>Download {m.export.name}</a></p>
+            {m.export.left_out?.length > 0 && <ul>{m.export.left_out.map((l) => <li key={l}>{l}</li>)}</ul>}</div>
+        )}
+      </section>
       <section class="studio-block" aria-labelledby="mu-cred-h"><h3 id="mu-cred-h">Music credits</h3>
         {m.credits.length === 0 ? <p>No music is in use yet, so there is nothing to credit.</p> : <ul>{m.credits.map((c) => <li key={c.title}><strong>{c.title}</strong>{c.maker ? `, ${c.maker}` : ""}. {c.licence}. {c.credit}</li>)}</ul>}
         <p><a class="studio-link" href={`${api.rootUrl()}/music/credits.txt`}>Open the credits as plain text</a></p>

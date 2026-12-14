@@ -103,3 +103,29 @@ export const bucketHref = (id) => `#/media/${id}`;
 export function queryOf(o) {
   return Object.entries(o).filter(([, v]) => v !== "" && v !== undefined && v !== null).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
 }
+
+// Add a pack from a zip (DASH-773): the check's answer as rows of a table, each with a result in words.
+// answer: {ok, file, name, notes, guard, problems}. Returns {tone, title, text, rows}.
+export function zipRows(a) {
+  if (!a.ok) {
+    const rows = (a.problems || []).map((p) => ({ check: "A problem in the zip", tone: "danger", found: p }));
+    const n = rows.length;
+    return { tone: "danger", title: `${a.file} was not added: ${n} problem${n === 1 ? "" : "s"}`, text: "Nothing was changed on your station. Fix the problems and choose the zip again.", rows };
+  }
+  const rows = [{ check: "The files and pack.json", tone: "success", found: a.summary || "Everything the pack needs is there." }];
+  for (const n of a.notes || []) rows.push({ check: "A note on the pack", tone: "warning", found: n });
+  for (const g of (a.guard && a.guard.flash) || []) rows.push({ check: "Fast flashing", tone: "warning", found: `${g.file}: ${g.words}`, todo: "You can use it. It asks you again when you choose it." });
+  for (const g of (a.guard && a.guard.loudness) || []) rows.push({ check: "Loudness", tone: "warning", found: `${g.file}: ${g.words}`, todo: "It cannot be chosen for a part until it is made quieter." });
+  const warned = rows.filter((r) => r.tone === "warning").length;
+  const sub = a.replaced ? ` It replaced ${a.replaced}.` : "";
+  return { tone: warned ? "warning" : "success", title: warned ? `${a.name} was added for ${a.target}, with ${warned} warning${warned === 1 ? "" : "s"}` : `${a.name} was added for ${a.target}`,
+    text: `The pack is in use for ${a.target}.${sub}`, rows };
+}
+
+export const ZIP_LIMITS = "A .zip of up to 60 MB with pack.json at the top, up to 150 files, no file over 100 MB and 400 MB when unpacked.";
+export const DOWNLOADS = [
+  { file: "template.zip", name: "The template", about: "An empty pack: pack.json, its schema, a folder for each part and a README saying what goes where." },
+  { file: "placement-coming-next.png", name: "Placement guide: Coming up next card", about: "A picture that shows where each field goes on the card." },
+  { file: "placement-promo.png", name: "Placement guide: coming-up trailer", about: "A picture that shows where each field goes on a trailer." },
+  { file: "placement-logo.png", name: "Placement guide: corner logo", about: "A picture that shows the logo's place and the safe area." },
+];
