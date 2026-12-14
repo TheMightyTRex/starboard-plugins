@@ -62,7 +62,7 @@ Safe to update:
 
 - Nothing you made is removed. An update from 0.21.1 keeps every channel and value and moves them into a new station file (schema 2). **Roll back** in Starboard restores the old version and its settings.
 
-Fixed: see Security in the changelog (the plug-in now says 1.0.0 when it starts, every answer carries a no-sniff header, and the server version is no longer shown).
+Fixed: the plug-in now says 1.0.0 when it starts, every answer carries a no-sniff header, and the server version is no longer shown.
 
 ## What is new in 0.21.1
 
