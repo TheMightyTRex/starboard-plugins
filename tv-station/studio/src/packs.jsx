@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import * as api from "./api.js";
 import { MOODS, STINGS, TEMPOS, audioSupported, play, scoreOf, stingScore, stop } from "./audio.js";
 import { TARGET, fixColour, normHex, ratioInfo, ratioWords } from "./colour.js";
-import { Chip, Confirm, Heading, TabList, focusSoon } from "./common.jsx";
-import { FLASH_WARNING, KIND_WORDS, PACK_FILTERS, PACK_TABS, channelOptions, filterPacks, guardTone, guardWords, networkOptions, usedWords } from "./packs-logic.js";
+import { Chip, Confirm, Dialog, Heading, TabList, focusSoon } from "./common.jsx";
+import { DOWNLOADS, FLASH_WARNING, KIND_WORDS, ZIP_LIMITS, zipRows, PACK_FILTERS, PACK_TABS, channelOptions, filterPacks, guardTone, guardWords, networkOptions, usedWords } from "./packs-logic.js";
 import { originWords } from "./logic.js";
 
 export function PacksArea({ route, model, say, fail }) {
@@ -104,7 +104,7 @@ function Gallery({ model, say, fail }) {
               onReset={() => run({ op: "pack_choose", scope: "channel", id: c.id, pack: "" }, `${c.name} follows ${tier ? "its network" : "the station"} again`, `#pk-ch-${c.id}`)} />
           );
         })}
-        {data.channels.length === 0 && <p>This station has no channels yet. Add one in Starboard, in Settings, Plug-ins, Channels.</p>}
+        {data.channels.length === 0 && <p>This station has no channels yet. Add one in <a href="#/">Networks and channels</a>.</p>}
       </section>
       <section class="studio-block" aria-labelledby="pk-all-h">
         <h2 class="studio-h2" id="pk-all-h">Your packs</h2>
@@ -129,7 +129,91 @@ function Gallery({ model, say, fail }) {
         )}
         {data.last_check?.file && <p class="hint">The last pack checked: {data.last_check.file}, {data.last_check.ok ? "checked and in use" : "not used"}.</p>}
       </section>
+      <ZipSection data={data} run={run} reload={load} say={say} fail={fail} />
       <Audition />
+    </div>
+  );
+}
+
+// Add a pack from a zip (DASH-773) for the station or for one channel: the downloads to start from, then the file, then the check.
+export function ZipSection({ data, run, reload, say, fail }) {
+  const [to, setTo] = useState("station");
+  const [file, setFile] = useState(null);
+  const [state, setState] = useState("none"); // none, checking, done
+  const [res, setRes] = useState(null);
+  const [asking, setAsking] = useState(false);
+  const root = api.rootUrl();
+  const having = to === "station" ? data.packs.find((p) => p.id === "station") : data.packs.find((p) => p.id === `ch-${to}`);
+  const targetName = to === "station" ? "the station" : data.channels.find((c) => c.id === to)?.name || "the channel";
+  async function send() {
+    setAsking(false);
+    setState("checking"); setRes(null);
+    say(`Checking ${file.name}.`);
+    try {
+      const r = await api.upload("packzip", { to }, file);
+      setRes(r); setState("done"); setFile(null);
+      say(r.said); fail("");
+      if (r.ok) reload();
+    } catch (e) {
+      setState("none");
+      fail(e.message); say("");
+    }
+    focusSoon("#z-res-h");
+  }
+  const rows = res ? zipRows(res) : null;
+  const mine = data.example;
+  return (
+    <section class="studio-block" aria-labelledby="zip-h"><h2 class="studio-h2" id="zip-h">Add a pack from a zip</h2>
+      <p>Made a pack somewhere else, or been sent one? Add it here. It is checked before anything changes: for the right files and sizes, for flashing and for loudness.</p>
+      <h3>1. Start from the files</h3>
+      <p class="hint">Not made a pack yet? These are the usual starting points.</p>
+      <div class="table-wrap"><table class="table table--list"><caption class="visually-hidden">Files to start a pack from</caption>
+        <thead><tr><th scope="col">File</th><th scope="col"><span class="visually-hidden">Download</span></th></tr></thead>
+        <tbody>
+          {DOWNLOADS.map((d) => (
+            <tr key={d.file}><th scope="row">{d.name}<br /><span class="hint">{d.about}</span></th>
+              <td><a class="btn" href={`${root}/download/${d.file}`} download>Download<span class="visually-hidden"> {d.name} ({d.file})</span></a></td></tr>
+          ))}
+          <tr><th scope="row">The example pack<br /><span class="hint" role="status">{mine.made ? "Example TV: a made-up channel with every part filled in. Made in code, free to use and change." : mine.making ? "Being made. Open this view again in a minute or two." : "Example TV: a made-up channel with every part filled in. Select Make the example pack, under Make a pack, to make it. The first time, it takes a minute or two."}</span></th>
+            <td>{mine.made ? <a class="btn" href={`${root}/download/example-pack.zip`} download>Download<span class="visually-hidden"> the example pack (example-tv-broadcast-pack.zip)</span></a>
+              : <span class="hint">Not made yet</span>}</td></tr>
+        </tbody></table></div>
+      <h3>2. Choose your zip</h3>
+      <div class="field studio-field"><label for="z-to">Add it for</label>
+        <select class="select" id="z-to" value={to} onChange={(e) => { setTo(e.currentTarget.value); setState("none"); setRes(null); }}>
+          <option value="station">The station</option>
+          {data.channels.map((c) => <option key={c.id} value={c.id}>The channel {c.name}</option>)}
+        </select></div>
+      <div class="field"><label for="z-file">The pack's zip file</label><p class="hint" id="z-hint">{ZIP_LIMITS}</p>
+        <div class="file-field"><span class="btn file-field__button">Choose a file<input type="file" id="z-file" accept=".zip" aria-describedby="z-hint z-name" onChange={(e) => setFile(e.currentTarget.files[0] || null)} /></span>
+          <span class={`file-field__name${file ? " is-chosen" : ""}`} id="z-name">{file ? `${file.name}, ${file.size > 1048576 ? (file.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(file.size / 1024)) + " KB"}` : "No file chosen"}</span></div></div>
+      {having && <p class="hint">{`${targetName[0].toUpperCase()}${targetName.slice(1)} already has a pack, ${having.name}. Adding replaces it, and the old files cannot be brought back.`}</p>}
+      <p class="studio-tools"><button type="button" class="btn btn--primary" id="z-go" disabled={!file || state === "checking"} onClick={() => (!/\.zip$/i.test(file.name) ? (fail(`Choose a file ending .zip, not ${file.name}`), say("")) : having ? setAsking(true) : send())}>Upload and check</button></p>
+      <h3 id="z-res-h" tabIndex={-1}>3. The check</h3>
+      {state === "none" && !res && <p class="hint">Choose a zip first. The check and its result show here.</p>}
+      {state === "checking" && <div><p class="studio-pick" role="status">Checking {file?.name}. This takes a few seconds for a small pack and up to a minute for a large one.</p><div class="progress progress--busy" aria-hidden="true"><span /></div></div>}
+      {rows && <ZipResult rows={rows} ok={res.ok} />}
+      {asking && (
+        <Dialog id="zip-replace" title={`Replace ${having.name}?`} onClose={() => { setAsking(false); focusSoon("#z-go"); }}
+          foot={<><button type="button" class="btn btn--danger btn--primary" id="zip-replace-go" onClick={send}>Replace {having.name}</button><button type="button" class="btn btn--quiet" onClick={() => { setAsking(false); focusSoon("#z-go"); }}>Keep the old one</button></>}>
+          <p>{targetName[0].toUpperCase() + targetName.slice(1)} uses the new files at once, if the zip passes its check. If it does not, nothing changes. The old files are deleted when it passes, and cannot be brought back.</p>
+        </Dialog>
+      )}
+    </section>
+  );
+}
+
+export function ZipResult({ rows, ok }) {
+  return (
+    <div>
+      <div class="notice" data-tone={rows.tone} role={rows.tone === "danger" ? "alert" : "status"}><div class="notice__body"><span class="notice__title">{rows.title}</span><p>{rows.text}</p></div></div>
+      <div class="table-wrap"><table class="table table--list"><caption class="visually-hidden">What the check found in the zip</caption>
+        <thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">What it found</th></tr></thead>
+        <tbody>{rows.rows.map((r, i) => (
+          <tr key={i}><th scope="row">{r.check}</th><td><Chip tone={r.tone}>{{ success: "Passed", warning: "Warning", danger: "Problem" }[r.tone]}</Chip></td>
+            <td>{r.found}{r.todo && <span><br /><strong>What to do:</strong> {r.todo}</span>}</td></tr>
+        ))}</tbody></table></div>
+      {ok && <p>Choose it for a network or a channel in <a href="#/packs">Choose a pack</a>, or leave it as the station's pack.</p>}
     </div>
   );
 }

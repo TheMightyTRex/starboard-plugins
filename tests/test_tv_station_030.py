@@ -187,40 +187,6 @@ class Settings(unittest.TestCase):
         self.assertIn("animation", pack.README)
 
 
-class Pages(App):
-    def test_the_animation_page_and_a_channels_card(self):
-        page = self.app.animation_page()
-        ids = [it["id"] for it in page["items"]]
-        self.assertEqual(len(ids), len(animate.ITEMS) * 3)
-        first = page["items"][0]
-        self.assertEqual(first["choice"]["value"], "pack")
-        self.assertIn("/animation/station/cards.mp4", first["link"]["url"])
-        got = self.app.animation_post({"action": "choose", "id": "station:anim-cards-in", "value": "left"})
-        self.assertIn("Slide in from the left", got["said"])
-        self.assertEqual(self.app.state()["anim"]["anim_cards_in"], "left")
-        cid = self.channel(lineup=episodes("a", 3, 1500))
-        page = self.app.channels_page(now=NOW)
-        row = next(it for it in page["items"] if it["id"] == f"{cid}:anim-cards-in")
-        self.assertEqual(row["choice"]["options"][0], ["", "Station default (Slide in from the left)"])
-        got = self.app.channels_post({"action": "choose", "id": f"{cid}:anim-cards-in", "value": "wipe"}, now=NOW)
-        self.assertIn("Wipe on from the left", got["said"])
-        ch = self.app.find(self.app.state(), cid)
-        self.assertEqual(ch["dog"]["anim_cards_in"], "wipe")
-        self.assertEqual(self.app.opts_for(self.app.state(), ch, {})["anim_cards_in"], "wipe")
-        self.app.channels_post({"action": "choose", "id": f"{cid}:anim-cards-in", "value": ""}, now=NOW)
-        self.assertEqual(self.app.opts_for(self.app.state(), self.app.find(self.app.state(), cid), {})["anim_cards_in"], "left")
-        with self.assertRaises(ValueError):
-            self.app.channels_post({"action": "choose", "id": f"{cid}:anim-cards-in", "value": "spin"}, now=NOW)
-
-    @unittest.skipUnless(FFMPEG, "ffmpeg is not installed here")
-    def test_a_preview_is_a_few_seconds_of_mp4(self):
-        cid = self.channel(lineup=episodes("a", 3, 1500))
-        self.app.channels_post({"action": "choose", "id": f"{cid}:anim-cards-in", "value": "left"}, now=NOW)
-        for item in ("cards", "logo", "straps", "holding"):
-            data = self.app.anim_preview(cid if item != "holding" else "station", item)
-            self.assertEqual(data[4:8], b"ftyp", item)
-        with self.assertRaises(LookupError):
-            self.app.anim_preview(cid, "sparkles")
 
 
 @unittest.skipUnless(FFMPEG, "ffmpeg is not installed here")
@@ -329,26 +295,6 @@ class NextNotWatched(App):
         self.answers.clear()
         self.assertEqual(self.app.unwatched_index(SID, eps, {"a1"}), 1, "with no Jellyfin answer, the record alone")
 
-    def test_the_channel_setting_and_nothing_sent_to_jellyfin(self):
-        cid = self.channel(lineup=self.eps())
-        a = {"entry": self.eps()[0], "start": NOW, "content_end": NOW + 1500}
-        self.asked.clear()
-        self.app.note_played(cid, {"kind": "programme", "airing": a, "start": NOW, "end": NOW + 1500}, 1400)
-        self.app.note_played(cid, None, 0)
-        self.assertEqual(self.asked, [], "nothing is sent to Jellyfin")
-        self.assertEqual(self.app.seen_on(cid), {"a1"})
-        page = self.app.channels_page(now=NOW + 1600)
-        rows = {it["id"]: it for it in page["items"] if it["group"] == "Played on this channel"}
-        self.assertEqual(rows[f"{cid}:played0"]["state_label"], "Watched")
-        self.assertIn("23 of 25 minutes", rows[f"{cid}:played0"]["detail"])
-        self.assertEqual(rows[f"{cid}:count_played"]["choice"]["value"], "on", "Yes unless changed")
-        self.app.channels_post({"action": "choose", "id": f"{cid}:count_played", "value": "off"}, now=NOW)
-        self.assertEqual(self.app.seen_on(cid), set(), "No: only Jellyfin's marks count")
-        self.app.channels_post({"action": "choose", "id": f"{cid}:count_played", "value": "on"}, now=NOW)
-        got = self.app.channels_post({"action": "remove", "id": f"{cid}:forget-played"}, now=NOW)
-        self.assertIn("forgotten", got["said"])
-        self.assertEqual(self.app.seen_on(cid), set())
-        self.assertTrue(all(m in ("GET", None) for m, _, _ in self.asked), "only reads from Jellyfin")
 
 
 if __name__ == "__main__":

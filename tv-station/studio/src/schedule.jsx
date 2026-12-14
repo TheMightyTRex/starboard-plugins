@@ -26,7 +26,7 @@ export function ScheduleArea({ route, model }) {
     go(SCHEDULE_TABS[to].id);
   };
   if (!channels.length) {
-    return <div><H1>Schedule</H1><p>This station has no channels yet. Add one in Starboard, in Settings, Plug-ins, Channels.</p></div>;
+    return <div><H1>Schedule</H1><p>This station has no channels yet. Add one in <a href="#/">Networks and channels</a>.</p></div>;
   }
   const props = { cid, setSaid, setError, channel: channels.find((c) => c.id === cid) };
   return (

@@ -248,22 +248,6 @@ class ThePlaces(unittest.TestCase):
 
 
 class TheChannelPage(App):
-    def test_the_choices_and_links(self):
-        cid = self.channel("Comedy", episodes("a", 6, 1500))
-        self.app.channels_post({"action": "choose", "id": f"{cid}:place_how", "value": "scene"}, now=NOW)
-        self.app.channels_post({"action": "choose", "id": f"{cid}:breaks_per_30", "value": "2"}, now=NOW)
-        self.app.channels_post({"action": "choose", "id": f"{cid}:breaks_per_film", "value": "4"}, now=NOW)
-        ch = self.app.find(self.app.state(), cid)
-        self.assertEqual((ch["place_how"], ch["breaks_per_30"], ch["breaks_per_film"]), ("scene", 2, 4))
-        self.assertEqual(self.app.place_choice(ch), ("scene", 2, 4))
-        self.assertEqual(self.app.place_choice({}), ("silence", 0, 0), "what it always did, unless chosen")
-        with self.assertRaises(ValueError):
-            self.app.channels_post({"action": "choose", "id": f"{cid}:place_how", "value": "zz"}, now=NOW)
-        rows = {it["id"].split(":", 1)[1]: it for it in self.app.channels_page(now=NOW)["items"] if it["id"].startswith(cid)}
-        token = self.app.state()["token"]
-        self.assertEqual(rows["grid-between"]["link"]["url"], f"http://192.0.2.10:8790/t/{token}/breaks?channel={cid}&grid=between")
-        self.assertEqual(rows["grid-inside"]["state_label"], "Standard order")
-        self.assertEqual(self.app.grids_page()["items"][0]["link"]["url"].split("/breaks")[0], f"http://192.0.2.10:8790/t/{token}")
 
     def test_changes_are_kept_and_reach_the_plan(self):
         cid = self.channel("Comedy", episodes("a", 6, 1500))
@@ -301,17 +285,6 @@ class TheChannelPage(App):
         self.app.breaks_job(now=NOW, most=100)
         self.assertEqual(len(looked), n, "each programme once")
 
-    def test_the_page_and_the_answers(self):
-        cid = self.channel("Comedy", episodes("a", 3, 1500))
-        token = self.app.state()["token"]
-        for f in ("breaks.html", "breaks.js", "breaks.css"):
-            self.assertTrue(os.path.isfile(os.path.join(TV, f)))
-        html = open(os.path.join(TV, "breaks.html"), encoding="utf-8").read()
-        for need in ('role="status"', 'role="alert"', 'lang="en-GB"', "<h1>", 'class="skip"'):
-            self.assertIn(need, html)
-        self.assertNotIn("role=\"grid\"", open(os.path.join(TV, "breaks.js"), encoding="utf-8").read())
-        self.assertEqual(self.app.breaks_state("")["cid"], cid)
-        self.assertTrue(token)
 
 
 if __name__ == "__main__":

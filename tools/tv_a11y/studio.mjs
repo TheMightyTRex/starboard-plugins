@@ -35,13 +35,15 @@ const open = async (hash, { w = 1280, h = 800, prefs = {}, opts = {} } = {}) => 
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
   page.on("pageerror", (e) => out.notes.push({ pageerror: String(e.message).slice(0, 240), at: hash }));
+  page.on("response", async (r) => { if (!r.ok() && r.url().includes("/api/") && !r.url().includes("/api/frame")) out.notes.push({ bad_response: r.status(), url: r.url().slice(-60), body: (await r.text().catch(() => "")).slice(0, 160), at: hash }); });
+  page.on("requestfailed", (r) => out.notes.push({ request_failed: r.url().slice(-60), why: r.failure()?.errorText, at: hash }));
   await page.goto(url(hash));
   await page.waitForSelector("#studio-main-heading", { state: "attached" });
   await page.waitForTimeout(400);
   return { ctx, page };
 };
 const views = (second) => [
-  ["home", "/"], ["lineup", `/channel/${cid}/lineup`], ["branding", `/channel/${cid}/branding`], ["animations", `/channel/${cid}/animations`], ["breaks", `/channel/${cid}/breaks`],
+  ["home", "/"], ["basics", `/channel/${cid}/basics`], ["shows", `/channel/${cid}/shows`], ["lineup", `/channel/${cid}/lineup`], ["branding", `/channel/${cid}/branding`], ["animations", `/channel/${cid}/animations`], ["breaks", `/channel/${cid}/breaks`],
   ["station-settings", "/settings"], ["schedule-week", `/schedule/week/${cid}`], ["schedule-times", `/schedule/times/${cid}`], ["schedule-next24", `/schedule/next24/${cid}`], ["packs", "/packs"], ["kit-theme", `/packs/kit/${kid}/theme`], ["kit-logo", `/packs/kit/${kid}/logo`], ["kit-animations", `/packs/kit/${kid}/animations`], ["kit-audio", `/packs/kit/${kid}/audio`], ["media-idents", "/media/idents"], ["media-bumpers", "/media/bumpers"], ["media-clips", "/media/clips"], ["media-extras", "/media/extras"], ["media-psa", "/media/psa"], ["media-music", "/media/music"], ["media-folders", "/media/folders"], ["add-network", "/add-network"],
   ...(second ? [["network-branding", "/network/kids/branding"], ["network-animations", "/network/kids/animations"]] : []),
 ];
@@ -527,12 +529,7 @@ const appSaid = (page) => page.locator(".studio-main > p[role=status]").first().
 }
 {
   const { ctx, page } = await open("/settings");
-  await page.getByRole("button", { name: "Go back to the older settings" }).click();
-  check("go back: asks first, in plain words, and names both buttons", (await page.locator("#goback").count()) === 1 && /studio will stop working/.test(await page.locator("#goback").textContent()));
-  await page.getByRole("button", { name: "Stay with the new settings" }).click();
-  await page.waitForTimeout(300);
-  check("go back: staying puts focus back on the button", (await activeId(page)) === "goback-ask", await activeId(page));
-  check("go back: the button says whether it is open", (await page.locator("#goback-ask").getAttribute("aria-expanded")) === "false");
+  check("station settings: no Go back section, and a line that points to Roll back in Starboard", (await page.getByText("Go back to the older settings").count()) === 0 && /Roll back on its page in Starboard/.test(await page.locator("#roll-back-note").textContent()));
   await ctx.close();
 }
 {
@@ -590,7 +587,7 @@ async function axeHere(page, name) {
   const r = await page.evaluate(() => axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] } }));
   const v = r.violations.map((x) => ({ id: x.id, impact: x.impact, nodes: x.nodes.length, first: x.nodes[0]?.target?.join(" ") }));
   out.axe.push({ view: name, size: "1280x800", mode: "as opened", violations: v });
-  if (v.length) fails.push(`axe ${name}: ${v.map((x) => x.id).join(",")}`);
+  if (v.length) fails.push(`axe ${name}: ${v.map((x) => `${x.id} (${x.first})`).join(",")}`);
 }
 for (const [mode, opts, prefs] of modes) {
   const { ctx, page } = await open(`/schedule/week/${cid}`, { prefs, opts });
@@ -820,19 +817,215 @@ for (const [mode, opts, prefs] of modes) {
   await ctx.close();
 }
 
-// ---- the revert comes last, because it takes the station back to the older settings
+// ---- phase 9: managing channels (DASH-772) and adding a pack from a zip (DASH-773)
 {
-  const { ctx, page } = await open("/settings");
-  await page.getByRole("button", { name: "Go back to the older settings" }).click();
-  await page.getByRole("button", { name: "Go back", exact: true }).click();
-  await page.waitForTimeout(1200);
-  check("go back: it is done, announced, and focus goes to the result", /settings are back/.test(await appSaid(page)) && (await activeId(page)) === "goback-done", [await appSaid(page), await activeId(page)]);
-  await page.getByRole("button", { name: "Use the new settings again" }).click();
-  await page.waitForTimeout(1200);
-  check("go back: the new settings can be used again", /new settings are in use again|brought up to date/.test(await page.locator("#goback-done").textContent() + await appSaid(page)), await appSaid(page));
+  const { ctx, page } = await open("/");
+  const names = async () => (await j("model")).channels.map((c) => c.name);
+  check("channels: the list is a sortable ordered list named for what it holds", (await page.locator("ol.sortable[aria-label='Channels in order']").count()) === 1 && (await page.locator("#ch-list .sortable__row").count()) >= 3);
+  check("channels: every row has Move up, Move down and an On air switch named for the channel", (await page.getByRole("button", { name: "Move Films up", exact: true }).count()) === 1 && (await page.getByRole("switch", { name: /Films/ }).count()) === 1);
+  await page.getByRole("button", { name: "Add a channel" }).click();
+  await page.waitForTimeout(300);
+  check("add a channel: a modal dialog opens with focus in the name", (await page.locator("dialog[open]").count()) === 1 && (await activeId(page)) === "add-name");
+  await axeHere(page, "add-a-channel dialog");
+  await page.click("#add-go");
+  check("add a channel: an empty name is an alert in words, aria-invalid, and focus stays on the name", /Give the channel a name/.test(await page.textContent("#add-name-e")) && (await page.getAttribute("#add-name", "aria-invalid")) === "true" && (await activeId(page)) === "add-name");
+  await page.fill("#add-name", "Sport");
+  await page.fill("#add-num", "1");
+  await page.click("#add-go");
+  check("add a channel: a number another channel has is refused in words naming it", /1 is already used by Comedy/.test(await page.textContent("#add-num-e")) && (await activeId(page)) === "add-num", await page.textContent("#add-num-e"));
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(200);
+  check("add a channel: Escape closes it and focus goes back to the button that opened it", (await page.locator("dialog[open]").count()) === 0 && (await activeId(page)) === "add-open", await activeId(page));
+  await page.click("#add-open");
+  await page.fill("#add-name", "Sport");
+  await page.click("#add-go");
+  await page.waitForSelector("#studio-main-heading");
+  await page.waitForTimeout(600);
+  check("add a channel: it is added and the studio opens it on What it shows, with an empty state and one button", (await names()).includes("Sport") && /\/shows$/.test(page.url()) && (await page.locator(".empty h3", { hasText: "Nothing shown yet" }).count()) === 1 && (await page.getByRole("button", { name: "Choose from your library" }).count()) === 1, page.url());
   await ctx.close();
 }
-
+{
+  const { ctx, page } = await open("/");
+  const order = async () => (await j("model")).channels.map((c) => c.name);
+  const before = await order();
+  const status = () => page.locator("#ch-status").textContent();
+  await page.getByRole("button", { name: "Move Sport up", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(600);
+  const after = await order();
+  check("reorder by keyboard: Move up on the last channel puts it one place higher", after.indexOf("Sport") === before.indexOf("Sport") - 1, after);
+  check("reorder by keyboard: focus stays on the same button of the moved row", await page.evaluate(() => document.activeElement.getAttribute("aria-label") === "Move Sport up" && document.activeElement.closest(".sortable__row")?.contains(document.activeElement)), await page.evaluate(() => document.activeElement.getAttribute("aria-label")));
+  check("reorder by keyboard: the status line says the new place and number in words", /Sport is now in place \d of \d. Its number is \d+. Saved./.test(await status()), await status());
+  check("reorder by keyboard: the move is announced in a live region", /Sport is now in place/.test(await appSaid(page)), await appSaid(page));
+  await page.getByRole("button", { name: "Move Comedy up", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check("reorder: a move that cannot go further says so, and nothing changes", /Comedy is already first/.test(await status()) && JSON.stringify(await order()) === JSON.stringify(after), await status());
+  await page.getByRole("button", { name: "Move Comedy down", exact: true }).click();
+  await page.waitForTimeout(500);
+  check("reorder with the pointer: Move down works and the number follows the place", (await order()).indexOf("Comedy") === after.indexOf("Comedy") + 1 && (await j("model")).channels.every((c, i) => c.number === i + 1));
+  const sw = page.getByRole("switch", { name: /Sport/ });
+  await sw.focus();
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(500);
+  check("on air: the switch turns it off at once, said in words, and the row says off air", (await j("model")).channels.find((c) => c.name === "Sport").on === false && /off air/.test(await appSaid(page)) && (await page.locator(".sortable__row--off").count()) === 1, await appSaid(page));
+  check("on air: focus stays on the switch", (await page.evaluate(() => document.activeElement.getAttribute("role"))) === "switch");
+  await page.getByRole("switch", { name: /Sport/ }).focus();
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(400);
+  await axeHere(page, "channel list");
+  await ctx.close();
+}
+{
+  const id = (await j("model")).channels.find((c) => c.name === "Sport").id;
+  const { ctx, page } = await open(`/channel/${id}/basics`);
+  await page.fill("#b-name", "Sport live");
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(500);
+  check("basics: a new name is saved on leaving the field and said", (await j(`channel/${id}`)).name === "Sport live" && /Name: saved/.test(await appSaid(page)), await appSaid(page));
+  check("basics: the page heading and the tree follow the new name", (await page.locator("h1").textContent()) === "Sport live" && (await page.locator(".side-tree__branch-btn", { hasText: "Sport live" }).count()) === 1);
+  await page.fill("#b-name", "");
+  await page.keyboard.press("Tab");
+  check("basics: an empty name is an alert in words and nothing is saved", /Give the channel a name/.test(await page.textContent("#b-name-e")) && (await page.getAttribute("#b-name", "aria-invalid")) === "true" && (await j(`channel/${id}`)).name === "Sport live");
+  await page.fill("#b-name", "Sport live");
+  await page.fill("#b-num", "1");
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(400);
+  check("basics: a number another channel has is refused in words naming it", /already used by/.test(await page.textContent("#b-num-e")) && (await page.getAttribute("#b-num", "aria-invalid")) === "true", await page.textContent("#b-num-e"));
+  await page.fill("#b-num", "77");
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(400);
+  check("basics: a number of its own is kept", (await j(`channel/${id}`)).basics.number_set === 77);
+  await page.getByLabel("Green").check();
+  await page.waitForTimeout(400);
+  check("basics: a colour is chosen by its name and kept", (await j(`channel/${id}`)).basics.colour_name === "Green" && /Colour: Green/.test(await appSaid(page)));
+  await page.getByRole("switch", { name: /On air/ }).focus();
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(400);
+  check("basics: On air turns it off and keeps everything", (await j(`channel/${id}`)).basics.on === false);
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(400);
+  await page.setInputFiles("#b-file", { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not a picture") });
+  await page.getByRole("button", { name: "Upload and use this logo" }).click();
+  await page.waitForTimeout(500);
+  check("logo: a file that is not a PNG is refused in an alert in words, and nothing is saved", /was not saved/.test(await page.locator(".notice[role=alert]").first().textContent()) && (await j(`channel/${id}`)).basics.own_logo === false, await page.locator(".notice[role=alert]").first().textContent());
+  await axeHere(page, "basics");
+  await page.locator("#b-rm").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check("remove: a dialog asks first, names the channel on its main button and says it cannot be undone", (await page.locator("dialog[open]").count()) === 1 && /Remove Sport live/.test(await page.locator("#remove-go").textContent()) && /cannot be undone/.test(await page.locator("dialog[open]").textContent()));
+  check("remove: the dialog is labelled by its heading", (await page.getAttribute("dialog[open]", "aria-labelledby")) === "remove-dialog-h");
+  await axeHere(page, "remove dialog");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(200);
+  check("remove: Escape keeps the channel and focus goes back to Remove", (await names()).includes("Sport live") && (await activeId(page)) === "b-rm", await activeId(page));
+  await page.keyboard.press("Enter");
+  await page.click("#remove-go");
+  await page.waitForTimeout(800);
+  const gone = !(await names()).includes("Sport live");
+  const notice = (await page.locator(".notice[data-tone=success]").count()) ? await page.locator(".notice[data-tone=success]").textContent() : "";
+  check("remove: it is gone, the studio is back on the list with a plain notice, and focus is on the heading", gone && /was removed/.test(notice) && (await activeId(page)) === "studio-main-heading", { gone, notice, focus: await activeId(page), url: page.url(), alert: (await page.locator(".notice[role=alert]").count()) ? await page.locator(".notice[role=alert]").first().textContent() : "" });
+  async function names() { return (await j("model")).channels.map((c) => c.name); }
+  await ctx.close();
+}
+{
+  const id = (await j("model")).channels.find((c) => c.name === "Comedy").id;
+  const { ctx, page } = await open(`/channel/${id}/shows`);
+  const names = async () => (await j(`sources/${id}`)).sources.map((s) => s.name);
+  check("shows: the sources are a sortable list with Move up, Move down and Remove named for each", (await page.locator("ol.sortable li").count()) === 2 && (await page.getByRole("button", { name: "Remove Series: Harbour lights" }).count()) === 1);
+  await page.getByRole("button", { name: "Move Film: A quiet harbour up", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  check("shows: Move up reorders at once and keeps focus on the same button", (await names())[0] === "A quiet harbour" && (await page.evaluate(() => document.activeElement.getAttribute("aria-label"))) === "Move Film: A quiet harbour up");
+  await page.getByRole("button", { name: "Choose from your library" }).click();
+  await page.waitForSelector("#pk-q");
+  check("picker: a modal slide-out opens, labelled by its title, with the kinds as pressed buttons", (await page.locator("dialog.studio-slide[open]").count()) === 1 && (await page.getAttribute("dialog.studio-slide", "aria-labelledby")) === "picker-h" && (await page.getByRole("button", { name: /^(✓ )?Series$/ }).getAttribute("aria-pressed")) === "true");
+  await page.waitForSelector("#pk-0");
+  await axeHere(page, "library picker");
+  check("picker: what the channel has already shows Already shown and cannot be ticked", (await page.locator(".row--select input:disabled").count()) === 1 && (await page.getByText("Already shown").count()) === 1);
+  await page.locator("#pk-1").check();
+  await page.locator("#pk-2").check();
+  check("picker: a selection bar counts the ticks and Add names the number", /2 ticked/.test(await page.locator(".selection-bar").textContent()) && /Add the 2 ticked/.test(await page.locator("#pk-add").textContent()));
+  await page.locator(".studio-slide").getByRole("button", { name: "Films", exact: true }).click();
+  await page.waitForTimeout(400);
+  check("picker: choosing another kind keeps the ticks and says how many there are", /Film|film/.test(await page.locator(".studio-slide [role=status]").first().textContent()) && /2 ticked/.test(await page.locator(".selection-bar").textContent()));
+  await page.fill("#pk-q", "zzzz");
+  await page.waitForTimeout(700);
+  check("picker: nothing matching says so in words", (await page.locator(".studio-slide .empty h3", { hasText: "Nothing matches" }).count()) === 1);
+  await page.fill("#pk-q", "");
+  await page.getByRole("button", { name: "Series", exact: true }).click();
+  await page.waitForSelector("#pk-0");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.waitForTimeout(200);
+  check("picker: Cancel closes it, adds nothing and focus goes back to the button", (await names()).length === 2 && (await activeId(page)) === "pk-open", await activeId(page));
+  await page.getByRole("button", { name: "Choose from your library" }).click();
+  await page.waitForSelector("#pk-0");
+  await page.locator("#pk-1").check();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(200);
+  check("picker: Escape closes it too", (await page.locator("dialog.studio-slide[open]").count()) === 0);
+  await page.getByRole("button", { name: "Choose from your library" }).click();
+  await page.waitForSelector("#pk-0");
+  await page.locator("#pk-1").check();
+  await page.locator("#pk-2").check();
+  await page.click("#pk-add");
+  await page.waitForTimeout(800);
+  check("picker: Add the ticked ones adds them, says so in a notice, and focus goes back to the button", (await names()).length === 4 && /Added 2/.test(await page.locator(".notice[data-tone=success]").first().textContent()) && (await activeId(page)) === "pk-open", await names());
+  await page.getByRole("button", { name: /^Remove Series: Series number/ }).first().click();
+  await page.waitForTimeout(500);
+  check("remove a source: one press, with Undo in a notice and the move said", (await names()).length === 3 && (await page.getByRole("button", { name: "Undo" }).count()) === 1 && /removed/.test(await page.locator("#sh-status").textContent()));
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.waitForTimeout(500);
+  check("remove a source: Undo puts it back and focus goes to Choose from your library", (await names()).length === 4 && (await activeId(page)) === "pk-open");
+  await axeHere(page, "shows");
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open("/packs");
+  await page.waitForSelector("#zip-h");
+  check("zip: three downloads of the placement guides and the template are links named for what they are", (await page.getByRole("link", { name: /Download The template/ }).count()) === 1 && (await page.getByRole("link", { name: /Download Placement guide/ }).count()) === 3);
+  const dl = await fetch(`${BASE}/t/${TOKEN}/download/template.zip`);
+  check("zip: the template really downloads as a zip", dl.ok && /zip/.test(dl.headers.get("content-type")) && (await dl.arrayBuffer()).byteLength > 1000);
+  check("zip: Upload and check waits for a file", await page.locator("#z-go").isDisabled());
+  await page.setInputFiles("#z-file", { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
+  check("zip: the chosen file's name and size show beside the button", /notes\.txt, 1 KB/.test(await page.textContent("#z-name")));
+  await page.click("#z-go");
+  await page.waitForTimeout(400);
+  check("zip: a file that is not a zip is refused in an alert in words", /ending \.zip/.test(await page.locator(".notice[role=alert]").first().textContent()), await page.locator(".notice[role=alert]").first().textContent());
+  const zipBad = Buffer.from("504b0506" + "00".repeat(18), "hex");
+  await page.setInputFiles("#z-file", { name: "bad.zip", mimeType: "application/zip", buffer: zipBad });
+  await page.click("#z-go");
+  await page.waitForTimeout(300);
+  if (await page.locator("dialog[open]").count()) await page.click("#zip-replace-go");
+  await page.waitForSelector("#z-res-h ~ div .table");
+  await page.waitForTimeout(300);
+  check("zip: a zip that fails the check is answered in a table of problems, an alert, and nothing is changed", /was not added/.test(await page.locator(".notice[role=alert]").first().textContent()) && (await page.locator("#z-res-h ~ div tbody tr").count()) >= 1 && (await page.locator(".chip[data-tone=danger]").count()) >= 1);
+  check("zip: focus goes to the check's heading", (await activeId(page)) === "z-res-h", await activeId(page));
+  await axeHere(page, "zip problems");
+  if (process.env.PACKZIP) {
+    await page.setInputFiles("#z-file", process.env.PACKZIP);
+    await page.getByRole("combobox", { name: "Add it for" }).selectOption("station");
+    await page.click("#z-go");
+    await page.waitForTimeout(500);
+    if (await page.locator("dialog[open]").count()) {
+      check("zip: when the station has a pack, a dialog asks before replacing it, naming it", /Replace /.test(await page.locator("#zip-replace-h").textContent()));
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(200);
+      check("zip: Escape keeps the old pack and focus goes back to Upload and check", (await activeId(page)) === "z-go", await activeId(page));
+      await page.click("#z-go");
+      await page.click("#zip-replace-go");
+    }
+    await page.waitForSelector("#z-res-h ~ div .table");
+    check("zip: a good pack is added, said in a status notice, with a Passed row", /was added for the station/.test(await page.locator(".notice[role=status] .notice__title").last().textContent()) && (await page.locator(".chip[data-tone=success]").count()) >= 1, await page.locator(".notice[role=status] .notice__title").last().textContent());
+    await axeHere(page, "zip added");
+  }
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open("/settings");
+  check("station settings: no Go back section any more", (await page.locator("#ss-back, #goback-ask").count()) === 0);
+  await ctx.close();
+}
 // ---- the narrow-screen notice
 {
   const { ctx, page } = await open("/", { w: 700, h: 800 });

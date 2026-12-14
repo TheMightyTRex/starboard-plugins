@@ -199,3 +199,24 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font-fa
 .preview-stage__pic { display: flex; gap: var(--space-2); }
 .preview-stage__showing { margin: 0; }
 .preview-stage__short p { margin: 0; padding: var(--space-2) var(--space-4); font-size: var(--text-sm); border-top: 1px solid var(--color-divider); }
+
+/* Managing channels (DASH-772) and adding a pack from a zip (DASH-773). */
+.sortable__meta.ch-meta { display: flex; align-items: center; gap: var(--space-4); }
+.ch-meta .switch { margin: 0; min-height: var(--control-h-compact, 32px); }
+.ch-num { display: inline-block; min-inline-size: 3.5ch; }
+.sortable__row[hidden] { display: none; }
+#ch-filter { margin-block: var(--space-3); }
+.colour-choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); }
+.colour-choices .radio { min-height: var(--control-h, 44px); display: flex; align-items: center; }
+.studio-logo-tile { max-inline-size: 14rem; }
+.studio-block h3 { margin: var(--space-6) 0 var(--space-2); font-size: var(--text-md, 1.1rem); }
+.studio-main:has(#zip-h) { max-width: 64rem; }
+/* The slide-out is a native dialog dressed as the design system's slide-out, from the right edge. */
+dialog.studio-slide { position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; height: 100vh; max-height: none; max-width: 100vw; border: 0; border-inline-start: 1px solid var(--color-border); color: var(--color-text); animation: none; }
+dialog.studio-slide[open] { display: flex; }
+dialog.studio-slide::backdrop { background: var(--color-backdrop); }
+.studio-slide .row--select > span { display: inline-grid; place-items: center; color: var(--color-text-muted); }
+@media (forced-colors: active) { .colour-choices .pack-swatch { forced-color-adjust: none; } }
+.table th .hint { font-weight: var(--weight-regular, 400); }
+.file-field__button { min-block-size: 44px; block-size: 44px; }
+.file-field__button > input[type="file"] { inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); }

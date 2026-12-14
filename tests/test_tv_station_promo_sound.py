@@ -123,40 +123,6 @@ class BackgroundLoops(App):
         data = open(path, "rb").read()
         return fn(name, item, len(data), io.BytesIO(data))
 
-    @unittest.skipUnless(FFMPEG, "ffmpeg is not installed here")
-    def test_loops_for_the_station_and_a_channel(self):
-        cid = self.channel()
-        loop = make(os.path.join(self.tmp.name, "loop.mp4"), ["-f", "lavfi", "-i", "testsrc2=s=320x180:r=25:d=4", "-c:v", "libx264", "-preset", "ultrafast"])
-        card = make(os.path.join(self.tmp.name, "card.png"), ["-f", "lavfi", "-i", "color=c=navy:s=320x180", "-frames:v", "1"])
-        long_one = make(os.path.join(self.tmp.name, "long.mp4"), ["-f", "lavfi", "-i", "testsrc2=s=160x90:r=5:d=70", "-c:v", "libx264", "-preset", "ultrafast"])
-        page = self.upload(self.app.clips_file, "add:back", "loop.mp4", loop)
-        self.assertIn("Added loop.mp4, 4 seconds", page["said"])
-        self.assertIn("back:", " ".join(it["id"] for it in page["items"]))
-        with self.assertRaises(ValueError) as e:
-            self.upload(self.app.clips_file, "add:back", "long.mp4", long_one)
-        self.assertIn("2 to 60 seconds", str(e.exception))
-        page = self.upload(self.app.channels_file, f"{cid}:add-back", "card.png", card)
-        self.assertIn("a picture", page["said"])
-        s = self.app.state()
-        ch = self.app.find(s, cid)
-        self.assertEqual(len(ch["promo_backgrounds"]), 1)
-        self.assertTrue(ch["promo_backgrounds"][0]["still"])
-        design = self.app.promo_design(s, ch)
-        self.assertEqual(design["name"], "Plain", "a loop alone is enough for promos")
-        pool = self.app.backgrounds_for(s, ch, design)
-        self.assertEqual([os.path.basename(b["file"]) for b in pool], ["card.png", "loop.mp4"], "the channel's first, then the station's")
-        rows = {it["id"].split(":", 1)[1]: it for it in self.app.channels_page(now=NOW)["items"] if it["id"].startswith(cid)}
-        bid = ch["promo_backgrounds"][0]["id"]
-        self.assertIn(f"back-{bid}", rows)
-        self.assertIn("add-back", rows)
-        for it in rows.values():
-            self.assertLessEqual(len(it.get("detail", "")), 200)
-        self.app.channels_post({"action": "remove", "id": f"{cid}:back-{bid}"}, now=NOW)
-        self.assertEqual(self.app.find(self.app.state(), cid)["promo_backgrounds"], [])
-        self.assertFalse(os.path.exists(os.path.join(os.environ["PLUGIN_DATA"], "promo-backgrounds", f"ch-{cid}", "card.png")))
-        sid = self.app.state()["promo_backgrounds"][0]["id"]
-        self.app.clips_post({"action": "remove", "id": f"back:{sid}"})
-        self.assertEqual(self.app.state()["promo_backgrounds"], [])
 
     def test_the_length_setting_is_read(self):
         self.assertIsNone(self.app.promo_seconds({}))

@@ -13,26 +13,26 @@ Branding is your own branding for the channels in [Create your own TV channel](.
 
 ## Start from the template or the example
 
-In Starboard, go to **Settings**, then **Plug-ins**, then **Create your own TV channel**, then **Branding**. Under **Downloads**:
+Open the studio from Starboard (**Settings**, **Plug-ins**, **Create your own TV channel**, **Open the studio**), then **Broadcast packs**. Under **Add a pack from a zip**, step 1, **Start from the files**:
 
 - **The template** has every folder, a `pack.json` to fill in, `pack.schema.json` (the machine-checked rules for `pack.json`) and a README with this specification in short.
 - **Placement guides** for the Coming up next card, the coming-up trailer and the corner logo are 1920 by 1080 pictures. They mark the clip area, each text field with its size and place, and the safe areas. With a pack in use, the plug-in draws the guides on the pack's own backgrounds.
-- **The example pack** is Example TV, a made-up channel that the plug-in draws in code. Turn on **Try the example pack** first, and the plug-in makes it.
+- **The example pack** is Example TV, a made-up channel that the plug-in draws in code. Select **Make the example pack** first, and the plug-in makes it.
 
 ## Step by step
 
-1. **Download the template.** In **Branding**, under **Downloads**, select **The template: folders, pack.json, its schema and a README**. It is a zip with one folder, `broadcast-pack`. The folder holds `pack.json`, `pack.schema.json` and `README.txt`. It also has a folder for each kind of file, each with a `what-goes-here.txt` in it, and a placement guide in `logo`, `coming-next` and `coming-up trailer`.
+1. **Download the template.** In **Broadcast packs**, under **Add a pack from a zip**, select **Download** beside **The template**. It is a zip with one folder, `broadcast-pack`. The folder holds `pack.json`, `pack.schema.json` and `README.txt`. It also has a folder for each kind of file, each with a `what-goes-here.txt` in it, and a placement guide in `logo`, `coming-next` and `coming-up trailer`.
 2. **Unzip it,** and rename the folder if you like: the name of the folder is not used.
 3. **Make the corner logo,** `logo/dog.png`, the one file every pack needs: a PNG with a transparent background, 256 pixels tall or more. Keep it simple and light, as it sits on every programme. The logo placement guide marks where it sits in each corner.
 4. **Make the backgrounds** for the Coming up next card and the coming-up trailer, 1920 by 1080, a still or a loop of 2 to 60 seconds. Open the placement guide in each folder in your picture or video editor, as a layer over your design. Leave the clip area and the text fields clear, because the plug-in draws into them.
 5. **Add the moving pieces you want:** short title clips, very short title clips, the logo with music, transitions and music beds for the coming-up trailers, each named as [The folder](#the-folder) says. Leave out any you do not want.
 6. **Fill in `pack.json`:** the pack's name, its colours, and the list of each kind of file. Take out of `pack.json` any file you did not make. The template lists `logo/logo-with-music.mp4`, `ident01.mp4`, `ident02.mp4` and `wipe01.webm`. If a file is named there but is not in the folder, the plug-in will not use the pack. Move a box only when your design needs it.
-7. **Zip the folder** and upload it, as [Use branding](use-a-broadcast-pack.md) says. When the check finds a problem, the pack in use stays. **The last pack checked** lists each problem, and [What each problem means](#what-each-problem-means) says how to put it right.
-8. **Check it on a channel:** on the channel's page, select **Preview a frame** and **Preview a Coming up next card**. Then watch the channel in Jellyfin's Live TV for a break.
+7. **Zip the folder** and add it, as [Use branding](use-a-broadcast-pack.md) says. When the check finds a problem, the pack in use stays. The check's table lists each problem, and [What each problem means](#what-each-problem-means) says how to put it right.
+8. **Check it on a channel:** open the channel's **Animations and bumpers** and check the preview, then watch the channel in Jellyfin's Live TV for a break.
 
 ## The placement guides
 
-The guides are 1920 by 1080 pictures. The white line is the title safe area, 5% in from each edge, where every word goes. The pink line is the action safe area, 3.5% in, for anything that moves. With a pack in use, the guides on the **Branding** page are drawn on its own backgrounds, as these are on the example pack's.
+The guides are 1920 by 1080 pictures. The white line is the title safe area, 5% in from each edge, where every word goes. The pink line is the action safe area, 3.5% in, for anything that moves. With a pack in use, the guides you download from **Broadcast packs** are drawn on its own backgrounds, as these are on the example pack's.
 
 ![The Coming up next placement guide on the Example TV background: green boxes for Heading, Title, Episode, Day and time and Synopsis, each with its size and place, and a yellow clip area of 800 by 450 at 980, 210](../images/tv-station/placement-coming-next.jpg)
 
@@ -194,8 +194,8 @@ Timing stays exact: a thing comes on from its start and is gone by its end, so a
 The station has one pack, which every channel uses, and each channel can have its own in its place, or none.
 
 1. Zip the pack's folder. A zip with its files inside one folder is read from inside that folder.
-2. In **Branding**, select **Upload a pack** and choose the zip. For one channel, open it in **Channels** and select **Upload its own pack**.
-3. The plug-in checks it before anything in it is used, as [What each problem means](#what-each-problem-means) says. When it passes, it is in use at once, and anything to change is listed under **The last pack checked**. When it does not, the pack in use stays, and each problem is listed there.
+2. In **Broadcast packs**, under **Add a pack from a zip**, choose **The station** or one channel under **Add it for**, choose the zip and select **Upload and check**.
+3. The plug-in checks it before anything in it is used, as [What each problem means](#what-each-problem-means) says. When it passes, it is in use at once, and anything to change is a **Warning** row in the check's table. When it does not, the pack in use stays, and each problem is a **Problem** row.
 
 The checks are these:
 

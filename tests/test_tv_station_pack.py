@@ -482,27 +482,6 @@ class PacksInTheApp(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_pages_keep_to_starboards_limits_and_offer_the_downloads(self):
-        app = self.app
-        app.sbplugin.keep("learned", {"address": "http://192.168.1.20:8790"})
-        app.channels_post({"action": "add", "value": "Comedy"}, now=NOW)
-        page = app.pack_page()
-        ids = [it["id"] for it in page["items"]]
-        for want in ("station", "branding", "dl-template", "dl-coming-next", "dl-promo", "dl-logo", "promo-none"):
-            self.assertIn(want, ids)
-        token = app.state()["token"]
-        dl = {it["id"]: it for it in page["items"]}
-        self.assertEqual(dl["dl-template"]["link"]["url"], f"http://192.168.1.20:8790/t/{token}/download/template.zip")
-        self.assertEqual(dl["station"]["attach"]["accept"], ".zip")
-        for it in page["items"]:
-            self.assertLessEqual(len(it["title"]), 120)
-            self.assertLessEqual(len(it.get("detail", "")), 200)
-        rows = {it["id"].split(":")[1]: it for it in app.channels_page(now=NOW)["items"] if ":" in it["id"]}
-        self.assertEqual([o[0] for o in rows["pack"]["choice"]["options"]], ["", "own", "none"])
-        cid = app.state()["channels"][0]["id"]
-        app.channels_post({"action": "choose", "id": f"{cid}:pack", "value": "none"}, now=NOW)
-        self.assertEqual(app.find(app.state(), cid)["pack"], "none")
-        self.assertIsNone(app.channel_pack(app.state(), app.find(app.state(), cid)))
 
     @unittest.skipUnless(HAS_FFMPEG, "ffmpeg is not installed here")
     def test_the_template_zip(self):

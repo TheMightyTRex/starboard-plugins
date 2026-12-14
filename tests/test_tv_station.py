@@ -395,57 +395,6 @@ class RealFFmpeg(unittest.TestCase):
             app._streams.stop_all()
 
 
-class Pages(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        run, data = os.path.join(self.tmp.name, "run"), os.path.join(self.tmp.name, "data")
-        os.makedirs(run)
-        os.makedirs(data)
-        json.dump({"station_name": "Home TV"}, open(os.path.join(run, "settings.json"), "w"))
-        open(os.path.join(run, "key"), "w").write("sbk_test")
-        os.environ["PLUGIN_RUN"], os.environ["PLUGIN_DATA"] = run, data
-        for m in ("sbplugin", "app"):
-            sys.modules.pop(m, None)
-        import app
-        self.app = app
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def test_add_a_channel_and_change_it(self):
-        page = self.app.channels_post({"action": "add", "value": "Comedy"}, now=NOW)
-        self.assertIn("Added Comedy", page["said"])
-        cid = page["menus"][0]["id"]
-        self.assertTrue(page["menus"][0]["title"].startswith("1  Comedy"))
-        page = self.app.channels_post({"action": "attach", "id": f"{cid}:name", "value": "Laughs"}, now=NOW)
-        self.assertEqual(self.app.find(self.app.state(), cid)["name"], "Laughs")
-        self.app.channels_post({"action": "choose", "id": f"{cid}:dog-corner", "value": "bottom_left"}, now=NOW)
-        self.assertEqual(self.app.find(self.app.state(), cid)["dog"]["corner"], "bottom_left")
-        self.app.channels_post({"action": "choose", "id": f"{cid}:dog-corner", "value": ""}, now=NOW)
-        self.assertNotIn("corner", self.app.find(self.app.state(), cid)["dog"])
-        with self.assertRaises(ValueError):
-            self.app.channels_post({"action": "attach", "id": f"{cid}:number", "value": "0"}, now=NOW)
-
-    def test_pages_keep_to_starboards_limits(self):
-        self.app.channels_post({"action": "add", "value": "Comedy"}, now=NOW)
-        s = self.app.state()
-        s["channels"][0]["eras"] = schedule.new_era(s["channels"][0], episodes("a", 4, 1500), NOW)
-        self.app.save(s)
-        for page in (self.app.channels_page(now=NOW), self.app.guide_page(now=NOW), self.app.clips_page()):
-            self.assertEqual(page["type"], "list")
-            self.assertLessEqual(len(json.dumps(page)), 2 * 1024 * 1024)
-            for it in page["items"]:
-                self.assertLessEqual(len(it["title"]), 120)
-                self.assertLessEqual(len(it.get("detail", "")), 200)
-                if "choice" in it:
-                    self.assertLessEqual(len(it["choice"]["options"]), 12)
-                    self.assertTrue(all(len(o[1]) <= 40 for o in it["choice"]["options"]), it["choice"])
-        g = self.app.guide_page(now=NOW)
-        self.assertTrue(g["readonly"])
-        self.assertEqual(g["columns"][0]["key"], "time")
-        card = self.app.card(now=NOW)
-        self.assertEqual(card["items"][0]["number"], "1")
-        self.assertIn("next", card["items"][0])
 
 
 class Manifest(unittest.TestCase):

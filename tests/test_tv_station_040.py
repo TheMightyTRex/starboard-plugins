@@ -210,35 +210,6 @@ class PackBumpers(unittest.TestCase):
         self.assertEqual(pack.validate({**doc, "bumpers": ["bumper1.mp4"]})[:1] != [], True, "names are checked")
 
 
-class TheJob(unittest.TestCase):
-    """Only channels with the setting on, programmes in the next 48 hours, each once, at most `most` in a run."""
-
-    def test_bounds(self):
-        from test_tv_station_020 import App
-        t = App("setUp")
-        t.setUp()
-        try:
-            app = t.app
-            cid = t.channel("Films", episodes("a", 30, 1500))
-            app.someone_watching = lambda: False
-            looked = []
-            app.breaks.look = lambda url, key, e, methods=(): (looked.append(e["id"]) or {"sil": [[700.0, 2.0, 1]]})
-            self.assertIn("Nothing new to check", app.breaks_job(now=NOW)["said"], "off unless chosen")
-            s = app.state()
-            app.find(s, cid)["mid_break_seconds"] = 120
-            app.save(s)
-            said = app.breaks_job(now=NOW, most=5)["said"]
-            self.assertEqual(len(looked), 5)
-            self.assertIn("more in the next quiet hour", said)
-            app.breaks_job(now=NOW, most=100)
-            self.assertEqual(len(looked), len(set(looked)), "each programme once")
-            self.assertEqual(app.found_breaks().places({"id": looked[0], "dur": 1500, "kind": "Episode"}), [700.0])
-            app.someone_watching = lambda: True
-            self.assertIn("Someone is watching", app.breaks_job(now=NOW)["said"])
-            rows = {it["id"].split(":", 1)[1]: it for it in app.channels_page(now=NOW)["items"] if it["id"].startswith(cid)}
-            self.assertEqual(rows["mid_break_seconds"]["choice"]["value"], "120")
-        finally:
-            t.tearDown()
 
 
 if __name__ == "__main__":

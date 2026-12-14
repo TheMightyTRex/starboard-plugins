@@ -132,22 +132,7 @@ class TheOps(App):
             with self.assertRaises(self.app.grid.GridError):
                 self.op(op="rule_add", **body)
 
-    def test_starboards_page_puts_the_set_times_first_and_the_grid_as_more(self):
-        self.op(op="rule_add", kind="series", id=SID, days=[0, 1, 2, 3, 4], start=19 * 60, n=1)
-        page = self.app.schedule_page()
-        groups = []
-        for it in page["items"]:
-            if "menu" not in it and it["group"] not in groups:
-                groups.append(it["group"])
-        self.assertEqual(groups, ["Shows at set times", "More: plan every slot on a grid"])
-        first = page["items"][0]
-        self.assertEqual((first["state_label"], first["detail"]), ("1 time", "Show A, Monday to Friday at 19:00, 1 episode"))
-        self.assertIn("/times?channel=", first["link"]["url"])
 
-    def test_the_channel_card_has_the_same_row(self):
-        self.op(op="rule_add", kind="series", id=SID, days=[5, 6], start=20 * 60, n=1)
-        row = next(i for i in self.app.channels_page(now=NOW)["items"] if i["id"] == f"{self.cid}:times")
-        self.assertEqual((row["group"], row["state_label"]), ("What plays when", "1 time"))
 
     def test_a_grid_made_before_shows_as_rules_with_nothing_written(self):
         doc, sid, _ = self.app.grid.add(self.app.grid.empty(), 2, 21 * 60, "series", {"id": SID, "name": "Show A"}, NOW, eps(SID, 12))
@@ -170,8 +155,11 @@ class TheImage(unittest.TestCase):
         served = set(re.findall(r'\("([\w.-]+\.(?:html|js|css|woff2))"', src))
         for name in sorted(mods | {n for n in served if os.path.exists(os.path.join(TV, n))}):
             self.assertIn(name, copied, name)
-        for name in ("times.html", "times.js", "times.css", "styles.py", "explain.py"):
+        for name in ("styles.py", "studiopage.py", "studiopacks.py"):
             self.assertIn(name, copied, name)
+        for gone in ("times.html", "grid.html", "breaks.html", "explain.py"):
+            self.assertNotIn(gone, copied, f"{gone} is removed with the older pages")
+            self.assertFalse(os.path.exists(os.path.join(TV, gone)), gone)
 
 
 if __name__ == "__main__":

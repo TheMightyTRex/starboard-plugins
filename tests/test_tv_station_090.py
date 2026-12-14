@@ -328,38 +328,7 @@ class TheApp(App):
             self.app.breaks_op({"cid": cid, "grid": "between", "op": {"op": "length", "column": 0, "seconds": 61}})
         self.assertEqual(self.app.break_options(self.app.find(self.app.state(), cid), {"cards": True})["grids"]["between"]["lengths"][0], 300)
 
-    def test_a_psa_is_kept_in_the_lists_and_played_by_the_channels_that_use_it(self):
-        cid = self.channel("Comedy", episodes("a", 6, 1500))
-        s = self.app.state()
-        s["shared"]["psa"] = [{"id": "p1", "src": "file:Safety.mp4", "dur": 25.0, "title": "Safety.mp4", "has_audio": True}]
-        self.app.save(s)
-        ch = self.app.find(self.app.state(), cid)
-        self.assertEqual([c["id"] for c in self.app.clips_for(self.app.state(), ch)["psa"]], ["p1"])
-        self.app.channels_post({"action": "choose", "id": f"{cid}:psa", "value": "none"}, now=NOW)
-        self.assertEqual(self.app.clips_for(self.app.state(), self.app.find(self.app.state(), cid))["psa"], [])
-        self.assertEqual(self.app.breaks_state(cid)["available"]["psa"], 0)
-        ids = [i["id"] for i in self.app.clips_page()["items"]]
-        self.assertIn("psa:p1", ids)
-        self.assertIn("add:psa", ids)
 
-    def test_the_file_lists_page_and_a_bulk_change(self):
-        cid = self.channel("Comedy", episodes("a", 6, 1500))
-        s = self.app.state()
-        s["shared"]["clips"] = [{"id": f"c{i}", "src": f"file:C{i}.mp4", "dur": 20.0 + i, "title": f"C{i}.mp4", "has_audio": True} for i in range(120)]
-        self.app.save(s)
-        st = self.app.files_state({"kind": "clips", "channel": cid, "sort": "length", "order": "desc"})
-        self.assertEqual((st["total"], len(st["rows"]), st["pages"], st["cid"]), (120, 50, 3, cid))
-        self.assertEqual(st["rows"][0]["dur"], 139.0)
-        self.assertEqual(st["rows"][0]["held_names"], ["The station"])
-        st = self.app.files_state({"q": "c11", "kind": "bad", "sort": "bad", "page": "x"})
-        self.assertEqual(st["total"], 11 + 0, "the search matches C11 and C110 to C119")
-        said = self.app.files_op({"op": "add", "to": cid, "keys": ["clips:c1", "clips:c2"]})
-        self.assertEqual(said["changed"], 2)
-        self.assertEqual(len(self.app.find(self.app.state(), cid)["own"]["clips"]), 2)
-        self.assertIn("Comedy", said["said"])
-        self.assertEqual(self.app.files_op({"op": "remove", "to": cid, "keys": ["clips:c1"]})["changed"], 1)
-        item = self.app.files_page()["items"][0]
-        self.assertTrue(item["link"]["url"].endswith("/files"))
 
 
 if __name__ == "__main__":

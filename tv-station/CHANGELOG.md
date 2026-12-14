@@ -1,27 +1,32 @@
 # Changelog
 
-## Next release: the TV channel studio (draft notes, DASH-699; nothing is released, no version is set until the owner agrees)
+## 1.0.0 (14 December 2026, DASH-699, DASH-772 and DASH-773; not yet released: no tag, no catalogue pin)
 
-The release that carries phases 0 to 8 of the rebuild. The version number is chosen at release time; the details are in the sections below, one for each phase.
+The studio replaces the older pages. Nothing you made is lost: it reads and writes the same files.
 
 ### Added
-- **The studio** at `/t/<token>/studio`: networks and channels with inheritance badges and Reset, the week grid and break grids, broadcast packs, the media library, the 210 designs, a preview of every part, break marks by hand, better trailer clips, YouTube videos through Youtarr, and Go back for every change (schema 2 station file, reversible migration with a backup).
-- **210 designs drawn on air**: start bar, during the show, up next, trailer card, waiting screen, short title clip and break bumper, 30 each, from small recipes that are drawn the same way in the studio preview and in the stream. A short sound for a drawn short title clip or bumper is optional (off by default).
+- **The studio** at `/t/<token>/studio`: networks and channels with inheritance badges and Reset, the week grid and break grids, broadcast packs, the media library, the 210 designs, a preview of every part, break marks by hand, better trailer clips and YouTube videos through Youtarr. A schema 2 station file with a backup of the old one.
+- **Manage channels** (DASH-772): add a channel (name, optional number), put channels in order with Move up and Move down or by dragging (a channel without a number of its own takes its number from its place, starting at the First channel number; a number you set stays), turn each on or off air, rename, number, colour, its own PNG logo, and remove with a confirmation. A search and an All, On air, Off air filter from nine channels.
+- **What it shows** (DASH-772): each channel's list of series, films, collections, playlists, genres and decades, in order, with Remove and Undo, a note on any that Jellyfin no longer has, and a library picker (a slide-out with a Kind filter, search, ticks across kinds and Add the ticked ones; what the channel has already cannot be ticked again).
+- **Add a pack from a zip** (DASH-773): for the station or one channel, up to 60 MB, up to 150 files, no file over 100 MB, 400 MB unpacked. The check is listed as a table; a zip that fails changes nothing; replacing a pack that is in use asks first. The template, the three placement guides and the example pack download from the same section.
+- **210 designs drawn on air**: start bar, during the show, up next, trailer card, waiting screen, short title clip and break bumper, 30 each, from small recipes drawn the same way in the studio preview and in the stream.
 
 ### Changed
-- The image is built on Alpine 3.25 (Dependabot pull request 255; the four plug-in images that share the base were built and their tests run in that image). The base images stay pinned by digest, including the studio's build stage.
-- The older pages (Channels, Clips, Guide, Pack, Schedule, Animation, Grids, Files, Styles) and the settings Starboard lists for the plug-in are unchanged and still work beside the studio. They go with the 1.0.0 decision.
+- The plug-in's page in Starboard is one page, **Studio**, with a link that opens the studio. Starboard draws only what the manifest lists, so no Starboard change is needed.
+- The image is built on Alpine 3.25, with the base images pinned by digest, including the studio's build stage.
+- Station settings no longer has Go back to the older settings: **Roll back** in Starboard is the way back to an earlier version.
+
+### Removed
+- The older pages: Channels, Clips, Guide, Pack, Schedule, Animation, Grids, Files and Styles in Starboard (`channel_rows`), and the web pages for the schedule grid, set times, break grids, files, styles and music, with their one-time explainers. Nothing you made is removed.
 
 ### Security
-- File paths built from a name that arrives in a request, an upload or a zip are resolved and kept inside the folder they belong to, in one shared check (`safepath.py`); the file name sent with a download is always one of the fixed names (the CodeQL path alerts, section 0.21.2 below). The studio's own code uses the same check (seven more path alerts found in the studio code were fixed in pull request 282).
-- Base images are pinned by digest, including the studio's build stage; the Alpine 3.25 base brings its security fixes.
+- File paths built from a name that arrives in a request, an upload or a zip are resolved and kept inside the folder they belong to, in one shared check (`safepath.py`); the file name sent with a download is always one of the fixed names. The studio's own code uses the same check.
+- Base images are pinned by digest; the Alpine 3.25 base brings its security fixes.
 - The Youtarr download key is kept in its own file, readable by the plug-in only, and is never sent back to a page.
+- A channel's logo and a pack zip are read by FFmpeg and the pack check only: a name from a request is cleaned, a file is size-limited before it is read, and a failed pack changes nothing.
 
 ### Cost
-- Idle memory 40 MB. The studio files are 183 KB (about 40 KB compressed). Drawn designs add measurable work only while a design moves or shows; the short title clip and the bumper are drawn live (a 5 second bumper is about 9 cpu seconds at 720p as fast as the machine goes, a 6 second title clip about 5).
-
-### Still to do before the release
-- Merged into main (pull request 281, 4dc88ba) but not released: no version bump, no tag, no Publish. Still owed: the release OK, the version and tag, the help pictures (taken once, just before publishing), the old Starboard pages and `channel_rows` (a 1.0.0 decision, see phase 8), and the held Publish built images pull request 273 (it repins the released 0.21.1 manifest to a later image).
+- Idle memory 30 MB by the done-check's measure (it was 40 MB for 0.21.1 in the same measure), and 30 MB after 50 calls to the studio's API. The studio's own files are 218 KB (558 KB with the shared styles and the font; about 45 KB compressed for the script). Drawn designs add measurable work only while a design moves or shows.
 
 ## Unreleased (TV channel replacement, phase 8, DASH-699; on the tv-studio branch, not part of any release yet)
 

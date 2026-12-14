@@ -40,7 +40,7 @@ test("a number out of range or not whole is refused in words", () => {
 
 test("routes", () => {
   assert.deepEqual(parseRoute("#/channel/0123abcd/breaks"), { area: "networks", kind: "channel", id: "0123abcd", section: "breaks" });
-  assert.equal(parseRoute("#/channel/0123abcd/nonsense").section, "lineup");
+  assert.equal(parseRoute("#/channel/0123abcd/nonsense").section, "basics");
   assert.equal(parseRoute("#/network/kids").section, "branding");
   assert.equal(parseRoute("#/network/kids/breaks").section, "branding");
   assert.equal(parseRoute("#/settings").area, "settings");

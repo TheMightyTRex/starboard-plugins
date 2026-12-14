@@ -87,48 +87,6 @@ class TheOrder(unittest.TestCase):
         self.assertEqual(sum(p["kind"] == "programme" for p in pieces), 1)
 
 
-class Settings(App):
-    def test_the_breaks_card(self):
-        cid = self.channel("Films", episodes("a", 3, 1500))
-        rows = {it["id"].split(":", 1)[1]: it for it in self.app.channels_page(now=NOW)["items"] if it["id"].startswith(cid)}
-        self.assertEqual(rows["per_break"]["choice"]["value"], "3")
-        self.assertEqual([o[0] for o in rows["per_break"]["choice"]["options"]], ["2", "3", "4", "6"])
-        self.assertEqual(rows["extras"]["choice"]["value"], "both")
-        self.assertIn("add-extra", rows)
-        self.app.channels_post({"action": "choose", "id": f"{cid}:per_break", "value": "6"}, now=NOW)
-        self.app.channels_post({"action": "choose", "id": f"{cid}:extras", "value": "own"}, now=NOW)
-        ch = self.app.find(self.app.state(), cid)
-        self.assertEqual((ch["per_break"], ch["extras"]), (6, "own"))
-        opts = self.app.opts_for(self.app.state(), ch)
-        self.assertEqual(self.app.break_options(ch, opts)["fill_most"], 6)
-
-    @unittest.skipUnless(FFMPEG, "ffmpeg is not installed here")
-    def test_extra_videos_for_the_station_and_a_channel(self):
-        cid = self.channel("Films", episodes("a", 3, 1500))
-        paths = [make(os.path.join(self.tmp.name, f"extra{k}.mp4"), ["-f", "lavfi", "-i", "testsrc2=s=320x180:r=25:d=3",
-                                                                     "-c:v", "libx264", "-preset", "ultrafast"]) for k in range(3)]
-
-        def up(fn, item, path):
-            data = open(path, "rb").read()
-            return fn(os.path.basename(path), item, len(data), io.BytesIO(data))
-        up(self.app.clips_file, "add:extras", paths[0])
-        page = up(self.app.clips_file, "add:extras", paths[1])
-        self.assertEqual(sum(it["id"].startswith("extras:") for it in page["items"]), 2)
-        up(self.app.channels_file, f"{cid}:add-extra", paths[2])
-        s = self.app.state()
-        ch = self.app.find(s, cid)
-        got = self.app.clips_for(s, ch)["extras"]
-        self.assertEqual(sorted(c["title"] for c in got), ["extra0.mp4", "extra1.mp4", "extra2.mp4"], "both, unless changed")
-        ch["extras"] = "shared"
-        self.assertEqual(len(self.app.clips_for(s, ch)["extras"]), 2)
-        ch["extras"] = "none"
-        self.assertEqual(self.app.clips_for(s, ch)["extras"], [])
-        own = ch["own"]["extras"][0]["id"]
-        self.app.channels_post({"action": "remove", "id": f"{cid}:clip-{own}"}, now=NOW)
-        self.assertEqual(self.app.find(self.app.state(), cid)["own"]["extras"], [])
-        sid = self.app.state()["shared"]["extras"][0]["id"]
-        self.app.clips_post({"action": "remove", "id": f"extras:{sid}"})
-        self.assertEqual(len(self.app.state()["shared"]["extras"]), 1)
 
 
 if __name__ == "__main__":

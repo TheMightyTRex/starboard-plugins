@@ -24,6 +24,10 @@ Eight settings stay in Starboard because it shows them in its own **Settings**: 
 
 <!-- picture owed: station-settings-2.png: The settings that stay in Starboard -->
 
+## Go back to an earlier version
+
+To go back to an earlier version of this plug-in, use **Roll back** on its page in Starboard. The studio itself has no button for it.
+
 ## Check it
 
 Open a channel. A setting that follows the station says **Station default**. A setting you changed for the channel says **Channel override**.

@@ -3,7 +3,7 @@
 
 # The studio for your TV channels
 
-The studio is one page for everything about your channels in [Create your own TV channel](../../tv-station/README.md): networks and channels, the schedule, breaks and the station's settings. It opens in its own tab on a computer. It is made for a computer screen, and on a narrow screen it says so and stays out of the way. The older pages still work and are listed at the end.
+The studio is one page for everything about your channels in [Create your own TV channel](../../tv-station/README.md): networks and channels, the schedule, breaks and the station's settings. It opens in its own tab on a computer. It is made for a computer screen, and on a narrow screen it says so and stays out of the way.
 
 ## When would you use it
 
@@ -13,12 +13,12 @@ The studio is one page for everything about your channels in [Create your own TV
 ## Open the studio
 
 1. In Starboard, go to **Settings**, then **Plug-ins**, then **Create your own TV channel**.
-2. Open the studio from the plug-in's page. It has its own address, which ends in `/studio`.
+2. The plug-in's page is called **Studio**. Select **Open the studio**. It opens in its own tab, at an address that ends in `/studio`.
 3. Choose an area from the top: **Networks and channels**, **Schedule**, **Broadcast packs**, **Media library** or **Station settings**.
 
 <!-- picture owed: studio-overview-1.png: Studio home, with the five areas at the top -->
 
-**Broadcast packs** and **Media library** hold your packs and your files. The older pages for them keep working and read and write the same files.
+**Broadcast packs** and **Media library** hold your packs and your files.
 
 ## Display preferences
 
@@ -34,13 +34,9 @@ Select **Display preferences** in the top bar to choose light or dark, high cont
 
 <!-- picture owed: studio-overview-3.png: The schedule's tabs, reached with the arrow keys -->
 
-## The older pages
-
-The schedule grid, Shows at set times, Break grids and the other pages that came before the studio are still there and read and write the same files, so you can use either. They are replaced one area at a time.
-
 ## What next
 
-- [Networks and channels](networks-and-channels.md)
+- [Networks and channels: add, order, show and remove channels](networks-and-channels.md)
 - [Schedule: week grid, set times and the next 24 hours](schedule-three-views.md)
 - [Break grids](break-grids.md)
 - [Choose a broadcast pack](broadcast-packs.md)

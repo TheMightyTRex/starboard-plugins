@@ -5,7 +5,9 @@ How Create your own TV channel is built, for anyone who wants to change it or ma
 ## Its files
 
 - [`starboard-plugin.json`](../../../tv-station/starboard-plugin.json)
-- [`app.py`](../../../tv-station/app.py): the web server, Starboard's pages and card, and Jellyfin
+- [`app.py`](../../../tv-station/app.py): the web server, Starboard's one page and card, the studio's JSON API (reads, changes and uploads), and Jellyfin
+- [`studiopage.py`](../../../tv-station/studiopage.py), [`studiopacks.py`](../../../tv-station/studiopacks.py): the studio's page, its fields and its pack cards
+- [`studio/`](../../../tv-station/studio): the studio's front end, a small Preact app built in CI to `studio.js` and `studio.css`: `channels.jsx` (the list of channels, Basics, What it shows and the library picker), `packs.jsx` (Broadcast packs and Add a pack from a zip), `common.jsx` (the dialog, the slide-out and the sortable list's drag)
 - [`schedule.py`](../../../tv-station/schedule.py): the schedule and the breaks, with no input or output
 - [`guide.py`](../../../tv-station/guide.py): the channel list (M3U) and the guide (XMLTV)
 - [`dog.py`](../../../tv-station/dog.py): the on-screen logo, straps and cards as FFmpeg filters
@@ -14,9 +16,8 @@ How Create your own TV channel is built, for anyone who wants to change it or ma
 - [`pack.py`](../../../tv-station/pack.py): broadcast packs: the zip rules, the checks with ffprobe, loudness, the placement guides and the template
 - [`pack.schema.json`](../../../tv-station/pack.schema.json): the JSON Schema for a pack's `pack.json`, checked with no library
 - [`promo.py`](../../../tv-station/promo.py): which promos to make and replace, and the FFmpeg command for one
-- [`grid.py`](../../../tv-station/grid.py): the schedule grid: every change as a function on a small JSON document, the week worked out, and the channel that follows it
+- [`grid.py`](../../../tv-station/grid.py): the schedule grid: every change as a function on a small JSON document, the week worked out, and the channel that follows it (the studio's Schedule area calls it)
 - [`suggest.py`](../../../tv-station/suggest.py): suggests a week from watch history; also a script: `python3 suggest.py --url <Jellyfin> --key <key>`
-- [`grid.html`](../../../tv-station/grid.html), [`grid.js`](../../../tv-station/grid.js), [`grid.css`](../../../tv-station/grid.css): the grid's own page, on [`ds-tokens.css`](../../../tv-station/ds-tokens.css), the design system's tokens (Mica): light unless Dark is chosen on the page
 - [`example_pack.py`](../../../tv-station/example_pack.py): makes the Example TV pack with FFmpeg alone: `python3 example_pack.py <folder> --zip <file>`
 - [`sbplugin.py`](../../../tv-station/sbplugin.py)
 - [`Dockerfile`](../../../tv-station/Dockerfile)
@@ -24,7 +25,7 @@ How Create your own TV channel is built, for anyone who wants to change it or ma
 - [`logo.svg`](../../../tv-station/logo.svg)
 - [`atkinson-hyperlegible-next.woff2`](../../../tv-station/atkinson-hyperlegible-next.woff2), the font on the television, with its licence, [`LICENSE-OFL.txt`](../../../tv-station/LICENSE-OFL.txt)
 - [`CHANGELOG.md`](../../../tv-station/CHANGELOG.md)
-- [`tests/test_tv_station.py`](../../../tests/test_tv_station.py) and [`tests/test_tv_station_pack.py`](../../../tests/test_tv_station_pack.py)
+- [`tests/test_tv_station.py`](../../../tests/test_tv_station.py), [`tests/test_tv_station_pack.py`](../../../tests/test_tv_station_pack.py) and [`tests/test_tv_station_p9.py`](../../../tests/test_tv_station_p9.py) (managing channels and adding a pack from a zip)
 
 ## Containers
 
@@ -62,10 +63,12 @@ A channel is a function from time to programme, an idea from [Clickarr](https://
 |---|---|---|
 | `GET /health` | Starboard | 200 while it runs |
 | `GET /card` | Starboard | **What is on now**, a guide card |
-| `GET` and `POST /channels`, `/clips`, `/guide` | Starboard | Its custom pages; refused without the plug-in's own key in `X-Api-Key` |
-| `GET` and `POST /pack` | Starboard | The **Broadcast pack** page |
-| `POST /channels/file`, `/clips/file`, `/pack/file` | Starboard | A logo, ident, clip or pack zip chosen on a page, streamed to its folder |
+| `GET /channels` | Starboard | Its one page, **Studio**, with the link that opens the studio; refused without the plug-in's own key in `X-Api-Key` |
 | `POST /actions/example`, `/actions/promos`, `/actions/refresh`, `/actions/stop` | Starboard | Its four buttons |
+| `GET /t/<token>/studio`, `/studio/assets/<file>` | People | The studio and its files |
+| `GET /t/<token>/studio/api/<read>` | The studio | What it reads: `model`, `channel/<id>`, `sources/<id>`, `library/<id>`, `packs`, `schedule/<id>` and the rest |
+| `POST /t/<token>/studio/api/op` | The studio | One change, as JSON: `channel_add`, `channel_set`, `channel_order`, `channel_remove`, `logo_remove`, `source_add`, `source_remove`, `source_order`, `pack_choose` and the rest; a refusal is a 400 with the words |
+| `POST /t/<token>/studio/api/upload/<kind>` | The studio | A file streamed to its folder: `logo` (a PNG up to 2 MB), `packzip` (a pack zip up to 60 MB, checked, and a failed one changes nothing), `media`, `music`, `style` |
 | `POST /jobs/refresh` | Starboard | The nightly line-up refresh, at 04:40 |
 | `POST /jobs/promos` | Starboard | Promos, each hour of Starboard's quiet hours |
 | `POST /update/before`, `/update/after` | Starboard | Stops every stream before an update |
@@ -75,15 +78,13 @@ A channel is a function from time to programme, an idea from [Clickarr](https://
 | `GET /t/<token>/stream/<channel>.ts` | Jellyfin | A channel's stream, MPEG-TS |
 | `GET /t/<token>/logo/<channel>.png`, `/art/<item>.jpg` | Jellyfin | Channel logos, and programme pictures from Jellyfin |
 | `GET /t/<token>/preview/<channel>.png` | People | A frame with the on-screen logo, or `?kind=card`, `ident`, `sting` or `promo` |
-| `GET /t/<token>/grid` and `POST /t/<token>/grid/api/op` | People | The schedule grid's page, and each change to it (JSON only) |
-| `GET` and `POST /schedule` | Starboard | The **Schedule grid** page: a link to each channel's grid |
 | `GET /t/<token>/download/<file>` | People | `template.zip`, `placement-coming-next.png`, `placement-promo.png`, `placement-logo.png` and `example-pack.zip`, as downloads |
 
 `<token>` is a random word kept in its folder, given only to Jellyfin.
 
 ## Tests
 
-`python3 -m unittest tests.test_tv_station tests.test_tv_station_pack tests.test_tv_station_grid tests.test_tv_station_pool tests.test_tv_station_music tests.test_tv_station_pack_music`
+`python3 -m unittest discover -s tests -p "test_tv_station*.py"`, and `tools/tv_studio_build.sh test` for the studio's front end. `tools/tv_done_check.sh` runs both with the accessibility check and the memory measure.
 
 The tests cover these parts.
 
@@ -92,6 +93,7 @@ The tests cover these parts.
 - **A real FFmpeg run,** where FFmpeg is installed. It tunes in part way through a made-up clip and checks the logo is drawn. Then two viewers share one stream that stops after they leave.
 - **Packs:** `pack.json` against its schema. The zip rules (paths outside the folder, links, unknown names, zip bombs, size limits). The example pack made small and checked, and broken copies of it refused. A card drawn from it, the random ident choice, and the logo with music. Both halves of a transition at each cut, and which promos are made and replaced. A real promo made by FFmpeg and stopped when someone watches. Promos on the other channels, the placement guides' marks and the template.
 - **The music pool:** `pool.check` and each reason it refuses a track, each installed track kept once, removing a volume while a track is in use, and the builder on made-up tracks (the loud one and the quiet one both land at -23 LUFS, and a licence that is not allowed is left out). **The part of a track:** every message, the limits at 2 seconds, the clip's length and the track's end, the FFmpeg command (one thread, fades, gain), a real cut, and the cached file. **Export with the music I use:** a round trip through the pack check, the credits word for word, and a track with no known licence left out. **The page:** the answers, a track served in ranges, and an upload.
+- **Managing channels:** add, rename, number, order, turn off and remove, the number rules, what a channel shows (add, order, remove, put back), the library picker's page, a logo of its own, and a pack zip that fails or passes, with its limits.
 - **The grid:** the store, every change and its alternative to dragging, copy a day, stripe, and where a series starts. Also the guide following the grid, the suggester with made-up history, and the page's answers.
 
 ## Find out more

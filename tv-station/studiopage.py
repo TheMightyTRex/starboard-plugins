@@ -146,7 +146,7 @@ def page(token):
     body = ('<div id="studio" data-base="%s/studio"></div><script src="%s/studio/assets/studio.js" defer></script>' % (base, base)
             if built() else
             '<main class="studio-missing"><h1>The studio is not built in this copy</h1><p>The studio is built when the image is made. '
-            'Use the older pages meanwhile: <a href="%s/grid">Schedule grid</a>.</p></main>' % base)
+            'Use the plug-in\'s published image, or build the studio with tools/tv_studio_build.sh.</p></main>')
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             '<title>Studio for your TV channels</title><link rel="stylesheet" href="%s/studio/assets/tokens.css">'
             '<link rel="stylesheet" href="%s/studio/assets/components.css"><link rel="stylesheet" href="%s/studio/assets/studio.css">'

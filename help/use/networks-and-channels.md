@@ -25,6 +25,50 @@ Every setting is shown with where its value comes from, on a small label:
 
 <!-- picture owed: networks-and-channels-1.png: A setting with its Channel override label and Reset button -->
 
+## Add a channel
+
+1. Open **Networks and channels**. Select **Add a channel**.
+2. Enter the channel's name (up to 40 characters). You can also enter a number, a whole number from 1 to 9999. Leave it empty to number the channel by its place in the list.
+3. Select **Add channel**. The studio opens the new channel on **What it shows**, where you choose what it plays.
+
+If the number is already used, the form says which channel has it and keeps focus on the number.
+
+## Put channels in order and turn them on or off
+
+The list is in order, with each channel's number and how many sources it shows.
+
+- Select **Move up** or **Move down** on a channel, which names it, or drag its handle. The order is saved at once, and a line under the heading says where the channel is now and what its number is.
+- A channel without a number of its own takes its number from its place, starting at **First channel number** in **Station settings**. Moving a channel renumbers the ones after it. A number you set stays where it is.
+- Use the **On air** switch to turn a channel on or off. An off channel keeps everything and stays out of Jellyfin's guide.
+- From nine channels, a search box and the filters **All**, **On air** and **Off air** appear. While a filter is on, **Move up** and **Move down** are off, and a line says why.
+
+<!-- picture owed: networks-and-channels-4.png: The list of channels with Move up, Move down and On air -->
+
+## Basics: name, number, colour, logo and remove
+
+Open a channel and choose **Basics**.
+
+1. **Name** and **Number** are saved when you leave the field or press **Enter**. An empty name or a number another channel has is refused in words.
+2. **On air** is the same switch as in the list.
+3. **Colour** is one of ten, each with its name. It shows on the channel's cards, its made logo and its plain coming-up trailers.
+4. **The channel's own logo** is a PNG with a clear background, up to 2 MB. Select **Choose a file**, then **Upload and use this logo**. It takes the place of the pack's logo. **Remove the channel's own logo** goes back to the pack's.
+5. **Remove this channel** asks first, names the channel on its button and says it cannot be undone. **Keep it** or **Escape** leaves it as it was. To keep it for later, turn it off instead.
+
+<!-- picture owed: networks-and-channels-5.png: A channel's Basics -->
+
+## What it shows
+
+Choose **What it shows** for a channel. It lists the series, films, collections, playlists, genres and decades the channel plays, in order.
+
+1. Select **Choose from your library**. A panel opens from the right.
+2. Choose a **Kind**, or search by name. Tick as many as you like, across kinds. Things the channel has already say **Already shown** and cannot be ticked again.
+3. Select **Add the ticked ones**. Focus goes back to **Choose from your library**, and a notice says what was added.
+4. In the list, use **Move up** and **Move down** to change the order, or **Remove** to take one out. **Remove** is one press, and the notice has **Undo**.
+
+A source Jellyfin no longer has says **Not found in the library**. If Jellyfin does not answer, the panel says so and offers **Try again**.
+
+<!-- picture owed: networks-and-channels-6.png: The library picker with ticks -->
+
 ## Add a network
 
 1. In the list of channels, select **Add a network**.
@@ -35,7 +79,7 @@ Until a second network exists, the network level stays out of the way. Its defau
 
 ## Change a channel
 
-1. Choose a channel in the list. It has four sections: **Line-up and timing**, **Branding and overlays**, **Animations and bumpers** and **Breaks**.
+1. Choose a channel in the list. It has six sections: **Basics**, **What it shows**, **Line-up and timing**, **Branding and overlays**, **Animations and bumpers** and **Breaks**.
 2. Change a setting. It is saved at once and the message at the foot says so.
 3. In **Branding and overlays** and **Animations and bumpers**, the preview beside the settings shows the result. The corner buttons move the logo, and the buttons under the picture show each of the 7 parts of the broadcast.
 
@@ -55,7 +99,7 @@ The preview draws a design that is drawn on air from the same recipe the stream 
 
 With **Keep still** in **Display preferences**, or a device set to reduce motion, nothing moves: the preview shows the design at rest, the last frame.
 
-<!-- picture owed: networks-and-channels-2.png: A channel's four sections and its timing -->
+<!-- picture owed: networks-and-channels-2.png: A channel's six sections and its timing -->
 
 ## Check it
 

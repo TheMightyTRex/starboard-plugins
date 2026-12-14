@@ -60,11 +60,6 @@ class Listing(unittest.TestCase):
     def test_a_missing_folder_is_an_empty_list(self):
         self.assertEqual(handoff.listing(os.path.join(self.tmp.name, "nope")), [])
 
-    def test_the_licence_is_read_from_the_zip_without_unpacking(self):
-        make_zip(os.path.join(self.dir, "a.zip"), {"pack.json": "{}", "LICENCE.txt": "bg.jpg: Alex, CC BY"})
-        self.assertEqual(handoff.licence_of(self.dir, "a.zip"), "bg.jpg: Alex, CC BY")
-        self.assertEqual(handoff.licence_of(self.dir, "../a.zip"), "")
-
     def test_take_copies_first_so_a_change_afterwards_is_not_what_is_checked(self):
         make_zip(os.path.join(self.dir, "a.zip"), {"pack.json": "{}"})
         copy = handoff.take("a.zip", os.path.join(self.tmp.name, "work"), self.dir)
