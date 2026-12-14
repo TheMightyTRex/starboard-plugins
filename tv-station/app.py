@@ -3217,6 +3217,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         if cache:
             self.send_header("Cache-Control", cache)
+        if kind.startswith("text/html"):  # the plain home page: no scripts, no framing (a scanner's CSP and clickjacking warnings)
+            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header("X-Frame-Options", "DENY")
         self.end_headers()
         self.wfile.write(data)
 
