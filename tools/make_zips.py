@@ -15,6 +15,8 @@ def build(name):
     top = name.split("/")[-1]
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for n in sorted(os.listdir(os.path.join(ROOT, name))):
+            if not os.path.isfile(os.path.join(ROOT, name, n)):
+                continue  # a folder (the TV channel plug-in's studio and recipes) is built into its image, not into the install zip
             info = zipfile.ZipInfo(f"{top}/{n}", date_time=(2026, 1, 1, 0, 0, 0))
             info.external_attr = (0o755 if n.endswith(".py") else 0o644) << 16
             with open(os.path.join(ROOT, name, n), "rb") as f:
