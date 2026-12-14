@@ -35,7 +35,7 @@ const open = async (hash, { w = 1280, h = 800, prefs = {}, opts = {} } = {}) => 
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
   page.on("pageerror", (e) => out.notes.push({ pageerror: String(e.message).slice(0, 240), at: hash }));
-  page.on("response", async (r) => { if (!r.ok() && r.url().includes("/api/")) out.notes.push({ bad_response: r.status(), url: r.url().slice(-60), body: (await r.text().catch(() => "")).slice(0, 160), at: hash }); });
+  page.on("response", async (r) => { if (!r.ok() && r.url().includes("/api/") && !r.url().includes("/api/frame")) out.notes.push({ bad_response: r.status(), url: r.url().slice(-60), body: (await r.text().catch(() => "")).slice(0, 160), at: hash }); });
   page.on("requestfailed", (r) => out.notes.push({ request_failed: r.url().slice(-60), why: r.failure()?.errorText, at: hash }));
   await page.goto(url(hash));
   await page.waitForSelector("#studio-main-heading", { state: "attached" });
