@@ -1268,7 +1268,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under System, with Install… beside Create your own TV channel (step 2) outlined",
+      "alt": "The Catalogue under Settings, with Install… beside Create your own TV channel (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "tv-station"
@@ -1289,7 +1289,7 @@
       "steps": [
         3
       ],
-      "alt": "The Install Create your own TV channel? slide-out, with its list of what it may do (step 3) outlined",
+      "alt": "The Install Create your own TV channel? slide-out, High risk, with the first line under It can read, about everything in Jellyfin (step 3), outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "tv-station"

@@ -1,11 +1,12 @@
 # Create your own TV channel: Updates
 
-Create your own TV channel 0.21.1 is the latest version. It needs Starboard 0.41.0 or later, which has plug-in API 1.25. Versions before 0.21.0 need plug-in API 1.15 or later. Before that, choosing from your library, the cards and saving in place needed Starboard 0.24.0.
+Create your own TV channel 1.0.0 is the latest version. It needs Starboard 0.41.0 or later, which has plug-in API 1.25. Versions before 0.21.0 need plug-in API 1.15 or later. Before that, choosing from your library, the cards and saving in place needed Starboard 0.24.0.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.0.0 | 1.25 or later; Starboard 0.41.0 or later | 14 December 2026 |
 | 0.21.1 | 1.25 or later; Starboard 0.41.0 or later | 9 December 2026 |
 | 0.21.0 | 1.25 or later; Starboard 0.41.0 or later | 30 November 2026 |
 | 0.20.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
@@ -43,6 +44,25 @@ Create your own TV channel 0.21.1 is the latest version. It needs Starboard 0.41
 | 0.1.0 | 1.15 or later | 19 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run.
+
+## What is new in 1.0.0
+
+Released on 14 December 2026. The studio is now the one place for your channels, and the older settings pages are gone.
+
+Added:
+
+- **The studio manages channels:** add, name, number, order, turn off and remove channels, choose what each shows from your library, give a channel its own logo and colour, and add a pack from a zip. Its areas are Networks and channels, Schedule, Broadcast packs, Media library and Station settings.
+- **210 designs drawn on air** for the clips, bumpers, trailers and waiting screens, with a preview in the studio.
+
+Removed:
+
+- **The older Starboard pages** (Channels, What plays between programmes, What plays when, Branding and Choose a style) are replaced by one Studio page with **Open the studio**.
+
+Safe to update:
+
+- Nothing you made is removed. An update from 0.21.1 keeps every channel and value and moves them into a new station file (schema 2). **Roll back** in Starboard restores the old version and its settings.
+
+Fixed: the plug-in now says 1.0.0 when it starts, every answer carries a no-sniff header, and the server version is no longer shown.
 
 ## What is new in 0.21.1
 

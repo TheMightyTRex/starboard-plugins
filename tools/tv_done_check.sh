@@ -5,7 +5,7 @@
 # and ends TV DONE-CHECK PASSED or FAILED. Run it through /mnt/pool/build-cache/heavy-run-wt2, with its own ports:
 #   TV_A11Y_PORT=18897 TV_MEASURE_PORT=18898 /mnt/pool/build-cache/heavy-run-wt2 tools/tv_done_check.sh
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 out="${DONE_OUT:-$(mktemp -d)}"
 mkdir -p "$out"
 declare -a rows

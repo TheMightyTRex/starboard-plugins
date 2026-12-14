@@ -28,13 +28,13 @@ Choose a bucket from the list at the top. Each shows how many files it holds.
 2. Drop video files on the box, or select **Choose files**. Selecting works with the keyboard and with voice, and dropping is never the only way.
 3. The page says what was added, one file at a time. A file that is too long or has no picture is refused, with the reason.
 
-<!-- picture owed: media-library-1.png: Adding files, with who they are for -->
+![A page of the Media library, with Assign new files to (step 1) and Choose files (step 2) outlined](../images/tv-station/media-library-1.png)
 
 ## Use a folder on the server
 
 A folder inside the shared media folder can be added in one go. Enter a **Folder label** and the **Server folder path**, then select **Mount folder**. Up to 20 video files are copied in, each through the same checks as an upload. The folder is never changed, and nothing outside the shared folder is read. If no folder is shared with the plug-in, the page says so. Share one in Starboard, in the settings for this plug-in.
 
-<!-- picture owed: media-library-2.png: The server folder fields -->
+![The server folder fields of the Media library, Folder label, Server folder path and Mount folder, outlined, with example values entered](../images/tv-station/media-library-2.png)
 
 ## Add a video from YouTube
 
@@ -47,13 +47,13 @@ In **Your own short videos**, **Add a video from YouTube** takes the address of 
 
 Use only videos you have the right to show. YouTube's terms allow a download only where YouTube offers one or the owner gives permission. Vimeo addresses cannot be added, because Youtarr fetches YouTube only. **Take off the list** keeps the short video made from the address.
 
-<!-- picture owed: media-library-4.png: Add a video from YouTube, with one address ready and one waiting -->
+![Add a video from YouTube, with the YouTube address field and Add the address (step 3) outlined, and the list of addresses, one ready and one waiting for the next quiet hour (step 4), outlined](../images/tv-station/media-library-4.png)
 
 ## Assign files to channels
 
 Search and filter the list by channel, use, length and sound. Tick files, choose **Assign the chosen files to**, then select **Add** or **Remove**. Removing takes a file off that list only. The file stays in the plug-in's folder.
 
-<!-- picture owed: media-library-3.png: Files chosen, with the assign list -->
+![The list of files with two files ticked, the first file's row outlined, and Add 2 chosen to network-wide outlined](../images/tv-station/media-library-3.png)
 
 ## Check it
 

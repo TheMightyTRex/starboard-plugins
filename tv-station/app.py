@@ -65,7 +65,7 @@ import youtarr
 import trim
 import tv_words
 
-VERSION = "0.21.0"
+VERSION = "1.0.0"
 CLIPS = "clips"  # folder in /data for idents and clips the owner adds
 LOGOS = "logos"
 PACKS = "packs"  # broadcast packs: station, example, and ch-<channel> for a channel's own
@@ -2032,7 +2032,7 @@ def plan_for(cid, still=False):
         else:
             a = sched.airing(now)
         W, H, kbps = stream.SIZES.get(str(cfg.get("picture") or "720"), stream.SIZES["720"])
-        folder = os.path.join("/tmp", "tv-station", f"{cid}-{secrets.token_hex(3)}")
+        folder = os.path.join("/tmp", "tv-station", f"{cid}-{secrets.token_hex(3)}")  # nosec B108 - the plug-in's own container /tmp, not shared
         texts = dog.Texts(folder)
         names = {"channel": ch["name"], "station": station_name(cfg)}
         c = jf_conf()
@@ -2179,7 +2179,7 @@ def anim_preview(target, item):
     entry = {"id": "0" * 32, "title": "Your next programme", "kind": "Episode", "s": 1, "e": 2, "ep": "The middle",
              "plot": "What the programme is about, in a sentence or two, from Jellyfin.", "has_audio": False, "premiere": "2000-01-01"}
     airing = {"entry": entry, "start": now, "end": now + secs, "content_end": now + secs}
-    folder = os.path.join("/tmp", "tv-station", f"anim-{secrets.token_hex(4)}")
+    folder = os.path.join("/tmp", "tv-station", f"anim-{secrets.token_hex(4)}")  # nosec B108 - the plug-in's own container /tmp, not shared
     texts = dog.Texts(folder)
     out = os.path.join(folder, "preview.mp4")
     names = {"channel": ch["name"] if ch else "Your channel", "station": station_name(cfg)}
@@ -2226,7 +2226,7 @@ def made_logo(ch):
     if os.path.isfile(path):
         return path
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    texts = dog.Texts(os.path.join("/tmp", "tv-station", "logo-" + key))
+    texts = dog.Texts(os.path.join("/tmp", "tv-station", "logo-" + key))  # nosec B108 - the plug-in's own container /tmp, not shared
     graph = ",".join([dog._text(texts.file(str(n)), 120, "(w-tw)/2", "60", border=False),
                       dog._text(texts.file(ch["name"][:14]), 30, "(w-tw)/2", "200", border=False)])
     subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-f", "lavfi", "-i", f"color=c={ch.get('colour') or '0x1f5f99'}:s=256x256",
@@ -2649,7 +2649,7 @@ def promos_job(now=None, limit_seconds=40 * 60):
             pid = promo.new_id()
             a = job["airing"]
             out = clip_path(f"promo:{pid}")
-            texts = dog.Texts(os.path.join("/tmp", "tv-station", f"promo-{pid}"))
+            texts = dog.Texts(os.path.join("/tmp", "tv-station", f"promo-{pid}"))  # nosec B108 - the plug-in's own container /tmp, not shared
             seed = schedule.seed_of(ch["seed"], "promo", a["start"])
             how = dict(seed=seed, seconds=promo_seconds(cfg), level=promo.music_level(cfg.get("promo_music_level") or 20),
                        clips=int(cfg.get("promo_clips") or 0) or None,
@@ -3181,6 +3181,13 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def version_string(self):
+        return "tv-station"  # not the Python and server version (a scanner's "Server leaks version" warning)
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")  # every answer, so a browser never guesses a type
+        super().end_headers()
+
     def _json(self, status, body):
         data = json.dumps(body).encode()
         self.send_response(status)
@@ -3427,7 +3434,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-cache")
         self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'")
-        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(data)
         return None
@@ -3588,7 +3594,7 @@ def _safe(fn):
 
 
 def main():
-    os.makedirs(os.path.join("/tmp", "tv-station"), exist_ok=True)
+    os.makedirs(os.path.join("/tmp", "tv-station"), exist_ok=True)  # nosec B108 - the plug-in's own container /tmp, not shared
     state()  # brings the station file to schema 2 first, with a backup (migrate.py)
     if _mig.get("said"):
         print(_mig["said"], flush=True)

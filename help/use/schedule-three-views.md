@@ -17,7 +17,7 @@ The **Schedule** area shows one channel's schedule three ways. They read and wri
 2. Choose the **Channel**.
 3. Choose a tab: **Week grid**, **Shows at set times** or **Next 24 hours**. With the keyboard, use the left and right arrow keys, **Home** and **End** in the list of tabs.
 
-<!-- picture owed: schedule-three-views-1.png: The week grid, with a programme picked up and the cells named -->
+![The Week grid with Harbour lights chosen: the Chosen line (step 1), Start the series (step 2) and the Place cell for Tuesday at 06:00 (step 3) outlined](../images/tv-station/schedule-three-views-1.png)
 
 ## Week grid
 
@@ -41,7 +41,7 @@ The grid is a real table: seven days across, half hours down, from 06:00 to midn
 
 **Copy a day** copies one day to the days you choose and replaces what they held.
 
-<!-- picture owed: schedule-three-views-2.png: Shows at set times -->
+![Shows at set times, with the Days list, the Time field and Add the show outlined, under the table of the shows already set](../images/tv-station/schedule-three-views-2.png)
 
 ## Shows at set times
 
@@ -64,9 +64,9 @@ A break cannot start in the first or last minute, and two breaks are at least 2 
 
 Marks made by hand replace the automatic places for that programme. **Use the automatic places** takes every mark off and brings them back. The marks are kept with the programme, so they apply on every channel that plays it. They are used when **Breaks inside programmes** is on for the channel, in [Break grids](break-grids.md).
 
-<!-- picture owed: schedule-three-views-4.png: The breaks of one programme, with two marks and the Add a break at field -->
+![The breaks of one programme, with the Add a break at field and Add the break (step 1) outlined, and two marks, at 8:00 and 16:00, listed under the bar](../images/tv-station/schedule-three-views-4.png)
 
-<!-- picture owed: schedule-three-views-3.png: Next 24 hours -->
+![Next 24 hours, with Refresh the guide and the Breaks link of the first programme outlined](../images/tv-station/schedule-three-views-3.png)
 
 ## Check it
 

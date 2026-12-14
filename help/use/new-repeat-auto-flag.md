@@ -27,7 +27,7 @@ Choosing for a series sets it for every episode of that series.
 
 The message at the foot says the label was saved.
 
-<!-- picture owed: new-repeat-auto-flag-1.png: The label of each programme -->
+![Line-up and timing in a channel, with the Label on each programme table outlined (step 1)](../images/tv-station/new-repeat-auto-flag-1.png)
 
 ## Where it shows
 
@@ -35,10 +35,10 @@ The message at the foot says the label was saved.
 - In **Next 24 hours** and in Jellyfin's guide, as New or Repeat.
 - In the order of the coming-up trailers.
 
-<!-- picture owed: new-repeat-auto-flag-2.png: Label and start of each programme in the week -->
+![The week grid page, with the Label and start of each programme table outlined (step 2)](../images/tv-station/new-repeat-auto-flag-2.png)
 
 ## Check it
 
 Open **Next 24 hours**. The programme's **Label** is the one you chose.
 
-<!-- picture owed: new-repeat-auto-flag-3.png: The label in the next 24 hours -->
+![Next 24 hours, with the Label of the first programme, Repeat, outlined](../images/tv-station/new-repeat-auto-flag-3.png)

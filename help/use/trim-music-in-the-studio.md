@@ -14,7 +14,7 @@ In the Media library, the **Music pool** lets you choose a part of a track to pl
 
 Open **Media library**, then **Music pool**. Choose the channel. The list shows each track with its length and licence. Select **Listen** to hear it in your browser. Select **Use** to use a track for the coming-up trailers.
 
-<!-- picture owed: trim-music-in-the-studio-1.png: The track list with Listen, Trim and Use -->
+![The track list of the Music pool, with Listen, Trim and Use on the Morning track outlined](../images/tv-station/trim-music-in-the-studio-1.png)
 
 ## Trim a part
 
@@ -26,7 +26,7 @@ Open **Media library**, then **Music pool**. Choose the channel. The list shows 
 
 A time that does not fit says what to change, for example that the part must be no longer than the clip. The message sits by its field and focus goes there.
 
-<!-- picture owed: trim-music-in-the-studio-2.png: The trimmer with its two time fields -->
+![The trimmer for the Morning track, with Trim from and Trim to (step 3) and Save this trim (step 5) outlined](../images/tv-station/trim-music-in-the-studio-2.png)
 
 ## Licence and credit
 
@@ -36,7 +36,7 @@ A time that does not fit says what to change, for example that the part must be 
 
 Under **Music on short title clips**, select **Use its own sound** to take the music off.
 
-<!-- picture owed: trim-music-in-the-studio-3.png: Music on short title clips and the credits -->
+![The lower part of the Music pool page, with the Music on short title clips heading and the link Open the credits as plain text outlined](../images/tv-station/trim-music-in-the-studio-3.png)
 
 ## Check it
 

@@ -173,6 +173,8 @@ def check_page(path, problems, readme=False):
     rel = path.relative_to(ROOT)
     md = path.read_text(encoding="utf-8")
     text = words_only(released_history(path, md))
+    if "<!-- picture owed" in md:
+        problems.append(f"{rel}: a picture is still owed")
     for pat in PLACEHOLDERS:
         m = re.search(pat, text, flags=re.I if pat.islower() else 0)
         if m:
