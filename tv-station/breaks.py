@@ -192,7 +192,7 @@ def segments(jf_url, jf_key, item_id):
     req = urllib.request.Request(f"{jf_url.rstrip('/')}/MediaSegments/{item_id}",
                                  headers={"Authorization": f'MediaBrowser Token="{jf_key}"', "X-Emby-Token": jf_key})
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=15) as r:  # nosec B310 - the address is the Jellyfin address the owner saved, http or https
             items = json.load(r).get("Items") or []
     except (urllib.error.URLError, OSError, ValueError):
         return []

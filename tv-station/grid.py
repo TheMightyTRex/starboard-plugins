@@ -401,7 +401,7 @@ def rules(doc):
             ids = [x["id"] for _, cur in found for x in cur]
             days = sorted(d for d, _ in found)
             name = name_of(doc, ref)
-            out.append({"id": "r" + hashlib.sha1(",".join(sorted(ids)).encode()).hexdigest()[:8], "ref": ref, "name": name, "days": days,
+            out.append({"id": "r" + hashlib.sha1(",".join(sorted(ids)).encode(), usedforsecurity=False).hexdigest()[:8], "ref": ref, "name": name, "days": days,
                         "start": start, "n": n, "slots": ids,
                         "words": f"{name}, {days_words(days)} at {hm(start)}, {n} episode{'s' if n != 1 else ''}"
                                  if ref.startswith("s:") else f"{name}, {days_words(days)} at {hm(start)}"})

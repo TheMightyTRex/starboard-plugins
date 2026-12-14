@@ -79,7 +79,7 @@ def from_jellyfin(jf, days=90):
 
 def from_reporting(jf_post, jf, days=90):
     """Every play from Playback Reporting's table, when Jellyfin has it, with its episode's series."""
-    sql = ("SELECT DateCreated, ItemId, ItemType, ItemName FROM PlaybackActivity "
+    sql = ("SELECT DateCreated, ItemId, ItemType, ItemName FROM PlaybackActivity "  # nosec B608 - days is a whole number, nothing typed is added
            f"WHERE DateCreated >= datetime('now', 'localtime', '-{int(days)} days') ORDER BY DateCreated DESC LIMIT 5000")
     got = jf_post("/user_usage_stats/submit_custom_query", {"CustomQueryString": sql, "ReplaceUserId": True}) or {}
     rows = [r for r in got.get("results") or [] if len(r) >= 4]

@@ -1,0 +1,10 @@
+# Made-up values in a test (a Youtarr key abcdef123456) and the accessibility script, not real keys.
+4dc88ba44a72ead4501f441f83fb733f676c47e4:tests/test_tv_station_p4b.py:generic-api-key:308
+4dc88ba44a72ead4501f441f83fb733f676c47e4:tests/test_tv_station_p4b.py:generic-api-key:323
+4dc88ba44a72ead4501f441f83fb733f676c47e4:tools/tv_a11y/studio.mjs:generic-api-key:686
+59cd184da2bd56ba9a52be248a5079662f2e12ee:tools/tv_a11y/studio.mjs:generic-api-key:686
+59cd184da2bd56ba9a52be248a5079662f2e12ee:tests/test_tv_station_p4b.py:generic-api-key:308
+59cd184da2bd56ba9a52be248a5079662f2e12ee:tests/test_tv_station_p4b.py:generic-api-key:323
+88560192bbab12f9e85adc820c4b049938e85b06:tools/tv_a11y/studio.mjs:generic-api-key:681
+88560192bbab12f9e85adc820c4b049938e85b06:tests/test_tv_station_p4b.py:generic-api-key:308
+88560192bbab12f9e85adc820c4b049938e85b06:tests/test_tv_station_p4b.py:generic-api-key:323
