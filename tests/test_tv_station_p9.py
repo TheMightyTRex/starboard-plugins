@@ -220,6 +220,9 @@ class Headers(App):
                 r.read()
                 self.assertEqual(r.getheader("X-Content-Type-Options"), "nosniff", path)
                 self.assertNotIn("Python", r.getheader("Server") or "", path)
+                if path == "/":
+                    self.assertIn("frame-ancestors 'none'", r.getheader("Content-Security-Policy"))
+                    self.assertEqual(r.getheader("X-Frame-Options"), "DENY")
                 c.close()
         finally:
             srv.shutdown()
