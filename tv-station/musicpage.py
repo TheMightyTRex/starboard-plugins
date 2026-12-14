@@ -1,5 +1,5 @@
-"""The plug-in's own page Music for your channel (0.20.0, DASH-667): the server side of the chooser, the part of a track for a short title
-clip, Export with the music I use and the Music credits page. It is drawn by music.html and music.js.
+"""Music for your channel (0.20.0, DASH-667): the server side of the studio's music chooser, the part of a track for a short title
+clip, Export with the music I use and the music credits. The studio draws it (studio/src/media.jsx).
 
 A channel keeps, in its own settings:
   music_uses  [{"pack_file": "*" or "idents/ident01.mp4", "track": "pool:<id>" | "mine:<file>" | "own:<path in the pack>", "from": 12, "to": 17,

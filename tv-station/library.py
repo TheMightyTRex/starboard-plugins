@@ -232,18 +232,6 @@ def best(matches, words):
     return matches[0] if matches else None
 
 
-def jellyfin_clips(jf, folder_id, role):
-    """The videos in a Jellyfin collection or folder, as clips for breaks."""
-    out = []
-    for i in _pages(jf, "/Items", ParentId=folder_id, Recursive="true", IsFolder="false", Fields="MediaStreams"):
-        e = entry(i)
-        if e and e["dur"] <= 600:  # a clip longer than 10 minutes is not a break
-            out.append({"id": f"jf-{i['Id']}", "src": f"jf:{i['Id']}", "dur": e["dur"], "title": i.get("Name") or "Clip",
-                        "role": role, "has_audio": e["has_audio"], "audio_n": e["audio_n"],
-                        **({"audio_langs": e["audio_langs"]} if e.get("audio_langs") else {})})
-    return out
-
-
 def trailers(jf, entries, most=60):
     """Jellyfin's own trailers (local trailers) of the films in a line-up, as clips for breaks."""
     out = []

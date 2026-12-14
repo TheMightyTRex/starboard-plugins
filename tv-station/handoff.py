@@ -58,19 +58,6 @@ def listing(folder=None):
     return sorted(out, key=lambda r: -r["at"])[:MOST]
 
 
-def licence_of(folder, name, most=4000):
-    """The text of LICENCE.txt inside a waiting zip, read from the zip without unpacking it, so the person can read where each file came from."""
-    if not NAME.match(name or ""):
-        return ""
-    try:
-        path = safepath.inside(folder or DIR, name)
-    except ValueError:
-        return ""
-    if not _regular(path):
-        return ""
-    return _licence_in(path, most)
-
-
 def _licence_in(path, most=200000):
     try:
         with zipfile.ZipFile(path) as z:

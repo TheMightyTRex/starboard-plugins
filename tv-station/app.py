@@ -6,7 +6,6 @@ Answers Starboard (cards, its pages, buttons and jobs) and Jellyfin (the channel
 port 8080, which Starboard puts on the home network. What Jellyfin reads is under /t/<token>/, a random word kept in
 this plug-in's folder, so nobody else on the network can guess the addresses.
 """
-import base64
 import contextlib
 import hashlib
 import html
@@ -31,7 +30,6 @@ import credits
 import dog
 import draw
 import overlays
-import explain
 import filelist
 import flash
 import folders
@@ -76,18 +74,8 @@ MUSIC = "music"  # music for promos the owner uploads (0.2.0): station/ for ever
 HOLDING = "holding"  # holding slides (0.2.0): station.<ending> and ch-<channel>.<ending>
 BACKS = "promo-backgrounds"  # background loops for promos the owner uploads (0.3.0): station/ and ch-<channel>/
 PLAYED = "played"  # what each channel has played to someone watching (0.3.0): <channel>.json
-NAME = "Create your own TV channel"
 MAX_UPLOAD = 60 * 1024 * 1024
 CLIP_TYPES = (".mp4", ".mkv", ".mov", ".ts", ".webm", ".m4v")
-LOGO_TYPES = (".png", ".svg")
-MUSIC_TYPES = (".mp3", ".m4a", ".ogg", ".flac")
-HOLDING_TYPES = (".png", ".jpg", ".jpeg", ".mp4", ".mov", ".webm", ".mkv")
-MUSIC_MOST = 20  # tracks for the station, and for each channel
-BACK_TYPES = (".mp4", ".mov", ".webm", ".mkv", ".png", ".jpg", ".jpeg")
-BACK_MOST = 20  # background loops for the station, and for each channel
-BACK_LONGEST = 60  # seconds: a background loop's video
-HOLDING_LONGEST = 120  # seconds: a holding slide's video loops (owner, 19 November 2026: 120 seconds and 90 MB)
-HOLDING_MOST = 90 * 1024 * 1024  # bytes: Starboard 0.24.1 and later pass files of up to 100 MB
 MUSIC_USE = {"both": "Your music and the pack's", "mine": "Only your music", "pack": "Only the pack's music"}
 HOLDING_MODES = {"": "The station's waiting screen", "own": "Its own waiting screen", "none": "No waiting screen"}
 COLOURS = {"0x1f5f99": "Blue", "0x2e7d32": "Green", "0xb3261e": "Red", "0x6a3d9a": "Purple", "0xb35c00": "Orange",
@@ -96,7 +84,6 @@ START_ON = {"0": "Back to back", "15": "On the quarter hour", "30": "On the half
 BREAKS = {"0": "No break", "60": "1 minute", "120": "2 minutes", "180": "3 minutes", "300": "5 minutes"}
 MID_BREAKS = {"0": "Off", "60": "Up to 1 minute each", "120": "Up to 2 minutes each", "180": "Up to 3 minutes each"}  # 0.4.0
 PLACE_HOW = breaks.METHOD_WORDS  # 0.8.0: where breaks go inside a programme
-GRID_LINK = {"between": "between programmes", "inside": "breaks"}
 PER_30 = {"": "Automatic", "1": "1 break", "2": "2 breaks", "3": "3 breaks", "4": "4 breaks"}  # in each 30 minutes of a programme
 PER_FILM = {"": "Automatic", "1": "1 break", "2": "2 breaks", "3": "3 breaks", "4": "4 breaks", "5": "5 breaks", "6": "6 breaks"}
 BREAKS_FILE = "breaks.json"  # breaks inside programmes found in quiet hours (0.4.0)
@@ -105,7 +92,6 @@ THREE_D_FILE = "three_d.json"  # films looked at for 3D in quiet hours (0.5.5)
 THREE_D_MOST = 60  # films looked at in one quiet-hours run
 TITLES_FILE = "titles.json"  # titles and descriptions in the station's language, kept per item and language (0.6.0)
 TITLES_AHEAD = 3 * 3600  # programmes on a channel being watched airing this soon are asked for in that language
-ROLES = {"idents": "Short title clip", "clips": "Clip", "trailers": "Trailer", "extras": "Short video of your own", "psa": "Public message"}
 PER_BREAK = {"2": "Up to 2", "3": "Up to 3", "4": "Up to 4", "6": "Up to 6"}  # promos, trailers and clips in a break (0.5.0)
 EXTRA_MOST = 90 * 1024 * 1024  # bytes: an extra video for the breaks (0.5.0)
 _lock = threading.RLock()
@@ -279,7 +265,7 @@ def _new_channel(s, name):
             "own": {"idents": [], "clips": [], "sources": []}, "eras": [], "lineup_hash": "", "trailer_clips": [], "style": ""}
 
 
-# The studio's JSON API (0.22.0): the model, read and changed. Pages built on it come later; the old pages work as before.
+# The studio's JSON API: the model, read and changed.
 def studio_get(what, s=None, query=None):
     """What the studio reads: 'model' (networks, channels, their overrides), 'channel/<id>' (every value with its origin),
     'migration' (what the move to schema 2 did, and the backups kept)."""
@@ -1380,12 +1366,6 @@ def pack_name(p):
     return os.path.basename(p["folder"])
 
 
-def station_anim(s):
-    """The station's animation choices (0.3.0) as settings for dog.resolve: "pack" is the broadcast pack's choice."""
-    got = s.get("anim") or {}
-    return {f"dog_{animate.key(i, p)}": got.get(animate.key(i, p)) or "pack" for i in animate.ITEMS for p in animate.PARTS}
-
-
 def opts_for(s, ch, cfg=None, pk=None):
     """Everything drawn on a channel: its own choices, the station's, then its broadcast pack's. With the design chosen for each part
     (opts["designs"], only those the stream draws) and the logo and words choices of each part (opts["looks"], phase 6)."""
@@ -1562,42 +1542,6 @@ def holding_words(h):
     return f"{h.get('title') or 'A slide'}, " + ("a picture" if h.get("still") else f"a {round(h.get('dur') or 0)} second video")
 
 
-def add_holding(key, name, length, rfile):
-    """A holding slide's picture or short video, checked with ffprobe like a pack's files: key is station or
-    ch-<channel>. The one before it is replaced. Returns what is kept about it."""
-    folder = os.path.join(sbplugin.DATA, HOLDING)
-    path, base = save_upload(name, length, rfile, os.path.join(folder, ".new"), HOLDING_TYPES, most=HOLDING_MOST)
-    try:
-        info = pack.probe(path)
-        v = info["video"]
-        if not info["ok"] or not v:
-            raise ValueError(f"{base} has no picture FFmpeg can read")
-        still = v.get("codec_name") in ("png", "mjpeg")
-        if not still and not 1 <= info["duration"] <= HOLDING_LONGEST:
-            raise ValueError(f"{base} is {round(info['duration'])} seconds long. Choose a picture, or a video of up to {HOLDING_LONGEST} seconds")
-        if int(v.get("width") or 0) > 4096 or int(v.get("height") or 0) > 4096:
-            raise ValueError(f"{base} is {v.get('width')} by {v.get('height')} pixels. Choose one of up to 1920 by 1080")
-        ending = os.path.splitext(base)[1].lower()
-        for f in os.listdir(folder):
-            if f.startswith(key + "."):
-                with contextlib.suppress(OSError):
-                    os.remove(os.path.join(folder, f))
-        final = os.path.join(folder, key + ending)
-        os.replace(path, final)
-    finally:
-        with contextlib.suppress(OSError):
-            os.remove(path)
-    sound = bool(info["audio"]) and not still
-    return {"file": key + ending, "title": base, "still": still, "dur": round(info["duration"], 2), "has_audio": sound,
-            "gain": pack.gain_for(pack.loudness(final)) if sound else 0.0}
-
-
-def drop_holding(h):
-    if h:
-        with contextlib.suppress(OSError):
-            os.remove(os.path.join(sbplugin.DATA, HOLDING, os.path.basename(h.get("file") or "")))
-
-
 def music_files(tracks):
     """Uploaded music that is still there, as promo.py takes it: [{"file", "gain"}]."""
     out = []
@@ -1608,40 +1552,6 @@ def music_files(tracks):
     return out
 
 
-def add_music(tracks, key, name, length, rfile):
-    """One music track for promos (mp3, m4a, ogg or flac, up to 60 MB), checked with ffprobe: it must have sound and
-    last 5 seconds to 10 minutes. Its loudness is measured, so it plays at -23 LUFS like a pack's music. key is station
-    or ch-<channel>. Returns (the tracks with it added, the words said)."""
-    if len(tracks or []) >= MUSIC_MOST:
-        raise ValueError(f"There are {MUSIC_MOST} tracks already, the most. Remove one first")
-    folder = os.path.join(sbplugin.DATA, MUSIC, key)
-    path, base = save_upload(name, length, rfile, folder, MUSIC_TYPES)
-    info = pack.probe(path)
-    if not info["ok"] or not info["audio"]:
-        os.remove(path)
-        raise ValueError(f"{base} has no sound FFmpeg can read")
-    if not 5 <= info["duration"] <= 600:
-        os.remove(path)
-        raise ValueError(f"{base} is {round(info['duration'])} seconds long. Choose music of 5 seconds to 10 minutes")
-    mid = hashlib.sha256(f"{key}/{base}".encode()).hexdigest()[:10]
-    track = {"id": mid, "file": f"{key}/{base}", "title": base, "dur": round(info["duration"], 1), "gain": pack.gain_for(pack.loudness(path))}
-    return [m for m in tracks or [] if m["id"] != mid] + [track], f"Added {base}, {round(info['duration'])} seconds"
-
-
-def drop_music(tracks, mid):
-    """The tracks without one; its file goes from the plug-in's folder."""
-    keep = []
-    for m in tracks or []:
-        if m.get("id") == mid:
-            with contextlib.suppress(OSError):
-                path = os.path.join(sbplugin.DATA, MUSIC, m.get("file") or "")
-                if os.path.realpath(path).startswith(os.path.realpath(os.path.join(sbplugin.DATA, MUSIC)) + os.sep):
-                    os.remove(path)
-        else:
-            keep.append(m)
-    return keep
-
-
 def back_files(backs):
     """Uploaded background loops that are still there, as promo.py takes them: [{"file", "still"}]."""
     out, top = [], os.path.realpath(os.path.join(sbplugin.DATA, BACKS))
@@ -1650,44 +1560,6 @@ def back_files(backs):
         if os.path.realpath(path).startswith(top + os.sep) and os.path.isfile(path):
             out.append({"file": path, "still": bool(b.get("still"))})
     return out
-
-
-def add_background(backs, key, name, length, rfile):
-    """One background loop for promos (0.3.0): a picture, or a video of 2 to 60 seconds, up to 90 MB, checked with
-    ffprobe. key is station or ch-<channel>. Returns (the loops with it added, the words said)."""
-    if len(backs or []) >= BACK_MOST:
-        raise ValueError(f"There are {BACK_MOST} background loops already, the most. Remove one first")
-    path, base = save_upload(name, length, rfile, os.path.join(sbplugin.DATA, BACKS, key), BACK_TYPES, most=HOLDING_MOST)
-    still = base.lower().endswith((".png", ".jpg", ".jpeg"))
-    info = pack.probe(path)
-    if not info["ok"] or not info["video"]:
-        os.remove(path)
-        raise ValueError(f"{base} is not a picture or video FFmpeg can read")
-    if not still and not 2 <= info["duration"] <= BACK_LONGEST:
-        os.remove(path)
-        raise ValueError(f"{base} is {round(info['duration'])} seconds long. Choose a picture, or a video of 2 to {BACK_LONGEST} seconds")
-    bid = hashlib.sha256(f"{key}/{base}".encode()).hexdigest()[:10]
-    item = {"id": bid, "file": f"{key}/{base}", "title": base, "still": still, "dur": 0 if still else round(info["duration"], 1)}
-    words = "a picture" if still else f"{round(info['duration'])} seconds"
-    return [b for b in backs or [] if b["id"] != bid] + [item], f"Added {base}, {words}"
-
-
-def drop_background(backs, bid):
-    """The loops without one; its file goes from the plug-in's folder."""
-    keep, top = [], os.path.realpath(os.path.join(sbplugin.DATA, BACKS))
-    for b in backs or []:
-        if b.get("id") == bid:
-            path = os.path.join(top, b.get("file") or "")
-            if os.path.realpath(path).startswith(top + os.sep):
-                with contextlib.suppress(OSError):
-                    os.remove(path)
-        else:
-            keep.append(b)
-    return keep
-
-
-def back_words(b):
-    return "a picture" if b.get("still") else f"{round(b.get('dur') or 0)} seconds, looped"
 
 
 def promo_design(s, ch):
@@ -1737,38 +1609,6 @@ def logo_file(cid, p=None):
         path = os.path.join(p["folder"], p["dog"])
         return path if os.path.isfile(path) else None
     return None
-
-
-def logo_thumb(path, alt):
-    """A small copy of a logo for the page (64 pixels tall), as a data address with its words, made once for each
-    version of the file and kept beside it (0.2.0, owner: "Once you upload a logo, I want you to show it")."""
-    if not path or not os.path.isfile(path):
-        return None
-    which = hashlib.sha256(path.encode()).hexdigest()[:8]
-    key = hashlib.sha256(f"{path}|{os.path.getmtime(path)}".encode()).hexdigest()[:8]
-    folder = os.path.join(sbplugin.DATA, LOGOS)
-    thumb = os.path.join(folder, f"thumb-{which}-{key}.png")
-    if not os.path.isfile(thumb):
-        os.makedirs(folder, exist_ok=True)
-        for f in os.listdir(folder):  # the copy of the logo before this one
-            if f.startswith(f"thumb-{which}-"):
-                with contextlib.suppress(OSError):
-                    os.remove(os.path.join(folder, f))
-        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", path, "-vf", "scale=-1:64", "-frames:v", "1", "-y", thumb],
-                       capture_output=True, timeout=30, check=False)
-    try:
-        with open(thumb, "rb") as f:
-            data = f.read()
-    except OSError:
-        return None
-    if len(data) > 45000:
-        return None
-    return {"src": "data:image/png;base64," + base64.b64encode(data).decode(), "alt": alt[:120]}
-
-
-def own_logo(cid):
-    p = os.path.join(sbplugin.DATA, LOGOS, f"{cid}.png")
-    return p if os.path.isfile(p) else None
 
 
 def pick_transition(p, seed, at):
@@ -2013,57 +1853,13 @@ def preview(cid, kind="programme", at=None):
     return r.stdout
 
 
-# Animation (0.3.0) -----------------------------------------------------------------------------------------------------
-ANIM_DETAIL = {
-    "cards": "The words, the bar and the programme's picture on each card, over its background: on as the card starts, off by its end.",
-    "straps": "The programme's name as it starts, and Up next during the end credits: on as each starts, off by its end.",
-    "logo": "As a programme starts and ends, when it shows only during programmes or with cards; and when it appears after the opening.",
-    "clock": "With the corner logo: as a programme starts and ends, when it shows only then.",
-    "label": "New, Repeat or Live: on as the programme starts, off at 2 minutes.",
-    "holding": "Back soon or the countdown: on as the slide starts, off by the time the next programme starts."}
 PREVIEW_SECONDS = {"straps": 8.0}  # the start strap shows for 8 seconds; everything else for 5
-PACK_ANIM = "The branding's, or none"
-PACK_SPEED = "The branding's, or normal"
 
 
 def anim_words(item, part, value):
     if part == "speed":
         return animate.SPEED_WORDS.get(value, value)
     return animate.MOVES.get(value, (value, value))[0 if part == "in" else 1]
-
-
-def anim_options(part):
-    if part == "speed":
-        return dict(animate.SPEED_WORDS)
-    return {k: v[0 if part == "in" else 1] for k, v in animate.MOVES.items()}
-
-
-def anim_rows(s, ch, base, group):
-    """The rows for each thing that animates: how it comes on, how it goes off, its speed, and a preview link. For a
-    channel (ch) each starts at Station default; for the station (ch None) at the broadcast pack's choice."""
-    rows = []
-    own = ((ch or {}).get("dog") or {}) if ch else (s.get("anim") or {})
-    where = ch["id"] if ch else "station"
-    for item, name in animate.ITEMS.items():
-        for part, label in (("in", "Coming on"), ("out", "Going off"), ("speed", "Speed")):
-            k = animate.key(item, part)
-            if ch:
-                st = (s.get("anim") or {}).get(k) or "pack"
-                dw = "the pack's" if st == "pack" else anim_words(item, part, st)
-                choice = _choice(label, own.get(k, ""), anim_options(part), dw)
-            else:
-                choice = _choice(label, own.get(k) or "pack", {"pack": PACK_SPEED if part == "speed" else PACK_ANIM, **anim_options(part)})
-            row = {"id": f"{where}:anim-{item}-{part}", "title": f"{name}: {label.lower()}", "group": group,
-                   "state": "ok", "state_label": "Saved", "choice": choice}
-            if part == "in":
-                row["detail"] = ANIM_DETAIL[item]
-                if base:
-                    row["link"] = {"url": f"{base}/t/{s['token']}/animation/{where}/{item}.mp4",
-                                   "label": f"Preview: {name}, on and off, in a new tab"}
-            if ch:
-                row["menu"] = ch["id"]
-            rows.append(row)
-    return rows
 
 
 def set_anim(holder, key, value):
@@ -2157,40 +1953,6 @@ def anim_preview(target, item):
         shutil.rmtree(folder, ignore_errors=True)
 
 
-def animation_page(said=None):
-    """The Animation page (0.3.0): the station's choices, which every channel uses unless it has its own."""
-    s = state()
-    base = address()
-    items = []
-    for row in anim_rows(s, None, base, ""):
-        item = row["id"].split("-")[1]
-        row["group"] = animate.ITEMS[item]
-        if not base and row["id"].endswith("-in"):
-            row["detail"] = row.get("detail", "") + " " + NO_ADDRESS
-        items.append(row)
-    p = station_pack(s)
-    out = {"type": "list", "title": "Animation", "items": items,
-           "intro": ("How each thing drawn over the picture comes on and goes off, for every channel unless it has its own choice. "
-                     + ("The station's branding, " + p["name"] + ", chooses for anything left at The branding's. " if p and p.get("animation")
-                        else "Anything left at The branding's has no animation, unless the station's branding chooses one. ")
-                     + "Each preview opens a few seconds of it in a new tab.")}
-    if said:
-        out["said"] = said[:200]
-    return out
-
-
-def animation_post(body):
-    action, rid, value = body.get("action"), str(body.get("id") or ""), body.get("value")
-    where, _, key = rid.partition(":")
-    if action != "choose" or where != "station":
-        raise ValueError("That cannot be changed here")
-    with _lock:
-        s = state()
-        said = set_anim(s.setdefault("anim", {}), key, value)
-        save(s)
-    return animation_page(said)
-
-
 def made_logo(ch):
     """A plain logo for a channel with none of its own: its number and name on its colour, made once and kept."""
     s = state()
@@ -2227,17 +1989,6 @@ def describe(e):
     return f"{e.get('title')}" + (f", {guide.episode_words(e)}" if guide.episode_words(e) else "")
 
 
-def source_words(src):
-    return f"{library.KINDS.get(src['kind'], 'Source')}: {src.get('name') or src.get('id')}"
-
-
-def _choice(label, value, options, default_words=None):
-    first = f"Station default ({default_words})" if default_words else ""
-    first = first if len(first) <= 40 else "Station default"
-    opts = ([["", first]] if default_words else []) + [[k, v] for k, v in options.items()]
-    return {"label": label, "value": "" if value in (None, "") else str(value), "options": opts[:12]}
-
-
 # What the Starboard drawing the page can do, from its X-Starboard-Can header (Starboard 0.24.0 and later): partial
 # (an answer for one channel only), picker (Choose from your library, a slide-out) and cards (each group on a card of
 # its own). An older Starboard sends none, and gets the pages as before.
@@ -2248,336 +1999,12 @@ def can(what):
     return what in getattr(_req, "can", frozenset())
 
 
-# Each card on an opened channel: its heading and one sentence on what it is for (owner, 19 November 2026: "Break the
-# channels section into smaller cards and look at making it easier to understand once you select the channel").
-CARDS = (("Name and number", "Its name and number in Jellyfin's Live TV, whether it is on air, and its colour."),
-         ("What it shows", "The series, films, collections, playlists, genres and decades it plays. Choose from your library to add several at once."),
-         ("What plays between programmes", "Its style: how long the break is and what plays in it. The Style row says it in words."),
-         ("What plays when", "Plan the week for me, and the next few programmes. More has the rest."),
-         ("Breaks, one by one", "The settings a style sets, one by one. Changing one gives this channel its own settings."),
-         ("Next 24 hours", "Every programme in the next 24 hours, worked out from what it shows and its breaks."),
-         ("Corner logo and branding", "The logo in the corner, the title bars and cards, and the branding they come from. "
-                                         "Each one follows the station's setting until you choose another."),
-         ("Animation", "How the cards, title bars, corner logo, clock, label and waiting screen words come on and go off. "
-                       "Each one follows the station's choice until you choose another."),
-         ("Waiting screen and coming-up trailers", "The slide that loops at the end of a break until the next programme starts, and the music for its coming-up trailers."),
-         ("Played on this channel", "What it has played to someone watching, which From the next episode not watched can count as watched. "
-                                    "Jellyfin's own watched marks are never changed."))
 PICK_KINDS = (("series", "Series"), ("film", "Films"), ("collection", "Collections"), ("playlist", "Playlists"), ("genre", "Genres"),
               ("decade", "Decades"))
 
 
-def rules_of(ch):
-    """A channel's Shows at set times, read from its saved grid (grid.rules): nothing is stored for them."""
-    return grid.rules(ch.get("_grid") or grid.empty())
-
-
-def channel_rows(s, ch, cfg, base, now):
-    """One channel's menu row, its sub menus and its items, card by card. Returns (menus, items)."""
-    cid, n = ch["id"], ch["number"]
-    sched = sched_of(ch)
-    a = sched.airing(now)
-    on = bool(ch.get("on", True))
-    detail = (f"Now: {describe(a['entry'])}" if a else "Nothing to show yet: open it and choose what it shows")
-    if not on:
-        detail = "Off air. " + detail
-    menu = {"id": cid, "title": f"{n}  {ch['name']}", "group": "Channels", "detail": detail[:200], "active": on}
-    more = f"{cid}~more"
-    more_menu = {"id": more, "title": "More", "parent": cid, "group": "More", "detail":
-                 "Break settings one by one, the corner logo, animation, the waiting screen, the next 24 hours and what it has played."}
-    items = []
-
-    def row(key, title, group, **more):
-        # Each row's state in words (plug-in API 1.12), so no row reads "Not tested", which suits a list of sources.
-        more.setdefault("state", "ok")
-        more.setdefault("state_label", "Saved")
-        items.append({"id": f"{cid}:{key}", "title": title[:120], "group": group, "menu": cid, **more})
-
-    # Name and number
-    g = "Name and number"
-    row("on", "On air" if on else "Off air", g, on=on, state="ok" if on else "off", state_label="On air" if on else "Off air",
-        detail="Turn on puts it in Jellyfin's Live TV. Move up and Move down change its place in the list, and so its number.",
-        actions=["toggle", "up", "down", "remove"])
-    row("name", f"Name: {ch['name']}", g, actions=["attach"], attach={"label": "Rename", "field": "Name", "hint": "Up to 40 characters", "value": ch["name"]})
-    row("number", f"Number: {n}", g, actions=["attach"],
-        detail="Its number in Jellyfin's Live TV. Numbers from 1 put the channels first, before the free channels from 101.",
-        attach={"label": "Change number", "field": "Number", "hint": "A whole number from 1 to 9999. Leave it empty to number by its place.",
-                "value": str(ch.get("number_set") or "")})
-    row("colour", "Colour", g, choice=_choice("Colour", ch.get("colour"), COLOURS),
-        detail="On its cards, its made logo and plain coming-up trailers. Words always say what each thing is, so the colour is never the only sign.")
-
-    # What it shows
-    g = "What it shows"
-    if can("picker"):
-        row("pick", "Choose from your library", g, actions=["pick"], state="unknown", state_label="Add",
-            detail=("Nothing yet. " if not ch["sources"] else "") + "Every series, film, collection, playlist, genre and decade, with search. Tick several and add them at once.",
-            picker={"label": "Choose from your library", "title": f"Add to {ch['name']}"[:80], "search": "Search by name",
-                    "filters": [list(k) for k in PICK_KINDS], "submit": "Add the ticked ones"})
-    else:
-        for kind, label in (("series", "Add a series"), ("film", "Add a film"), ("collection", "Add a collection"),
-                            ("playlist", "Add a playlist"), ("genre", "Add a genre")):
-            hint = {"genre": "Such as Comedy"}.get(kind, "Its name, or the start of it")
-            row(f"add-{kind}", label, g, actions=["attach"], attach={"label": label, "field": "Name", "hint": hint}, state="unknown", state_label="Add one")
-    for i, src in enumerate(ch["sources"]):
-        row(f"src{i}", source_words(src), g, detail=src.get("detail", ""), actions=["remove", "up", "down"], state_label="In the line-up")
-    if not can("picker"):
-        row("add-decade", "Add a decade", g, actions=["attach"], attach={"label": "Add a decade", "field": "Decade", "hint": "Such as 1980s"},
-            state="unknown", state_label="Add one", detail="Every film and series from those 10 years.")
-    row("order", "Order", g, choice=_choice("Order", ch.get("order"), {"in_order": "In order", "shuffle": "Shuffled"}))
-    row("run", "Episodes of a series in a row", g, choice=_choice("In a row", ch.get("run"), {str(k): str(k) for k in (1, 2, 3, 4, 6)}))
-    # Create initial schedule (0.3.2, owner, 19 November 2026: "a Create initial schedule to put something together to
-    # edit in the schedule grid"): a week from this channel's own series and films, kept as an unsaved suggestion.
-    draft = grid_doc(cid, "draft") is not None
-    grid_link = {"url": f"{base}/t/{s['token']}/grid?channel={cid}", "label": f"Open the schedule grid for {ch['name']}"} if base else None
-    if base:
-        row("times", "Shows at set times", "What plays when", state="ok" if rules_of(ch) else "unknown",
-            state_label=sbplugin.plural(len(rules_of(ch)), "time") if rules_of(ch) else "Automatic",
-            detail=("; ".join(r["words"] for r in rules_of(ch)[:2]) + (" and more" if len(rules_of(ch)) > 2 else "") if rules_of(ch)
-                    else "Plays automatically. Say what plays at what time, such as a show at 19:00 on weekdays.")[:200],
-            link={"url": f"{base}/t/{s['token']}/times?channel={cid}", "label": f"Open the set times for {ch['name']}"})
-    row("initial", "Plan the week for me", "What plays when", actions=["attach"], state="unknown" if not draft else "ok",
-        state_label="Waiting to be saved" if draft else "Make one",
-        detail=("Made: open the schedule grid to change it, then save it. " if draft else "") +
-               "Fills the hours you give with this channel's series and films: series on weekdays, films at the weekend.",
-        attach={"label": "Plan the week for me", "field": "Hours to fill", "value": initial_hours_words(ch),
-                "hint": "Weekdays 18:00 to 23:00, weekends 12:00 to 23:00, on the quarter hour"},
-        **({"link": grid_link} if grid_link else {}))
-
-    # Breaks: one style, then the old rows under More about breaks (0.12.0, DASH-644 and DASH-645)
-    g = "What plays between programmes"
-    sub = more
-    st_id = styles.style_of(ch)
-    station_style = s.get("style") or ""
-    station_name_ = styles.name(station_style) or "not chosen yet"
-    options = {"": f"Use the station style: {styles.name(station_style) or 'none yet'}"[:40], **{k: v["name"] for k, v in styles.PRESETS.items()},
-               styles.CUSTOM: styles.OWN}
-    if st_id == "":
-        said_style = (f"Uses the station style: {station_name_}. " + (styles.words(station_style) if station_style else
-                      "No station style is chosen yet, so it plays as it always has."))
-    elif st_id == styles.CUSTOM:
-        said_style = "Has its own settings, set one by one under More about breaks. Choose a style to replace them. They are kept, and Your own settings brings them back."
-    else:
-        said_style = f"Has its own style: {styles.name(st_id)}. " + styles.words(st_id)
-    row("style", "Break style", g, choice=_choice("Break style", st_id, options), detail=said_style[:200])
-
-    def brow(key, title, group, **more_):
-        row(key, title, "Breaks, one by one", menu=sub, **more_)
-
-    brow("start_on", "Programmes start", g, choice=_choice("Start", ch.get("start_on"), START_ON),
-        detail="On the quarter, half or whole hour, the break fills the time to the next one.")
-    brow("break_seconds", "Break between programmes", g, choice=_choice("Break", ch.get("break_seconds"), BREAKS),
-        detail="Added after each programme. With programmes on the half hour, the break also fills the rest of the slot.")
-    brow("mid_break_seconds", "Breaks inside programmes", g, choice=_choice("Breaks inside", str(ch.get("mid_break_seconds") or 0), MID_BREAKS),
-        detail="Where a programme fades to black for its own short videos, found in quiet hours. Their time comes from the break after it.")
-    how_now, per_30, per_film = place_choice(ch)
-    brow("place_how", "Where breaks go inside a programme", g, choice=_choice("Where", how_now, PLACE_HOW),
-        detail="Found once for each programme, in quiet hours. A break with no place found goes to its set time.")
-    brow("breaks_per_30", "Breaks in each 30 minutes", g, choice=_choice("Breaks in 30 minutes", str(per_30 or ""), PER_30),
-        detail="This many for every 30 minutes, at least 1. Automatic is 1 up to 40 minutes, 2 up to 75 minutes and 3 after that. A film has its own number.")
-    brow("breaks_per_film", "Breaks in a film", g, choice=_choice("Breaks in a film", str(per_film or ""), PER_FILM),
-        detail="How many breaks a film has, whatever its length. Their time comes from the break after it, so a film with many needs a long one.")
-    for which in breakgrid.GRIDS:
-        saved = breakgrid.grid_of(ch, which) is not None
-        brow(f"grid-{which}", f"{breakgrid.GRID_WORDS[which]} grid", g, state="ok" if saved else "unknown",
-            state_label="Your grid" if saved else "Standard order",
-            detail=("What plays between one programme and the next: " if which == "between" else "What plays in a break inside a programme: ") +
-                   ("your grid is in use." if saved else "the order it has always had. Open the grid to change it.") +
-                   " Drag items into columns, or use the buttons and the keyboard.",
-            **({"link": {"url": f"{base}/t/{s['token']}/breaks?channel={cid}&grid={which}",
-                         "label": f"Open the {GRID_LINK[which]} grid for {ch['name']}"}} if base else {}))
-    both = {"none": "None", "own": "This channel's", "shared": "The station's", "both": "This channel's and the station's"}
-    brow("idents", "Short title clips", g, choice=_choice("Short title clips", ch.get("idents"), both))
-    brow("ident_order", "Short title clips play", g, choice=_choice("Short title clips play", ch.get("ident_order"), {"in_order": "In order", "random": "In a random order"}))
-    brow("trailers", "Trailers", g, choice=_choice("Trailers", "on" if ch.get("trailers") else "off", {"off": "None", "on": "Trailers of its films, from Jellyfin"}))
-    brow("clips", "Your clips", g, choice=_choice("Clips", ch.get("clips"), both))
-    brow("per_break", "Coming-up trailers and clips in each break", g, choice=_choice("In each break", str(ch.get("per_break") or 3), PER_BREAK),
-        detail="Each plays once at most, in a random order, after the very short title clip. The waiting screen fills the rest of the break.")
-    brow("extras", "Your own short videos", g, choice=_choice("Your own short videos", ch.get("extras") or "both", both),
-        detail="One plays at random after the coming-up trailers in each break, when it fits.")
-    own = ch.get("own") or {}
-    for role in ("idents", "clips", "extras", "psa"):
-        for c in own.get(role) or []:
-            brow(f"clip-{c['id']}", f"{ROLES[role]}: {c['title']}", g, detail=f"{round(c['dur'])} seconds", actions=["remove"], state_label="Ready")
-    brow("add-ident", "Add a short title clip", g, actions=["attach"], state="unknown", state_label="Add one",
-        attach={"label": "Add a short title clip", "field": "Short title clip", "hint": "A short video, up to 60 MB, or the name of a Jellyfin collection of them",
-                "accept": ",".join(CLIP_TYPES)})
-    brow("add-clip", "Add a clip", g, actions=["attach"], state="unknown", state_label="Add one",
-        attach={"label": "Add a clip", "field": "Clip", "hint": "A trailer or clip, up to 60 MB, or the name of a Jellyfin collection of them",
-                "accept": ",".join(CLIP_TYPES)})
-    brow("psa", "Public messages", g, choice=_choice("Public messages", ch.get("psa") or "both", both),
-        detail="Public service announcements for the Public message item in the break layouts: this channel's, the station's or both.")
-    brow("add-psa", "Add a public message", g, actions=["attach"], state="unknown", state_label="Add one",
-        detail="A video with sound, up to 10 minutes and 90 MB. It is checked when it is added.",
-        attach={"label": "Upload a public message", "field": "Public message", "hint": "A video with a picture and a sound track, up to 10 minutes and 90 MB",
-                "accept": ",".join(CLIP_TYPES)})
-    brow("add-extra", "Add a short video of your own", g, actions=["attach"], state="unknown", state_label="Add one",
-        detail="As many as you like. One plays at random after the coming-up trailers in each break.",
-        attach={"label": "Upload a short video of your own", "field": "Short video of your own", "hint": "A video of up to 10 minutes and 90 MB",
-                "accept": ",".join(CLIP_TYPES)})
-
-    # On-screen logo and branding
-    g = "Corner logo and branding"
-    st = dog.resolve(cfg, None)
-    own_dog = ch.get("dog") or {}
-    yesno = {"true": "Yes", "false": "No"}
-    for key, label, options in (("kind", "Corner logo", dog.KINDS), ("corner", "Corner", dog.CORNERS),
-                                ("size", "Size", {"small": "Small", "medium": "Medium", "large": "Large"}),
-                                ("margin", "Distance from the edge", {"small": "Close", "medium": "Inside the safe area", "large": "Further in"}),
-                                ("opacity", "Opacity", {str(p): f"{p}%" for p in (40, 50, 60, 70, 80, 90, 100)}),
-                                ("when", "When it shows", dog.WHEN),
-                                ("fade_in", "Fades in after the opening", {"0": "No, at once", "30": "After 30 seconds", "60": "After 1 minute", "120": "After 2 minutes"}),
-                                ("clock", "Clock", yesno), ("label", "Label", dog.LABELS), ("plate", "Dark box behind the logo", yesno),
-                                ("strap_start", "Programme name at the start", yesno), ("strap_end", "Up next during the end credits", yesno),
-                                ("cards", "Coming up next and Later cards", yesno)):
-        dv = st[key]
-        dw = (options.get(str(dv).lower()) if isinstance(dv, bool) else options.get(str(dv))) or str(dv)
-        v = own_dog.get(key, "")
-        row(f"dog-{key}", label, g, choice=_choice(label, str(v).lower() if isinstance(v, bool) else v, options, dw))
-    row("logo", "Logo: " + ("your picture" if own_logo(cid) else "the pack's" if logo_file(cid, channel_pack(s, ch)) else
-                            "made from its number and name"), g,
-        actions=["attach", "detach"] if own_logo(cid) else ["attach"],
-        **({"image": img} if (img := logo_thumb(logo_file(cid, channel_pack(s, ch)) or made_logo(ch), f"{ch['name']}'s logo")) else {}),
-        attach={"label": "Add logo", "field": "Logo", "detach_label": "Remove the logo", "hint": "A PNG with a clear background, at least 256 pixels tall", "accept": ".png"})
-    row("pack", "Branding", g, choice=_choice("Branding", ch.get("pack") or "", PACK_MODES),
-        detail=f"Now {pack_words(s, ch)}. A pack gives the corner logo, short title clips, transitions, the Coming up next card and coming-up trailers.")
-    own_pk = load_pack(f"ch-{cid}")
-    row("pack-own", f"Its own pack: {own_pk['name']}" if own_pk else "Its own pack: none yet", g,
-        actions=["attach", "detach"] if own_pk else ["attach"], detail=pack.summary(own_pk) if own_pk else
-        "For branding of its own: a zip made from the template, in Branding. Then choose Its own pack.",
-        attach={"label": "Upload its own pack", "field": "Pack", "detach_label": "Remove its pack", "hint": "A zip of up to 60 MB, made from the template", "accept": ".zip"})
-    prev = {"detail": "Opens a frame as it would be drawn now, with these settings."}
-    if base:
-        prev["link"] = {"url": f"{base}/t/{s['token']}/preview/{cid}.png", "label": f"Preview a frame of {ch['name']}"}
-        items.append({"id": f"{cid}:preview-card", "title": "Preview a Coming up next card", "group": g, "menu": cid, "state": "unknown",
-                      "state_label": "Preview", "link": {"url": f"{base}/t/{s['token']}/preview/{cid}.png?kind=card",
-                                                         "label": f"Preview a Coming up next card on {ch['name']}"}})
-    else:
-        prev["detail"] = NO_ADDRESS
-    row("preview", "Preview a frame", g, state="unknown", state_label="Preview", **prev)
-
-    # Animation (0.3.0)
-    items += anim_rows(s, ch, base, "Animation")
-
-    # Holding slide and promos
-    g = "Waiting screen and coming-up trailers"
-    h = holding_for(s, ch)
-    mode = ch.get("holding_mode") or ""
-    row("holding_mode", "Waiting screen", g, choice=_choice("Waiting screen", mode, HOLDING_MODES),
-        detail=(f"Now {holding_words(ch.get('holding') if mode == 'own' and ch.get('holding') else s.get('holding'))}. " if h else
-                "None yet, so breaks end on Coming up next cards. ") + "It loops after the coming-up trailers until the next programme starts.")
-    row("holding-own", "Its own waiting screen: " + (holding_words(ch["holding"]) if ch.get("holding") else "none yet"), g,
-        actions=["attach", "detach"] if ch.get("holding") else ["attach"], state="ok" if ch.get("holding") else "unknown",
-        state_label="Ready" if ch.get("holding") else "Add one", detail="A picture, or a video of up to 120 seconds that loops. The station's is in What plays between programmes.",
-        attach={"label": "Upload a waiting screen", "field": "Waiting screen", "detach_label": "Remove the waiting screen", "hint": "A PNG or JPEG picture, or a video of up to 120 seconds and 90 MB",
-                "accept": ",".join(HOLDING_TYPES)})
-    st_words = dog.HOLDING_WORDS.get(s.get("holding_words") or "countdown")
-    row("holding_words", "Words on the waiting screen", g, choice=_choice("Words", ch.get("holding_words") or "", dog.HOLDING_WORDS, st_words),
-        detail="A countdown says Next programme in 4:32 with the programme's name, and reaches 0:00 as it starts.")
-    if base and h:
-        row("preview-holding", "Preview the waiting screen", g, state="unknown", state_label="Preview",
-            link={"url": f"{base}/t/{s['token']}/preview/{cid}.png?kind=holding", "label": f"Preview the waiting screen on {ch['name']}"})
-    design = promo_design(s, ch)
-    kept = [p for p in s.get("promos") or [] if p.get("cid") == cid]
-    how = ("Made in quiet hours with its branding." if design and design.get("name") != "Plain" else
-           "Made in quiet hours on its colour, with your music." if design else
-           "To have coming-up trailers, upload music for them here or in What plays between programmes, or use a pack with a coming-up trailer.")
-    row("promos", f"Coming-up trailers: {len(kept)} kept" if design else "Coming-up trailers: none yet", g, state="ok" if design else "off",
-        state_label="Made in quiet hours" if design else "None", detail=how)
-    for m in ch.get("music") or []:
-        row(f"music-{m['id']}", f"Music: {m['title']}", g, detail=f"{round(m.get('dur') or 0)} seconds. Used for this channel's coming-up trailers.",
-            actions=["remove"], state_label="Ready")
-    for b in ch.get("promo_backgrounds") or []:
-        row(f"back-{b['id']}", f"Background loop: {b['title']}", g, detail=f"{back_words(b).capitalize()}. Each coming-up trailer chooses one at random.",
-            actions=["remove"], state_label="Ready")
-    row("add-back", "Add a background loop for its coming-up trailers", g, actions=["attach"], state="unknown", state_label="Add one",
-        detail="Used with the station's and the pack's, one chosen at random for each coming-up trailer. Leave the clip area and the words' places clear.",
-        attach={"label": "Upload a background loop", "field": "Background loop", "accept": ",".join(BACK_TYPES),
-                "hint": "A video of 2 to 60 seconds that loops, or a PNG or JPEG picture, 1920 by 1080, up to 90 MB"})
-    row("add-music", "Add music for its coming-up trailers", g, actions=["attach"], state="unknown", state_label="Add one",
-        detail="Its own music, used in place of the station's. " + MUSIC_USE.get(s.get("music_use") or "both", "") + " are used.",
-        attach={"label": "Upload music", "field": "Music", "hint": "An MP3, M4A, OGG or FLAC file of 5 seconds to 10 minutes, up to 60 MB",
-                "accept": ",".join(MUSIC_TYPES)})
-
-    # What plays when: the plan helper and the next three programmes; the rest of the next 24 hours is under More
-    got = sched.airings(now, now + 86400, limit=60)
-    for k, a2 in enumerate(got):
-        e = a2["entry"]
-        new = guide.is_new(e, a2["start"])
-        g, where = ("What plays when", {}) if k < 3 else ("Next 24 hours", {"menu": more})
-        row(f"today{k}", f"{day_hm(a2['start'], now)} to {hm(a2['end'])}  {e.get('title')}", g, **where,
-            detail=(guide.episode_words(e) + ". " if guide.episode_words(e) else "") + (e.get("plot") or "")[:120],
-            state="ok" if new else "unknown", state_label="New" if new else "Repeat")
-    if not got:
-        row("today-none", "Nothing yet", "What plays when", state="unknown", state_label="Empty", detail="Choose what it shows, and its programmes are listed here.")
-
-    # Played on this channel (0.3.0)
-    g = "Played on this channel"
-    row("count_played", "Count what this channel has played as watched", g,
-        choice=_choice("Count as watched", "on" if ch.get("count_played", True) else "off", {"on": "Yes", "off": "No"}),
-        detail="For From the next episode not watched: an episode it played to someone watching, 70% or more of it, counts as watched. "
-               "Jellyfin's own watched marks are never changed.")
-    rec = record()
-    for k, r in enumerate(rec.latest(cid, PLAYED_SHOWN)):
-        row(f"played{k}", f"{day_hm(r['at'], now)}  {r['title']}" + (f", {r['ep']}" if r.get("ep") else ""), g,
-            detail=f"{round(r['seconds'] / 60)} of {round(r['length'] / 60)} minutes played to someone watching",
-            state="ok" if r.get("seen") else "unknown", state_label="Watched" if r.get("seen") else "Part watched")
-    n = rec.count(cid)
-    if n:
-        row("forget-played", "The record of what it has played", g, actions=["remove"], state="ok",
-            state_label=sbplugin.plural(n, "programme"),
-            detail="Remove forgets it all, so every episode counts as watched only when Jellyfin says it is. Jellyfin is not changed.")
-    else:
-        row("played-none", "Nothing played yet", g, state="unknown", state_label="Empty",
-            detail="Once someone watches it in Jellyfin's Live TV, what it plays is listed here.")
-    for it in items:  # four cards, and the rest under More (0.13.0, DASH-646)
-        if it["group"] in ("Corner logo and branding", "Animation", "Waiting screen and coming-up trailers", "Played on this channel"):
-            it["menu"] = more
-    order = ["Name and number", "What it shows", "What plays between programmes", "What plays when", "Breaks, one by one", "Next 24 hours",
-             "Corner logo and branding", "Animation", "Waiting screen and coming-up trailers", "Played on this channel"]
-    items.sort(key=lambda it: order.index(it["group"]) if it["group"] in order else len(order))
-    return [menu, more_menu], items
-
-
-PLAYED_SHOWN = 5  # programmes listed in Played on this channel
-
-
 NO_ADDRESS = ("It does not know its address yet. Update Starboard in Settings, Updates (0.23.0 and later give it), "
               "or open this plug-in's web page once from its page in Settings, Plug-ins.")
-
-
-def channels_page(said=None, now=None, only=None):
-    """The Channels page. only: one channel's id, for an answer with that channel alone (partial, Starboard 0.24.0)."""
-    now = time.time() if now is None else now
-    s = state()
-    cfg = settings()
-    base = address()
-    menus, items = [], []
-    for ch in numbered(s):
-        if only and ch["id"] != only:
-            continue
-        ms, its = channel_rows(s, ch, cfg, base, now)
-        menus += ms
-        items += its
-    if only:
-        out = {"type": "list", "title": "Channels", "partial": {"menus": [m["id"] for m in menus]}, "menus": menus, "items": items}
-        if said:
-            out["said"] = said[:200]
-        return out
-    out = {"type": "list", "title": "Channels", "intro": (f"{station_name(cfg)}: {sbplugin.plural(len(s['channels']), 'channel')}. "
-                                                          "Open a channel to change it. It has four cards: its name and number, what it shows, "
-                                                          "what plays between programmes and what plays when. More has the rest."),
-           "add": {"label": "Add a channel", "hint": "Its name, such as Comedy. Up to 40 characters", "placeholder": "Channel name"},
-           "menus": menus, "items": items, "hints": dict(CARDS)}
-    if can("cards"):
-        out["layout"] = "cards"
-    if said:
-        out["said"] = said[:200]
-    err = sbplugin.last_error()
-    out["notices"] = ([{"id": "error", "tone": "warning", "title": "The last refresh did not finish", "text": err, "dismiss": True}] if err else []) \
-        + explain.notices(s, "channels")
-    if not out["notices"]:
-        del out["notices"]
-    return out
 
 
 def browse(ch, words, kind, start):
@@ -2592,246 +2019,6 @@ def browse(ch, words, kind, start):
     have = {f"{src['kind']}:{src['id']}" for src in ch["sources"]}
     items = [{"id": f"{kind}:{iid}", "title": title[:120], "detail": detail[:200], "on": f"{kind}:{iid}" in have} for iid, title, detail in got]
     return {"type": "picker", "filter": kind, "start": start, "total": total, "more": start + len(items) < total, "items": items}
-
-
-def pick_sources(ch, ids):
-    """Adds every ticked series, film, collection, genre or playlist (up to 100 at once) to what the channel shows."""
-    wanted = []
-    for raw in [str(i) for i in ids][:100]:
-        kind, _, iid = raw.partition(":")
-        if kind not in dict(PICK_KINDS) or not iid or len(iid) > 80:
-            continue
-        if kind not in ("genre", "decade") and not library.ID.match(iid):
-            continue
-        if kind == "decade" and not re.fullmatch(r"(1[89]|20)[0-9]0", iid):
-            continue
-        if any(src["kind"] == kind and str(src["id"]) == iid for src in ch["sources"]) or (kind, iid) in wanted:
-            continue
-        wanted.append((kind, iid))
-    if not wanted:
-        raise ValueError("Tick at least one that is not on this channel already")
-    found = library.names(jf, [iid for kind, iid in wanted if kind not in ("genre", "decade")])
-    added = []
-    for kind, iid in wanted:
-        name = iid if kind == "genre" else f"The {iid}s" if kind == "decade" else found.get(iid)
-        if not name:
-            continue
-        ch["sources"].append({"kind": kind, "id": iid, "name": name})
-        added.append(name)
-    if not added:
-        raise ValueError("Jellyfin did not find the ones ticked. Search again")
-    words = ", ".join(added[:-1]) + f" and {added[-1]}" if len(added) > 1 else added[0]
-    return f"Added {len(added)} to {ch['name']}: {words}"[:160]
-
-
-def add_source(ch, kind, words):
-    matches = library.search(jf, kind, words)
-    m = library.best(matches, words)
-    if not m:
-        raise ValueError(f"Nothing in Jellyfin matches {words}")
-    if any(src["kind"] == kind and str(src["id"]) == str(m[0]) for src in ch["sources"]):
-        raise ValueError(f"{m[1]} is on this channel already")
-    ch["sources"].append({"kind": kind, "id": m[0], "name": m[1]})
-    others = [x[1] for x in matches if x != m][:3]
-    return f"Added {m[1]}" + (f". Also found: {', '.join(others)}" if others else "")
-
-
-def initial_hours_words(ch):
-    """The hours Create initial schedule fills, in words, from the hours last chosen for this channel's suggestions."""
-    h = ch.get("suggest_hours") or suggest_defaults()
-    parts = [f"{name} {h[k][0]} to {h[k][1]}" for k, name in (("weekdays", "Weekdays"), ("weekends", "weekends")) if h.get(k)]
-    return ", ".join(parts) or "Weekdays 18:00 to 23:00, weekends 12:00 to 23:00"
-
-
-def initial_hours(words):
-    """'Weekdays 18:00 to 23:00, weekends 12:00 to 23:00' -> {"weekdays": [...], "weekends": [...]} for suggest.parse_hours.
-    Times are read in order: the first two are weekdays, the next two the weekend; with only two, both. A part that
-    names weekends only fills the weekend. Raises ValueError in words."""
-    text = str(words or "").lower()
-    times = [f"{int(h):02d}:{m}" for h, m in re.findall(r"\b(\d{1,2})[:.](\d{2})\b", text)]
-    if len(times) < 2:
-        raise ValueError("Give the hours as a start and an end, such as Weekdays 18:00 to 23:00, weekends 12:00 to 23:00")
-    if "weekend" in text and "weekday" not in text:
-        return {"weekdays": None, "weekends": times[:2]}
-    if "weekday" in text and "weekend" not in text and len(times) == 2:
-        return {"weekdays": times[:2], "weekends": None}
-    return {"weekdays": times[:2], "weekends": times[2:4] if len(times) >= 4 else times[:2]}
-
-
-def create_initial(cid, words, now):
-    """Create initial schedule: a week from the channel's own line-up, kept as the grid's unsaved suggestion. Worked
-    out outside the lock: it asks Jellyfin for each series' episodes."""
-    import suggest  # only when asked
-    try:
-        hours = suggest.parse_hours(initial_hours(words))
-    except ValueError as e:
-        raise ValueError(str(e)) from None
-    s = state()
-    ch = find(s, cid)
-    if not ch:
-        raise ValueError("That channel has gone")
-    if not ch.get("eras"):
-        raise ValueError("This channel shows nothing yet. Add series or films first, then create its schedule")
-    doc, notes = suggest_for(s, ch, now, "channel", hours)
-    if not doc["slots"]:
-        raise ValueError(notes[-1] if notes else "Nothing fitted those hours")
-    with _lock:
-        s2 = state()
-        c2 = find(s2, cid)
-        if c2:
-            c2["suggest_from"] = "channel"
-            c2["suggest_hours"] = {k: ([suggest.hm24(v[0]), suggest.hm24(v[1])] if v else None) for k, v in hours.items()}
-            save(s2)
-    grid.store(grid_folder(), cid, doc, "draft")
-    n = len(doc["slots"])
-    saved = bool((grid_doc(cid) or {}).get("slots"))
-    return (f"Made a schedule of {n} slot{'s' if n != 1 else ''} from this channel's line-up. Open the schedule grid to change it, then save it"
-            + (". Your saved grid stays as it is until then" if saved else ""))
-
-
-def channels_post(body, now=None):
-    action, rid, value = body.get("action"), str(body.get("id") or ""), body.get("value")
-    if action == "attach" and rid.endswith(":initial"):
-        cid = rid.partition(":")[0]
-        said = create_initial(cid, value, time.time() if now is None else now)
-        return channels_page(said, now, only=cid if can("partial") else None)
-    with _lock:
-        s = state()
-        if action == "add":
-            name = str(value or "").strip()
-            if not name:
-                raise ValueError("Enter the channel's name")
-            ch = new_channel(s, name)
-            s["channels"].append(ch)
-            save(s)
-            return channels_page(f"Added {ch['name']}. Open it to add a series, film, collection or playlist", now)
-        if action == "dismiss":
-            if explain.dismiss(s, rid):
-                save(s)
-            else:
-                sbplugin.clear_error()
-            return channels_page(None, now)
-        cid, _, key = rid.partition(":")
-        ch = find(s, cid)
-        if not ch:
-            raise ValueError("That channel has gone")
-        if action == "browse" and key == "pick":
-            return browse(ch, str(value or ""), str(body.get("filter") or ""), body.get("start"))
-        said, refresh, whole = "Saved", False, False
-        if key == "on" and action == "toggle":
-            ch["on"] = not ch.get("on", True)
-            said = f"{ch['name']} is {'on' if ch['on'] else 'off'} air"
-            later_jellyfin()
-        elif key == "on" and action in ("up", "down"):
-            i = s["channels"].index(ch)
-            j = i - 1 if action == "up" else i + 1
-            if 0 <= j < len(s["channels"]):
-                s["channels"][i], s["channels"][j] = s["channels"][j], s["channels"][i]
-            said = f"{ch['name']} moved {action}"
-            whole = True  # every channel's number may change
-            later_jellyfin()
-        elif key == "on" and action == "remove":
-            s["channels"].remove(ch)
-            s["removed"] = (s["removed"] + [{**ch, "removed": int(time.time())}])[-10:]
-            said = f"Removed {ch['name']}. Its settings are kept in the plug-in's folder"
-            whole = True
-            later_jellyfin()
-        elif key == "name" and action == "attach":
-            name = str(value or "").strip()[:40]
-            if not name:
-                raise ValueError("Enter a name")
-            ch["name"] = name
-            said = f"Renamed {name}"
-            later_jellyfin()
-        elif key == "number" and action == "attach":
-            v = str(value or "").strip()
-            if v and not (v.isdigit() and 1 <= int(v) <= 9999):
-                raise ValueError("Enter a whole number from 1 to 9999")
-            ch["number_set"] = int(v) if v else 0
-            said = f"{ch['name']} is number {number(s, ch)}"
-            later_jellyfin()
-        elif key == "pack-own" and action == "detach":
-            shutil.rmtree(pack_dir(f"ch-{cid}"), ignore_errors=True)
-            _packs.pop(f"ch-{cid}", None)
-            if ch.get("pack") == "own":
-                ch["pack"] = ""
-            said = "Its own pack is removed: it uses the station's pack"
-        elif key == "logo" and action == "detach":
-            with contextlib.suppress(OSError):
-                os.remove(os.path.join(sbplugin.DATA, LOGOS, f"{cid}.png"))
-            said = "Logo removed: the made logo is used"
-        elif key.startswith("add-") and action == "attach" and key[4:] in library.KINDS:
-            said = add_source(ch, key[4:], str(value or ""))
-            refresh = True
-        elif key == "pick" and action == "pick":
-            said = pick_sources(ch, body.get("ids") or [])
-            refresh = True
-        elif key == "holding-own" and action == "detach":
-            drop_holding(ch.pop("holding", None))
-            if ch.get("holding_mode") == "own":
-                ch["holding_mode"] = ""
-            said = "Its own waiting screen is removed: it uses the station's" + ("" if s.get("holding") else ", and there is none, so breaks end on cards")
-        elif key.startswith("music-") and action == "remove":
-            ch["music"] = drop_music(ch.get("music"), key[6:])
-            said = "Removed the music"
-        elif key.startswith("back-") and action == "remove":
-            ch["promo_backgrounds"] = drop_background(ch.get("promo_backgrounds"), key[5:])
-            said = "Removed the background loop"
-        elif key in ("add-ident", "add-clip") and action == "attach":
-            role = "idents" if key == "add-ident" else "clips"
-            said = add_jellyfin_clips(ch.setdefault("own", {"idents": [], "clips": [], "sources": []}), role, str(value or ""))
-        elif key.startswith("src") and action in ("remove", "up", "down"):
-            i = int(key[3:])
-            if 0 <= i < len(ch["sources"]):
-                if action == "remove":
-                    gone = ch["sources"].pop(i)
-                    said = f"Removed {gone.get('name')}"
-                else:
-                    j = i - 1 if action == "up" else i + 1
-                    if 0 <= j < len(ch["sources"]):
-                        ch["sources"][i], ch["sources"][j] = ch["sources"][j], ch["sources"][i]
-                refresh = True
-        elif key.startswith("clip-") and action == "remove":
-            own = ch.get("own") or {}
-            for role in ("idents", "clips", "extras", "psa"):
-                own[role] = [c for c in own.get(role) or [] if c["id"] != key[5:]]
-            said = "Removed the clip. Its file stays in the plug-in's folder until you add another with the same name"
-        elif key == "forget-played" and action == "remove":
-            record().forget(cid)
-            said = f"{ch['name']} has forgotten what it played. Jellyfin's watched marks are as they were"
-        elif action == "choose" and key == "style":
-            said = channel_style(s, ch, value)
-            refresh = True
-        elif action == "choose":
-            said = choose(ch, key, value)
-            refresh = key in ("order", "run", "start_on", "break_seconds", "trailers")
-        else:
-            raise ValueError("That cannot be changed here")
-        save(s)
-    if refresh:
-        refresh_soon(cid)
-        said += ". The new line-up starts after the programme on now"
-    out = channels_page(said, now, only=None if whole or not can("partial") else cid)
-    if action == "choose" and said.startswith("Saved"):  # say what was saved in the row's own words: "Corner: Bottom left"
-        it = next((x for x in out["items"] if x["id"] == rid and x.get("choice")), None)
-        if it:
-            words = next((w for k, w in it["choice"]["options"] if k == it["choice"]["value"]), "")
-            out["said"] = f"{it['choice']['label']}: {words}. Saved for {ch['name']}{said[5:]}"[:200]
-    return out
-
-
-def channel_style(s, ch, value):
-    """Moves a channel to a style (0.12.0): the station's, one of its own, or its own settings. Its own settings are kept first."""
-    to = "" if value is None else str(value)
-    was = styles.style_of(ch)
-    if to not in ("", styles.CUSTOM) and to not in styles.PRESETS:
-        raise ValueError("That is not one of the styles")
-    if to == "" and not s.get("style"):
-        styles.move(ch, "", "")
-        return "Saved. No station style is chosen yet, so it plays as it did"
-    styles.move(ch, to, s.get("style") or "")
-    kept = " Its own settings are kept: choose Your own settings to bring them back" if was == styles.CUSTOM and to != styles.CUSTOM else ""
-    return "Saved." + kept
 
 
 def choose(ch, key, value):
@@ -2899,19 +2086,6 @@ def choose(ch, key, value):
     return "Saved"
 
 
-def add_jellyfin_clips(holder, role, words):
-    matches = library.search(jf, "clips", words)
-    m = library.best(matches, words)
-    if not m:
-        raise ValueError(f"No Jellyfin collection or folder matches {words}. To add a file, choose one in place of a name")
-    got = library.jellyfin_clips(jf, m[0], role)
-    if not got:
-        raise ValueError(f"{m[1]} has no videos of 10 minutes or less")
-    have = {c["id"] for c in holder.get(role) or []}
-    holder[role] = (holder.get(role) or []) + [c for c in got if c["id"] not in have]
-    return f"Added {sbplugin.plural(len(got), ROLES[role].lower())} from {m[1]}"
-
-
 def probe_seconds(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type", "-of", "json", path],
                        capture_output=True, timeout=30, check=False)
@@ -2966,304 +2140,6 @@ def add_clip_file(holder, role, name, length, rfile):
     return f"Added {base}, {round(dur)} seconds" + (f". Warning: {warn}" if warn else "")
 
 
-def channels_file(name, item, length, rfile):
-    cid, _, key = item.partition(":")
-    if key == "pack-own":
-        # Checked outside the lock: reading every file with ffprobe takes a while, and nothing else need wait for it.
-        if not find(state(), cid):
-            raise ValueError("That channel has gone")
-        got = install_pack(f"ch-{cid}", name, length, rfile)
-        with _lock:
-            s = state()
-            ch = find(s, cid)
-            if ch:
-                ch["pack"] = "own"
-                save(s)
-        whose = f"{ch['name']}'s" if ch else "the channel's"
-        return channels_page(f"{got['pack']['name']} is now {whose} own pack: {pack.summary(got['pack']).lower()}", only=cid if can("partial") and ch else None)
-    if key in ("holding-own", "add-music", "add-back"):
-        # Checked outside the lock too: ffprobe, and FFmpeg measuring the loudness, take a moment.
-        ch = find(state(), cid)
-        if not ch:
-            raise ValueError("That channel has gone")
-        if key == "holding-own":
-            got = add_holding(f"ch-{cid}", name, length, rfile)
-        elif key == "add-back":
-            backs, said = add_background(ch.get("promo_backgrounds"), f"ch-{cid}", name, length, rfile)
-        else:
-            tracks, said = add_music(ch.get("music"), f"ch-{cid}", name, length, rfile)
-        with _lock:
-            s = state()
-            ch = find(s, cid)
-            if not ch:
-                raise ValueError("That channel has gone")
-            if key == "holding-own":
-                ch["holding"], ch["holding_mode"] = got, "own"
-                said = f"{got['title']} is {ch['name']}'s waiting screen. It loops after the coming-up trailers until the next programme starts"
-            elif key == "add-back":
-                ch["promo_backgrounds"] = backs
-                said += f". {ch['name']}'s coming-up trailers use it from the next quiet hour"
-            else:
-                ch["music"] = tracks
-                said += f". {ch['name']}'s coming-up trailers use it from the next quiet hour"
-            save(s)
-        return channels_page(said, only=cid if can("partial") else None)
-    with _lock:
-        s = state()
-        cid, _, key = item.partition(":")
-        ch = find(s, cid)
-        if not ch:
-            raise ValueError("That channel has gone")
-        if key == "logo":
-            path, base = save_upload(name, length, rfile, os.path.join("/tmp", "tv-station", "up"), LOGO_TYPES)
-            out = os.path.join(sbplugin.DATA, LOGOS, f"{cid}.png")
-            os.makedirs(os.path.dirname(out), exist_ok=True)
-            r = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", path, "-vf", "scale=-1:256", "-frames:v", "1", "-y", out],
-                               capture_output=True, timeout=30, check=False)
-            os.remove(path)
-            if r.returncode != 0:
-                raise ValueError(f"{base} could not be read as a picture. Choose a PNG")
-            said = f"Added the logo {base}"
-        elif key in ("add-ident", "add-clip", "add-extra", "add-psa"):
-            said = add_clip_file(ch.setdefault("own", {"idents": [], "clips": [], "sources": []}),
-                                 {"add-ident": "idents", "add-clip": "clips", "add-extra": "extras", "add-psa": "psa"}[key], name, length, rfile)
-        else:
-            raise ValueError("That row takes no file")
-        save(s)
-    return channels_page(said, only=cid if can("partial") else None)
-
-
-def _sub(out, menu, title, page, prefix, detail=None, group="More"):
-    """The items of another page, in a sub menu of this one (0.11.0, fewer tabs). Each id gets the prefix, so a change finds its page again."""
-    out.setdefault("menus", []).append({"id": menu, "title": title, "detail": (detail or page.get("intro") or "")[:200], "group": group})
-    for it in page.get("items", []):
-        out["items"].append({**it, "id": prefix + str(it["id"]), "menu": menu})
-
-
-def guide_rows(now=None):
-    """The guide as plain rows, for a sub menu: a group for each channel, a row for each programme in the next 24 hours."""
-    now = time.time() if now is None else now
-    items = []
-    for ch in numbered(state()):
-        if not ch.get("on", True):
-            continue
-        for k, a in enumerate(sched_of(ch).airings(now, now + 86400, limit=100)):
-            e = a["entry"]
-            more = [guide.episode_words(e)[:60], "New" if guide.is_new(e, a["start"]) else "Repeat"]
-            items.append({"id": f"{ch['id']}:{k}", "title": (e.get("title") or "Programme")[:120], "group": f"{ch['number']} {ch['name']}"[:40],
-                          "detail": (f"{day_hm(a['start'], now)} to {hm(a['end'])}. " + ". ".join(x for x in more if x))[:200]})
-    if not items:
-        items.append({"id": "none", "title": "Nothing is on yet", "group": "The next 24 hours", "state": "unknown", "state_label": "None",
-                      "detail": "Add a channel and a series or film to it, and its programmes are listed here."})
-    return {"items": items, "intro": f"What is on {station_name()} in the next 24 hours. Jellyfin's guide has the next 7 days. " + guide_status(now)}
-
-
-def _explain(out, s, page):
-    """Adds the one-time explainers for a page to its notices (explain.py)."""
-    got = explain.notices(s, page)
-    if got:
-        out["notices"] = (out.get("notices") or []) + got
-
-
-def clips_page(said=None):
-    """What plays between programmes, in the order a person thinks of it (0.10.0, DASH-642): short title clips, clips, music,
-    the waiting screen, then the advanced things. No group called Add: each group has its own add row."""
-    s = state()
-    sh = s["shared"]
-    items = []
-    no_file = "The file name is not shown."
-    empty = not (sh.get("idents") or sh.get("clips") or s.get("music") or s.get("holding") or sh.get("extras") or sh.get("psa"))
-    if empty:
-        using = s.get("station_pack") == "example"
-        items.append({"id": "use-example", "title": "Use the example files", "group": "Start here", "on": using, "actions": ["toggle"],
-                      "state": "ok" if using else "unknown", "state_label": "In use" if using else "Not used",
-                      "detail": "Adds ready-made branding with 3 short title clips, a logo with music and a Coming up next card. You can stop using it any time."})
-
-    st = s.get("style") or ""
-    using = [c for c in s["channels"] if styles.style_of(c) == ""]
-    own = len(s["channels"]) - len(using)
-    who = (f"{sbplugin.plural(len(using), 'channel')} use it" + (f", and {own} have their own" if own else "")) if s["channels"] else "No channels yet"
-    items.append({"id": "station-style", "title": "Station break style", "group": "Break style", "state": "ok" if st else "unknown",
-                  "state_label": "Saved" if st else "Not chosen yet",
-                  "detail": ((styles.words(st) + " " if st else "A style sets the break after each programme for every channel that uses the station style. ") + who + ".")[:200],
-                  "choice": _choice("Break style", st, {"": "Not chosen yet", **{k: v["name"] for k, v in styles.PRESETS.items()}})})
-
-    def listed(role, group):
-        for c in sh.get(role) or []:
-            items.append({"id": f"{role}:{c['id']}", "title": c["title"][:120], "detail": f"{round(c['dur'])} seconds",
-                          "group": group, "actions": ["remove"], "state": "ok", "state_label": "Ready"})
-
-    g = "Short title clips"
-    listed("idents", g)
-    items.append({"id": "add:idents", "title": "Add a short title clip", "group": g, "actions": ["attach"], "state": "unknown", "state_label": "Add one",
-                  "detail": "A few seconds of video with your station name, played between programmes.",
-                  "attach": {"label": "Add a short title clip", "field": "Name", "hint": f"A video up to 60 MB, or the name of a Jellyfin collection or folder. {no_file}",
-                             "accept": ",".join(CLIP_TYPES)}})
-    g = "Clips"
-    listed("clips", g)
-    items.append({"id": "add:clips", "title": "Add a clip", "group": g, "actions": ["attach"], "state": "unknown", "state_label": "Add one",
-                  "detail": "A short video of a film or series, played in a break after the short title clip.",
-                  "attach": {"label": "Add a clip", "field": "Name", "hint": f"A video up to 60 MB, or the name of a Jellyfin collection or folder. {no_file}",
-                             "accept": ",".join(CLIP_TYPES)}})
-    g = "Music"
-    items.append({"id": "music-use", "title": "Music the coming-up trailers use", "group": g, "state": "ok", "state_label": "Saved",
-                  "detail": "A channel's own music comes first, then this. A change shows in the next coming-up trailers.",
-                  "choice": _choice("Music", s.get("music_use") or "both", MUSIC_USE)})
-    for m in s.get("music") or []:
-        items.append({"id": f"music:{m['id']}", "title": m["title"][:120], "group": g, "actions": ["remove"], "state": "ok",
-                      "state_label": "Ready", "detail": f"{round(m.get('dur') or 0)} seconds, played at the same loudness as the rest"})
-    items.append({"id": "add:music", "title": "Add music", "group": g, "actions": ["attach"], "state": "unknown", "state_label": "Add one",
-                  "detail": "Quiet music under the coming-up trailers. With music here, a channel without branding of its own still gets trailers.",
-                  "attach": {"label": "Upload music", "field": "Music", "accept": ",".join(MUSIC_TYPES),
-                             "hint": f"An MP3, M4A, OGG or FLAC file of 5 seconds to 10 minutes, up to 60 MB. {no_file}"}})
-    g = "Waiting screen"
-    h = s.get("holding")
-    items.append({"id": "holding", "title": "The station's waiting screen: " + (holding_words(h) if h else "none yet"), "group": g,
-                  "state": "ok" if h else "unknown", "state_label": "In use" if h else "None yet",
-                  "detail": ("Loops at the end of each break until the next programme starts, on every channel without its own."
-                             if h else "A picture or short video that loops, with a countdown, until the next programme starts.")[:200],
-                  "actions": ["attach", "detach"] if h else ["attach"],
-                  "attach": {"label": "Upload a waiting screen", "field": "Waiting screen", "accept": ",".join(HOLDING_TYPES),
-                             "detach_label": "Remove the waiting screen",
-                             "hint": f"A PNG or JPEG picture, or a video of up to 120 seconds and 90 MB. {no_file}"}})
-    items.append({"id": "holding-words", "title": "Words on the waiting screen", "group": g, "state": "ok", "state_label": "Saved",
-                  "detail": "A countdown says Next programme in 4:32 with the programme's name. Each channel can choose its own.",
-                  "choice": _choice("Words", s.get("holding_words") or "countdown", dog.HOLDING_WORDS)})
-    g = "More: your own short videos"
-    listed("extras", g)
-    items.append({"id": "add:extras", "title": "Add a short video of your own", "group": g, "actions": ["attach"], "state": "unknown", "state_label": "Add one",
-                  "detail": "One plays at random after the coming-up trailers in each break, on every channel that uses the station's.",
-                  "attach": {"label": "Upload a short video of your own", "field": "Short video of your own", "accept": ",".join(CLIP_TYPES),
-                             "hint": f"A video of up to 10 minutes and 90 MB. {no_file}"}})
-    g = "More: public messages"
-    listed("psa", g)
-    items.append({"id": "add:psa", "title": "Add a public message", "group": g, "actions": ["attach"], "state": "unknown", "state_label": "Add one",
-                  "detail": "A short video with a message, such as a safety tip. Every channel can use it in a break layout.",
-                  "attach": {"label": "Upload a public message", "field": "Public message", "accept": ",".join(CLIP_TYPES),
-                             "hint": f"A video with a picture and a sound track, up to 10 minutes and 90 MB. {no_file}"}})
-    g = "More: background loops"
-    for b in s.get("promo_backgrounds") or []:
-        items.append({"id": f"back:{b['id']}", "title": b["title"][:120], "group": g, "actions": ["remove"],
-                      "state": "ok", "state_label": "Ready", "detail": f"{back_words(b).capitalize()}. Each coming-up trailer chooses one at random"})
-    items.append({"id": "add:back", "title": "Add a background loop for coming-up trailers", "group": g, "actions": ["attach"],
-                  "state": "unknown", "state_label": "Add one",
-                  "detail": "A picture or video behind the words of each trailer. Keep the middle and the places for words clear.",
-                  "attach": {"label": "Upload a background loop", "field": "Background loop", "accept": ",".join(BACK_TYPES),
-                             "hint": f"A video of 2 to 60 seconds that loops, or a PNG or JPEG picture, 1920 by 1080, up to 90 MB. {no_file}"}})
-    out = {"type": "list", "title": "What plays between programmes", "items": items,
-           "intro": "Everything here plays between programmes on every channel. Each channel can use these, its own, or both."}
-    _sub(out, "layouts", "Break layouts", grids_page(), "layouts~", "What plays between programmes and in breaks inside programmes, for each channel.")
-    _sub(out, "files", "All your files in one list", files_page(), "files~", "Every short title clip, trailer clip, short video and public message, to search and sort.")
-    _explain(out, s, "clips")
-    if said:
-        out["said"] = said[:200]
-    return out
-
-
-def clips_post(body):
-    action, rid, value = body.get("action"), str(body.get("id") or ""), body.get("value")
-    if action == "toggle" and rid == "use-example":  # the empty page's Use the example files: the example branding, as in Branding
-        return clips_page((pack_post({"action": "toggle", "id": "example"}) or {}).get("said"))
-    soon = []
-    with _lock:
-        s = state()
-        if action == "dismiss" and explain.dismiss(s, rid):
-            save(s)
-            return clips_page()
-        role, _, cid = rid.partition(":")
-        if action == "remove" and role in ("idents", "clips", "extras", "psa"):
-            s["shared"][role] = [c for c in s["shared"].get(role) or [] if c["id"] != cid]
-            said = "Removed"
-        elif action == "remove" and role == "music":
-            s["music"] = drop_music(s.get("music"), cid)
-            said = "Removed the music"
-        elif action == "remove" and role == "back":
-            s["promo_backgrounds"] = drop_background(s.get("promo_backgrounds"), cid)
-            said = "Removed the background loop"
-        elif action == "attach" and role == "add" and cid in ("idents", "clips"):
-            said = add_jellyfin_clips(s["shared"], cid, str(value or ""))
-        elif action == "attach" and rid in ("add:music", "add:back", "add:extras", "add:psa", "holding"):
-            raise ValueError("Choose a file, then Upload")
-        elif action == "detach" and rid == "holding":
-            drop_holding(s.pop("holding", None))
-            said = "The station's waiting screen is removed. Breaks end on Coming up next cards, unless a channel has its own waiting screen"
-        elif action == "choose" and rid == "station-style" and (str(value) in styles.PRESETS or str(value) == ""):
-            s["style"] = str(value)
-            changed, own = styles.follow(s["channels"], str(value)) if value else (0, 0)
-            said = (f"Station break style: {styles.name(str(value))}. Saved. {sbplugin.plural(changed, 'channel')} changed"
-                    + (f", and {own} with their own style were left as they are" if own else "")) if value else "Station break style: not chosen. Every channel keeps its settings"
-            soon = [c["id"] for c in s["channels"]] if changed else []
-        elif action == "choose" and rid == "holding-words" and str(value) in dog.HOLDING_WORDS:
-            s["holding_words"] = str(value)
-            said = f"Words on the waiting screen: {dog.HOLDING_WORDS[str(value)]}. Saved"
-        elif action == "choose" and rid == "music-use" and str(value) in MUSIC_USE:
-            s["music_use"] = str(value)
-            said = f"Music the coming-up trailers use: {MUSIC_USE[str(value)]}. Saved"
-        else:
-            raise ValueError("That cannot be changed here")
-        save(s)
-    for cid in soon:
-        refresh_soon(cid)
-    return clips_page(said)
-
-
-def clips_file(name, item, length, rfile):
-    if item == "holding":
-        got = add_holding("station", name, length, rfile)
-        with _lock:
-            s = state()
-            s["holding"] = got
-            save(s)
-        return clips_page(f"{got['title']} is the station's waiting screen. It loops at the end of each break until the next programme starts")
-    if item == "add:back":
-        backs, said = add_background(state().get("promo_backgrounds"), "station", name, length, rfile)
-        with _lock:
-            s = state()
-            s["promo_backgrounds"] = backs
-            save(s)
-        return clips_page(said + ". Coming-up trailers use it from the next quiet hour")
-    if item == "add:music":
-        tracks, said = add_music(state().get("music"), "station", name, length, rfile)
-        with _lock:
-            s = state()
-            s["music"] = tracks
-            save(s)
-        return clips_page(said + ". Coming-up trailers use it from the next quiet hour")
-    role = item.partition(":")[2]
-    if role not in ("idents", "clips", "extras", "psa"):
-        raise ValueError("That row takes no file")
-    with _lock:
-        s = state()
-        said = add_clip_file(s["shared"], role, name, length, rfile)
-        save(s)
-    return clips_page(said)
-
-
-def guide_page(now=None):
-    """The guide as tables to read: a section for each channel, a row for each programme in the next 24 hours, the
-    time as each row's header."""
-    now = time.time() if now is None else now
-    s = state()
-    items = []
-    for ch in numbered(s):
-        if not ch.get("on", True):
-            continue
-        for k, a in enumerate(sched_of(ch).airings(now, now + 86400, limit=100)):
-            e = a["entry"]
-            items.append({"id": f"{ch['id']}:{k}", "title": e.get("title") or "Programme", "group": f"{ch['number']} {ch['name']}"[:40],
-                          "cells": {"time": f"{day_hm(a['start'], now)} to {hm(a['end'])}", "programme": (e.get("title") or "")[:80],
-                                    "episode": guide.episode_words(e)[:80], "shown": "New" if guide.is_new(e, a["start"]) else "Repeat",
-                                    "synopsis": (e.get("plot") or "")[:80]}})
-    return {"type": "list", "title": "Guide", "layout": "folds", "readonly": True,
-            "intro": f"What is on {station_name()} in the next 24 hours. Jellyfin's guide has the next 7 days.",
-            "notices": [{"id": "read", "tone": "success" if (sbplugin.remember("guide_read", None) or {}).get("at") else "info",
-                         "title": "Jellyfin's guide", "text": guide_status(now)[:400]}],
-            "columns": [{"key": "time", "label": "Time"}, {"key": "programme", "label": "Programme"},
-                        {"key": "episode", "label": "Episode"}, {"key": "shown", "label": "New or repeat"},
-                        {"key": "synopsis", "label": "About it"}],
-            "filters": [{"key": "shown", "label": "New or repeat"}], "items": items}
-
-
 def card(now=None):
     """What is on now: each channel's programme, how far through, and what is next."""
     now = time.time() if now is None else now
@@ -3287,7 +2163,7 @@ def card(now=None):
     if renamed():
         later_jellyfin()
     if not s["channels"]:
-        return sbplugin.band({"items": [], "note": "No channels yet. Add one in Settings, Plug-ins, Create your own TV channel, Channels"}, "needs_setup")
+        return sbplugin.band({"items": [], "note": "No channels yet. Add one in the studio: Settings, Plug-ins, Create your own TV channel, Studio"}, "needs_setup")
     note = ""
     if not address():
         note = "Open the plug-in's web page once from its page in Settings, Plug-ins, so Jellyfin can be given its channels"
@@ -3300,36 +2176,6 @@ def card(now=None):
 
 # Broadcast packs ------------------------------------------------------------------------------------------------------
 PACK_MODES = {"": "The station's pack", "own": "Its own pack", "none": "No pack"}
-
-
-def pack_words(s, ch):
-    mode = ch.get("pack") or ""
-    if mode == "none":
-        return "no pack"
-    if mode == "own" and load_pack(f"ch-{ch['id']}"):
-        return f"its own pack, {load_pack(f'ch-' + ch['id'])['name']}"
-    sp = station_pack(s)
-    return f"the station's pack, {sp['name']}" if sp else "the station's pack, none yet"
-
-
-def install_pack(name, filename, length, rfile):
-    """A pack zip from Starboard: saved, unpacked, checked, and put in place of the pack called `name`."""
-    work = os.path.join(sbplugin.DATA, PACKS, ".work")
-    os.makedirs(work, exist_ok=True)
-    if length > pack.MAX_ZIP:
-        raise ValueError("Choose a zip of up to 60 MB")
-    zpath, base = save_upload(filename, length, rfile, work, (".zip",), most=pack.MAX_ZIP)
-    try:
-        got = pack.install_zip(zpath, pack_dir(name), work)
-    except pack.PackError as e:
-        sbplugin.keep("pack_check", {"at": int(time.time()), "file": base, "ok": False, "problems": str(e).split("; ")[:12], "notes": []})
-        raise ValueError(f"{base} cannot be used: {e}"[:200]) from None
-    finally:
-        with contextlib.suppress(OSError):
-            os.remove(zpath)
-    _packs.pop(name, None)
-    sbplugin.keep("pack_check", {"at": int(time.time()), "file": base, "ok": True, "problems": [], "notes": got["notes"]})
-    return got
 
 
 def make_example(use=True):
@@ -3371,155 +2217,6 @@ def make_example(use=True):
     return True
 
 
-def downloads_base(s):
-    base = address()
-    return f"{base}/t/{s['token']}/download" if base else ""
-
-
-def pack_page(said=None):
-    s = state()
-    sp = station_pack(s)
-    items = []
-    using_example = s.get("station_pack") == "example"
-    title = f"Branding in use: {sp['name']}" + (" (Example TV)" if using_example else "") if sp else "My own branding: none uploaded yet"
-    detail = (pack.summary(sp) + (f". Made {sp['made']}" if sp.get("made") else "") + ". Used by every channel without its own."
-              if sp else "Upload a zip made from the template. Every channel uses it unless it has its own.")
-    pic = logo_thumb(os.path.join(sp["folder"], sp["dog"]), f"The corner logo in {sp['name']}") if sp and sp.get("dog") else None
-    items.append({"id": "station", "title": title[:120], "detail": detail[:200], "group": "My own branding", **({"image": pic} if pic else {}),
-                  "state": "ok" if sp else "unknown", "state_label": "In use" if sp else "None yet",
-                  "actions": ["attach", "detach"] if sp and not using_example else ["attach"],
-                  "attach": {"label": "Upload branding", "field": "Branding", "detach_label": "Stop using my branding", "hint": "A zip file of up to 60 MB, made from the template. The file name is not shown.", "accept": ".zip"}})
-    if _example["making"]:
-        ex_state, ex_label, ex_detail = "unknown", "Being made", "Making the example pack at the lowest priority: about 2 minutes. Open this page again then."
-    elif _example["error"]:
-        ex_state, ex_label, ex_detail = "problem", "Not made", f"The example pack was not made: {_example['error']}"
-    else:
-        ex_state, ex_label = ("ok", "In use") if using_example else ("off", "Not in use")
-        ex_detail = "Ready-made branding: a logo, the logo with music, 3 short title clips, a Coming up next card, a coming-up trailer and 3 transitions."
-    look = "example" if using_example else ("own" if sp else "none")
-    words = {"none": "Plain: your channel name in the corner, and nothing else.",
-             "example": "Example TV. " + ex_detail[:150],
-             "own": "My own branding. " + (pack.summary(sp)[:150] if sp else "")}[look]
-    items.append({"id": "branding", "title": "Branding", "group": "Branding", "detail": words[:200], "state": ex_state if _example["making"] or _example["error"] else "ok",
-                  "state_label": ex_label if _example["making"] or _example["error"] else "Saved",
-                  "choice": _choice("Branding", look, {"none": "Plain", "example": "Example TV", "own": "My own branding"})})
-    chk = sbplugin.remember("pack_check", None) or {}
-    if chk:
-        lines = chk.get("problems") or chk.get("notes") or []
-        head = (f"{chk.get('file')}: " + ("checked and in use" if chk.get("ok") else "not used")) if chk.get("file") else "The last check"
-        items.append({"id": "check", "title": head[:120], "group": "The last pack checked", "state": "ok" if chk.get("ok") else "problem",
-                      "state_label": "Passed" if chk.get("ok") else "Not used",
-                      "detail": (f"{sbplugin.plural(len(lines), 'note')} follow" if lines else "Nothing to change")[:200]})
-        for i, line in enumerate(lines[:12]):
-            items.append({"id": f"check{i}", "title": line[:120], "detail": line[120:320], "group": "The last pack checked",
-                          "state": "problem" if not chk.get("ok") else "warning", "state_label": "To change" if not chk.get("ok") else "Note"})
-    base = downloads_base(s)
-    pk = "?pack=" + (s.get("station_pack") or "") if sp else ""
-    downloads = [("template", "The template: folders, pack.json, its schema and a README", "template.zip"),
-                 ("coming-next", "Placement guide: Coming up next card", f"placement-coming-next.png{pk}"),
-                 ("promo", "Placement guide: coming-up trailer", f"placement-promo.png{pk}"),
-                 ("logo", "Placement guide: corner logo", "placement-logo.png")]
-    if load_pack("example"):
-        downloads.append(("example-zip", "The example pack, as a zip", "example-pack.zip"))
-    for key, words, path in downloads:
-        it = {"id": f"dl-{key}", "title": words, "group": "My own branding", "state": "ok", "state_label": "Ready"}
-        if base:
-            it["link"] = {"url": f"{base}/{path}", "label": f"Download {words[0].lower() + words[1:]}"}
-            it["detail"] = ("Where the clip area, each text field and the title safe area go" + (", on your pack's own background"
-                            if pk and key in ("coming-next", "promo") else "")) if key in ("coming-next", "promo") else (
-                "Where the logo sits in each corner, and its size" if key == "logo" else
-                "Unzip it, add your files with the same names, zip the folder and upload it" if key == "template" else
-                "Unzip it to change it, then upload it as your own pack")
-        else:
-            it["detail"] = ("It does not know its address yet. Update Starboard in Settings, Updates (0.23.0 and later give it), "
-                            "or open this plug-in's web page once from its page in Settings, Plug-ins.")
-        items.append(it)
-    if not load_pack("example") and base:
-        items.append({"id": "dl-example-later", "title": "The example pack, as a zip", "group": "My own branding", "state": "unknown",
-                      "state_label": "Not made yet", "detail": "Turn on Try the example pack first, and it is made."})
-    names = {c["id"]: c["name"] for c in s["channels"]}
-    for p in sorted(s.get("promos") or [], key=lambda x: x.get("airs") or 0):
-        items.append({"id": f"promo-{p['id']}", "title": f"{p.get('title')}: {dog.day_time_words(p['airs'])}"[:120], "group": "Coming-up trailers kept",
-                      "detail": f"On {names.get(p['cid'], 'a channel')}. Made {day_hm(p['made'])}. {round(p.get('dur') or 0)} seconds"[:200],
-                      "state": "ok", "state_label": "Ready"})
-    if not s.get("promos"):
-        items.append({"id": "promo-none", "title": "No coming-up trailers yet", "group": "Coming-up trailers kept", "state": "unknown", "state_label": "None",
-                      "detail": ("Coming-up trailers are made in quiet hours, for channels whose pack has a coming-up trailer background, while nobody is watching."
-                                 if truthy(settings().get("promos"), True) else "Making coming-up trailers is off in the settings.")})
-    for ch in numbered(s):
-        items.append({"id": f"ch-{ch['id']}", "title": f"{ch['number']}  {ch['name']}: {pack_words(s, ch)}"[:120], "group": "Each channel's branding",
-                      "detail": "Change it in Channels, on the channel's page, under Channel.", "state": "ok" if channel_pack(s, ch) else "off",
-                      "state_label": "Uses a pack" if channel_pack(s, ch) else "No pack"})
-    cfg = settings()
-    rs = dog.resolve(cfg, None)
-    first = numbered(s)[0] if s["channels"] else None
-    corner = {"top_right": "top right", "top_left": "top left", "bottom_right": "bottom right", "bottom_left": "bottom left"}.get(rs.get("corner"), "in a corner")
-    size = {"small": "small", "medium": "medium", "large": "large"}.get(rs.get("size"), "medium")
-    logo = {"id": "corner-logo", "title": f"The logo in the corner: {corner}, {size}", "group": "The logo in the corner",
-            "state": "ok" if rs.get("kind") != "none" else "off", "state_label": "Shown" if rs.get("kind") != "none" else "Not shown",
-            "detail": "Change where it is, its size and the clock in Logo, title bars and trailers. Each channel can choose its own."}
-    if first and address():
-        logo["link"] = {"url": f"{address()}/t/{s['token']}/preview/{first['id']}.png", "label": f"Preview a frame of {first['name']} with the logo"}
-    items.append(logo)
-    # 0.20.0: music for short title clips and trailers, from the pack's tracks or the music pool, on a page of the plug-in's own
-    rows = musicpage.credit_rows()
-    pool_n = len(musicpage.pool_tracks())
-    music = {"id": "music", "title": "Music for your channel", "group": "Music", "state": "ok" if pool_n else "unknown",
-             "state_label": f"{pool_n} in the pool" if pool_n else "No pool yet",
-             "detail": "Choose a track, and the part of it that plays, for short title clips and coming-up trailers. Export a pack with the music you use."}
-    credit = {"id": "music-credits", "title": "Music credits", "group": "Music", "state": "ok" if rows else "unknown",
-              "state_label": f"{sbplugin.plural(len(rows), 'track')} in use" if rows else "None in use",
-              "detail": "The credit lines for the music in use, to copy. Many licences ask for the credit to be shown where people can find it."}
-    page = f"{address()}/t/{s['token']}" if address() else ""
-    if page and first:
-        music["link"] = {"url": f"{page}/music?channel={first['id']}", "label": "Open Music for your channel"}
-        credit["link"] = {"url": f"{page}/music/credits", "label": "Open the Music credits"}
-    elif not page:
-        music["detail"] += " " + NO_ADDRESS
-    items += [music, credit]
-    for r in handoff.listing():  # 0.13.3: read only now, when the page is drawn (nothing watches the folder)
-        note = handoff.licence_of(None, r["name"], 300)
-        items.append({"id": f"handoff:{r['name']}", "title": r["name"][:120], "group": "Packs ready to use", "state": "unknown", "state_label": "Not checked yet",
-                      "on": False, "actions": ["toggle", "remove"],
-                      "detail": (f"Another plug-in put this here, {round(r['size'] / 1048576, 1)} MB. Starboard did not check it: this plug-in checks it before it uses it. "
-                                 "Turn it on to use it for every channel without a pack of its own. Remove takes it out of the folder." +
-                                 (f" Where its files came from: {note}" if note else ""))[:600]})
-    order = ["Branding", "My own branding", "The last pack checked", "The logo in the corner", "Packs ready to use", "Music", "Coming-up trailers kept", "Each channel's branding"]
-    items.sort(key=lambda it: order.index(it["group"]) if it["group"] in order else len(order))
-    out = {"type": "list", "title": "Branding", "items": items,
-           "intro": ("Your own branding for the channels: the corner logo, short title clips, the logo with music, Coming up next and coming-up trailer backgrounds, "
-                     "music for the coming-up trailers, and transitions. Upload a zip made from the template, or try the example pack.")}
-    _sub(out, "animation", "Animation", animation_page(), "anim~", "How the cards, title bars, corner logo, clock, label and waiting screen words come on and go off.")
-    _explain(out, s, "pack")
-    if said:
-        out["said"] = said[:200]
-    return out
-
-
-def branding_choice(value):
-    """Plain, Example TV or My own branding (0.14.0, DASH-648). The branding file format is unchanged: Plain is no pack, Example TV is the
-    example pack and My own branding is the station's uploaded pack, which stays in its folder while another is chosen."""
-    if value not in ("none", "example", "own"):
-        raise ValueError("That is not one of the choices")
-    with _lock:
-        s = state()
-        now = s.get("station_pack") or ""
-        if value == "own" and not load_pack("station") and now != "station":
-            raise ValueError("Upload your branding first, then choose it")
-    if value == "example":
-        if now == "example":
-            return "Example TV is in use already"
-        return (pack_post({"action": "toggle", "id": "example"}) or {}).get("said") or "Saved"
-    if now == "example":  # leave the example: back to what was there before
-        pack_post({"action": "toggle", "id": "example"})
-    with _lock:
-        s = state()
-        s["station_pack"] = "station" if value == "own" else ""
-        s.pop("pack_before_example", None)
-        save(s)
-    return "Saved. Every channel without branding of its own uses " + ("your own branding" if value == "own" else "no branding: Plain")
-
-
 def handoff_use(name):
     """Packs ready to use (0.13.3): the zip is copied out of the shared folder first, checked as an upload, and removed from it only after it is installed."""
     work = os.path.join(sbplugin.DATA, PACKS, ".work")
@@ -3542,76 +2239,6 @@ def handoff_use(name):
         save(s)
     handoff.remove(name)  # only now
     return got
-
-
-def pack_post(body):
-    action, rid = body.get("action"), str(body.get("id") or "")
-    if rid.startswith("anim~"):  # the Animation sub menu (0.11.0): the same change as before, answered with this page
-        return pack_page((animation_post({**body, "id": rid[5:]}) or {}).get("said"))
-    if rid == "branding" and action == "choose":
-        return pack_page(branding_choice(str(body.get("value") or "")))
-    if rid.startswith("handoff:"):
-        name = rid[len("handoff:"):]
-        try:
-            if action == "toggle":
-                got = handoff_use(name)
-                return pack_page(f"{got['pack']['name']} is the station's pack: {pack.summary(got['pack']).lower()}"[:200])
-            if action == "remove":
-                handoff.remove(name)
-                return pack_page(f"{name} was taken out of the hand-off folder"[:200])
-        except handoff.HandoffError as e:
-            raise ValueError(str(e)) from None
-        raise ValueError("That cannot be changed here")
-    if rid == "example" and action == "toggle":
-        with _lock:
-            s = state()
-            if s.get("station_pack") == "example":
-                s["station_pack"] = s.pop("pack_before_example", "") if load_pack(s.get("pack_before_example", "")) else ""
-                s.pop("pack_before_example", None)
-                save(s)
-                return pack_page("The example pack is no longer in use" + (". The station's own pack is back" if s["station_pack"] else ""))
-        if load_pack("example"):
-            make_example(use=True)
-            time.sleep(0.2)
-            return pack_page("Every channel without a pack of its own now uses the example pack")
-        if not make_example(use=True) and _example["error"]:
-            return pack_page(_example["error"])
-        return pack_page("Making the example pack at the lowest priority: about 2 minutes. It is used as soon as it is ready")
-    if rid == "station" and action == "detach":
-        with _lock:
-            s = state()
-            if s.get("station_pack") == "station":
-                prev = pack_dir(".previous-station")
-                shutil.rmtree(prev, ignore_errors=True)
-                with contextlib.suppress(OSError):
-                    os.replace(pack_dir("station"), prev)
-                _packs.pop("station", None)
-                s["station_pack"] = ""
-                save(s)
-        return pack_page("The station's pack is no longer in use. A copy is kept in the plug-in's folder until the next is removed")
-    if action == "dismiss":
-        if rid.startswith(explain.PREFIX):
-            with _lock:
-                s = state()
-                explain.dismiss(s, rid)
-                save(s)
-        else:
-            sbplugin.keep("pack_check", None)
-        return pack_page()
-    raise ValueError("That cannot be changed here")
-
-
-def pack_file(name, item, length, rfile):
-    if item != "station":
-        raise ValueError("That row takes no file")
-    got = install_pack("station", name, length, rfile)
-    with _lock:
-        s = state()
-        s["station_pack"] = "station"
-        s.pop("pack_before_example", None)
-        save(s)
-    note = f". {sbplugin.plural(len(got['notes']), 'note')} on this page" if got["notes"] else ""
-    return pack_page(f"{got['pack']['name']} is the station's pack: {pack.summary(got['pack']).lower()}{note}")
 
 
 def music_upload(length, rfile):
@@ -3836,7 +2463,7 @@ def grid_state(cid, said="", now=None):
         # Every field the grid page reads, so it says what to do in place of failing to draw (0.2.0).
         return {"channels": [], "cid": "", "monday": grid.week_start(now), "today": time.localtime(now).tm_wday, "days": list(grid.DAYS),
                 "draft": False, "can_undo": False, "slots": [], "series": {},
-                "said": "Add a channel first, in Starboard: Settings, Plug-ins, Create your own TV channel, Channels"}
+                "said": "Add a channel first, in the studio: Settings, Plug-ins, Create your own TV channel, Studio"}
     if not find(s, cid):
         cid = chans[0]["id"]
     doc, kind = grid_target(cid)
@@ -4173,7 +2800,7 @@ def breaks_state(cid, said="", now=None):
     chans = numbered(s)
     if not chans:
         return {"channels": [], "cid": "", "grids": [], "kinds": breakgrid.kinds_words(), "modes": [],
-                "said": "Add a channel first, in Starboard: Settings, Plug-ins, Create your own TV channel, Channels"}
+                "said": "Add a channel first, in the studio: Settings, Plug-ins, Create your own TV channel, Studio"}
     ch = find(s, cid) or chans[0]
     shortest = breaks_shortest(s, ch)
     return {"channels": [{"id": c["id"], "name": c["name"], "number": c["number"]} for c in chans], "cid": ch["id"],
@@ -4201,113 +2828,6 @@ def breaks_op(body):
             ch.setdefault("break_grids", {})[which] = breakgrid.apply(breakgrid.view_of(ch, which), op)
         save(s)
     return breaks_state(cid)
-
-
-def schedule_page(said=None):
-    """What plays when (0.15.0): Shows at set times for each channel first, with the week grid as the more thing under it.
-    Both open on this plug-in's own pages, in a new tab."""
-    s = state()
-    base = address()
-    items = []
-    for ch in numbered(s):
-        rules = grid.rules(ch.get("_grid") or grid.empty())
-        times = {"id": f"times-{ch['id']}", "title": f"{ch['number']}  {ch['name']}"[:120], "group": "Shows at set times",
-                 "state": "ok" if rules else "unknown", "state_label": sbplugin.plural(len(rules), "time") if rules else "Automatic",
-                 "detail": ("; ".join(r["words"] for r in rules[:2]) + (" and more" if len(rules) > 2 else "")) if rules
-                 else "Plays automatically. Say what plays at what time, such as a show at 19:00 on weekdays."}
-        if base:
-            times["link"] = {"url": f"{base}/t/{s['token']}/times?channel={ch['id']}", "label": f"Open the set times for {ch['name']}"}
-        else:
-            times["detail"] = NO_ADDRESS
-        items.append(times)
-    for ch in numbered(s):
-        doc = ch.get("_grid") or grid.empty()
-        n = len(doc["slots"])
-        draft = grid_doc(ch["id"], "draft") is not None
-        it = {"id": f"grid-{ch['id']}", "title": f"{ch['number']}  {ch['name']}"[:120], "group": "More: plan every slot on a grid",
-              "state": "ok" if n else "unknown", "state_label": (f"{n} slot{'s' if n != 1 else ''}" if n else "Automatic only"),
-              "detail": ("A suggestion is waiting to be saved or discarded. " if draft else "") +
-                        ("Fixed slots, with the automatic line-up between them" if n else "Its automatic line-up only, until slots are added")}
-        if base:
-            it["link"] = {"url": f"{base}/t/{s['token']}/grid?channel={ch['id']}", "label": f"Open the schedule grid for {ch['name']}"}
-        else:
-            it["detail"] = NO_ADDRESS
-        items.append(it)
-    if not items:
-        items.append({"id": "none", "title": "No channels yet", "group": "Shows at set times", "state": "unknown", "state_label": "None",
-                      "detail": "Add a channel in Channels first."})
-    out = {"type": "list", "title": "What plays when", "items": items,
-           "intro": ("Say what plays at what time, such as Harbour lights at 19:00 on weekdays: select Open the set times under a channel. "
-                     "The time between shows keeps the automatic line-up. The week grid is for exact control, copying a day or a suggested week. "
-                     "Both open in a new tab on a computer.")}
-    g = guide_rows()
-    _sub(out, "guide", "What is on in the next 24 hours", g, "guide~", g["intro"], group="Guide")
-    if said:
-        out["said"] = said[:200]
-    return out
-
-
-def grids_page(said=None):
-    """Starboard's page for the break grids: a link to each channel's two grids, which open on this plug-in's own page."""
-    s = state()
-    base = address()
-    items = []
-    for ch in numbered(s):
-        for which in breakgrid.GRIDS:
-            saved = breakgrid.grid_of(ch, which)
-            words = breakgrid.GRID_WORDS[which]
-            it = {"id": f"grid-{ch['id']}-{which}", "title": words, "group": f"{ch['number']}  {ch['name']}"[:80],
-                  "state": "ok" if saved else "unknown", "state_label": (breakgrid.MODE_WORDS[saved["mode"]] if saved else "Standard order"),
-                  "detail": ("Your grid is in use." if saved else "It plays the order it has always had. Open the grid to change it.")}
-            if base:
-                it["link"] = {"url": f"{base}/t/{s['token']}/breaks?channel={ch['id']}&grid={which}", "label": f"Open the {GRID_LINK[which]} grid for {ch['name']}"}
-            else:
-                it["detail"] = NO_ADDRESS
-            items.append(it)
-    if not items:
-        items.append({"id": "none", "title": "No channels yet", "group": "Each channel's grids", "state": "unknown", "state_label": "None",
-                      "detail": "Add a channel in Channels first."})
-    out = {"type": "list", "title": "Break layouts", "items": items,
-           "intro": ("Two grids for each channel: In between programmes, what plays after a programme before the next one starts, and Breaks, "
-                     "what plays in a break inside a programme. Choose Open the grid under a channel: it opens in a new tab. Choose how a break "
-                     "picks its column (Random, Sequence, Day of week, or Morning, afternoon and evening), then drag items into the columns, "
-                     "or use the buttons and the keyboard.")}
-    if said:
-        out["said"] = said[:200]
-    return out
-
-
-def files_page(said=None):
-    """Starboard's page for the file lists: a link to the plug-in's own page, which opens in a new tab."""
-    s, base = state(), address()
-    item = {"id": "files", "title": "File lists", "group": "Files", "state": "ok", "state_label": "Ready",
-            "detail": "Every short title clip, trailer clip, short video of your own and public message, to search, sort and filter, and to add to channels together."}
-    if base:
-        item["link"] = {"url": f"{base}/t/{s['token']}/files", "label": "Open the file lists"}
-    else:
-        item["detail"] = NO_ADDRESS
-    out = {"type": "list", "title": "File lists", "items": [item],
-           "intro": "One list for each kind of file you add, with a search, sorting, filters and a tick box on each file. Choose Open the file lists: it opens in a new tab."}
-    if said:
-        out["said"] = said[:200]
-    return out
-
-
-def styles_page(said=None):
-    """Starboard's page for styles: a link to the plug-in's own page Choose a style for my channel, which opens in a new tab."""
-    s, base = state(), address()
-    item = {"id": "styles", "title": "Choose a style for my channel", "group": "Styles", "state": "ok", "state_label": "Ready",
-            "detail": "Add the video and picture files you made in Canva, Figma or another tool, or a zip of them, and turn them into your channel's branding."}
-    if base:
-        item["link"] = {"url": f"{base}/t/{s['token']}/style", "label": "Choose a style for my channel"}
-    else:
-        item["detail"] = NO_ADDRESS
-    out = {"type": "list", "title": "Styles", "items": [item],
-           "intro": ("This page is for a computer screen. It is not made for phones. Choose Choose a style for my channel: it opens in a new tab. "
-                     "Nothing is sent anywhere: the files are checked and the branding is made on your own server.")}
-    if said:
-        out["said"] = said[:200]
-    return out
 
 
 def file_sizes():
@@ -4362,13 +2882,33 @@ def files_op(body):
 
 
 # The web server -------------------------------------------------------------------------------------------------------
+def studio_entry():
+    """The one page Starboard lists for this plug-in (1.0.0): a link to the studio, which holds everything else. Starboard alone
+    can ask for it (the key), so the studio's address, which carries the station's token, is never sent to anyone else."""
+    s = state()
+    base = address()
+    n = sbplugin.plural(len(s["channels"]), "channel")
+    item = {"id": "studio", "title": "The studio", "group": "Studio", "state": "ok", "state_label": "Ready",
+            "detail": f"{station_name()}: {n}. Networks and channels, the schedule, breaks, broadcast packs, the media library and the station's settings.",
+            "actions": []}
+    out = {"type": "list", "title": "Studio", "items": [item],
+           "intro": "Everything about your channels is in the studio. It opens in its own tab and is made for a computer screen."}
+    if base:
+        item["link"] = {"url": f"{base}/t/{s['token']}/studio", "label": "Open the studio"}
+    else:
+        out["notices"] = [{"id": "address", "tone": "warning", "title": "The studio cannot be opened yet", "text": NO_ADDRESS}]
+    err = sbplugin.last_error()
+    if err:
+        out["notices"] = out.get("notices", []) + [{"id": "error", "tone": "warning", "title": "The last refresh did not finish", "text": err}]
+    return out
+
+
 HOME = """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{name}</title><style>body{{font:1.125rem/1.5 system-ui,sans-serif;margin:0;padding:24px 16px;background:#fff;color:#1a1a1a}}
 @media (prefers-color-scheme:dark){{body{{background:#121417;color:#f2f2f2}}}}main{{max-width:40rem;margin:auto}}</style></head>
 <body><main><h1>{name}</h1><p>{count}. They are in Jellyfin's Live TV, at the top of the channel list.</p>
-<p>Change the channels in Starboard: Settings, Plug-ins, Create your own TV channel.</p>
-<p>The schedule grid opens from there too, in <strong>Schedule grid</strong>: each channel has an
-<strong>Open the schedule grid</strong> link, in a desktop browser.</p></main></body></html>"""
+<p>Change the channels in the studio. Open it from Starboard: Settings, Plug-ins, Create your own TV channel, then <strong>Open the studio</strong>,
+in a desktop browser.</p></main></body></html>"""
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -4418,12 +2958,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"ok": True, "ffmpeg": stream.has_ffmpeg()})
             if p == "/card":
                 return self._json(200, card())
-            if p in ("/channels", "/clips", "/guide", "/pack", "/schedule", "/animation", "/grids", "/files", "/styles"):
+            if p == "/channels":  # the one page Starboard lists for this plug-in: a link to the studio (1.0.0)
                 if not self._keyed():
                     return self._json(403, {"error": "Only Starboard may open this"})
-                return self._json(200, {"/channels": channels_page, "/clips": clips_page, "/guide": guide_page, "/pack": pack_page,
-                                        "/schedule": schedule_page, "/animation": animation_page, "/grids": grids_page, "/files": files_page,
-                                        "/styles": styles_page}[p]())
+                return self._json(200, studio_entry())
             if p == "/":
                 self._learn()
                 s = state()
@@ -4504,14 +3042,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, studio_get(rest[len("studio/api/"):], s, {k: (v or [""])[0] for k, v in query.items()}))
             except LookupError as e:
                 return self._json(404, {"error": str(e)})
-        if rest == "grid" or rest.startswith(("grid/", "times")):
-            return self._grid_get(rest, query)
-        if rest == "breaks" or rest.startswith("breaks/"):
-            return self._breaks_get(rest, query)
-        if rest == "files" or rest.startswith("files/"):
-            return self._files_get(rest, query)
-        if rest == "style" or rest.startswith("style/"):
-            return self._style_get(rest, query)
         if rest == "music" or rest.startswith("music/"):
             return self._music_get(rest, query)
         m = re.match(r"^download/([a-z-]+\.(png|zip))$", rest)
@@ -4527,108 +3057,10 @@ class Handler(BaseHTTPRequestHandler):
             return None
         return self._json(404, {"error": "Not found"})
 
-    def _grid_get(self, rest, query):
-        """The schedule grid's own page, its script, style and font, and the answers it reads."""
-        static = {"grid": ("grid.html", "text/html; charset=utf-8"), "grid/grid.js": ("grid.js", "text/javascript; charset=utf-8"),
-                  "grid/grid.css": ("grid.css", "text/css; charset=utf-8"),
-                  "grid/tokens.css": ("ds-tokens.css", "text/css; charset=utf-8"),
-                  "grid/font.woff2": ("atkinson-hyperlegible-next.woff2", "font/woff2"),
-                  "times": ("times.html", "text/html; charset=utf-8"), "times/times.js": ("times.js", "text/javascript; charset=utf-8"),
-                  "times/times.css": ("times.css", "text/css; charset=utf-8"), "times/tokens.css": ("ds-tokens.css", "text/css; charset=utf-8"),
-                  "times/font.woff2": ("atkinson-hyperlegible-next.woff2", "font/woff2")}
-        if rest in static:
-            name, kind = static[rest]
-            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f:
-                data = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", kind)
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-cache")
-            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.end_headers()
-            self.wfile.write(data)
-            return None
-        one = {k: (v or [""])[0] for k, v in query.items()}
-        if rest == "grid/api/state":
-            return self._json(200, grid_state(one.get("channel", "")))
-        if rest == "grid/api/search":
-            return self._json(200, {"items": grid_search(one.get("q", "")[:80])})
-        if rest == "grid/api/episodes":
-            doc, _ = grid_target(one.get("channel", ""))
-            eps = (doc["series"].get(one.get("series", "")) or {}).get("episodes") or []
-            return self._json(200, {"items": [{"s": e.get("s"), "e": e.get("e"), "name": e.get("ep") or ""} for e in eps[:2000]]})
-        return self._json(404, {"error": "Not found"})
-
-    def _breaks_get(self, rest, query):
-        """The break grids' own page (0.8.0), its script, style and font, and the answer it reads."""
-        static = {"breaks": ("breaks.html", "text/html; charset=utf-8"), "breaks/breaks.js": ("breaks.js", "text/javascript; charset=utf-8"),
-                  "breaks/breaks.css": ("breaks.css", "text/css; charset=utf-8"), "breaks/tokens.css": ("ds-tokens.css", "text/css; charset=utf-8"),
-                  "breaks/font.woff2": ("atkinson-hyperlegible-next.woff2", "font/woff2")}
-        if rest in static:
-            name, kind = static[rest]
-            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f:
-                data = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", kind)
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-cache")
-            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.end_headers()
-            self.wfile.write(data)
-            return None
-        if rest == "breaks/api/state":
-            return self._json(200, breaks_state({k: v[0] for k, v in query.items() if v}.get("channel", "")))
-        return self._json(404, {"error": "Not found"})
-
-    def _files_get(self, rest, query):
-        """The file lists' own page (0.9.0), its script, style and font, and the page of rows it asks for."""
-        static = {"files": ("files.html", "text/html; charset=utf-8"), "files/files.js": ("files.js", "text/javascript; charset=utf-8"),
-                  "files/files.css": ("files.css", "text/css; charset=utf-8"), "files/tokens.css": ("ds-tokens.css", "text/css; charset=utf-8"),
-                  "files/font.woff2": ("atkinson-hyperlegible-next.woff2", "font/woff2")}
-        if rest in static:
-            name, kind = static[rest]
-            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f:
-                data = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", kind)
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-cache")
-            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.end_headers()
-            self.wfile.write(data)
-            return None
-        if rest == "files/api/state":
-            return self._json(200, files_state({k: v[0] for k, v in query.items() if v}))
-        return self._json(404, {"error": "Not found"})
 
     def _music_get(self, rest, query):
-        """The music page (0.20.0): its own page, the Music credits page, their script, styles and font, and the answers they read."""
-        static = {"music": ("music.html", "text/html; charset=utf-8"), "music/credits": ("credits.html", "text/html; charset=utf-8"),
-                  "music/music.js": ("music.js", "text/javascript; charset=utf-8"), "music/music.css": ("music.css", "text/css; charset=utf-8"),
-                  "music/tokens.css": ("ds-tokens.css", "text/css; charset=utf-8"), "music/components.css": ("ds-components.css", "text/css; charset=utf-8"),
-                  "music/font.woff2": ("atkinson-hyperlegible-next.woff2", "font/woff2")}
-        if rest in static:
-            name, kind = static[rest]
-            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f:
-                data = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", kind)
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-cache")
-            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; media-src 'self'; frame-ancestors 'none'; base-uri 'none'")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.end_headers()
-            self.wfile.write(data)
-            return None
+        """What the studio reads about music: the credits as plain text, a track to play, and a pack made with the music."""
         one = {k: (v or [""])[0] for k, v in query.items()}
-        if rest == "music/api/state":
-            return self._json(200, musicpage.overview(one.get("channel", "")))
-        if rest == "music/api/credits":
-            rows = musicpage.credit_rows()
-            return self._json(200, {"rows": rows, "text": credits.plain_text(rows)})
         if rest == "music/credits.txt":
             return self._bytes(200, credits.plain_text(musicpage.credit_rows()).encode(), "text/plain; charset=utf-8", "no-cache")
         if rest == "music/api/audio":
@@ -4713,37 +3145,6 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
         return None
 
-    def _style_get(self, rest, query):
-        """The style page's own page (0.13.0), its script, styles and font, and the answer it reads."""
-        static = {"style": ("style.html", "text/html; charset=utf-8"), "style/style.js": ("style.js", "text/javascript; charset=utf-8"),
-                  "style/style.css": ("style.css", "text/css; charset=utf-8"), "style/tokens.css": ("ds-tokens.css", "text/css; charset=utf-8"),
-                  "style/components.css": ("ds-components.css", "text/css; charset=utf-8"),
-                  "style/font.woff2": ("atkinson-hyperlegible-next.woff2", "font/woff2")}
-        if rest in static:
-            name, kind = static[rest]
-            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f:
-                data = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", kind)
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-cache")
-            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.end_headers()
-            self.wfile.write(data)
-            return None
-        one = {k: (v or [""])[0] for k, v in query.items()}
-        if rest == "style/api/preview":
-            try:
-                return self._bytes(200, stylepage.preview(one), "image/png", "no-store")
-            except ValueError as e:
-                return self._json(409, {"error": str(e)})
-        if rest == "style/api/state":
-            try:
-                return self._json(200, stylepage.overview(one.get("kit", "")))
-            except ValueError:
-                return self._json(200, stylepage.overview(""))
-        return self._json(404, {"error": "Not found"})
 
     def _stream(self, cid):
         s = state()
@@ -4792,30 +3193,16 @@ class Handler(BaseHTTPRequestHandler):
                     _streams.stop_all()
                     return self._json(200, sbplugin.before_update(body))
                 return self._json(200, sbplugin.after_update(body))
-            if p in ("/channels", "/clips", "/guide", "/pack", "/animation", "/channels/file", "/clips/file", "/pack/file"):
+            if p == "/channels":
                 if not self._keyed():
                     return self._json(403, {"error": "Only Starboard may change this"})
-                if p.endswith("/file"):
-                    q = urllib.parse.parse_qs(url.query)
-                    fn = {"/channels/file": channels_file, "/clips/file": clips_file, "/pack/file": pack_file}[p]
-                    with sbplugin.working("a file being added"):
-                        return self._json(200, fn((q.get("name") or [""])[0], (q.get("id") or [""])[0],
-                                                  sbplugin.content_length(self.headers), self.rfile))
-                body = self._body()
-                return self._json(200, {"/channels": lambda: channels_post(body), "/clips": lambda: clips_post(body),
-                                        "/pack": lambda: pack_post(body), "/animation": lambda: animation_post(body), "/guide": guide_page}[p]())
+                self._body()
+                return self._json(200, studio_entry())
             if p == "/jobs/refresh":
                 if sbplugin.holding():
                     return self._json(200, {"said": "Not started: the plug-in is about to be updated"})
                 with sbplugin.working("refresh"):
                     return self._json(200, refresh_all())
-            m = re.match(r"^/t/([A-Za-z0-9_-]+)/grid/api/op$", p)
-            if m:
-                if not secrets.compare_digest(m.group(1), state()["token"]):
-                    return self._json(404, {"error": "Not found"})
-                if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
-                    return self._json(415, {"error": "Send JSON"})
-                return self._json(200, grid_op(self._body()))
             m = re.match(r"^/t/([A-Za-z0-9_-]+)/studio/api/op$", p)
             if m:
                 if not secrets.compare_digest(m.group(1), state()["token"]):
@@ -4844,54 +3231,6 @@ class Handler(BaseHTTPRequestHandler):
                         return self._json(200, studio_media_upload(q.get("role", ""), q.get("to", "station"), q.get("name", ""), n, self.rfile))
                 except (ValueError, OSError) as e:
                     return self._json(400, {"error": str(e)[:300]})
-            m = re.match(r"^/t/([A-Za-z0-9_-]+)/files/api/op$", p)
-            if m:
-                if not secrets.compare_digest(m.group(1), state()["token"]):
-                    return self._json(404, {"error": "Not found"})
-                if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
-                    return self._json(415, {"error": "Send JSON"})
-                try:
-                    return self._json(200, files_op(self._body()))
-                except filelist.ListError as e:
-                    return self._json(400, {"error": str(e)})
-            m = re.match(r"^/t/([A-Za-z0-9_-]+)/style/api/(op|upload)$", p)
-            if m:
-                if not secrets.compare_digest(m.group(1), state()["token"]):
-                    return self._json(404, {"error": "Not found"})
-                if m.group(2) == "upload":
-                    q = urllib.parse.parse_qs(url.query)
-                    with sbplugin.working("a file being added"):
-                        return self._json(200, stylepage.upload((q.get("kit") or [""])[0], (q.get("name") or [""])[0],
-                                                                sbplugin.content_length(self.headers), self.rfile))
-                if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
-                    return self._json(415, {"error": "Send JSON"})
-                return self._json(200, stylepage.op(self._body()))
-            m = re.match(r"^/t/([A-Za-z0-9_-]+)/music/api/(op|upload)$", p)
-            if m:
-                if not secrets.compare_digest(m.group(1), state()["token"]):
-                    return self._json(404, {"error": "Not found"})
-                if m.group(2) == "upload":
-                    return self._json(200, music_upload(sbplugin.content_length(self.headers), self.rfile))
-                if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
-                    return self._json(415, {"error": "Send JSON"})
-                try:
-                    return self._json(200, musicpage.op(self._body()))
-                except trim.TrimError as e:
-                    return self._json(400, {"error": str(e)[:300], "fields": e.errors})
-            m = re.match(r"^/t/([A-Za-z0-9_-]+)/breaks/api/op$", p)
-            if m:
-                if not secrets.compare_digest(m.group(1), state()["token"]):
-                    return self._json(404, {"error": "Not found"})
-                if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
-                    return self._json(415, {"error": "Send JSON"})
-                try:
-                    return self._json(200, breaks_op(self._body()))
-                except breakgrid.GridError as e:
-                    return self._json(400, {"error": str(e)})
-            if p == "/schedule":
-                if not self._keyed():
-                    return self._json(403, {"error": "Only Starboard may change this"})
-                return self._json(200, schedule_page())
             if p == "/jobs/promos":
                 if sbplugin.holding():
                     return self._json(200, {"said": "Not started: the plug-in is about to be updated"})
@@ -4929,7 +3268,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not note and address():
                         refresh_jellyfin_guide()
                 threading.Thread(target=lambda: _safe(again), daemon=True).start()
-                return self._json(200, {"said": "Jellyfin is reading the guide again. The Guide page says when it has, and how many programmes it read"})
+                return self._json(200, {"said": "Jellyfin is reading the guide again."})
             if p == "/actions/stop":
                 n = _streams.stop_all()
                 return self._json(200, {"said": f"Stopped {sbplugin.plural(n, 'channel')}" if n else "Nothing was streaming"})

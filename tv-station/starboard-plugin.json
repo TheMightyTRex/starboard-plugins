@@ -2,8 +2,8 @@
  "manifest_version": 1,
  "id": "tv-station",
  "name": "Create your own TV channel",
- "version": "0.21.1",
- "description": "Your own TV channels in Jellyfin's Live TV, made from your films and series. Add your own branding with an corner logo, short title clips, transitions, Coming up next cards and coming-up trailers.",
+ "version": "1.0.0",
+ "description": "Your own TV channels in Jellyfin's Live TV, made from your films and series. Add your own branding with a corner logo, short title clips, transitions, Coming up next cards and coming-up trailers.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/tv-station",
@@ -168,38 +168,10 @@
   },
   {
    "key": "channels",
-   "label": "Channels",
+   "label": "Studio",
    "type": "custom",
    "choices": "/channels",
-   "hint": "Add a channel and open it. It has a card for each part: its name and number, what it shows, what plays between programmes, what plays when, and more."
-  },
-  {
-   "key": "clips",
-   "label": "What plays between programmes",
-   "type": "custom",
-   "choices": "/clips",
-   "hint": "Short title clips, clips, music and the waiting screen for every channel's breaks, with the break layouts and every file in one list."
-  },
-  {
-   "key": "schedule",
-   "label": "What plays when",
-   "type": "custom",
-   "choices": "/schedule",
-   "hint": "Each channel's week on a grid, in a new tab on a computer, and what is on in the next 24 hours."
-  },
-  {
-   "key": "pack",
-   "label": "Branding",
-   "type": "custom",
-   "choices": "/pack",
-   "hint": "Ready-made branding for the channels: try the example, add your own from the template, and set how things come on and go off."
-  },
-  {
-   "key": "styles",
-   "label": "Choose a style for my channel",
-   "type": "custom",
-   "choices": "/styles",
-   "hint": "Add the video and picture files you made in Canva, Figma or another tool, or a zip of them, and turn them into your branding. Check each file, and say where it came from."
+   "hint": "Open the studio: networks and channels, the schedule, breaks, broadcast packs, the media library and the station's settings."
   }
  ],
  "actions": [
@@ -320,6 +292,26 @@
   "alt": "Create your own TV channel logo"
  },
  "changes": [
+  {
+   "version": "1.0.0",
+   "date": "2026-12-14",
+   "added": [
+    "**The studio** is the one place for everything about your channels: networks and channels with inheritance badges and Reset, the week grid and break grids, broadcast packs, the media library, 210 designs drawn on air, break marks by hand, better trailer clips, YouTube videos through Youtarr and Go back for every change. It is made for a computer screen and opens in its own tab from **Settings, Plug-ins, Create your own TV channel, Studio, Open the studio**.",
+    "**Go back:** the first start moves your station into a new file with a backup of the old one. **Back up and go back** in the studio puts the old file back, so nothing is lost."
+   ],
+   "changed": [
+    "**The plug-in's page in Starboard** has one page, **Studio**, with the link that opens the studio. Your channels, schedules, branding, files and settings are kept exactly as they were, and open in the studio.",
+    "The image is built on Alpine 3.25, with the base images pinned by digest."
+   ],
+   "removed": [
+    "**The older pages** are gone: Channels, What plays between programmes, What plays when, Branding and Choose a style for my channel in Starboard, the schedule grid, set times, break grids, file lists, style and music web pages, and their one-time explainers. Everything they did is in the studio, and they read and wrote the same files.",
+    "Nothing you made is removed. An update from 0.21.1 keeps every channel and every value, and **Roll back** in Starboard puts the old version and its settings back."
+   ],
+   "security": [
+    "**Safer file paths:** a file name that arrives in a request, an upload or a zip is kept inside the folder it belongs to, in one shared check.",
+    "**Safer requests:** the base images are pinned by digest and the Youtarr download key is kept in its own file, readable by the plug-in only, and never sent back to a page."
+   ]
+  },
   {
    "version": "0.21.1",
    "date": "2026-12-09",

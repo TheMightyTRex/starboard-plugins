@@ -8,10 +8,10 @@ own clips and Coming up next cards. Branding gives the channels your own brandin
 with its music, short title clips, transitions and the card and coming-up trailer backgrounds. Try the example pack, Example TV, to find out
 how it works.
 
-Its id and folder stay `tv-station`, so nothing that already uses it changes.
+Its id and folder stay `tv-station`, so nothing that already uses it changes. Everything about the channels is done in the **studio**, which opens in its own tab from the plug-in's page in Starboard (**Settings**, **Plug-ins**, **Create your own TV channel**, **Studio**, **Open the studio**).
 
-**Works in a desktop browser.** Use a computer to set up channels, the schedule grid and the branding. This page is for a
-computer screen. It is not made for phones. The plug-in's own pages say so on a narrow screen. The dashboard card works anywhere.
+**Works in a desktop browser.** Use a computer to set up channels, the schedule grid and the branding. The studio is for a
+computer screen. It is not made for phones, and it says so on a narrow screen. The dashboard card works anywhere.
 
 Starboard never adds it by itself. You choose to add it from the catalogue.
 
@@ -28,7 +28,7 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
 
 ## Help
 
-- [Its pages in the help centre](https://themightytrex.github.io/starboard/help/plugins/tv-station/index.html): install, every setting with an example of its result, the dashboard card and problems.
+- [Its pages in the help centre](https://themightytrex.github.io/starboard/help/plugins/tv-station/index.html): install, the settings in Starboard, the dashboard card and problems. The studio has its own articles under **Use it**.
 - [Use branding](../help/use/use-a-broadcast-pack.md): add a pack to the station or a channel, replace or remove it, and try the example pack.
 - [Make branding](../help/use/make-a-broadcast-pack.md): step by step, with the template, the placement guides, every file, `pack.json` and what each problem means.
 
@@ -69,7 +69,7 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
   - the label
   - the waiting screen's words
 
-  You set this for every channel on the **Animation** page, for one channel, or as its branding says. Each has a
+  You set this in the studio, in **Animations and bumpers**, for a network, for one channel, or as its branding says. Each has a
   **Preview**, a few seconds long. Timing stays exact: nothing runs past its end.
 - **Branding.** This is one zip with set names:
   - `logo/dog.png` for the corner logo
@@ -79,21 +79,21 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
   - music beds in `promo/music`
   - transitions with transparency in `transitions`
 
-  The station has one pack, and each channel can have its own. The plug-in checks every file before it uses it. Its
-  page offers the template, placement guides that mark where the clip, each text field and the safe areas go, and the
+  The station has one pack, and each channel can have its own. The plug-in checks every file before it uses it. The studio's
+  **Broadcast packs** offer the template, placement guides that mark where the clip, each text field and the safe areas go, and the
   example pack. [Use branding](../help/use/use-a-broadcast-pack.md) says how to add one, and
   [Make branding](../help/use/make-a-broadcast-pack.md) says how to make one.
 - **Coming-up trailers.** The plug-in makes them in quiet hours. Each uses a few short clips of a programme coming up, a background music
   you upload or take from the pack, and the title, channel, day and time from the schedule. Each channel keeps 3 unless
   you change it, and replaces old ones after 2 days. They play on their own channel and on your other channels.
-- **Music for your channel (0.20.0).** A page of the plug-in's own, for a computer screen, chooses music for the short title clips from the
+- **Music for your channel (0.20.0).** The studio's **Media library** chooses music for the short title clips from the
   pack's own tracks and its suggested tracks, or from the music pool (tracks kept once, each with its credit and licence), and the part of
   a track that plays (From and To, cut once when you save). It also adds pool tracks to the coming-up trailers, lists the credits to
   copy, and exports a pack with only the music you use. [Choose music for your channel](../help/use/choose-music-for-your-channel.md)
   says how.
 - **A waiting screen.** This is a picture or short video with a countdown to the next programme or Back soon. It loops at
   the end of each break until the next programme starts, so the channel never shows black.
-- **A schedule grid.** The grid shows a week for each channel in 15 minute steps. You can:
+- **A schedule grid.** The studio's **Schedule** shows a week for each channel in 15 minute steps. You can:
   - drag films and series onto it, or use buttons and the keyboard
   - copy a day
   - stripe a series across weekdays, with a number of episodes a day
@@ -154,8 +154,8 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
 You need Starboard 0.41.0 or later (plug-in API 1.25), and Jellyfin added in **Settings**, then **Apps**. In Starboard, go
 to **Settings**, then **Plug-ins**, then **Catalogue**, and find it under **Jellyfin**. Then:
 
-1. On its page, select **Open** once, so it knows the address Jellyfin can reach it at.
-2. In **Channels**, add a channel, open it and add a series, film, collection or playlist.
+1. On its page, select **Open** once, so it knows the address Jellyfin can reach it at. The studio opens from the same page.
+2. Select **Open the studio**, add a channel under **Networks and channels**, open it and add a series, film, collection or playlist.
 3. In Jellyfin's Live TV, your channels are first in the list.
 
 The [help pages](https://themightytrex.github.io/starboard-plugins/help/plugins/tv-station/index.html) have each step.

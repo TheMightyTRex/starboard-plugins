@@ -1,5 +1,5 @@
-"""The plug-in's own page Choose a style for my channel (0.10.0): the server side of Import a kit (and, from the next
-change, Make a style here). It is a wizard (the design system's docs/WIZARD.md), drawn by style.html and style.js.
+"""Choose a style for my channel (0.10.0): the server side of Import a kit (and Make a style here). The studio draws it
+(studio/src/packs.jsx).
 
 Work lives in /data/styles/<kit>/: in/ holds the files as added, pack/ the branding being made, state.json what the page
 shows. A kit is kept for a day, then removed. One build runs at a time, with one FFmpeg thread at the lowest priority,
