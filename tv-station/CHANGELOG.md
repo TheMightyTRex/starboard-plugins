@@ -27,7 +27,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 - A channel's logo and a pack zip are read by FFmpeg and the pack check only: a name from a request is cleaned, a file is size-limited before it is read, and a failed pack changes nothing.
 
 ### Cost
-- Idle memory 30 to 36 MB by the done-check's measure (30 MB on 13 December, 36 MB in the final run on 14 December; it was 40 MB for 0.21.1 in the same measure), and 37 MB after 50 calls to the studio's API. The studio's own files are 218 KB (558 KB with the shared styles and the font; about 45 KB compressed for the script). Drawn designs add measurable work only while a design moves or shows.
+- Idle memory 30 to 36 MB by the done-check's measure (30, 36 and 32 MB in three runs; it was 40 MB for 0.21.1 in the same measure), and 37 MB after 50 calls to the studio's API. The studio's own files are 218 KB (558 KB with the shared styles and the font; about 45 KB compressed for the script). Drawn designs add measurable work only while a design moves or shows.
 
 ## Built for 1.0.0 (TV channel replacement, phase 8, DASH-699; released in 1.0.0)
 
