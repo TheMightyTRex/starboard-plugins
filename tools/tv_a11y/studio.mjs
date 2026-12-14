@@ -35,6 +35,8 @@ const open = async (hash, { w = 1280, h = 800, prefs = {}, opts = {} } = {}) => 
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
   page.on("pageerror", (e) => out.notes.push({ pageerror: String(e.message).slice(0, 240), at: hash }));
+  page.on("response", async (r) => { if (!r.ok() && r.url().includes("/api/")) out.notes.push({ bad_response: r.status(), url: r.url().slice(-60), body: (await r.text().catch(() => "")).slice(0, 160), at: hash }); });
+  page.on("requestfailed", (r) => out.notes.push({ request_failed: r.url().slice(-60), why: r.failure()?.errorText, at: hash }));
   await page.goto(url(hash));
   await page.waitForSelector("#studio-main-heading", { state: "attached" });
   await page.waitForTimeout(400);
@@ -585,7 +587,7 @@ async function axeHere(page, name) {
   const r = await page.evaluate(() => axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] } }));
   const v = r.violations.map((x) => ({ id: x.id, impact: x.impact, nodes: x.nodes.length, first: x.nodes[0]?.target?.join(" ") }));
   out.axe.push({ view: name, size: "1280x800", mode: "as opened", violations: v });
-  if (v.length) fails.push(`axe ${name}: ${v.map((x) => x.id).join(",")}`);
+  if (v.length) fails.push(`axe ${name}: ${v.map((x) => `${x.id} (${x.first})`).join(",")}`);
 }
 for (const [mode, opts, prefs] of modes) {
   const { ctx, page } = await open(`/schedule/week/${cid}`, { prefs, opts });
@@ -920,7 +922,9 @@ for (const [mode, opts, prefs] of modes) {
   await page.keyboard.press("Enter");
   await page.click("#remove-go");
   await page.waitForTimeout(800);
-  check("remove: it is gone, the studio is back on the list with a plain notice, and focus is on the heading", !(await names()).includes("Sport live") && /was removed/.test(await page.locator(".notice[data-tone=success]").textContent()) && (await activeId(page)) === "studio-main-heading", await activeId(page));
+  const gone = !(await names()).includes("Sport live");
+  const notice = (await page.locator(".notice[data-tone=success]").count()) ? await page.locator(".notice[data-tone=success]").textContent() : "";
+  check("remove: it is gone, the studio is back on the list with a plain notice, and focus is on the heading", gone && /was removed/.test(notice) && (await activeId(page)) === "studio-main-heading", { gone, notice, focus: await activeId(page), url: page.url(), alert: (await page.locator(".notice[role=alert]").count()) ? await page.locator(".notice[role=alert]").first().textContent() : "" });
   async function names() { return (await j("model")).channels.map((c) => c.name); }
   await ctx.close();
 }
@@ -935,14 +939,14 @@ for (const [mode, opts, prefs] of modes) {
   check("shows: Move up reorders at once and keeps focus on the same button", (await names())[0] === "A quiet harbour" && (await page.evaluate(() => document.activeElement.getAttribute("aria-label"))) === "Move Film: A quiet harbour up");
   await page.getByRole("button", { name: "Choose from your library" }).click();
   await page.waitForSelector("#pk-q");
-  check("picker: a modal slide-out opens, labelled by its title, with the kinds as pressed buttons", (await page.locator("dialog.studio-slide[open]").count()) === 1 && (await page.getAttribute("dialog.studio-slide", "aria-labelledby")) === "picker-h" && (await page.getByRole("button", { name: "Series", exact: true }).getAttribute("aria-pressed")) === "true");
+  check("picker: a modal slide-out opens, labelled by its title, with the kinds as pressed buttons", (await page.locator("dialog.studio-slide[open]").count()) === 1 && (await page.getAttribute("dialog.studio-slide", "aria-labelledby")) === "picker-h" && (await page.getByRole("button", { name: /^(✓ )?Series$/ }).getAttribute("aria-pressed")) === "true");
   await page.waitForSelector("#pk-0");
   await axeHere(page, "library picker");
   check("picker: what the channel has already shows Already shown and cannot be ticked", (await page.locator(".row--select input:disabled").count()) === 1 && (await page.getByText("Already shown").count()) === 1);
   await page.locator("#pk-1").check();
   await page.locator("#pk-2").check();
   check("picker: a selection bar counts the ticks and Add names the number", /2 ticked/.test(await page.locator(".selection-bar").textContent()) && /Add the 2 ticked/.test(await page.locator("#pk-add").textContent()));
-  await page.getByRole("button", { name: "Films", exact: true }).click();
+  await page.locator(".studio-slide").getByRole("button", { name: "Films", exact: true }).click();
   await page.waitForTimeout(400);
   check("picker: choosing another kind keeps the ticks and says how many there are", /Film|film/.test(await page.locator(".studio-slide [role=status]").first().textContent()) && /2 ticked/.test(await page.locator(".selection-bar").textContent()));
   await page.fill("#pk-q", "zzzz");

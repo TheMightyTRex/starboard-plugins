@@ -178,6 +178,31 @@ def make_zip(files):
     return buf.getvalue()
 
 
+class OneConnection(App):
+    def test_a_refused_upload_does_not_spoil_the_next_request_on_the_same_connection(self):
+        """The refusal (here: not a PNG) comes before the file is read. The unread body must not be taken for the next request."""
+        import http.client
+        import threading
+        from http.server import ThreadingHTTPServer
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), self.app.Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            token = self.app.state()["token"]
+            cid = self.app.studio_op({"op": "channel_add", "name": "A"})["id"]
+            c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=10)
+            c.request("POST", f"/t/{token}/studio/api/upload/logo?channel={cid}&name=notes.txt", body=b"not a picture " * 1000)
+            r = c.getresponse()
+            self.assertEqual(r.status, 400)
+            self.assertIn("ending .png", json.loads(r.read())["error"])
+            c.request("POST", f"/t/{token}/studio/api/op", body=json.dumps({"op": "channel_remove", "id": cid}), headers={"Content-Type": "application/json"})
+            r = c.getresponse()
+            self.assertEqual((r.status, json.loads(r.read())["said"]), (200, "A was removed"))
+            c.close()
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
 class PackZip(App):
     def test_a_zip_that_fails_the_check_is_answered_in_full_and_changes_nothing(self):
         data = make_zip({"readme.txt": "no pack.json here"})

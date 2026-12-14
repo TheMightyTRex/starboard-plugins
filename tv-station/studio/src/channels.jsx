@@ -379,9 +379,9 @@ export function PickerRows({ items, kind, kindWord, ticked, onTick }) {
     <ul class="rows" aria-label={kindWord}>
       {items.map((x, i) => (
         <li class="row row--select" key={x.id}>
-          <input type="checkbox" id={`pk-${i}`} disabled={x.on} checked={Boolean(ticked[x.id])} aria-labelledby={`pk-${i}-t`} aria-describedby={`pk-${i}-m`} onChange={(e) => onTick(x.id, e.currentTarget.checked)} />
+          <input type="checkbox" id={`pk-${i}`} disabled={x.on} checked={Boolean(ticked[x.id])} aria-describedby={`pk-${i}-m`} onChange={(e) => onTick(x.id, e.currentTarget.checked)} />
           <span aria-hidden="true"><KindIcon kind={kind} /></span>
-          <div><h3 class="row__title" id={`pk-${i}-t`}>{x.title}</h3><div class="row__meta" id={`pk-${i}-m`}>{x.detail}</div></div>
+          <div><h3 class="row__title"><label for={`pk-${i}`}>{x.title}</label></h3><div class="row__meta" id={`pk-${i}-m`}>{x.detail}</div></div>
           <div class="row__side">{x.on && <span class="chip">Already shown</span>}</div>
         </li>
       ))}

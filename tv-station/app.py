@@ -934,6 +934,18 @@ def studio_pack_zip(to, filename, length, rfile):
             "said": f"{got['pack']['name']} was added for {'the station' if owner is None else owner['name']}"}
 
 
+class _Counting:
+    """Counts the bytes read from a request body, so a refusal knows how much is left to read."""
+
+    def __init__(self, f):
+        self.f, self.n = f, 0
+
+    def read(self, k=-1):
+        got = self.f.read(k)
+        self.n += len(got)
+        return got
+
+
 def studio_logo_upload(cid, name, length, rfile):
     """A channel's own logo (a PNG up to 2 MB), scaled to 256 pixels tall as the old page did, then shown from the studio's own route."""
     path, base = save_upload(name, length, rfile, os.path.join(tempfile.gettempdir(), "tv-station", "up"), LOGO_TYPES, most=LOGO_MOST)
@@ -942,7 +954,7 @@ def studio_logo_upload(cid, name, length, rfile):
             ch = find(state(), cid)
             if not ch:
                 raise ValueError("That channel has gone")
-        out = os.path.join(sbplugin.DATA, LOGOS, f"{cid}.png")
+        out = safepath.inside(os.path.join(sbplugin.DATA, LOGOS), f"{ch['id']}.png")  # the stored id, never the text of the request
         os.makedirs(os.path.dirname(out), exist_ok=True)
         r = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", path, "-vf", "scale=-1:256", "-frames:v", "1", "-y", out],
                            capture_output=True, timeout=30, check=False)
@@ -951,7 +963,7 @@ def studio_logo_upload(cid, name, length, rfile):
     finally:
         with contextlib.suppress(OSError):
             os.remove(path)
-    return {"said": f"Logo: {base} saved", **studio_channel_facts(state(), find(state(), cid))}
+    return {"said": f"Logo: {base} saved", **studio_channel_facts(state(), find(state(), ch["id"]))}
 
 
 DESIGN_OPS = ("design", "design_reset", "look", "look_reset", "look_all")
@@ -3177,6 +3189,21 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _drain(self, left):
+        """Reads and drops what is left of a request body a refusal did not read, so the connection stays in step with the next request.
+        A body too large to be worth reading closes the connection instead."""
+        if left <= 0:
+            return
+        if left > 8 * 1024 * 1024:
+            self.close_connection = True
+            return
+        while left > 0:
+            got = self.rfile.read(min(65536, left))
+            if not got:
+                self.close_connection = True
+                return
+            left -= len(got)
+
     def _bytes(self, status, data, kind, cache=None):
         self.send_response(status)
         self.send_header("Content-Type", kind)
@@ -3286,11 +3313,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._studio_page(token, rest)
         m = re.match(r"^studio/api/logo/([0-9a-f]{8})$", rest)
         if m:
-            p = os.path.join(sbplugin.DATA, LOGOS, f"{m.group(1)}.png")
             try:
+                p = safepath.inside(os.path.join(sbplugin.DATA, LOGOS), f"{m.group(1)}.png")
                 with open(p, "rb") as f:
                     return self._bytes(200, f.read(), "image/png", "no-cache")
-            except OSError:
+            except (OSError, ValueError):
                 return self._json(404, {"error": "Not found"})
         if rest == "studio/api/frame":
             try:
@@ -3480,22 +3507,24 @@ class Handler(BaseHTTPRequestHandler):
                 if not secrets.compare_digest(m.group(1), state()["token"]):
                     return self._json(404, {"error": "Not found"})
                 q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items() if v}
+                body, n = _Counting(self.rfile), 0
                 try:
                     n = sbplugin.content_length(self.headers)  # a bad length is refused, never read (the shared check)
                     if m.group(2) == "style":
                         with sbplugin.working("a file being added"):
-                            return self._json(200, stylepage.upload(q.get("kit", ""), q.get("name", ""), n, self.rfile))
+                            return self._json(200, stylepage.upload(q.get("kit", ""), q.get("name", ""), n, body))
                     if m.group(2) == "music":
-                        return self._json(200, music_upload(n, self.rfile))
+                        return self._json(200, music_upload(n, body))
                     if m.group(2) == "logo":
                         with sbplugin.working("a logo being added"):
-                            return self._json(200, studio_logo_upload(q.get("channel", ""), q.get("name", ""), n, self.rfile))
+                            return self._json(200, studio_logo_upload(q.get("channel", ""), q.get("name", ""), n, body))
                     if m.group(2) == "packzip":
                         with sbplugin.working("a pack being checked"):
-                            return self._json(200, studio_pack_zip(q.get("to", "station"), q.get("name", ""), n, self.rfile))
+                            return self._json(200, studio_pack_zip(q.get("to", "station"), q.get("name", ""), n, body))
                     with sbplugin.working("a file being added"):
-                        return self._json(200, studio_media_upload(q.get("role", ""), q.get("to", "station"), q.get("name", ""), n, self.rfile))
+                        return self._json(200, studio_media_upload(q.get("role", ""), q.get("to", "station"), q.get("name", ""), n, body))
                 except (ValueError, OSError) as e:
+                    self._drain(n - body.n)  # a refusal before the file was read must not leave it to be read as the next request
                     return self._json(400, {"error": str(e)[:300]})
             if p == "/jobs/promos":
                 if sbplugin.holding():

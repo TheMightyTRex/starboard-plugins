@@ -219,3 +219,4 @@ dialog.studio-slide::backdrop { background: var(--color-backdrop); }
 @media (forced-colors: active) { .colour-choices .pack-swatch { forced-color-adjust: none; } }
 .table th .hint { font-weight: var(--weight-regular, 400); }
 .file-field__button { min-block-size: 44px; block-size: 44px; }
+.file-field__button > input[type="file"] { inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); }
