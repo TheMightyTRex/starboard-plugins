@@ -488,13 +488,6 @@
     "**Sound track in your language:** a programme with more than one sound track plays the one in the station's language, else its default track.",
     "**Titles in your language:** film and series titles, and film descriptions, are read in the station's language from the film database for programmes about to be shown, a few each hour, and kept. Episode names stay as Jellyfin has them."
    ]
-  },
-  {
-   "version": "0.5.7",
-   "date": "2026-11-21",
-   "fixed": [
-    "**Moving a programme with the keyboard** on the schedule grid: focus goes straight to the programme at its new time, so a screen reader no longer reads the old time first, and the reason a move cannot be made is said once the actions have closed."
-   ]
   }
  ]
 }
