@@ -21,7 +21,7 @@ In **Breaks**, **When breaks happen** sets the longest break between programmes,
 
 Each has up to seven columns. **How the columns are used** chooses how the channel picks one: at random, in sequence, by the day of the week, or by morning, afternoon and evening.
 
-<!-- picture owed: break-grids-1.png: The two grids and the timing choices -->
+![Breaks in a channel, with the three timing choices (Break between programmes, Breaks inside programmes and Where breaks inside programmes go) outlined together, and How the columns are used, for the In between programmes grid, outlined](../images/tv-station/break-grids-1.png)
 
 ## Fill a column
 
@@ -32,7 +32,7 @@ Each has up to seven columns. **How the columns are used** chooses how the chann
 
 A column that cannot fit its items in its break shows a warning, which is also announced. The channel leaves the least wanted items out, so the next programme still starts on time.
 
-<!-- picture owed: break-grids-2.png: A column with its items and the Add list -->
+![A break column, with Add to (step 1), the More control of the second item (step 2) and Break length (step 3) outlined](../images/tv-station/break-grids-2.png)
 
 ## Use the standard grid again
 
@@ -42,7 +42,7 @@ When a grid has columns you made, **Use the standard grid again** puts back the 
 
 Under each grid, every column has a bar that draws its break in proportion, and a numbered list that says the same in words, with where each piece starts and ends. The bar is for the eye. The list is what a screen reader reads. A countdown says what the clock counts to.
 
-<!-- picture owed: break-grids-3.png: The preview bar and its numbered list -->
+![The preview of the In between programmes grid, with its heading and the numbered list that says each piece in words outlined, and the bar of the break between them](../images/tv-station/break-grids-3.png)
 
 ## Check it
 

@@ -22,7 +22,7 @@ In **Broadcast packs**, select **Start a new pack**. A pack you have not finishe
 - **Style**, when the pack is made for you.
 - **Background video.** Add your own looping video, then choose on the **Audio and files** tab what it is used for.
 
-<!-- picture owed: customise-a-broadcast-pack-1.png: The colour fields with the ratio and the adjust button -->
+![The colour fields of a pack, with the contrast of the second colour, 5.3:1 Passes AA, not AAA, and Adjust second colour for contrast outlined](../images/tv-station/customise-a-broadcast-pack-1.png)
 
 ## Logo and overlays
 
@@ -36,13 +36,13 @@ Today's animation choices are set for each network or channel. The catalogue of 
 
 List every file, what it is used for, and where it came from, with a link if you have one. This goes into the pack's licence file. Save **kit.json** to keep the name, the colours and your answers, or read one back in. **Audition music and logo sounds** plays in your browser only.
 
-<!-- picture owed: customise-a-broadcast-pack-2.png: The files table, kit.json and the audition -->
+![The Audio and files tab of a pack, with Choose files, Save kit.json and Play the music profile outlined](../images/tv-station/customise-a-broadcast-pack-2.png)
 
 ## Make and use it
 
 Select **Make the pack**. The plug-in makes it at the lowest priority, and only when nobody is watching. Then choose **Use it for** the station or one channel, and select **Use this pack**. A flashing warning asks you again before the pack is used, and a sound that cannot reach -23 LUFS stops it. **Discard this pack** asks first and cannot be undone.
 
-<!-- picture owed: customise-a-broadcast-pack-3.png: Make and use this pack, with the result of the check -->
+![The foot of the Audio and files tab, with Make the pack under Make and use this pack outlined](../images/tv-station/customise-a-broadcast-pack-3.png)
 
 ## Check it
 

@@ -21,13 +21,13 @@ Each row says where the choice comes from. **Station default** or **Network defa
 
 A channel can follow its network, use no pack (its name is drawn in the corner) or use its own pack, when it has one.
 
-<!-- picture owed: broadcast-packs-1.png: Choose a pack, with a channel override and its Reset -->
+![Choose a pack, with the row for the channel Comedy outlined (step 3): its Channel override label, its Reset button and its pack choice](../images/tv-station/broadcast-packs-1.png)
 
 ## Your packs
 
 **Your packs** lists the packs the plug-in holds: your own, the example pack, and a pack made for one channel. Search by name, or show one kind. Each card says what the pack holds, its accent colour with the contrast of words on it, where it is used, and whether it has been checked.
 
-<!-- picture owed: broadcast-packs-2.png: The pack cards with the filter buttons -->
+![Your packs, with the Search packs field and the filter buttons (All packs, My own, Example, For one channel and Waiting in the hand-off folder) outlined](../images/tv-station/broadcast-packs-2.png)
 
 ## The checks before a pack is chosen
 
@@ -42,7 +42,7 @@ Select **Check for flashing and loudness** on a card to read it now.
 
 A pack another plug-in has made waits in the hand-off folder. Select **Use this pack**. The plug-in copies it, checks it, reads it for flashing and loudness, and only then makes it the station's pack. If a check stops it, the zip stays in the folder. **Take it out of the folder** asks first.
 
-<!-- picture owed: broadcast-packs-3.png: A pack waiting in the hand-off folder -->
+![A pack waiting in the hand-off folder, with Use this pack and Take it out of the folder outlined](../images/tv-station/broadcast-packs-3.png)
 
 ## Listen to a mood or a logo sound
 

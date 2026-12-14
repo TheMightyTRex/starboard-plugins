@@ -23,7 +23,7 @@ Every setting is shown with where its value comes from, on a small label:
 
 **Reset** names the setting it resets, for example **Reset size**, and only shows where the level you are editing has a value of its own.
 
-<!-- picture owed: networks-and-channels-1.png: A setting with its Channel override label and Reset button -->
+![The Size setting in a channel's Branding and overlays page, with its Channel override label and its Reset button outlined](../images/tv-station/networks-and-channels-1.png)
 
 ## Add a channel
 
@@ -42,7 +42,9 @@ The list is in order, with each channel's number and how many sources it shows.
 - Use the **On air** switch to turn a channel on or off. An off channel keeps everything and stays out of Jellyfin's guide.
 - From nine channels, a search box and the filters **All**, **On air** and **Off air** appear. While a filter is on, **Move up** and **Move down** are off, and a line says why.
 
-<!-- picture owed: networks-and-channels-4.png: The list of channels with Move up, Move down and On air -->
+![The list of channels, with the On air switch, Move up and Move down of Films outlined](../images/tv-station/networks-and-channels-4.png)
+
+![The same list of channels in the dark theme, with the On air switch, Move up and Move down of Films outlined](../images/tv-station/networks-and-channels-4-dark.png)
 
 ## Basics: name, number, colour, logo and remove
 
@@ -54,7 +56,7 @@ Open a channel and choose **Basics**.
 4. **The channel's own logo** is a PNG with a clear background, up to 2 MB. Select **Choose a file**, then **Upload and use this logo**. It takes the place of the pack's logo. **Remove the channel's own logo** goes back to the pack's.
 5. **Remove this channel** asks first, names the channel on its button and says it cannot be undone. **Keep it** or **Escape** leaves it as it was. To keep it for later, turn it off instead.
 
-<!-- picture owed: networks-and-channels-5.png: A channel's Basics -->
+![A channel's Basics, with Name (step 1), the Colour choices (step 3) and Remove Comedy (step 5) outlined](../images/tv-station/networks-and-channels-5.png)
 
 ## What it shows
 
@@ -67,7 +69,7 @@ Choose **What it shows** for a channel. It lists the series, films, collections,
 
 A source Jellyfin no longer has says **Not found in the library**. If Jellyfin does not answer, the panel says so and offers **Try again**.
 
-<!-- picture owed: networks-and-channels-6.png: The library picker with ticks -->
+![The library picker with two series ticked, with the ticked Series number 1 (step 2) and Add the 2 ticked (step 3) outlined](../images/tv-station/networks-and-channels-6.png)
 
 ## Add a network
 
@@ -99,11 +101,11 @@ The preview draws a design that is drawn on air from the same recipe the stream 
 
 With **Keep still** in **Display preferences**, or a device set to reduce motion, nothing moves: the preview shows the design at rest, the last frame.
 
-<!-- picture owed: networks-and-channels-2.png: A channel's six sections and its timing -->
+![A channel's Line-up and timing page, with the list of the channel's six sections at the left outlined (step 1)](../images/tv-station/networks-and-channels-2.png)
 
 ## Check it
 
 - Each change is kept at once. Select **Reset** on a setting to go back.
 - The **Label on each programme** table in **Line-up and timing** sets [New, Repeat or Auto](new-repeat-auto-flag.md).
 
-<!-- picture owed: networks-and-channels-3.png: Add a network -->
+![Add a network, with the Network name field filled in and Add network outlined (step 2)](../images/tv-station/networks-and-channels-3.png)

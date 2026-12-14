@@ -16,7 +16,9 @@ The studio is one page for everything about your channels in [Create your own TV
 2. The plug-in's page is called **Studio**. Select **Open the studio**. It opens in its own tab, at an address that ends in `/studio`.
 3. Choose an area from the top: **Networks and channels**, **Schedule**, **Broadcast packs**, **Media library** or **Station settings**.
 
-<!-- picture owed: studio-overview-1.png: Studio home, with the five areas at the top -->
+![The studio home in the light theme, with the five areas at the top (Networks and channels, Schedule, Broadcast packs, Media library and Station settings) outlined (step 3)](../images/tv-station/studio-overview-1.png)
+
+![The same studio home in the dark theme, with the five areas at the top outlined (step 3)](../images/tv-station/studio-overview-1-dark.png)
 
 **Broadcast packs** and **Media library** hold your packs and your files.
 
@@ -24,7 +26,7 @@ The studio is one page for everything about your channels in [Create your own TV
 
 Select **Display preferences** in the top bar to choose light or dark, high contrast, text size up to 175%, extra spacing, motion and shadows. They are kept in this browser only.
 
-<!-- picture owed: studio-overview-2.png: Display preferences open -->
+![The studio with Display preferences open, showing theme, high contrast, text size, wider spacing, motion and shadows, and the Display preferences button outlined](../images/tv-station/studio-overview-2.png)
 
 ## Move around with the keyboard
 
@@ -32,7 +34,7 @@ Select **Display preferences** in the top bar to choose light or dark, high cont
 - After you choose a page, focus goes to its heading, and the browser's title names the page.
 - A short message at the foot of the page says what a change did. Screen readers read it out.
 
-<!-- picture owed: studio-overview-3.png: The schedule's tabs, reached with the arrow keys -->
+![The Schedule page with the list of tabs (Week grid, Shows at set times and Next 24 hours) outlined, after the right arrow key moved the choice to Shows at set times](../images/tv-station/studio-overview-3.png)
 
 ## What next
 

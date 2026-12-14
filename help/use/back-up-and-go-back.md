@@ -17,7 +17,7 @@ The first time the new version starts, it copies your station file and every sch
 - A damaged station file is not touched. A copy of it is kept and the plug-in says so.
 - Stopping half way is safe. The next start finishes with the same backup.
 
-<!-- picture owed: back-up-and-go-back-1.png: Station settings, where the moved settings now live -->
+![Station settings, where the moved settings now live, with the Station settings area at the top and the page heading outlined](../images/tv-station/back-up-and-go-back-1.png)
 
 ## Go back
 
@@ -25,10 +25,10 @@ Going back puts the backup in place and keeps what it replaced in a second folde
 
 The way back is **Roll back** in Starboard, on the plug-in's page in **Settings**, then **Plug-ins**. It puts back the earlier version of the plug-in and its settings. Your channels, files and packs stay as they are.
 
-<!-- picture owed: back-up-and-go-back-2.png: The studio home after the move -->
+![The studio home after the move, with the Networks and channels heading outlined, and the list of channels](../images/tv-station/back-up-and-go-back-2.png)
 
 ## Check it
 
 Open the `backups` folder. It holds the folder with the date and time, and a note of the last thing that happened.
 
-<!-- picture owed: back-up-and-go-back-3.png: A channel's line-up, read from the updated file -->
+![A channel's Line-up and timing page, read from the updated file, with the Order and Programmes start settings outlined](../images/tv-station/back-up-and-go-back-3.png)

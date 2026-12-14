@@ -36,11 +36,11 @@ We measured it on 17 November 2026. At rest it used 16.4 MiB of memory and no me
 1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
 2. Under **Jellyfin**, find **Create your own TV channel** and select **Install…**.
 
-![The Catalogue under System, with Install… beside Create your own TV channel (step 2) outlined](../../images/tv-station/install-1-catalogue.png)
+![The Catalogue under Settings, with Install… beside Create your own TV channel (step 2) outlined](../../images/tv-station/install-1-catalogue.png)
 
 3. A slide-out opens with what it can read, change and reach. Read it all.
 
-![The Install Create your own TV channel? slide-out, with its list of what it may do (step 3) outlined](../../images/tv-station/install-2-what-it-may-do.png)
+![The Install Create your own TV channel? slide-out, High risk, with the first line under It can read, about everything in Jellyfin (step 3), outlined](../../images/tv-station/install-2-what-it-may-do.png)
 
 4. Enter your Starboard password and select **Install Create your own TV channel**. To stop, select **Cancel**: nothing is installed.
 
