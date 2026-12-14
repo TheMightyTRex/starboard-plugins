@@ -203,6 +203,29 @@ class OneConnection(App):
             srv.server_close()
 
 
+class Headers(App):
+    def test_every_answer_has_nosniff_and_no_server_version(self):
+        """The 14 December security scan: a browser must not guess a type, and the Server header does not name the Python version."""
+        import http.client
+        import threading
+        from http.server import ThreadingHTTPServer
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), self.app.Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            token = self.app.state()["token"]
+            for path in ("/", f"/t/{token}/studio", "/nothing-here"):
+                c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=10)
+                c.request("GET", path)
+                r = c.getresponse()
+                r.read()
+                self.assertEqual(r.getheader("X-Content-Type-Options"), "nosniff", path)
+                self.assertNotIn("Python", r.getheader("Server") or "", path)
+                c.close()
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
 class PackZip(App):
     def test_a_zip_that_fails_the_check_is_answered_in_full_and_changes_nothing(self):
         data = make_zip({"readme.txt": "no pack.json here"})

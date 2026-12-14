@@ -65,7 +65,7 @@ import youtarr
 import trim
 import tv_words
 
-VERSION = "0.21.0"
+VERSION = "1.0.0"
 CLIPS = "clips"  # folder in /data for idents and clips the owner adds
 LOGOS = "logos"
 PACKS = "packs"  # broadcast packs: station, example, and ch-<channel> for a channel's own
@@ -3181,6 +3181,13 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def version_string(self):
+        return "tv-station"  # not the Python and server version (a scanner's "Server leaks version" warning)
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")  # every answer, so a browser never guesses a type
+        super().end_headers()
+
     def _json(self, status, body):
         data = json.dumps(body).encode()
         self.send_response(status)
@@ -3427,7 +3434,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-cache")
         self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'")
-        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(data)
         return None
