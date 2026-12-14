@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (14 December 2026, DASH-699, DASH-772 and DASH-773; not yet released: no tag, no catalogue pin)
+## 1.0.0 (14 December 2026, DASH-699, DASH-772 and DASH-773)
 
 The studio replaces the older pages. Nothing you made is lost: it reads and writes the same files.
 
@@ -29,7 +29,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 ### Cost
 - Idle memory 30 MB by the done-check's measure (it was 40 MB for 0.21.1 in the same measure), and 30 MB after 50 calls to the studio's API. The studio's own files are 218 KB (558 KB with the shared styles and the font; about 45 KB compressed for the script). Drawn designs add measurable work only while a design moves or shows.
 
-## Unreleased (TV channel replacement, phase 8, DASH-699; on the tv-studio branch, not part of any release yet)
+## Built for 1.0.0 (TV channel replacement, phase 8, DASH-699; released in 1.0.0)
 
 ### Added
 - **Play a short sound** for a drawn Short title clip or Break bumper (Logo and words, under the part; off by default). FFmpeg makes it as a sound source: three soft notes that fade away, chosen from the design's number, so no file is kept and nothing is downloaded. Measured at -23.0 LUFS for a six second clip with a peak of -14 dBFS, the channel's usual loudness. The studio preview stays silent (its Web Audio auditions in Broadcast packs are unchanged).
@@ -37,7 +37,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 ### Not done
 - The old Starboard pages (Channels, Clips, Guide, Pack, Schedule, Animation, Grids, Files, Styles) and their `channel_rows` are still in place: removing them changes what Starboard shows for the plug-in and goes with the 1.0.0 release decision.
 
-## Unreleased (TV channel replacement, phase 7, DASH-699; on the tv-studio branch, not part of any release yet)
+## Built for 1.0.0 (TV channel replacement, phase 7, DASH-699; released in 1.0.0)
 
 ### Added
 - **The other 120 designs are drawn on air**: 210 of the 210 designs are drawn exactly in the stream now, 30 for each of the seven parts. The trailer card and the waiting screen are drawn over the card's or the holding slide's own picture (the waiting screen counts down to the programme, or says Back soon, as before). The short title clip and the break bumper are drawn live on a flat colour from the recipe: no file, no cache, no quiet-hours render job, and no sound of their own. A drawn design chosen for one of them takes the place of that part's clips, and the logo is drawn from your own logo (the channel's name when there is none).
@@ -49,7 +49,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 - A countdown or clock on a recipe is drawn for every frame (it was drawn once while at rest, so a clock could stand still for a minute).
 - Designs whose names promised what the format cannot draw (rotation, particles, film grain) were redrawn with the allowed movements and renamed to say what is drawn.
 
-## Unreleased (TV channel replacement, phase 6 follow-up, DASH-699; on the tv-studio branch, not part of any release yet)
+## Built for 1.0.0 (TV channel replacement, phase 6 follow-up, DASH-699; released in 1.0.0)
 
 ### Changed
 - **The preview draws each design's own recipe**: the 90 designs that are drawn on air (Start bar, During the show, Up next) are drawn in the studio preview and in the picker from the same recipe JSON the stream compiles (`recipes/<part>` read; `studio/src/recipe.js` and `recipe.jsx`), not by their closest plain movement. The other 120 designs keep the plain movement and **Preview only**.
@@ -60,7 +60,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 - The preview draws with the default accent colour, not the broadcast pack's.
 - The audition video of a plain movement (Animation page) already draws the chosen Start bar design on Straps and the chosen During the show design on Logo, because it uses the channel's chosen designs (checked: the frames differ from the plain ones). It does not draw an Up next design: the clip is 8 seconds and every Up next design needs 14 or more, so it keeps the plain strap.
 
-## Unreleased (TV channel replacement, phase 6, DASH-699; on the tv-studio branch, not part of any release yet)
+## Built for 1.0.0 (TV channel replacement, phase 6, DASH-699; released in 1.0.0)
 
 ### Added
 - **Designs drawn on air**: a recipe (`overlays.py`, one small JSON file each in `recipes/`) says what a design draws and when: layers (box, words, your logo, a solid behind, the programme picture) and tweens of seven properties. It holds no colour, font or logo of its own: colours are names filled from the channel's colour, the words are placeholders and the mark is your own logo. The stream draws each layer once, small and transparent, and lays it over the picture only while it moves or shows; layers that stand still cost one overlay.
@@ -68,7 +68,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 - **Rules every recipe passes** (`tests/test_tv_station_p6.py`): at most 6 layers, only the seven properties, tweens that do not overlap or jump, no flashing more than three times a second, and words that reach 4.5 to 1 over a white and a black programme picture because they always sit on their own panel or scrim. Reduced motion is a plain fade.
 - A chosen design that is drawn exactly resets its part's plain movements (it does not add to them).
 
-## Unreleased (TV channel replacement, phase 5, DASH-699; on the tv-studio branch, not part of any release yet)
+## Built for 1.0.0 (TV channel replacement, phase 5, DASH-699; released in 1.0.0)
 
 ### Added
 - **A catalogue of 210 designs** (`catalogue.py`, `catalogue.json`): 30 for each of 7 parts of the broadcast (start bar, during the show, up next bar, trailer card, waiting screen, short title clip, break bumper). The names are plain words, with no product or broadcaster names.
@@ -81,7 +81,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 ### Not yet
 - The preview plays each design's closest plain movement, not its own drawing: the drawings come with the recipes of phases 6 and 7.
 
-## Unreleased (TV channel replacement, phase 4b, DASH-699; on the tv-studio branch, not part of any release yet)
+## Built for 1.0.0 (TV channel replacement, phase 4b, DASH-699; released in 1.0.0)
 
 ### Added
 - **Break marks on the programme grid** (DASH-539, issue #139): a **Breaks** button for each programme in **Programmes this week** and in **Next 24 hours** opens the breaks of that episode or film. Add a break by a typed time (12:30, or 1:05:00), move it with a typed time, remove it, or take every mark off with **Use the automatic places**; with a pointer, select a place on the programme's bar to add a break or drag one to move it. Marks keep clear of the first and last minute and are at least 2 minutes apart, up to 8; each wrong time says why. Marks are kept with the programme (`breaks.json`, under `manual`) and win over the automatic places; the panel says what the automatic places would be. `marks.py` holds the rules.
@@ -96,7 +96,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 - Whether a fetched video has since been taken down from YouTube cannot be asked with a Youtarr download key; the plug-in's own copy is kept either way. Youtarr's newer external API could answer it.
 - There is no Youtarr plug-in for Starboard yet (DASH-519), so the panel cannot offer to install it: it says how to connect a Youtarr you run.
 
-## Unreleased (TV channel replacement, phase 4, DASH-699; on the tv-studio branch, not part of any release yet)
+## Built for 1.0.0 (TV channel replacement, phase 4, DASH-699; released in 1.0.0)
 
 ### Added
 - The studio's **Broadcast packs** area: a filterable gallery of the plug-in's real packs (your own, the example, a channel's own) and the packs waiting in the hand-off folder; **Choose a pack** for the station, a network or a channel, with where each choice comes from (origin chip) and a named Reset; the pack customiser with four tabs (Theme and background, Logo and overlays, Animations, Audio and files) on the old Style page's own kits; a live WCAG contrast ratio on each colour with a one-press fix; custom background video upload; kit.json in and out; an audition of music moods and logo sounds in the browser (Web Audio, nothing sent to the server).
@@ -108,7 +108,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 - API: reads `packs`, `kits`, `kit/<id>`, `media`, `music`, `folders`, `browse/<path>` and `frame?key=`; changes `style`, `music`, `files` (the old pages' own functions), `pack_choose`, `handoff_use`, `handoff_remove`, `example_make`, `guard`, `mount`, `folders_set`, `folders_create`; uploads `studio/api/upload/style|media|music`.
 - Tests: `tests/test_tv_station_p4.py`, front end tests in `studio/test/packs.test.jsx`, more checks in `tools/tv_a11y/studio.mjs`. Four help articles in `help/use/` with 12 pictures defined (owed).
 
-## Unreleased (TV channel replacement, phase 3, DASH-699; on the tv-studio branch, not part of any release yet)
+## Built for 1.0.0 (TV channel replacement, phase 3, DASH-699; released in 1.0.0)
 
 ### Added
 - The studio's **Schedule** area, with three views in a WAI-ARIA tab list (arrow keys, Home and End, roving focus): **Week grid** (a real table of half hours by seven days; drag and drop, and the same by keyboard and voice: pick up, place, Escape cancels and returns focus, a live status line; cells are named "Place Harbour lights on Monday at 19:30"; Move earlier, Move later and Remove for each slot; Undo, also Control and Z; start modes first, next not watched or a chosen episode; the New, Repeat or Auto label of each programme; copy a day; a waiting suggestion can be saved or discarded), **Shows at set times** (weekdays, weekends, every day or a specific day; the same slots as the grid) and **Next 24 hours** (the channel's live guide, with the New or Repeat label).
@@ -121,7 +121,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 - Undo goes back one step, as the older grid page does (one saved copy). A longer stack needs the grid file to keep a list of steps.
 - The week grid does not make a suggested week from here: the older page does.
 
-## Unreleased (TV channel replacement, phase 2, DASH-699; on the tv-studio branch, not part of any release yet)
+## Built for 1.0.0 (TV channel replacement, phase 2, DASH-699; released in 1.0.0)
 
 ### Added
 - The studio at `/t/<token>/studio`: a small Preact front end (`studio/`, built by CI and by `tools/tv_studio_build.sh`; the image holds only `studio.js` and `studio.css`, no Node). Five areas: Networks and channels and Station settings are built; Schedule, Broadcast packs and Media library say they move here in a later phase and link the older pages, which work as before.
@@ -134,7 +134,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 - `ds-tokens.css` and `ds-components.css` are synced from the design system's `tv-additions` branch (preview stage, inheritance row, side tree, desktop notice and the TV parts).
 - Dockerfile: a build stage for the studio that is not shipped.
 
-## Unreleased (TV channel replacement, phase 1, DASH-699; on the tv-studio branch, not part of any release yet)
+## Built for 1.0.0 (TV channel replacement, phase 1, DASH-699; released in 1.0.0)
 
 ### Added
 - Networks (the Network tier stays hidden until a second network exists): the station file is now schema 2, with a `networks` list (one network, made from the station, with its default pack and its defaults) and a `network` on every channel. A channel keeps only what it sets, so it follows its network and then its pack.
@@ -149,7 +149,7 @@ The studio replaces the older pages. Nothing you made is lost: it reads and writ
 - Measured (many-channel station, 12 channels, this computer): resident memory after start 35.4 MB to 36.5 MB, start-up processor time 226 ms to 242 ms, one settings read 32 to 65 microseconds, one channel's options 73 to 168 microseconds. Nothing runs in the background that did not before.
 
 
-## 0.21.2 (not released yet)
+## 0.21.2 (never released: its changes are in 1.0.0)
 
 ### Security
 - File paths built from a name that arrives in a request, an upload or a zip (a channel, kit, pack or music volume, a file added to a kit) are now resolved and kept inside the folder they belong to, in one shared check (safepath.py). A name that tries to leave its folder is refused. Names that were valid before work exactly as they did.
