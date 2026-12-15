@@ -5,7 +5,7 @@
 # Plug-in API for the collection
 
 Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.25
-(each plug-in's Install page says which), and Starboard 0.43.0 has plug-in API 1.26. This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
+(each plug-in's Install page says which), and Starboard 0.45.0 has plug-in API 1.27. This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
 Starboard's help has the full references.
 
 ## When would you use it

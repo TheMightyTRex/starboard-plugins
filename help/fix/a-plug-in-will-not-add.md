@@ -23,7 +23,7 @@ q: What does Starboard say?
 ## 1. Update Starboard
 
 Most plug-ins here need plug-in API 1.14, in Starboard 0.18.0 or later. Some need a newer one: each plug-in's Install
-page says which, and Starboard 0.43.0 has plug-in API 1.26. An older Starboard is offered each plug-in's version before,
+page says which, and Starboard 0.45.0 has plug-in API 1.27. An older Starboard is offered each plug-in's version before,
 from the catalogue, except a plug-in that has no earlier version, such as Library clean-up. Read
 [Update Starboard](https://themightytrex.github.io/starboard/help/topics/update-starboard.html).
 
