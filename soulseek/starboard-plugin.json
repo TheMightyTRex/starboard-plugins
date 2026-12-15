@@ -1,0 +1,175 @@
+{
+ "manifest_version": 1,
+ "id": "soulseek",
+ "name": "Soulseek",
+ "version": "0.1.0",
+ "description": "Soulseek through slskd, inside your VPN. Reelix gets music, books and audiobooks from it. Your own Soulseek account, nothing shared unless you choose, saves to media/music/slskd.",
+ "author": "TheMightyTRexUK",
+ "licence": "MIT",
+ "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/soulseek",
+ "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
+ "starboard_api": ">=1.15 <2.0",
+ "permissions": [
+  "network:vpn",
+  "network:port"
+ ],
+ "notices": [
+  "p2p"
+ ],
+ "containers": [
+  {
+   "name": "main",
+   "image": "ghcr.io/themightytrex/starboard-plugin-soulseek:0.1.0",
+   "port": 5039,
+   "network": "vpn",
+   "user": "media",
+   "volumes": [
+    "data",
+    "media/music"
+   ],
+   "env": {
+    "PORT": "5039",
+    "SLSKD_URL": "http://127.0.0.1:5030",
+    "SLSKD_WEB_USER": "starboard",
+    "SLSKD_WEB_PASSWORD": "{secret:web_password}",
+    "SLSKD_API_KEY_VALUE": "{secret:api_key}",
+    "DOWNLOADS_DIR": "/media/music/slskd"
+   }
+  },
+  {
+   "name": "app",
+   "image": "docker.io/slskd/slskd@sha256:d0963a3e5b16facd295bf4f2156dad0182f246b1b21a032cae12f5494c694843",
+   "port": 5030,
+   "network": "vpn",
+   "publish": true,
+   "user": "media",
+   "volumes": [
+    "data:/app",
+    "media/music"
+   ],
+   "tmpfs": [
+    "/run"
+   ],
+   "env": {
+    "DOTNET_BUNDLE_EXTRACT_BASE_DIR": "/run/dotnet",
+    "HOME": "/tmp",
+    "DOTNET_gcServer": "0",
+    "SLSKD_REMOTE_CONFIGURATION": "true",
+    "SLSKD_HTTPS_DISABLED": "true",
+    "SLSKD_NO_VERSION_CHECK": "true",
+    "SLSKD_SLSK_LISTEN_PORT": "50300",
+    "SLSKD_USERNAME": "starboard",
+    "SLSKD_PASSWORD": "{secret:web_password}",
+    "SLSKD_JWT_KEY": "{secret:jwt_key}",
+    "SLSKD_API_KEY": "role=ReadOnly;cidr=127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16;{secret:api_key}"
+   }
+  }
+ ],
+ "resources": {
+  "main": {
+   "memory": 48,
+   "cpus": 0.2
+  },
+  "app": {
+   "memory": 256,
+   "cpus": 1.0,
+   "pids": 128
+  }
+ },
+ "health": "/health",
+ "settings": [
+  {
+   "key": "acknowledged",
+   "label": "I understand how Soulseek works",
+   "type": "switch",
+   "group": "Before you start",
+   "default": false,
+   "hint": "Soulseek is a network where people share files. Other users can tell your Soulseek name and, without the VPN, your internet address. Downloading music or books you have no right to may be against the law where you live. You choose what you download."
+  },
+  {
+   "key": "soulseek_username",
+   "label": "Soulseek name",
+   "type": "text",
+   "group": "Your Soulseek account",
+   "required": true,
+   "hint": "Your own free Soulseek account. Choose a name nobody else uses: the first sign-in makes the account. Starboard never makes one for you."
+  },
+  {
+   "key": "soulseek_password",
+   "label": "Soulseek password",
+   "type": "secret",
+   "group": "Your Soulseek account",
+   "required": true,
+   "hint": "Use a password you do not use anywhere else. It is kept only in this plug-in's own folder on your server, and Starboard never shows it again."
+  },
+  {
+   "key": "share_mode",
+   "label": "What you share",
+   "type": "choice",
+   "group": "Sharing",
+   "default": "none",
+   "choices": [
+    {
+     "value": "none",
+     "label": "Nothing (recommended)"
+    },
+    {
+     "value": "folder",
+     "label": "One folder I choose"
+    }
+   ],
+   "hint": "Soulseek expects people to share, and some users refuse people who share nothing. Sharing is where most legal risk is, so it is off until you choose."
+  },
+  {
+   "key": "share_folder",
+   "label": "Folder to share",
+   "type": "folder",
+   "group": "Sharing",
+   "hint": "Used only when you share one folder. It is shared read only. The slskd downloads folder is never shared."
+  },
+  {
+   "key": "reelix",
+   "label": "Use it in Reelix",
+   "type": "custom",
+   "choices": "/screen/reelix",
+   "group": "Reelix",
+   "hint": "The address, port, key and folders to give Reelix. Starboard changes nothing in Reelix."
+  }
+ ],
+ "actions": [
+  {
+   "id": "apply",
+   "label": "Apply settings now",
+   "path": "/apply"
+  }
+ ],
+ "cards": [
+  {
+   "id": "status",
+   "title": "Soulseek",
+   "type": "status",
+   "path": "/status",
+   "refresh_minutes": 1,
+   "example": {
+    "state": "ok",
+    "text": "Signed in as example_user. 2 downloads, 0 uploads.",
+    "status": "ok",
+    "status_label": "Signed in",
+    "updated": 1794694110
+   }
+  }
+ ],
+ "logo": {
+  "file": "logo.svg",
+  "alt": "Soulseek logo"
+ },
+ "changes": [
+  {
+   "version": "0.1.0",
+   "date": "2026-12-15",
+   "added": [
+    "Soulseek as a plug-in, through slskd 0.26.2 inside your VPN, with your own Soulseek account, sharing off, and downloads in media/music/slskd."
+   ]
+  }
+ ]
+}

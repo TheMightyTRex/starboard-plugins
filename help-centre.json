@@ -211,7 +211,8 @@
           "ups-power",
           "notifications",
           "download-summary",
-          "vpn-check"
+          "vpn-check",
+          "soulseek"
         ]
       },
       {
@@ -278,6 +279,9 @@
         "icon": "bell"
       },
       "download-summary": {
+        "icon": "download"
+      },
+      "soulseek": {
         "icon": "download"
       },
       "vpn-check": {

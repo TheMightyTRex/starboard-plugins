@@ -68,6 +68,8 @@ LOGOS = {
                    f'<rect x="30" y="19" width="7" height="4" rx="1" fill="{W}"/>'),
     "jellystat": ("#8a3b12", "A pie chart",
                   f'<circle cx="24" cy="24" r="13" {S}/><path d="M24 24V11a13 13 0 0 1 12.4 16.9z" fill="{W}"/>'),
+    "soulseek": ("#2b5c8f", "Two arrows passing files in opposite directions",
+                 f'<path d="M12 18h22M28 11l7 7-7 7" {S}/><path d="M36 31H14M20 24l-7 7 7 7" {S}/>'),
     "kavita": ("#1d6363", "An open book",
                f'<path d="M24 15c-3-2.6-8-3.2-13-2.2v21.5c5-1 10-.4 13 2.2 3-2.6 8-3.2 13-2.2V12.8c-5-1-10-.4-13 2.2z" {S}/><path d="M24 15v21" {S}/>'),
     "library-cleanup": ("#4d5b16", "A storage box with an arrow going into it",
