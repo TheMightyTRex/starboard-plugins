@@ -19,7 +19,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-soulseek:0.1.0",
+   "image": "ghcr.io/themightytrex/starboard-plugin-soulseek@sha256:d6c0b9c67902504df3724e229bc91a612eef61c1ffa84a5426b61b8151430841",
    "port": 5039,
    "network": "vpn",
    "user": "media",
