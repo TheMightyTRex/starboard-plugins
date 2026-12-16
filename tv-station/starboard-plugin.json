@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "tv-station",
  "name": "Create your own TV channel",
- "version": "1.0.0",
+ "version": "1.0.1",
  "description": "Your own TV channels in Jellyfin's Live TV, made from your films and series. Add your own branding with a corner logo, short title clips, transitions, Coming up next cards and coming-up trailers.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -292,6 +292,13 @@
   "alt": "Create your own TV channel logo"
  },
  "changes": [
+  {
+   "version": "1.0.1",
+   "date": "2026-12-16",
+   "changed": [
+    "**Design system copy updated:** it uses the latest shared styles, including the keyboard stop on tables that scroll sideways."
+   ]
+  },
   {
    "version": "1.0.0",
    "date": "2026-12-14",

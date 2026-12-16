@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 (not released yet)
+
+### Changed
+- Matches the design system again: it uses the latest shared styles, including the keyboard stop on tables that scroll sideways.
+
 ## 1.0.0 (14 December 2026, DASH-699, DASH-772 and DASH-773)
 
 The studio replaces the older pages. Nothing you made is lost: it reads and writes the same files.
