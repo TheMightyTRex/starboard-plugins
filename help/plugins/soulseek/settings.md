@@ -15,7 +15,7 @@ Soulseek's settings are on its own tab: go to **Settings**, then **Plug-ins**, t
 | **Soulseek name** | Your own free Soulseek account. Choose a name nobody else uses: the first sign-in makes the account. Required. | Empty |
 | **Soulseek password** | Use a password you do not use anywhere else. It is kept only in this plug-in's own folder on your server, in slskd's settings file, and Starboard never shows it again. Required. | Empty |
 
-![Soulseek's settings, with Soulseek name and Soulseek password outlined](../../images/soulseek/settings-1-account.png)
+![Soulseek's settings, with Soulseek name outlined](../../images/soulseek/settings-1-account.png)
 
 ## Sharing
 

@@ -1493,7 +1493,7 @@
       "phase": "present",
       "file": "settings-1-account.png",
       "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Soulseek'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-soulseek-soulseek_username'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Your Soulseek account'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-soulseek-soulseek_username'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
       "marks": [
         {
           "t": "$[data-shot=x]",
@@ -1502,7 +1502,7 @@
         }
       ],
       "steps": [],
-      "alt": "Soulseek's settings, with Soulseek name and Soulseek password outlined",
+      "alt": "Soulseek's settings, with Soulseek name outlined",
       "topic": "settings",
       "page": "settings-plugin.html?id=soulseek"
     },
@@ -1511,7 +1511,7 @@
       "phase": "present",
       "file": "settings-2-sharing.png",
       "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Soulseek'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-soulseek-share_mode'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Sharing'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-soulseek-share_mode'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
       "marks": [
         {
           "t": "$[data-shot=x]",

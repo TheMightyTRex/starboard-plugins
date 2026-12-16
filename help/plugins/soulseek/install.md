@@ -4,7 +4,7 @@ Add Soulseek from Starboard's **Catalogue**, where it is listed under **Download
 
 ## Before you begin
 
-- Starboard with plug-in API 1.15 or later, and the VPN (Gluetun) that Starboard sets up in **Install apps**. Soulseek runs inside the VPN so other people on the network see the VPN's address and not yours.
+- Starboard with plug-in API 1.15 or later, and the VPN (Gluetun) that Starboard sets up in **Install apps**. Soulseek runs inside the VPN so other people on the network meet the VPN's address and not yours.
 - A free Soulseek account: a name nobody else uses and a password you use nowhere else. The first time slskd signs in with a new name, Soulseek makes the account. Starboard never makes one for you and never asks for your password anywhere but this plug-in's own settings.
 - Your Starboard password. Adding and removing a plug-in ask for it.
 - Room: about 100 MB of memory while it runs, more while it downloads. Read [Memory and processor](#memory-and-processor).
