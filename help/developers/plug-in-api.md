@@ -1,10 +1,10 @@
 [Help centre](../README.md) · Developers · reference
 <!-- help: dev / build -->
-<!-- plugin-api: 1.25 -->
+<!-- plugin-api: 1.29 -->
 
 # Plug-in API for the collection
 
-Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.25
+Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.29
 (each plug-in's Install page says which), and Starboard 0.45.0 has plug-in API 1.27. This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
 Starboard's help has the full references.
 
@@ -12,6 +12,10 @@ Starboard's help has the full references.
 
 - You want to change a plug-in here, or add one, and need to know what it must do.
 - You are bringing a plug-in of your own up to a newer plug-in API.
+
+## What plug-in API 1.29 added
+
+- `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers: views (rows of covers, or lists such as categories), search, covers from up to eight named hosts, and Add, which Starboard sends to Reelix as a raw grab so the plug-in never has Reelix's key. AudioBookBay (cached) uses it. Read [A Discover page](https://themightytrex.github.io/starboard/help/developers/plugin-manifest-reference.html#a-discover-page-discover).
 
 ## What plug-in API 1.25 added
 

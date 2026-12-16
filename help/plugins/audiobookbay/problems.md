@@ -1,0 +1,44 @@
+# AudioBookBay (cached): Problems
+
+Find what is wrong, then follow the numbered answer.
+
+```flow
+title: Find your answer
+start: AudioBookBay (cached) is not working as it should
+q: What does its card say?
+  Not read yet -> 1
+  Waiting -> 2
+  Stopped early -> 3
+  Ready, but Discover is empty -> 4
+  Add does not work -> 5
+1: Start the first read #start-the-first-read
+2: The site asked it to wait #the-site-asked-it-to-wait
+3: Find out why it stopped #find-out-why-it-stopped
+4: Check the cache #check-the-cache
+5: Check Reelix #check-reelix
+```
+
+## Start the first read
+
+The first read starts within 6 hours of turning it on. To start it now, go to **Settings**, **Plug-ins**, **AudioBookBay (cached)** and select **Read the site now**. A read takes about 20 minutes.
+
+## The site asked it to wait
+
+The site refused, slowed it down or showed a bot check. The plug-in stopped, as it always does, and leaves the site alone until the time on the card, a day when the site gave none. It never solves a bot check and never works round one. You can do nothing but wait.
+
+## Find out why it stopped
+
+The card says why: a refusal, a rate limit, a bot check, three errors in a row, or that an update was about to start. After errors, check that your VPN is up and that the site address in **Settings** is one that answers. If the VPN cannot reach the site, you can choose **Directly from your home connection**, which shows your home address to the site.
+
+## Check the cache
+
+Under **What is in the cache** the number of audiobooks should be more than 0. If it is 0 after a read, the site address may be wrong, or the page may have changed so that it cannot be read.
+
+## Check Reelix
+
+**Add** sends a book to Reelix. Reelix needs at least one torrent site turned on, and a download app. Starboard says in words what Reelix said. A book with no download link yet is fetched when you add it, which needs the site to answer.
+
+## Find out more
+
+- [Settings](settings.md)
+- [Install](install.md)

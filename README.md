@@ -51,6 +51,7 @@ Starboard shows these first in the Catalogue, with a Recommended chip. It never 
 |---|---|
 | [Download summary](https://themightytrex.github.io/starboard-plugins/help/plugins/download-summary/index.html) | How much has downloaded today and this week, from the download queue in Starboard. |
 | [VPN check](https://themightytrex.github.io/starboard-plugins/help/plugins/vpn-check/index.html) | Shows the address and country your downloads use through the VPN, and warns if it is your home address. |
+| [AudioBookBay (cached)](https://themightytrex.github.io/starboard-plugins/help/plugins/audiobookbay/index.html) | Optional. A searchable copy of AudioBookBay's listings, read gently every few days through your VPN, with a Discover page for audiobooks. Keeps no account, no password and no files. |
 | [Soulseek](https://themightytrex.github.io/starboard-plugins/help/plugins/soulseek/index.html) | Soulseek through slskd, inside your VPN, for Reelix: music, books and audiobooks. Your own Soulseek account, nothing shared unless you choose. |
 
 ### System

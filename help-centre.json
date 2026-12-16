@@ -212,7 +212,8 @@
           "notifications",
           "download-summary",
           "vpn-check",
-          "soulseek"
+          "soulseek",
+          "audiobookbay"
         ]
       },
       {
@@ -283,6 +284,9 @@
       },
       "soulseek": {
         "icon": "download"
+      },
+      "audiobookbay": {
+        "icon": "headphones"
       },
       "vpn-check": {
         "icon": "shield-check"

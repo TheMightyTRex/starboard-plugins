@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /download.php?f=
+Disallow: /member/users/
+Disallow: /forum/bad-torrents/
+Allow: /
