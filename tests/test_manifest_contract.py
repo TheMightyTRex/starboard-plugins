@@ -58,6 +58,7 @@ class Contract(unittest.TestCase):
             with self.subTest(pid):
                 versions = [c["version"] for c in m["changes"]]
                 self.assertEqual(versions[0], m["version"])
+                self.assertLessEqual(len(versions), 20, "Starboard's check allows one to 20 versions in changes")
                 self.assertEqual(len(set(versions)), len(versions), "a version is listed twice")
                 key = lambda v: tuple(int(x) for x in v.split("."))  # noqa: E731
                 self.assertEqual(versions, sorted(versions, key=key, reverse=True), "newest first")

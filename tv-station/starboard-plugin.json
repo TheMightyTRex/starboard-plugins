@@ -486,15 +486,6 @@
    "added": [
     "**Audio description on promos** (not active unless you turn it on): a voice says each promo's words, so a blind viewer hears what is coming, on which channel, and when. It is made on your server, in the station's language. Nothing is sent anywhere."
    ]
-  },
-  {
-   "version": "0.6.0",
-   "date": "2026-11-21",
-   "added": [
-    "**Language** (English unless changed): the words drawn on the picture and in the guide, such as Coming up next, Series and episode and the day and time, in English, French, German, Spanish, Italian, Portuguese, Dutch, Swedish, Danish or Norwegian.",
-    "**Sound track in your language:** a programme with more than one sound track plays the one in the station's language, else its default track.",
-    "**Titles in your language:** film and series titles, and film descriptions, are read in the station's language from the film database for programmes about to be shown, a few each hour, and kept. Episode names stay as Jellyfin has them."
-   ]
   }
  ]
 }
