@@ -1422,7 +1422,7 @@
       "phase": "absent",
       "file": "install-2-what-it-may-do.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Soulseek')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /over the internet/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('Soulseek')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /Only these sites/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "$#side-panel li[data-shot=media]",
@@ -1565,7 +1565,7 @@
       "phase": "absent",
       "file": "install-2-what-it-may-do.png",
       "height": 900,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('AudioBookBay (cached)')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /over the internet/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); for (let i = 0; i < 20 && !document.querySelector('main tbody tr'); i++) await w(500); const row = [...document.querySelectorAll('main tbody tr, main li.row')].find((x) => x.textContent.includes('AudioBookBay (cached)')); row.dataset.shot = 'lc'; row.querySelector('button').click(); await w(2500); const li = [...document.querySelectorAll('#side-panel li')].find((x) => /Only these sites/i.test(x.textContent)) || document.querySelector('#side-panel li'); li.dataset.shot = 'media'; li.scrollIntoView({ block: 'center' }); await w(400);",
       "marks": [
         {
           "t": "$#side-panel li[data-shot=media]",
@@ -1577,7 +1577,7 @@
       "steps": [
         3
       ],
-      "alt": "The Install AudioBookBay (cached)? slide-out, with the line about files shared over the internet (step 3) outlined",
+      "alt": "The Install AudioBookBay (cached)? slide-out, with the line naming the only sites it can reach (step 3) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "audiobookbay"
@@ -1625,8 +1625,98 @@
       "page": "settings-plugin.html?id=audiobookbay"
     },
     {
+      "plugin": "audiobookbay",
       "phase": "present",
-      "file": "dashboard-card-1-light.png",
+      "file": "settings-2-reading.png",
+      "height": 1000,
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Reading the site'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-audiobookbay-every_days'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+      "marks": [
+        {
+          "t": "$[data-shot=x]",
+          "side": "bottom",
+          "tail": 70,
+          "step": 1
+        }
+      ],
+      "steps": [
+        1
+      ],
+      "alt": "Its settings in Starboard, on the Reading the site tab, with How often it reads the site outlined (step 1)",
+      "topic": "settings",
+      "page": "settings-plugin.html?id=audiobookbay"
+    },
+    {
+      "plugin": "audiobookbay",
+      "phase": "present",
+      "file": "settings-3-actions.png",
+      "height": 1000,
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'Actions'); if (t) { t.click(); await w(1200); } await w(500);",
+      "marks": [
+        {
+          "t": "Read the site now",
+          "step": 1,
+          "side": "bottom",
+          "tail": 70
+        }
+      ],
+      "steps": [
+        1
+      ],
+      "alt": "Its Actions tab in Starboard, with Read the site now outlined (step 1)",
+      "topic": "settings",
+      "page": "settings-plugin.html?id=audiobookbay"
+    },
+    {
+      "phase": "present",
+      "file": "dashboard-card-1-edit.png",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); const e = btn('Edit dashboard'); e.dataset.shot = 'edit'; window.scrollTo(0, 0); await w(300);",
+      "marks": [
+        {
+          "t": "$[data-shot=edit]",
+          "step": 1,
+          "side": "bottom",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        1
+      ],
+      "alt": "The dashboard, with Edit dashboard (step 1) outlined",
+      "topic": "dashboard-card",
+      "page": "dashboard.html",
+      "plugin": "audiobookbay"
+    },
+    {
+      "phase": "present",
+      "file": "dashboard-card-2-add.png",
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(AudioBookBay (cached))'))); s.value = [...s.options].find((o) => o.textContent.includes('(AudioBookBay (cached))')).value; s.dataset.shot = 'add'; window.scrollTo(0, 0); await w(300);",
+      "marks": [
+        {
+          "t": "$[data-shot=add]",
+          "step": 2,
+          "side": "bottom",
+          "tail": 60
+        },
+        {
+          "t": "Save",
+          "step": 3,
+          "side": "bottom",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        2,
+        3
+      ],
+      "alt": "Edit dashboard, with AudioBookBay (cached) chosen in Add a card (step 2) and Save (step 3) outlined",
+      "topic": "dashboard-card",
+      "page": "dashboard.html",
+      "plugin": "audiobookbay",
+      "after": "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Cancel'); if (b) b.click();"
+    },
+    {
+      "phase": "present",
+      "file": "dashboard-card-3-light.png",
       "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(AudioBookBay (cached))'))); s.value = [...s.options].find((o) => o.textContent.includes('(AudioBookBay (cached))')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:audiobookbay:status\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",
       "marks": [
         {

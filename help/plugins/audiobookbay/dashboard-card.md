@@ -9,7 +9,7 @@ Shows how many audiobooks are in the cache, when it last read the site and when 
 - **How often it updates:** every 5 minutes while the dashboard is open. Nothing is asked while the browser tab is hidden.
 - **Example:** 12,431 audiobooks in the cache. Last read 14 December, next about 17 December.
 
-![The AudioBookBay (cached) card in the light theme: the band with its logo and Ready, and the sentence under it](../../images/audiobookbay/dashboard-card-1-light.png)
+![The AudioBookBay (cached) card in the light theme: the band with its logo and Ready, and the sentence under it](../../images/audiobookbay/dashboard-card-3-light.png)
 
 ## What the status says
 
@@ -23,8 +23,14 @@ Shows how many audiobooks are in the cache, when it last read the site and when 
 
 ## Add it to the dashboard
 
-1. On the dashboard, select **Edit**, then **Add a card**.
-2. Choose **AudioBookBay (cached)** and select **Save**.
+1. On the dashboard, select **Edit dashboard**.
+
+![The dashboard, with Edit dashboard (step 1) outlined](../../images/audiobookbay/dashboard-card-1-edit.png)
+
+2. In **Add a card**, choose **AudioBookBay (cached)**.
+3. Select **Save**.
+
+![Edit dashboard, with AudioBookBay (cached) chosen in Add a card (step 2) and Save (step 3) outlined](../../images/audiobookbay/dashboard-card-2-add.png)
 
 ## Find out more
 

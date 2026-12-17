@@ -22,9 +22,6 @@
   "audiobookbay.fi",
   "audiobookbay.ws"
  ],
- "notices": [
-  "p2p"
- ],
  "containers": [
   {
    "name": "main",
