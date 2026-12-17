@@ -16,6 +16,7 @@ GAP = (5.0, 10.0)  # seconds between two requests
 MAX_ERRORS = 3
 WAIT_AFTER_BLOCK = 24 * 3600  # 403 and a bot check
 WAIT_AFTER_LIMIT = 6 * 3600  # 429 or 503 without a Retry-After
+WAIT_AFTER_NETWORK = 30 * 60  # the site did not answer at all (a connection failure), which is often the VPN, not the site
 MAX_WAIT = 7 * 24 * 3600
 SITE_PAGES = 500  # the site shows no listing page beyond this
 NEWEST_PAGES = 30  # the most pages the "newest" pass reads in one run
@@ -48,13 +49,15 @@ def retry_after(value, now):
 
 
 class Scraper:
-    def __init__(self, store, site, get, budget, links="newest", now=time.time, sleep=time.sleep, stop=lambda: False, uniform=random.uniform):
+    def __init__(self, store, site, get, budget, links="newest", now=time.time, sleep=time.sleep, stop=lambda: False, uniform=random.uniform, log=lambda text: None):
         """get(url) -> Reply, raising OSError for a network failure. budget: the most requests this run may make."""
         self.store, self.site, self.get, self.budget, self.links = store, site.rstrip("/"), get, int(budget), links
         self.now, self.sleep, self.should_stop, self.uniform = now, sleep, stop, uniform
         self.requests = self.errors = self.new = self.updated = self.pages = self.skipped = 0
         self.robots = None
         self.last = None
+        self.log = log
+        self.last_error = ""
 
     # one request, with every rule -----------------------------------------------------------------------------
     def allowed(self, url):
@@ -72,9 +75,11 @@ class Scraper:
             self.sleep(self.uniform(*GAP))
         self.requests += 1
         self.last = self.now()
+        self.last_error = ""
         try:
             r = self.get(url)
         except OSError as e:
+            self.last_error = f"{type(e).__name__}: {e}"
             return self.failed(f"the site did not answer ({type(e).__name__})")
         wait = retry_after(r.headers.get("retry-after"), self.now())
         if r.status in (403, 451):
@@ -93,6 +98,7 @@ class Scraper:
 
     def failed(self, why):
         self.errors += 1
+        self.last_error = self.last_error or why
         if self.errors >= MAX_ERRORS:
             raise Stop(f"{MAX_ERRORS} errors in a row ({why})", WAIT_AFTER_LIMIT)
         return None
@@ -101,7 +107,11 @@ class Scraper:
     def read_robots(self):
         r = self.fetch(f"{self.site}/robots.txt", robots=True)
         parser = urllib.robotparser.RobotFileParser()
-        if r is None or r.status >= 500:
+        if r is None:  # no answer at all: wait a short while, the VPN or the network may be the cause
+            self.log(f"robots.txt could not be read: no answer ({self.last_error or 'an error status'})")
+            raise Stop("robots.txt could not be read", WAIT_AFTER_NETWORK)
+        if r.status >= 500:
+            self.log(f"robots.txt could not be read: the site answered {r.status}")
             raise Stop("robots.txt could not be read", WAIT_AFTER_LIMIT)
         parser.parse(r.body.splitlines() if r.status == 200 else [])  # none at all means everything is allowed
         self.robots = parser
@@ -204,6 +214,7 @@ class Scraper:
             self.catchup(1.0)
         except Stop as s:
             stopped, wait = s.reason, s.wait
+            self.log(f"stopped: {s.reason}" + (f", leaving the site alone for {int(s.wait // 60)} minutes" if s.wait else ""))
         return {"began": int(began), "ended": int(self.now()), "requests": self.requests, "new": self.new, "pages": self.pages,
                 "skipped": self.skipped, "stopped": stopped if stopped != "reached this run's limit of requests" else "",
                 "limit_reached": stopped == "reached this run's limit of requests", "wait_until": int(self.now() + wait) if wait else 0}

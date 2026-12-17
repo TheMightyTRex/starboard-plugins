@@ -30,6 +30,10 @@ The site refused, slowed it down or showed a bot check. The plug-in stopped, as 
 
 The card says why: a refusal, a rate limit, a bot check, three errors in a row, or that an update was about to start. After errors, check that your VPN is up and that the site address in **Settings** is one that answers. If the VPN cannot reach the site, you can choose **Directly from your home connection**, which shows your home address to the site.
 
+## Read its log
+
+It keeps a log of what it is doing: when a read starts, why it stopped and how long it waits, and when it finishes. The latest line is at the end of the card's text. For the whole log, run `docker logs plugin-audiobookbay-main` on the server, or ask the plug-in for its `/log` page from inside its container. The last 300 lines are also kept in the `activity.log` file in its data folder.
+
 ## Check the cache
 
 Under **What is in the cache** the number of audiobooks should be more than 0. If it is 0 after a read, the site address may be wrong, or the page may have changed so that it cannot be read.

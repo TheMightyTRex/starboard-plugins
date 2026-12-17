@@ -34,6 +34,44 @@ MAGNET = "magnet:?xt=urn:btih:"
 STORE = {}
 RUN = {"running": False, "since": 0}
 LOCK = threading.Lock()
+LOG_LINES = 300
+LOG_LOCK = threading.Lock()
+
+
+def log_path():
+    return os.path.join(sb.DATA, "activity.log")
+
+
+def log(text):
+    """One line of what the plug-in is doing: printed (docker logs) and kept in ${PLUGIN_DATA}/activity.log, the last 300 lines."""
+    line = f"{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())} {' '.join(str(text).split())}"
+    print(line, flush=True)
+    try:
+        with LOG_LOCK:
+            os.makedirs(sb.DATA, exist_ok=True)
+            try:
+                with open(log_path(), encoding="utf-8") as f:
+                    lines = f.read().splitlines()
+            except OSError:
+                lines = []
+            lines = (lines + [line])[-LOG_LINES:]
+            with open(log_path(), "w", encoding="utf-8") as f:
+                f.write("\n".join(lines) + "\n")
+    except OSError:
+        pass  # the log is a help, never a reason to stop
+
+
+def log_lines(n=60):
+    try:
+        with open(log_path(), encoding="utf-8") as f:
+            return f.read().splitlines()[-n:]
+    except OSError:
+        return []
+
+
+def latest():
+    lines = log_lines(1)
+    return lines[-1] if lines else ""
 
 
 def store():
@@ -133,10 +171,14 @@ def run_now():
     """One run, in this thread. Keeps the outcome."""
     s = store()
     links = {"all": "all", "added": "never"}.get(setting("links", "newest"), "newest")
-    sc = scraper.Scraper(s, site(), getter(), number("max_requests", 150, 20, 500), links=links, stop=sb.holding)
+    sc = scraper.Scraper(s, site(), getter(), number("max_requests", 150, 20, 500), links=links, stop=sb.holding, log=log)
+    log(f"run started: {site()}, route {'direct from home' if setting('route', 'vpn') == 'direct' else 'through the VPN'}")
     out = sc.run()
     dropped = s.trim(number("max_items", 25000, 1000, 100000))
     out["dropped"] = dropped
+    nxt = out["wait_until"] or (out["began"] + every_days() * 86400)
+    log(f"run finished: {out['requests']} requests, {out['new']} new, {out['pages']} pages, {out['skipped']} skipped, "
+        f"{'stopped early' if out['stopped'] else 'no stop'}; next due {time.strftime('%d %B %H:%M', time.localtime(nxt))}")
     s.put("last_run", out)
     s.put("wait_until", out["wait_until"])
     return out
@@ -146,9 +188,11 @@ def start(force=False):
     """Starts a run in the background unless one is going or the site asked us to wait. Returns a sentence."""
     with LOCK:
         if RUN["running"]:
+            log("not started: a run is already going")
             return "A run is already going"
         until = store().get("wait_until") or 0
         if time.time() < until:
+            log(f"not started: the site asked us to leave it alone until {time.strftime('%d %B, %H:%M', time.localtime(until))}")
             return f"Not started: the site asked us to leave it alone until {time.strftime('%d %B, %H:%M', time.localtime(until))}"
         if not force and not due():
             return "Not due yet"
@@ -159,6 +203,7 @@ def start(force=False):
             with sb.working("a read of AudioBookBay"):
                 run_now()
         except Exception as e:  # noqa: BLE001 - kept for the card
+            log(f"run failed: {type(e).__name__}: {e}")
             store().put("last_run", {"began": int(RUN["since"]), "ended": int(time.time()), "requests": 0, "new": 0, "pages": 0,
                                      "stopped": f"an error: {type(e).__name__}", "wait_until": 0})
         finally:
@@ -195,7 +240,19 @@ def health():
     return {"ok": True}
 
 
+def log_route():
+    return {"lines": log_lines(60)}
+
+
 def status():
+    out = card_status()
+    last = latest()
+    if isinstance(out, dict) and out.get("text") and last:
+        out["text"] = f"{out['text']} Latest: {last[:140]}"
+    return out
+
+
+def card_status():
     s, n = store(), store().count()
     last = s.get("last_run") or {}
     until = s.get("wait_until") or 0
@@ -321,7 +378,7 @@ def search(body):
          "info_url": r["url"], "can_get": True, "categories": [3030]} for r in rows]}
 
 
-ROUTES = {"/health": health, "/status": status, "/screen/cache": cache_screen, ("POST", "/jobs/scrape"): job, ("POST", "/scrape"): scrape,
+ROUTES = {"/health": health, "/log": log_route, "/status": status, "/screen/cache": cache_screen, ("POST", "/jobs/scrape"): job, ("POST", "/scrape"): scrape,
           ("POST", "/empty"): empty, ("POST", "/discover"): discover, ("POST", "/item"): item, ("POST", "/search"): search}
 
 if __name__ == "__main__":
