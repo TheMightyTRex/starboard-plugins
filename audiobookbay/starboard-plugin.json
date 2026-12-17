@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "audiobookbay",
  "name": "AudioBookBay (cached)",
- "version": "0.1.0",
+ "version": "0.1.1",
  "description": "An optional, searchable copy of AudioBookBay's listings, read gently every few days through your VPN.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -25,7 +25,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-audiobookbay@sha256:15f6c68c781ec26fc45ddd5c43fe6d2bec358f2a68c0a100ca69b89fea86be5d",
+   "image": "ghcr.io/themightytrex/starboard-plugin-audiobookbay:0.1.1",
    "port": 5050,
    "network": "vpn",
    "volumes": [
@@ -194,6 +194,16 @@
   "alt": "AudioBookBay (cached) logo"
  },
  "changes": [
+  {
+   "version": "0.1.1",
+   "date": "2026-12-17",
+   "added": [
+    "A log of what it is doing, with the latest line at the end of the card's text."
+   ],
+   "fixed": [
+    "When the site does not answer at all, it waits 30 minutes before trying again, not 6 hours."
+   ]
+  },
   {
    "version": "0.1.0",
    "date": "2026-12-16",

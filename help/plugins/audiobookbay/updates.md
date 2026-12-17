@@ -1,12 +1,23 @@
 # AudioBookBay (cached): Updates
 
-AudioBookBay (cached) 0.1.0 is the latest version. It needs Starboard with plug-in API 1.29 or later.
+AudioBookBay (cached) 0.1.1 is the latest version. It needs Starboard with plug-in API 1.29 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 0.1.1 | 1.29 or later | 17 December 2026 |
 | 0.1.0 | 1.29 or later | 16 December 2026 |
+
+## What is new in 0.1.1
+
+Added:
+
+- **A log of what it is doing.** The latest line is at the end of the card's text.
+
+Fixed:
+
+- **A short wait when the site does not answer at all,** such as when the VPN is not ready: 30 minutes, not 6 hours.
 
 ## What is new in 0.1.0
 

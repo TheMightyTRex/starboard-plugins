@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 (17 December 2026)
+
+### Added
+- A log of what it is doing: the last 300 lines are kept in its data folder and shown by `docker logs plugin-audiobookbay-main`, and the last 60 are at `/log`. The latest line is at the end of the card's text.
+
+### Fixed
+- When the site did not answer at all (for example the VPN was not ready), it now waits 30 minutes before trying again, not 6 hours.
+
 ## 0.1.0 (16 December 2026)
 
 ### Added

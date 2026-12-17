@@ -473,5 +473,55 @@ class Plan(unittest.TestCase):
         self.assertEqual(d["media_type"], "audiobooks")
 
 
+class ActivityLog(unittest.TestCase):
+    """What David reads when something goes wrong: a short, trimmed log, and a short wait when the connection itself failed."""
+
+    def setUp(self):
+        self.abb = helper()
+
+    def test_the_log_keeps_the_last_300_lines_and_answers_with_the_last_60(self):
+        for i in range(320):
+            self.abb.log(f"line {i}")
+        with open(self.abb.log_path(), encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        self.assertEqual(len(lines), 300)
+        self.assertTrue(lines[0].endswith("line 20") and lines[-1].endswith("line 319"))
+        got = self.abb.log_route()["lines"]
+        self.assertEqual(len(got), 60)
+        self.assertTrue(got[-1].endswith("line 319"))
+
+    def test_the_card_ends_with_the_latest_line(self):
+        self.abb.log("run finished: 3 requests")
+        self.assertIn("Latest: ", self.abb.status()["text"])
+        self.assertTrue(self.abb.status()["text"].endswith("run finished: 3 requests"))
+
+    def test_a_connection_failure_on_robots_waits_half_an_hour_and_says_why(self):
+        said = []
+
+        def down(url):
+            raise ConnectionResetError("reset by peer")
+        sc = reader(self.abb, down, log=said.append)
+        out = sc.run()
+        self.assertEqual(out["stopped"], "robots.txt could not be read")
+        self.assertEqual(out["wait_until"] - out["ended"], 30 * 60)
+        self.assertTrue(any("ConnectionResetError" in line for line in said))
+
+    def test_a_busy_site_on_robots_still_waits_hours(self):
+        sc = reader(self.abb, lambda url: self.abb.scraper.Reply(503, "busy"), log=lambda text: None)
+        out = sc.run()
+        self.assertEqual(out["stopped"], "the site is busy")
+        self.assertEqual(out["wait_until"] - out["ended"], self.abb.scraper.WAIT_AFTER_LIMIT)
+
+    def test_a_refused_start_is_logged_but_not_due_yet_is_quiet(self):
+        self.abb.store().put("wait_until", int(time.time() + 3600))
+        self.abb.start(force=True)
+        self.assertIn("not started", self.abb.latest())
+        self.abb.store().put("wait_until", 0)
+        self.abb.store().put("last_run", {"began": int(time.time())})
+        before = self.abb.log_lines()
+        self.assertEqual(self.abb.start(), "Not due yet")
+        self.assertEqual(self.abb.log_lines(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
