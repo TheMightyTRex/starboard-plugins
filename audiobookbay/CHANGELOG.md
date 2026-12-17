@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 (17 December 2026)
+
+### Changed
+- Gentler on the site: the gap between two requests is now 20 to 40 seconds, not 5 to 10. A read of 150 requests takes about 75 minutes. It still makes one request at a time and still stops on a refusal, a rate limit, a busy site or a bot check.
+
 ## 0.1.2 (17 December 2026)
 
 ### Added

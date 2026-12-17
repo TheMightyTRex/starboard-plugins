@@ -1,5 +1,5 @@
 """AudioBookBay (cached) plug-in (DASH-840): the parser reads saved real pages; the cache finds by every word in relevance order; the
-reader keeps to its rules (robots.txt, 5 to 10 seconds apart, stops on a refusal, a limit, a bot check or repeated errors, waits for
+reader keeps to its rules (robots.txt, 20 to 40 seconds apart, stops on a refusal, a limit, a bot check or repeated errors, waits for
 the next run); the answers Starboard asks for have the right shape; the manifest says plainly what it is. No network: every request
 is made by a fake that serves the saved pages."""
 import base64
@@ -209,13 +209,13 @@ class Rules(unittest.TestCase):
         self.assertIsNone(sc.fetch(f"{SITE}/member/users/index"))
         self.assertNotIn(f"{SITE}/member/users/index", site.urls)
 
-    def test_one_request_at_a_time_five_to_ten_seconds_apart_with_a_clear_agent(self):
+    def test_one_request_at_a_time_twenty_to_forty_seconds_apart_with_a_clear_agent(self):
         site = FakeSite(self.abb)
         sc, out = self.run_reader(site)
         self.assertEqual(len(sc.slept), out["requests"] - 1)  # none before the first
-        self.assertTrue(all(5 <= s <= 10 for s in sc.slept))
+        self.assertTrue(all(20 <= s <= 40 for s in sc.slept))
         self.assertIn("Starboard", self.abb.scraper.USER_AGENT)
-        self.assertEqual(self.abb.scraper.GAP, (5.0, 10.0))
+        self.assertEqual(self.abb.scraper.GAP, (20.0, 40.0))
 
     def test_a_403_stops_the_run_and_waits_a_day(self):
         sc, out = self.run_reader(FakeSite(self.abb, status=403))

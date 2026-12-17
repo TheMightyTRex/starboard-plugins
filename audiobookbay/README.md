@@ -20,7 +20,7 @@ On 16 December 2026 the listings, the info hash and the trackers were all shown 
 
 ## How it reads the site
 
-- One request at a time, 5 to 10 seconds apart, with a clear User-Agent that names Starboard.
+- One request at a time, 20 to 40 seconds apart, with a clear User-Agent that names Starboard.
 - It reads robots.txt first and keeps to it.
 - It stops for the run on a 403, a 429, a 503, a bot check, or three errors in a row, and leaves the site alone for the time the site asked (a day when it did not say).
 - Every 3 days (you choose) it reads the newest listings until it meets audiobooks it already has, then goes a little further back. At most 150 requests a run (you choose), about 20 minutes.

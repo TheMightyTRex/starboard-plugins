@@ -1,14 +1,21 @@
 # AudioBookBay (cached): Updates
 
-AudioBookBay (cached) 0.1.2 is the latest version. It needs Starboard with plug-in API 1.29 or later.
+AudioBookBay (cached) 0.1.3 is the latest version. It needs Starboard with plug-in API 1.29 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 0.1.3 | 1.29 or later | 17 December 2026 |
 | 0.1.2 | 1.29 or later | 17 December 2026 |
 | 0.1.1 | 1.29 or later | 17 December 2026 |
 | 0.1.0 | 1.29 or later | 16 December 2026 |
+
+## What is new in 0.1.3
+
+Changed:
+
+- **Gentler on the site.** The gap between two requests is now 20 to 40 seconds, not 5 to 10.
 
 ## What is new in 0.1.2
 
