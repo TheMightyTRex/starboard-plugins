@@ -365,6 +365,14 @@ class Answers(unittest.TestCase):
         self.assertTrue(out["results"] and all(r["id"] and r["title"] for r in out["results"]))
         self.assertEqual(self.abb.search({"q": "x"})["results"], [])
 
+    def test_the_cache_screen_counts_what_is_cached_in_each_category(self):
+        cats = {e["label"]: e["count"] for e in self.abb.discover({"view": "categories"})["entries"]}
+        self.assertTrue(cats)
+        titles = {i["id"]: i["title"] for i in self.abb.cache_screen()["items"]}
+        for name, count in list(cats.items())[:3]:
+            self.assertIn(f"{name}: {self.abb.sb.plural(count, 'audiobook')} in the cache", titles.get(f"cat:{name}", ""))
+        self.assertTrue(all(c <= self.abb.store().count() for c in cats.values()))
+
     def test_the_card_and_the_screen_are_accepted_by_starboard(self):
         card, screen = self.abb.status(), self.abb.cache_screen()
         cleaners = starboard_cleaners()

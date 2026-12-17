@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 (17 December 2026)
+
+### Added
+- **What is in the cache** now says how many audiobooks the cache holds in each category (the most common 40). These are books in your cache, not the site's totals. The Categories view on Discover already shows the same number beside each name.
+
 ## 0.1.1 (17 December 2026)
 
 ### Added

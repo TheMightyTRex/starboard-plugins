@@ -26,7 +26,7 @@ Its settings are on its own tab: go to **Settings**, then **Plug-ins**, then **A
 | Setting | What it does | Default |
 |---|---|---|
 | **Most audiobooks kept** | The oldest by date go first. 1,000 to 100,000. | 25,000 |
-| **What is in the cache** | How many audiobooks, how much space, and when it last read the site. Read only. | None |
+| **What is in the cache** | How many audiobooks, how much space, how many are in each of the most common categories, and when it last read the site. Read only. | None |
 
 ## Buttons
 
