@@ -192,8 +192,10 @@ RECOMMENDED = {"direct-play", "notifications", "disk-forecast"}
 REST = {"calibre-web": (172, 0.01), "jellystat": (117, 0.22), "kavita": (337, 0.99), "maintainerr": (127, 0.0),
         "navidrome": (16, 0.01), "seerr": (127, 0.0), "tdarr": (59, 0.11), "uptime-kuma": (116, 0.0), "wizarr": (124, 0.02),
         "themearr": (48, 0.64), "checkrr": (19, 0.01),
-        "soulseek": (99, 0.93)}  # soulseek: slskd 85.8 MiB and its helper 13.6 MiB, not signed in, 15 December 2026  # 17 November 2026, tools/app_check.py, as Starboard runs them
+        "soulseek": (99, 0.93),
+        "audiobookbay": (26, 0.0)}  # audiobookbay: Python at rest with an empty cache, 16 December 2026 (the container is a little smaller)  #  # soulseek: slskd 85.8 MiB and its helper 13.6 MiB, not signed in, 15 December 2026  # 17 November 2026, tools/app_check.py, as Starboard runs them
 KINDS.update({pid: "Apps you can add" for pid in REST})
+KINDS["audiobookbay"] = "Downloads"  # a small search of AudioBookBay for Reelix, listed with the download tools
 KINDS["soulseek"] = "Downloads"  # an app, but listed with the download tools
 PINNED = re.compile(r"@sha256:[0-9a-f]{64}$")
 
@@ -275,6 +277,7 @@ NOTES = {
     "download-summary": "Adds to Starboard: a dashboard card with what you downloaded, from the queue it already sees.",
     "home-assistant": "Adds to Starboard: a dashboard sentence from the Home Assistant things you choose.",
     "immich": "Adds to Starboard: dashboard cards from your Immich server. Immich itself stays as it is.",
+    "audiobookbay": "Adds to Discover: a page for AudioBookBay's audiobooks, kept on your server. Optional.",
     "soulseek": "Adds to Reelix: music, books and audiobooks from Soulseek, through your VPN. Needs your own free Soulseek account.",
     "jellystat": "Adds to Jellyfin: a separate watch statistics app with its own database. Replaces nothing.",
     "kavita": "Stands alone: a separate reader for comics, manga and books. It never changes your folders.",
