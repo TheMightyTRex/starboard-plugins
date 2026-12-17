@@ -37,7 +37,7 @@ The `fetch` permission is used only if you choose **Directly from your home conn
 
 3. A slide-out opens with what it can read, change and reach. Read it all.
 
-![The Install AudioBookBay (cached)? slide-out, with the line about files shared over the internet (step 3) outlined](../../images/audiobookbay/install-2-what-it-may-do.png)
+![The Install AudioBookBay (cached)? slide-out, with the line naming the only sites it can reach (step 3) outlined](../../images/audiobookbay/install-2-what-it-may-do.png)
 
 4. Enter your Starboard password and select **Install AudioBookBay (cached)**. To stop, select **Cancel**: nothing is installed.
 

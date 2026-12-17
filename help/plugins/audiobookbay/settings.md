@@ -19,6 +19,8 @@ Its settings are on its own tab: go to **Settings**, then **Plug-ins**, then **A
 | **Most requests in one read** | One page at a time, 5 to 10 seconds apart. 150 takes about 20 minutes. 20 to 500. | 150 |
 | **Download links** | A download link is on each audiobook's own page, so it takes one request each. **Only when I add one** makes the fewest requests. | For the newest ones each read |
 
+![Its settings on the Reading the site tab, with How often it reads the site outlined (step 1)](../../images/audiobookbay/settings-2-reading.png)
+
 ## What it keeps
 
 | Setting | What it does | Default |
@@ -30,6 +32,8 @@ Its settings are on its own tab: go to **Settings**, then **Plug-ins**, then **A
 
 - **Read the site now** starts a read at once, unless the site asked it to wait.
 - **Empty the cache** removes everything it keeps. The next read starts again from the newest.
+
+![Its Actions tab, with Read the site now outlined (step 1)](../../images/audiobookbay/settings-3-actions.png)
 
 ## How it keeps to the site's rules
 

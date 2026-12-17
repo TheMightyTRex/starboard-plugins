@@ -22,13 +22,10 @@
   "audiobookbay.fi",
   "audiobookbay.ws"
  ],
- "notices": [
-  "p2p"
- ],
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-audiobookbay:0.1.0",
+   "image": "ghcr.io/themightytrex/starboard-plugin-audiobookbay@sha256:15f6c68c781ec26fc45ddd5c43fe6d2bec358f2a68c0a100ca69b89fea86be5d",
    "port": 5050,
    "network": "vpn",
    "volumes": [
