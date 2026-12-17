@@ -16,7 +16,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under Jellyfin, with Install… beside Library clean-up (step 2) outlined",
+      "alt": "The Catalogue under Jellyfin, with Install\u2026 beside Library clean-up (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html"
     },
@@ -221,7 +221,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under Home, with Install… beside Philips Hue (step 2) outlined",
+      "alt": "The Catalogue under Home, with Install\u2026 beside Philips Hue (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html"
     },
@@ -382,7 +382,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under System, with Install… beside Backups watch (step 2) outlined",
+      "alt": "The Catalogue under System, with Install\u2026 beside Backups watch (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "backups-watch"
@@ -542,7 +542,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under System, with Install… beside UPS and power (step 2) outlined",
+      "alt": "The Catalogue under System, with Install\u2026 beside UPS and power (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "ups-power"
@@ -702,7 +702,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under System, with Install… beside Immich (step 2) outlined",
+      "alt": "The Catalogue under System, with Install\u2026 beside Immich (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "immich"
@@ -863,7 +863,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue, with Install… beside Calibre library maker (step 2) outlined",
+      "alt": "The Catalogue, with Install\u2026 beside Calibre library maker (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html"
     },
@@ -883,7 +883,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under Apps you can add, with Install… beside Calibre-Web (step 2) outlined",
+      "alt": "The Catalogue under Apps you can add, with Install\u2026 beside Calibre-Web (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html"
     },
@@ -964,7 +964,7 @@
       "steps": [
         2
       ],
-      "alt": "Calibre-Web's Its first sign-in, with Show the password… (step 2) outlined",
+      "alt": "Calibre-Web's Its first sign-in, with Show the password\u2026 (step 2) outlined",
       "topic": "install",
       "page": "settings-plugin.html?id=calibre-web"
     },
@@ -1004,7 +1004,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under System, with Install… beside Single sign-on (step 2) outlined",
+      "alt": "The Catalogue under System, with Install\u2026 beside Single sign-on (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "single-sign-on"
@@ -1164,7 +1164,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under System, with Install… beside Style eras (step 2) outlined",
+      "alt": "The Catalogue under System, with Install\u2026 beside Style eras (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "style-eras"
@@ -1268,7 +1268,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under Settings, with Install… beside Create your own TV channel (step 2) outlined",
+      "alt": "The Catalogue under Settings, with Install\u2026 beside Create your own TV channel (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "tv-station"
@@ -1413,7 +1413,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under Downloads, with Install… beside Soulseek (step 2) outlined",
+      "alt": "The Catalogue under Downloads, with Install\u2026 beside Soulseek (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "soulseek"
@@ -1556,7 +1556,7 @@
       "steps": [
         2
       ],
-      "alt": "The Catalogue under Downloads, with Install… beside AudioBookBay (cached) (step 2) outlined",
+      "alt": "The Catalogue under Downloads, with Install\u2026 beside AudioBookBay (cached) (step 2) outlined",
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "audiobookbay"
@@ -1602,6 +1602,27 @@
       "topic": "install",
       "page": "settings-plugins-catalogue.html",
       "plugin": "audiobookbay"
+    },
+    {
+      "plugin": "audiobookbay",
+      "phase": "present",
+      "file": "settings-1-site.png",
+      "height": 1000,
+      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim() === 'The site'); if (t) { t.click(); await w(1200); } const f = document.querySelector('#pl-audiobookbay-route'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
+      "marks": [
+        {
+          "t": "$[data-shot=x]",
+          "side": "bottom",
+          "tail": 70,
+          "step": 1
+        }
+      ],
+      "steps": [
+        1
+      ],
+      "alt": "Its settings in Starboard, with How it reaches the site outlined (step 1)",
+      "topic": "settings",
+      "page": "settings-plugin.html?id=audiobookbay"
     },
     {
       "phase": "present",

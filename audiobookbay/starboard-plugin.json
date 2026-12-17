@@ -3,7 +3,7 @@
  "id": "audiobookbay",
  "name": "AudioBookBay (cached)",
  "version": "0.1.0",
- "description": "An optional, searchable copy of AudioBookBay's listings, read gently every few days through your VPN. Adds a Discover page and a search source for audiobooks.",
+ "description": "An optional, searchable copy of AudioBookBay's listings, read gently every few days through your VPN.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/audiobookbay",
