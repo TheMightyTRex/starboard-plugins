@@ -25,7 +25,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-audiobookbay:0.1.1",
+   "image": "ghcr.io/themightytrex/starboard-plugin-audiobookbay@sha256:a359c5b28bc7538ec11606622debeaf1f220b919a5f5032d99700c48e6062426",
    "port": 5050,
    "network": "vpn",
    "volumes": [
