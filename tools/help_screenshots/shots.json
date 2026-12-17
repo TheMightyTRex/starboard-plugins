@@ -1604,27 +1604,6 @@
       "plugin": "audiobookbay"
     },
     {
-      "plugin": "audiobookbay",
-      "phase": "present",
-      "file": "settings-1-site.png",
-      "height": 1000,
-      "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); await w(2000); const f = document.querySelector('#pl-audiobookbay-route'); const r = f.closest('.field, .setting, li, fieldset') || f; r.dataset.shot = 'x'; r.scrollIntoView({ block: 'center' }); await w(500);",
-      "marks": [
-        {
-          "t": "$[data-shot=x]",
-          "side": "bottom",
-          "tail": 70,
-          "step": 1
-        }
-      ],
-      "steps": [
-        1
-      ],
-      "alt": "Its settings in Starboard, with How it reaches the site outlined (step 1)",
-      "topic": "settings",
-      "page": "settings-plugin.html?id=audiobookbay"
-    },
-    {
       "phase": "present",
       "file": "dashboard-card-1-light.png",
       "run": "const w = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === t); await w(1500); btn('Edit dashboard').click(); await w(800); const s = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.textContent.includes('(AudioBookBay (cached))'))); s.value = [...s.options].find((o) => o.textContent.includes('(AudioBookBay (cached))')).value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1000); btn('Save').click(); await w(3000); const card = document.querySelector('[data-card=\"plugin:audiobookbay:status\"]'); card.dataset.shot = 'card'; card.scrollIntoView({ block: 'center' }); await w(600);",

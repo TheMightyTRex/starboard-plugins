@@ -9,7 +9,6 @@ Its settings are on its own tab: go to **Settings**, then **Plug-ins**, then **A
 | **Site address** | The address it reads. Only audiobookbay.lu, audiobookbay.is, audiobookbay.se, audiobookbay.fi and audiobookbay.ws are used. Only audiobookbay.lu answered on 16 December 2026. | `https://audiobookbay.lu` |
 | **How it reaches the site** | **Through your VPN** is the way Reelix reaches its sites. **Directly from your home connection** goes out through Starboard and shows your home address to the site, so use it only to get round a VPN that cannot reach the site. | Through your VPN |
 
-![Its settings in Starboard, with How it reaches the site outlined (step 1)](../../images/audiobookbay/settings-1-site.png)
 
 ## Reading the site
 
