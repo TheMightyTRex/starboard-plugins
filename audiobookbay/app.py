@@ -279,7 +279,14 @@ def cache_screen():
             ("last", f"Last read: {when(last.get('began')) or 'never'}" + (f", {last.get('requests', 0)} requests, {last.get('new', 0)} new" if last else "")),
             ("next", f"Next read about: {when((last.get('began') or time.time()) + every_days() * 86400)}"),
             ("stop", f"Last stop: {last.get('stopped') or 'none'}" + (f", waiting until {when(until)}" if time.time() < until else ""))]
-    return {"type": "list", "title": "What is in the cache", "intro": "Read only. Use Read now and Empty the cache on the plug-in's page.",
+    cats, total = s.groups("categories", 40)  # how many audiobooks the cache holds in each category, not the site's own totals
+    rows += [(f"cat:{n}", f"{n}: {sb.plural(c, 'audiobook')} in the cache") for n, c in cats]
+    if total > len(cats):
+        rows.append(("cat-more", f"And {total - len(cats):,} more categories"))
+    intro = "Read only. Use Read now and Empty the cache on the plug-in's page."
+    if cats:
+        intro += " An audiobook can be in more than one category, so the category counts add up to more than the total."
+    return {"type": "list", "title": "What is in the cache", "intro": intro,
             "items": [{"id": k, "title": t, "on": True, "actions": []} for k, t in rows]}
 
 
