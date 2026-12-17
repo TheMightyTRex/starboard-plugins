@@ -1,4 +1,4 @@
-"""The gentle reader: one request at a time, 5 to 10 seconds apart, a clear User-Agent, robots.txt kept to, and a stop at the
+"""The gentle reader: one request at a time, 20 to 40 seconds apart, a clear User-Agent, robots.txt kept to, and a stop at the
 first sign the site does not want us (403, 429, 503 with Retry-After, a bot check, or three errors in a row). It never solves a
 CAPTCHA, never signs in and never works round a block: it stops and waits for the next run.
 
@@ -12,7 +12,7 @@ import urllib.robotparser
 import abbparse as parse
 
 USER_AGENT = "StarboardAudioBookBayCache/0.1 (a gentle personal cache; https://github.com/TheMightyTRex/starboard-plugins)"
-GAP = (5.0, 10.0)  # seconds between two requests
+GAP = (20.0, 40.0)  # seconds between two requests
 MAX_ERRORS = 3
 WAIT_AFTER_BLOCK = 24 * 3600  # 403 and a bot check
 WAIT_AFTER_LIMIT = 6 * 3600  # 429 or 503 without a Retry-After

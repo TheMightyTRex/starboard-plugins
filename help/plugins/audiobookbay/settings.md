@@ -16,7 +16,7 @@ Its settings are on its own tab: go to **Settings**, then **Plug-ins**, then **A
 | Setting | What it does | Default |
 |---|---|---|
 | **How often it reads the site** | Every day, every 3 days, every week or every 2 weeks. Each read goes newest first and stops when it reaches audiobooks it already has, then goes a little further back. | Every 3 days |
-| **Most requests in one read** | One page at a time, 5 to 10 seconds apart. 150 takes about 20 minutes. 20 to 500. | 150 |
+| **Most requests in one read** | One page at a time, 20 to 40 seconds apart. 150 takes about 75 minutes. 20 to 500. | 150 |
 | **Download links** | A download link is on each audiobook's own page, so it takes one request each. **Only when I add one** makes the fewest requests. | For the newest ones each read |
 
 ![Its settings on the Reading the site tab, with How often it reads the site outlined (step 1)](../../images/audiobookbay/settings-2-reading.png)
