@@ -5,7 +5,7 @@
 # .github/workflows/tv-station-image.yml for amd64, arm64 and arm/v7.
 # The studio's front end (Preact) is built in a stage that is not shipped: only its two static files reach the image, so
 # there is no Node in it (0.23.0, DASH-699). The stage runs on the build machine, whatever the image's platform.
-FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS studio
+FROM --platform=$BUILDPLATFORM node:25-alpine@sha256:bdf2cca6fe3dabd014ea60163eca3f0f7015fbd5c7ee1b0e9ccb4ced6eb02ef4 AS studio
 WORKDIR /s
 COPY studio/package.json studio/package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
