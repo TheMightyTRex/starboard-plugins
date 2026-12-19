@@ -67,8 +67,8 @@ def view(packs_here, networks, most_networks, colours, timing_choices, branding_
         "corners": [{"value": "", "label": "Where the network puts it"}, *[{"value": c, "label": c.replace("_", " ").capitalize()} for c in CORNERS],
                     {"value": "off", "label": "No corner logo"}],
         "colours": [{"value": k, "label": v} for k, v in colours.items()],
-        "breaks": [{"value": k, "label": v[0], "hint": v[1]} for k, v in sorted(BREAKS.items(), key=lambda kv: kv[0] != "short")],
-        "sound": [{"value": k, "label": v[0], "hint": v[1]} for k, v in SOUND.items()],
+        "breaks": [{"value": k, "label": v[0], "hint": v[1], "set": v[2]} for k, v in sorted(BREAKS.items(), key=lambda kv: kv[0] != "short")],
+        "sound": [{"value": k, "label": v[0], "hint": v[1], "rule": v[2]} for k, v in SOUND.items()],
         "playback": playback.choices(), "timing": timing_choices, "branding_fields": branding_fields,
         "most_channels": MOST_CHANNELS_AT_ONCE,
     }

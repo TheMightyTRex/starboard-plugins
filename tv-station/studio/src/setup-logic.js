@@ -7,7 +7,7 @@ export const STEP_TITLES = {
   netbranding: "Branding", channels: "Its channels",
 };
 export const OWN = "own"; // Choose it myself: the library picker in place of a preset
-export const EXTRA = []; // the steps between How it plays and Name and number
+export const EXTRA = ["branding", "breaks", "sound"]; // the steps between How it plays and Name and number (simple choices, each with Advanced)
 export const DRAFT_KEY = "tv-setup-draft";
 
 // The steps of a channel: on its own, or inside a network (where branding comes from the network).
@@ -34,11 +34,17 @@ export function playOf(c, preview) {
   return { ...base, ...c.how };
 }
 
+// Branding, breaks and sound as sent: the Advanced values count only while that step's Advanced is on.
+export function advancedOnly(c) {
+  const a = c.advanced || {};
+  return { branding: { ...c.branding, more: a.branding ? c.branding.more : {} }, breaks: { ...c.breaks, more: a.breaks ? c.breaks.more : {} }, sound: { ...c.sound, more: a.sound ? c.sound.more : {} } };
+}
+
 // The draft as the one call takes it (op "setup").
 export function draftBody(d) {
   const one = (c) => ({
     ...(c.preset === OWN ? { pick: c.pick } : { preset: c.preset, choice: c.choice, choice_name: c.choiceName }),
-    how: c.how, name: c.name.trim(), number: String(c.number || "").trim(), branding: c.branding, breaks: c.breaks, sound: c.sound,
+    how: c.how, name: c.name.trim(), number: String(c.number || "").trim(), ...advancedOnly(c),
   });
   return d.kind === "network"
     ? { op: "setup", kind: "network", network: { name: d.net.name.trim(), branding: d.net.branding }, channels: d.channels.map(one) }

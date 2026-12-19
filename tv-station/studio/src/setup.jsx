@@ -8,6 +8,7 @@ import * as api from "./api.js";
 import { Heading, focusSoon } from "./common.jsx";
 import { PlainRow } from "./parts.jsx";
 import { LibraryPicker } from "./channels.jsx";
+import { BrandingStep, BreaksStep, SoundStep } from "./setup-steps.jsx";
 import { OWN, STEP_TITLES, blankDraft, channelSteps, draftBody, dropDraft, keepDraft, playOf, playWords, readDraft, stepProblem } from "./setup-logic.js";
 
 const session = (() => {
@@ -84,7 +85,7 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
       setBusy(false);
       const to = steps.indexOf(err.step);
       if (to >= 0 && to !== d.step) setD((x) => ({ ...x, step: to }));
-      const at = { shows: "su-p-0", choose: "su-c-0", how: "su-how-order", name: "su-name", network: "su-net-0" }[err.step] || "su-next";
+      const at = { shows: "su-p-0", choose: "su-c-0", how: "su-how-order", branding: "su-brand-0", breaks: "su-breaks-0", sound: "su-sound-0", name: "su-name", network: "su-net-0" }[err.step] || "su-next";
       stop(at, err.message);
     }
   }
@@ -97,7 +98,8 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
   const title = STEP_TITLES[id] === "Your choice" && p ? p.title : STEP_TITLES[id];
   const question = {
     network: "Which network does it join?", shows: "What does it show?", choose: c.preset === OWN ? "Choose from your library" : p?.question || "",
-    how: "How does it play?", name: "What should it be called?", check: "Check your answers",
+    how: "How does it play?", branding: "How does it look?", breaks: "What plays in its breaks?", sound: "Which sound and subtitles?",
+    name: "What should it be called?", check: "Check your answers",
   }[id];
   const errorSummary = problem && (
     <div class="error-summary" id="su-errors" role="alert" tabIndex={-1} aria-labelledby="su-errors-h">
@@ -131,6 +133,9 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
     ["shows", "What it shows", c.preset === OWN ? "Chosen from your library" : p?.label],
     ["choose", c.preset === OWN ? "From your library" : p?.title, c.preset === OWN ? c.pickNames.join(", ") : c.choiceName],
     ["how", "How it plays", playWords(play, spec)],
+    ["branding", "Branding", `${spec.channel_packs.find((x) => x.value === c.branding.pack)?.label}, ${c.branding.corner === "off" ? "no corner logo" : c.branding.corner ? `corner logo ${spec.corners.find((x) => x.value === c.branding.corner)?.label.toLowerCase()}` : "corner logo where the network puts it"}` + (c.advanced.branding && Object.keys(c.branding.more).length ? ", with advanced settings" : "")],
+    ["breaks", "Breaks", spec.breaks.find((x) => x.value === c.breaks.choice)?.label + (c.advanced.breaks && Object.keys(c.breaks.more).length ? ", with advanced settings" : "")],
+    ["sound", "Sound and subtitles", spec.sound.find((x) => x.value === c.sound.choice)?.label + (c.advanced.sound && Object.keys(c.sound.more).length ? ", with advanced settings" : "")],
     ["name", "Name", c.name.trim()],
     ["name", "Number", String(c.number || "").trim() || "By its place in the list"],
   ];
@@ -194,6 +199,9 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
                 {steps.indexOf("name") > d.step + 1 && (
                   <p><a href="#/setup" id="su-rest" onClick={(e) => { e.preventDefault(); go(steps.indexOf("name")); }}>Use the recommended settings for the rest</a></p>)}
               </div>)}
+            {id === "branding" && <BrandingStep spec={spec} value={c.branding} advanced={Boolean(c.advanced.branding)} error={err("su-brand-0")} onChange={(v) => setC({ branding: v })} onAdvanced={(on) => setC({ advanced: { ...c.advanced, branding: on } })} />}
+            {id === "breaks" && <BreaksStep spec={spec} value={c.breaks} advanced={Boolean(c.advanced.breaks)} error={err("su-breaks-0")} onChange={(v) => setC({ breaks: v })} onAdvanced={(on) => setC({ advanced: { ...c.advanced, breaks: on } })} />}
+            {id === "sound" && <SoundStep spec={spec} value={c.sound} advanced={Boolean(c.advanced.sound)} error={err("su-sound-0")} onChange={(v) => setC({ sound: v })} onAdvanced={(on) => setC({ advanced: { ...c.advanced, sound: on } })} />}
             {id === "name" && (
               <div class="stack-4">
                 <div class="field"><label for="su-name">Channel name</label><p class="hint" id="su-name-h">Up to 40 characters. The studio suggests one from your answers.</p>
