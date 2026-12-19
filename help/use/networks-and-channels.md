@@ -33,6 +33,30 @@ Every setting is shown with where its value comes from, on a small label:
 
 If the number is already used, the form says which channel has it and keeps focus on the number.
 
+## Make a channel for me
+
+**Make a channel for me** builds a whole channel from your library in a few steps. It only fills in what the channel shows and how it plays it, so you can change everything afterwards, as on any other channel.
+
+1. Open **Networks and channels**. Select **Make a channel for me**, beside **Add a channel**.
+2. Choose the kind of channel, then select **Continue**:
+
+   | Kind | What it makes |
+   |---|---|
+   | **24/7 shuffle** | One series, shuffled, around the clock, back to back |
+   | **Movie channel** | Films only, shuffled, on the half hour. All films, or one genre |
+   | **Binge** | One series in order, 4 episodes at a time, back to back |
+   | **Genre** | Films and series of one genre, shuffled, 2 episodes of a series at a time |
+   | **Actor or director** | Everything with one actor or director, by release date |
+   | **Decade** | Films and series from one decade, shuffled |
+   | **Network** | Series from one television network, shuffled, 2 episodes at a time |
+   | **Classic TV day** | Older series in turn, one episode of each, on the half hour |
+
+3. Answer its question: the series, genre, decade or network from your library, or search for an actor or director by name.
+4. Check the **Channel name** the studio suggests, and give it a number if you want one. Select **Continue**.
+5. **Check your answers** lists each answer with **Change**, and says what the channel will be. Select **Make the channel**.
+
+The studio opens the new channel on **What it shows**. Nothing is made until you select **Make the channel**. If an answer is missing, a box at the top says what to fix, with a link to it.
+
 ## Put channels in order and turn them on or off
 
 The list is in order, with each channel's number and how many sources it shows.

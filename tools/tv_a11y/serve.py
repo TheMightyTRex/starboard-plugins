@@ -37,8 +37,13 @@ app.jf = lambda *a, **k: {}
 # The library picker and the names of what a channel shows (DASH-772): a made-up library of 30 series, 6 films and the decades.
 _LIB = {"series": [(SID, "Harbour lights", "1 season, 12 episodes")] + [(f"{i:032x}", f"Series number {i}", "2 seasons, 20 episodes") for i in range(1, 31)],
         "film": [(FID, "A quiet harbour", "1999")] + [(f"{0xf00 + i:032x}", f"Film number {i}", "1 h 40 min") for i in range(1, 7)]}
-app.library.browse = lambda jf, kind, words, start: ([x for x in _LIB.get(kind, []) if words.lower() in x[1].lower()][start:start + 12],
-                                                      len([x for x in _LIB.get(kind, []) if words.lower() in x[1].lower()]))
+_LIB["decade"] = [(str(d), f"The {d}s", "Decade") for d in (2010, 2000, 1990, 1980, 1970)]
+_LIB["genre"] = [(g, g, "Genre") for g in ("Comedy", "Drama", "Science fiction")]
+app.library.browse = lambda jf, kind, words, start, limit=12: ([x for x in _LIB.get(kind, []) if words.lower() in x[1].lower()][start:start + limit],
+                                                               len([x for x in _LIB.get(kind, []) if words.lower() in x[1].lower()]))
+# Make a channel for me (DASH-843): made-up actors, directors and networks from Jellyfin's own search
+app.library.people = lambda jf, words: [(f"{0xa00 + i:032x}", n, "Actor or director") for i, n in enumerate(("Tom Hanks", "Hannah Gadsby")) if words and words.lower() in n.lower()]
+app.library.studios = lambda jf, words: [(f"{0xb00 + i:032x}", n, "Network") for i, n in enumerate(("BBC One", "Channel 4")) if words.lower() in n.lower()]
 app.library.names = lambda jf, ids: {i: n for k in _LIB.values() for i, n, _ in k if i in ids}
 app.later_jellyfin = lambda: None
 app.refresh_soon = lambda cid: None

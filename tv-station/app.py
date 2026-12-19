@@ -48,6 +48,7 @@ import pack
 import playback
 import played
 import plays
+import presets
 import safepath
 import pool
 import promopick
@@ -296,6 +297,21 @@ def studio_get(what, s=None, query=None):
             c.update(studio_channel_facts(s, ch))
         got["first_number"] = int(settings().get("first_number") or 1)
         return got
+    if what == "make":  # Make a channel for me (DASH-843): the presets and their questions
+        return presets.view()
+    if what == "make/preview":  # what a preset will make, before anything is written (Check your answers)
+        q = query or {}
+        try:
+            made = presets.build(str(q.get("preset") or ""), q.get("choice"), q.get("choice_name"))
+        except presets.PresetError as e:
+            raise LookupError(str(e)) from None
+        return {"name": made["name"], "words": presets.words(made)}
+    m = re.match(r"^make/(series|film_genre|genre|person|decade|studio)$", what)
+    if m:  # the choices for a preset's question, from Jellyfin's own lists and search
+        try:
+            return {"items": make_choices(m.group(1), str((query or {}).get("q") or "")[:80])}
+        except (LookupError, urllib.error.URLError, OSError, ValueError) as e:
+            raise LookupError(f"The library did not answer: {str(e)[:120]}") from None
     m = re.match(r"^sources/([0-9a-f]{8})$", what)
     if m:
         ch = find(s, m.group(1))
@@ -768,6 +784,8 @@ def studio_op(body):
             return studio_rule_op(s, op, body)
         if op in ("dated_add", "dated_remove", "dated_order"):
             return studio_dated_op(s, op, body)
+        if op == "preset_make":
+            return preset_make(s, body)
         if op == "series_run":  # how many episodes of one series play in a row on a channel (DASH-853); "" follows the channel
             return series_run(s, body)
         said = model.change(s, body)
@@ -800,6 +818,40 @@ def series_run(s, body):
     save(s)
     refresh_soon(ch["id"])
     return {"said": f"In a row: {v}, saved" if v else f"In a row: the channel's setting ({ch.get('run') or 1}), saved"}
+
+
+def make_choices(kind, words):
+    """The choices for one preset question (DASH-843): [{"id", "label", "detail"}], up to 60."""
+    if kind == "person":
+        rows = library.people(jf, words)
+    elif kind == "studio":
+        rows = library.studios(jf, words)
+    else:
+        rows = library.browse(jf, "genre" if kind == "film_genre" else kind, words, 0, 60)[0]
+    out = [{"id": str(i), "label": str(t)[:120], "detail": str(d)[:120]} for i, t, d in rows]
+    if kind == "film_genre" and not words:
+        out.insert(0, {"id": presets.ALL_FILMS, "label": "All films", "detail": "Every film in your library"})
+    return out
+
+
+def preset_make(s, body):
+    """Makes a channel from a preset (DASH-843): a new channel whose line-up, order, episodes in a row and start times the preset fills
+    in. Everything is an ordinary setting, changed afterwards as any other. Returns its id. Raises ModelError in words."""
+    try:
+        made = presets.build(str(body.get("preset") or ""), body.get("choice"), body.get("choice_name"))
+    except presets.PresetError as e:
+        raise model.ModelError(str(e)) from None
+    name = str(body.get("name") or "").strip()[:40] or made["name"]
+    ch = new_channel(s, name)
+    s["channels"].append(ch)
+    ch["number_set"] = _channel_number(body.get("number"), s, ch)
+    ch.update({"sources": made["sources"], "order": made["order"], "run": made["run"], "start_on": made["start_on"], "parts": made["parts"]})
+    if made["rules"]:
+        ch["rules"] = made["rules"]
+    save(s)
+    refresh_soon(ch["id"])
+    later_jellyfin()
+    return {"said": f"Made {ch['name']}. Change anything on it as on any other channel", "id": ch["id"]}
 
 
 def studio_dated_op(s, op, body):

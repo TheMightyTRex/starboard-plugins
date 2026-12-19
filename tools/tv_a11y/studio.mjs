@@ -44,7 +44,7 @@ const open = async (hash, { w = 1280, h = 800, prefs = {}, opts = {} } = {}) => 
 };
 const views = (second) => [
   ["home", "/"], ["basics", `/channel/${cid}/basics`], ["shows", `/channel/${cid}/shows`], ["lineup", `/channel/${cid}/lineup`], ["branding", `/channel/${cid}/branding`], ["animations", `/channel/${cid}/animations`], ["breaks", `/channel/${cid}/breaks`], ["playback", `/channel/${cid}/playback`],
-  ["station-settings", "/settings"], ["schedule-week", `/schedule/week/${cid}`], ["schedule-times", `/schedule/times/${cid}`], ["schedule-next24", `/schedule/next24/${cid}`], ["schedule-dates", `/schedule/dates/${cid}`], ["packs", "/packs"], ["kit-theme", `/packs/kit/${kid}/theme`], ["kit-logo", `/packs/kit/${kid}/logo`], ["kit-animations", `/packs/kit/${kid}/animations`], ["kit-audio", `/packs/kit/${kid}/audio`], ["media-idents", "/media/idents"], ["media-bumpers", "/media/bumpers"], ["media-clips", "/media/clips"], ["media-extras", "/media/extras"], ["media-psa", "/media/psa"], ["media-music", "/media/music"], ["media-folders", "/media/folders"], ["add-network", "/add-network"],
+  ["station-settings", "/settings"], ["schedule-week", `/schedule/week/${cid}`], ["schedule-times", `/schedule/times/${cid}`], ["schedule-next24", `/schedule/next24/${cid}`], ["schedule-dates", `/schedule/dates/${cid}`], ["packs", "/packs"], ["kit-theme", `/packs/kit/${kid}/theme`], ["kit-logo", `/packs/kit/${kid}/logo`], ["kit-animations", `/packs/kit/${kid}/animations`], ["kit-audio", `/packs/kit/${kid}/audio`], ["media-idents", "/media/idents"], ["media-bumpers", "/media/bumpers"], ["media-clips", "/media/clips"], ["media-extras", "/media/extras"], ["media-psa", "/media/psa"], ["media-music", "/media/music"], ["media-folders", "/media/folders"], ["add-network", "/add-network"], ["make", "/make"],
   ...(second ? [["network-branding", "/network/kids/branding"], ["network-animations", "/network/kids/animations"]] : []),
 ];
 async function axeAll(list, tag) {
@@ -1159,6 +1159,57 @@ for (const [mode, opts, prefs] of modes) {
   await page.keyboard.press("Enter");
   await page.waitForTimeout(300);
   check("sound and subtitles: removing the last rule puts focus on Add a rule", (await activeId(page)) === "rule-add", await activeId(page));
+  await ctx.close();
+}
+// ---- Make a channel for me (DASH-843): the shared wizard's steps, an error summary, keyboard only, focus after each step, Check your answers
+{
+  const { ctx, page } = await open("/");
+  check("make: Make a channel for me sits beside Add a channel", (await page.locator("#make-open").textContent()) === "Make a channel for me");
+  await page.click("#make-open");
+  await page.waitForSelector("#mk-step-h");
+  await page.waitForTimeout(300);
+  check("make: the wizard opens with focus on its page heading, and a progress bar that says the step", (await activeId(page)) === "studio-main-heading" && /Step 1 of 4: Kind of channel/.test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")), await activeId(page));
+  await axeHere(page, "make a channel: kind");
+  check("make: 8 kinds as option cards, Continue first then Cancel", (await page.locator(".option-card input[name=mk-preset]").count()) === 8 && (await page.locator(".wizard__foot > *").first().textContent()) === "Continue");
+  await page.click("#mk-next");
+  await page.waitForTimeout(300);
+  check("make: Continue with nothing chosen shows the error summary, focused, with a link to the choice", (await activeId(page)) === "mk-errors" && /Choose a kind of channel/.test(await page.textContent("#mk-errors")));
+  await page.locator("#mk-errors a").click();
+  check("make: the error's link moves focus to the first choice", (await activeId(page)) === "mk-p-0");
+  await page.keyboard.press("ArrowDown"); // Movie channel, then Binge, Genre, Actor or director, Decade
+  for (let k = 0; k < 4; k += 1) await page.keyboard.press("ArrowDown");
+  check("make: the arrow keys move through the kinds", (await page.inputValue("input[name=mk-preset]:checked")) === "decade");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  check("make: Enter goes on, and focus moves to the question", (await activeId(page)) === "mk-step-h" && (await page.textContent("#mk-step-h")) === "Which decade?" && /Step 2 of 4/.test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")));
+  await page.waitForSelector("#mk-c-0");
+  check("make: the decades are read from the library and counted in a live region", (await page.locator("input[name=mk-choice]").count()) === 5 && /5 to choose from/.test(await page.textContent("#mk-count")) && (await page.getAttribute("#mk-count", "role")) === "status");
+  await axeHere(page, "make a channel: choice");
+  await page.check("#mk-c-3");
+  await page.click("#mk-next");
+  await page.waitForTimeout(600);
+  check("make: the name is suggested from the answers", (await page.inputValue("#mk-name")) === "The 1980s" && (await activeId(page)) === "mk-step-h");
+  await page.fill("#mk-num", "1");
+  await page.click("#mk-next");
+  await page.waitForTimeout(300);
+  check("make: a number in use is refused in the error summary, and its link goes to the number", /1 is already used by /.test(await page.textContent("#mk-errors")) && (await page.getAttribute("#mk-num", "aria-invalid")) === "true");
+  await page.fill("#mk-num", "");
+  await page.click("#mk-next");
+  await page.waitForTimeout(600);
+  check("make: Check your answers lists each answer with Change named for it, and what the channel will be", (await page.locator(".wizard-summary--check li").count()) === 4 && (await page.getByRole("link", { name: "Change decade" }).count()) === 1 && /Shows: The 1980s/.test(await page.textContent(".wizard__step")) && (await page.textContent("#mk-next")) === "Make the channel");
+  await axeHere(page, "make a channel: check your answers");
+  await page.getByRole("link", { name: "Change name" }).click();
+  await page.waitForTimeout(300);
+  check("make: Change goes to that step, and its button says Check your answers", (await page.textContent("#mk-step-h")) === "What should it be called?" && (await page.textContent("#mk-next")) === "Check your answers");
+  await page.fill("#mk-name", "Eighties");
+  await page.click("#mk-next");
+  await page.waitForTimeout(500);
+  check("make: and comes straight back to Check your answers", (await page.textContent("#mk-step-h")) === "Check your answers" && /Eighties/.test(await page.textContent(".wizard-summary--check")));
+  await page.click("#mk-next");
+  await page.waitForTimeout(900);
+  const made = (await j("model")).channels.find((c) => c.name === "Eighties");
+  check("make: the channel is made, and the studio opens it on What it shows with a notice and focus on the heading", Boolean(made) && /\/shows$/.test(page.url()) && /Made Eighties/.test(await page.textContent(".notice[data-tone=success]")) && (await activeId(page)) === "studio-main-heading", page.url());
+  if (made) await j("op", { op: "channel_remove", id: made.id });
   await ctx.close();
 }
 // ---- the narrow-screen notice

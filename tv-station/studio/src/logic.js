@@ -82,6 +82,7 @@ export function parseRoute(hash) {
     return { area: "networks", kind: "network", id, section: NETWORK_SECTIONS.some((s) => s.id === section) ? section : "branding" };
   }
   if (a === "add-network") return { area: "networks", kind: "add" };
+  if (a === "make") return { area: "networks", kind: "make" };
   if (a === "schedule") return { area: a, kind: "area", tab: id || "week", id: /^[0-9a-f]{8}$/.test(section || "") ? section : "", variant: /^d-[0-9a-f]{6}$/.test(last || "") ? last : "" };
   if (a === "packs") {
     const kit = id === "kit" && /^[0-9a-f]{12}$/.test(section || "") ? section : "";

@@ -91,10 +91,13 @@ export function ChannelsHome({ model, refresh, say, fail }) {
       {rows.length === 0 ? (
         <div class="empty"><h3>No channels yet</h3>
           <p>A channel is a stream of programmes that shows in Jellyfin's Live TV. Add your first one, then choose what it shows from your library.</p>
-          <button type="button" class="btn btn--primary" id="add-open" onClick={() => setAdding(true)}>Add a channel</button></div>
+          <p class="studio-tools"><button type="button" class="btn btn--primary" id="add-open" onClick={() => setAdding(true)}>Add a channel</button>
+            <a class="btn" id="make-open" href="#/make">Make a channel for me</a></p>
+          <p class="hint">Make a channel for me builds a whole channel from your library in a few steps, such as a 24/7 shuffle of one series or a channel of one decade.</p></div>
       ) : (
         <section class="studio-block" aria-labelledby="home-channels"><h2 id="home-channels" class="studio-h2">Channels</h2>
-          <p class="studio-tools"><button type="button" class="btn btn--primary" id="add-open" onClick={() => setAdding(true)}>Add a channel</button></p>
+          <p class="studio-tools"><button type="button" class="btn btn--primary" id="add-open" onClick={() => setAdding(true)}>Add a channel</button>
+            <a class="btn" id="make-open" href="#/make">Make a channel for me</a></p>
           {filtering && (
             <div class="studio-row" id="ch-filter">
               <div class="field studio-field"><label for="ch-q">Search channels</label><input class="input" id="ch-q" type="search" autoComplete="off" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></div>
@@ -283,7 +286,7 @@ export function Shows({ detail, refresh, say, fail }) {
   const list = useRef(null);
   const want = useRef("");
   const load = useCallback(() => api.get(`sources/${id}`).then((r) => setData({ ...r, sources: r.sources.map((s, i) => ({ ...s, i0: i })) })).catch((e) => fail(e.message)), [id]);
-  useEffect(() => { setData(null); setNote(null); load(); }, [id]);
+  useEffect(() => { setData(null); const made = takeMadeNote(); setNote(made ? { title: made, text: "This is what it shows. Line-up and timing has its order and timing, and Breaks its breaks.", undo: null } : null); load(); }, [id]);
   useEffect(() => { if (want.current) { const w = want.current; want.current = ""; focusSoon(w); } });
   if (!data) return <p>Loading what the channel shows.</p>;
   const items = data.sources.map((s) => ({ ...s, key: `${s.kind}:${s.id}`, index: s.i0 }));
@@ -532,5 +535,149 @@ function LibraryPicker({ detail, data, onClose, onAdded, fail }) {
           <div class="actions"><button type="button" class="btn btn--quiet btn--compact" onClick={() => { setTicked({}); focusSoon("#pk-q"); }}>Clear the ticks</button></div></div>
       )}
     </SlideOut>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ Make a channel for me (DASH-843)
+// The shared wizard (the design system's .wizard, docs/WIZARD.md): one question a step, option cards, Continue then Back, the progress
+// bar, an error summary, and Check your answers with Change on each row. Nothing is written until Make the channel. A preset only fills
+// in a new channel's line-up; everything can be changed afterwards.
+let madeNote = "";
+export const takeMadeNote = () => { const n = madeNote; madeNote = ""; return n; };
+
+export function MakeChannel({ model, loadModel, say, fail }) {
+  const [spec, setSpec] = useState(null);
+  const [step, setStep] = useState(0);
+  const [toCheck, setToCheck] = useState(false); // came here by Change on Check your answers
+  const [a, setA] = useState({ preset: "", choice: "", choiceName: "", name: "", number: "" });
+  const [q, setQ] = useState("");
+  const [items, setItems] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [problem, setProblem] = useState(null); // { at, words }
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { api.get("make").then(setSpec).catch((e) => fail(e.message)); }, []);
+  const p = spec?.presets.find((x) => x.id === a.preset);
+  useEffect(() => {
+    if (step !== 1 || !p) return undefined;
+    if (p.choose === "before") { setItems(spec.before.map((b) => ({ ...b, detail: "" }))); return undefined; }
+    if (p.choose === "person" && !q.trim()) { setItems([]); return undefined; }
+    const t = setTimeout(() => {
+      setItems(null);
+      api.get(`make/${p.choose}?q=${encodeURIComponent(q.trim())}`).then((r) => setItems(r.items)).catch((e) => { setItems([]); setProblem({ at: "mk-q", words: e.message }); });
+    }, q ? 300 : 0);
+    return () => clearTimeout(t);
+  }, [step, a.preset, q]);
+  useEffect(() => {
+    if (step < 2 || !p) return;
+    api.get(`make/preview?preset=${a.preset}&choice=${encodeURIComponent(a.choice)}&choice_name=${encodeURIComponent(a.choiceName)}`)
+      .then((r) => { setPreview(r); setA((x) => (x.name ? x : { ...x, name: r.name })); }).catch((e) => fail(e.message));
+  }, [step, a.preset, a.choice]);
+  if (!spec) return <div><Heading>Make a channel for me</Heading><p>Loading the kinds of channel.</p></div>;
+
+  const steps = [["kind", "Kind of channel"], ["choose", p ? p.title : "Your choice"], ["name", "Name and number"], ["check", "Check your answers"]];
+  const n = steps.length;
+  const go = (i) => { setStep(i); setProblem(null); focusSoon("#mk-step-h"); };
+  const stop = (at, words) => { setProblem({ at, words }); focusSoon("#mk-errors"); };
+  function next(e) {
+    e?.preventDefault();
+    if (step === 0) {
+      if (!a.preset) return stop("mk-p-0", "Choose a kind of channel");
+    } else if (step === 1) {
+      if (!a.choice) return stop("mk-c-0", `Choose one: ${p.question.replace(/\?$/, "").toLowerCase()}`);
+    } else if (step === 2) {
+      const pn = nameProblem(a.name);
+      if (pn) return stop("mk-name", pn);
+      const pr = numberProblem(a.number, model.channels, "");
+      if (pr) return stop("mk-num", pr);
+    }
+    go(toCheck && step < 3 ? 3 : step + 1);
+    if (toCheck) setToCheck(false);
+  }
+  function choosePreset(id) {
+    if (id !== a.preset) { setA({ ...a, preset: id, choice: "", choiceName: "", name: "" }); setQ(""); setItems(null); setPreview(null); setToCheck(false); }
+    setProblem(null);
+  }
+  const change = (i) => { setToCheck(true); go(i); };
+  async function make() {
+    setBusy(true);
+    try {
+      const r = await api.op({ op: "preset_make", preset: a.preset, choice: a.choice, choice_name: a.choiceName, name: a.name.trim(), number: a.number.trim() });
+      madeNote = r.said;
+      await loadModel();
+      say(r.said);
+      location.hash = `#/channel/${r.id}/shows`;
+    } catch (err) { setBusy(false); stop("mk-name", err.message); }
+  }
+  const [id, title] = steps[step];
+  const question = { kind: "What kind of channel do you want?", choose: p?.question || "", name: "What should it be called?", check: "Check your answers" }[id];
+  const err = (at) => (problem?.at === at ? problem.words : "");
+  return (
+    <div>
+      <Heading>Make a channel for me</Heading>
+      <p>Answer {n - 1} questions and the studio makes a whole channel from your library. It only fills in what the channel shows and how it plays it. You can change everything afterwards, as on any other channel.</p>
+      <div class="wizard-main">
+        <div class="meter wizard-progress"><div class="meter__label"><span>Step {step + 1} of {n}: {title}</span><span class="numeric">{step + 1 === n ? "Last step" : `${n - step - 1} to go`}</span></div>
+          <div class="progress" role="progressbar" aria-label="Progress through Make a channel for me" aria-valuemin="1" aria-valuemax={String(n)} aria-valuenow={String(step + 1)} aria-valuetext={`Step ${step + 1} of ${n}: ${title}`}>
+            <span style={{ width: `${Math.round(((step + 1) / n) * 100)}%` }} /></div></div>
+        <form class="wizard" onSubmit={id === "check" ? (e) => { e.preventDefault(); make(); } : next} noValidate>
+          <section class="wizard__step">
+            <h2 class="wizard__q" id="mk-step-h" tabIndex={-1}>{question}</h2>
+            {problem && (
+              <div class="error-summary" id="mk-errors" role="alert" tabIndex={-1} aria-labelledby="mk-errors-h">
+                <h3 class="error-summary__title" id="mk-errors-h">There is a problem</h3>
+                <ul><li><a href={`#${problem.at}`} onClick={(e) => { e.preventDefault(); document.getElementById(problem.at)?.focus(); }}>{problem.words}</a></li></ul>
+              </div>)}
+            {id === "kind" && (
+              <fieldset class="option-cards" aria-describedby={err("mk-p-0") ? "mk-p-err" : undefined}><legend class="visually-hidden">Kind of channel</legend>
+                {err("mk-p-0") && <p class="field-error" id="mk-p-err">{problem.words}</p>}
+                {spec.presets.map((x, i) => (
+                  <label class="option-card" key={x.id}><input type="radio" name="mk-preset" id={`mk-p-${i}`} value={x.id} checked={a.preset === x.id} onChange={() => choosePreset(x.id)} />
+                    <strong>{x.label}</strong><small>{x.hint}</small></label>))}
+              </fieldset>)}
+            {id === "choose" && (
+              <div class="stack-4">
+                {p.choose !== "before" && p.choose !== "decade" && (
+                  <div class="field"><label for="mk-q">{p.choose === "person" ? "Search by name" : "Search"}</label>
+                    <p class="hint" id="mk-q-h">{p.choose === "person" ? "Enter part of a name, such as Hanks. Jellyfin's own search finds actors and directors." : "Enter part of a name to narrow the list."}</p>
+                    <input class="input" id="mk-q" type="search" autoComplete="off" value={q} aria-describedby="mk-q-h" onInput={(e) => setQ(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} /></div>)}
+                <p class="studio-pick" role="status" id="mk-count">{items === null ? "Reading your library." : items.length ? `${items.length} to choose from.` : p.choose === "person" && !q.trim() ? "Enter a name to search." : "Nothing matches. Try fewer letters."}</p>
+                {items && items.length > 0 && (
+                  <fieldset class="option-cards"><legend class="visually-hidden">{p.title}</legend>
+                    {err("mk-c-0") && <p class="field-error" id="mk-c-err">{problem.words}</p>}
+                    {items.map((x, i) => (
+                      <label class="option-card" key={x.id}><input type="radio" name="mk-choice" id={`mk-c-${i}`} value={x.id} checked={a.choice === x.id} aria-describedby={err("mk-c-0") ? "mk-c-err" : undefined}
+                        onChange={() => { setA({ ...a, choice: x.id, choiceName: x.label, name: "" }); setProblem(null); }} />
+                        <strong>{x.label}</strong>{x.detail ? <small>{x.detail}</small> : null}</label>))}
+                  </fieldset>)}
+              </div>)}
+            {id === "name" && (
+              <div class="stack-4">
+                <div class="field"><label for="mk-name">Channel name</label><p class="hint" id="mk-name-h">Up to 40 characters. The studio suggests one from your answers.</p>
+                  <input class="input" id="mk-name" maxLength={40} autoComplete="off" value={a.name} aria-invalid={err("mk-name") ? "true" : undefined} aria-describedby={`mk-name-h${err("mk-name") ? " mk-name-e" : ""}`}
+                    onInput={(e) => { setA({ ...a, name: e.currentTarget.value }); setProblem(null); }} />
+                  {err("mk-name") && <p class="field-error" id="mk-name-e">{problem.words}</p>}</div>
+                <div class="field"><label for="mk-num">Channel number (optional)</label><p class="hint" id="mk-num-h">A whole number from 1 to 9999. Leave it empty to number the channel by its place in the list.</p>
+                  <input class="input input--narrow" id="mk-num" inputMode="numeric" autoComplete="off" value={a.number} aria-invalid={err("mk-num") ? "true" : undefined} aria-describedby={`mk-num-h${err("mk-num") ? " mk-num-e" : ""}`}
+                    onInput={(e) => { setA({ ...a, number: e.currentTarget.value }); setProblem(null); }} />
+                  {err("mk-num") && <p class="field-error" id="mk-num-e">{problem.words}</p>}</div>
+              </div>)}
+            {id === "check" && (
+              <div class="stack-4">
+                <ul class="wizard-summary wizard-summary--check">
+                  {[[0, "Kind of channel", p.label], [1, p.title, a.choiceName], [2, "Name", a.name.trim()], [2, "Number", a.number.trim() || "By its place in the list"]].map(([to, q2, ans]) => (
+                    <li key={q2}><span><b>{q2}</b><span>{ans}</span></span>
+                      <a href="#/make" onClick={(e) => { e.preventDefault(); change(to); }}>Change<span class="visually-hidden"> {q2.toLowerCase()}</span></a></li>))}
+                </ul>
+                {preview && (<div><h3 id="mk-what-h">What the channel will be</h3><ul aria-labelledby="mk-what-h">{preview.words.map((w) => <li key={w}>{w}</li>)}</ul>
+                  <p class="hint">It starts with the station's breaks and branding. Nothing is made until you select Make the channel.</p></div>)}
+              </div>)}
+          </section>
+          <div class="wizard__foot">
+            <button type="submit" class="btn btn--primary" id="mk-next" disabled={busy}>{id === "check" ? "Make the channel" : toCheck ? "Check your answers" : "Continue"}</button>
+            {step > 0 ? <button type="button" class="btn" id="mk-back" onClick={() => go(step - 1)}>Back</button> : <a class="btn" href="#/">Cancel</a>}
+          </div>
+        </form>
+      </div>
+    </div>
   );
 }

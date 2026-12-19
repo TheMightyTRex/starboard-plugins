@@ -37,6 +37,8 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
 ## What it does
 
 - **A station and its channels.** You name the station and each channel. A channel has a name, number, logo and colour.
+- **Make a channel for me** (1.0.1). A wizard builds a whole channel from your library in one go: 24/7 shuffle, Movie
+  channel, Binge, Genre, Actor or director, Decade, Network or Classic TV day. You can change everything afterwards.
 - **What each channel shows.** You tick series, films, collections, playlists, genres or decades from Jellyfin in a
   slide-out that lists every one (**Choose from your library**, Starboard 0.23.0 and later). Programmes play in order
   or shuffled, with up to 12 episodes of a series in a row, and each series can have its own number. Two-part episodes

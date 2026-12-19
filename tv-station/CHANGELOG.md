@@ -3,6 +3,7 @@
 ## 1.0.1 (not released yet)
 
 ### Added
+- **Make a channel for me** (DASH-843, issue 340): beside **Add a channel** in **Networks and channels**, the shared wizard builds a whole channel from your library in one go: 24/7 shuffle, Movie channel, Binge, Genre, Actor or director, Decade, Network or Classic TV day. One question a step, an error summary, Check your answers with Change, and nothing written until **Make the channel**. A preset only fills in what the channel shows and how it plays it; everything can be changed afterwards.
 - **Two-part episodes stay together** (DASH-848, issue 345): the parts of one story, known by their names ("(1)" and "(2)", "Part 1" and "Part 2", "Part two", "Pt. 2"), play back to back, even when a channel shuffles. **Two-part episodes** in **Line-up and timing** turns it off. A change starts after the programme on now; an era from before plays as it did.
 - **Episodes in a row for each series** (DASH-853, issue 350): **Episodes of a series in a row** in **Line-up and timing** now goes up to 12, and each series can have its own number in the **Each programme** table (**In a row**).
 - **Watch your channels in Kodi or TiviMate:** a help page on adding the channel list and the guide to Kodi's PVR IPTV Simple Client and to TiviMate, with where to find both addresses (issue 349; showing the channels as an HDHomeRun tuner for Plex waits for Starboard's media server work). Pictures owed at release: the Jellyfin tuner and guide addresses, the Kodi add-on settings, TiviMate's Add playlist.
