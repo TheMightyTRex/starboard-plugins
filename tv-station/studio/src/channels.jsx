@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import * as api from "./api.js";
 import { Dialog, Grip, Heading, Moves, SlideOut, Trash, focusSoon, movedIds, useDragSort } from "./common.jsx";
-import { FILTER_FROM, KIND_ICON, countWords, endWords, filterChannels, moveWords, nameProblem, numberProblem, numbersFor, pickerCount, sourceLabel, sourcesLine, sourcesWords, tickedWords } from "./channels-logic.js";
+import { FILTER_FROM, KIND_ICON, countWords, endWords, filterChannels, moveWords, nameProblem, numberProblem, numbersFor, pickerCount, ruleProblem, rulesLine, sourceLabel, sourcesLine, sourcesWords, tickedWords } from "./channels-logic.js";
 
 let flash = ""; // a plain notice carried to the list after a channel is removed
 
@@ -352,8 +352,96 @@ export function Shows({ detail, refresh, say, fail }) {
           <SourceRows list={list} name={detail.name} items={items} press={press} remove={remove} />
         </div>
       )}
+      <Rules id={id} name={detail.name} data={data} onChanged={(r) => { setData((d) => ({ ...d, rules: r.rules, match: r.match })); refresh(); }} say={say} fail={fail} />
       {picker && <LibraryPicker detail={detail} data={data} onClose={() => { setPicker(false); focusSoon("#pk-open"); }} onAdded={added} fail={fail} />}
     </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ Rules (DASH-844)
+// Rules narrow what a channel shows by what Jellyfin keeps for each film and episode. Each is one operation, saved at once.
+export function Rules({ id, name, data, onChanged, say, fail }) {
+  const fields = data.rule_fields;
+  const [field, setField] = useState(fields[0].value);
+  const spec = fields.find((f) => f.value === field) || fields[0];
+  const [op, setOp] = useState(spec.ops[0].value);
+  const [value, setValue] = useState(spec.kind === "choice" ? spec.choices[0].value : "");
+  const [problem, setProblem] = useState("");
+  const [status, setStatus] = useState("");
+  const rules = data.rules || [];
+  const full = rules.length >= data.most_rules;
+  const choose = (v) => {
+    const f = fields.find((x) => x.value === v);
+    setField(v); setOp(f.ops[0].value); setValue(f.kind === "choice" ? f.choices[0].value : ""); setProblem("");
+  };
+  const done = (r, focus) => { onChanged(r); setStatus(r.said); say(r.said); fail(""); if (focus) focusSoon(focus); };
+  async function add(e) {
+    e.preventDefault();
+    const p = ruleProblem(spec, value);
+    setProblem(p);
+    if (p) { focusSoon("#rl-value"); return; }
+    try {
+      const r = await api.op({ op: "rule_add", id, field, compare: op, value });
+      if (spec.kind !== "choice") setValue("");
+      done(r, "#rl-value");
+    } catch (err) { setProblem(err.message); focusSoon("#rl-value"); }
+  }
+  async function remove(i) {
+    try {
+      const r = await api.op({ op: "rule_remove", id, index: i });
+      const left = r.rules.length;
+      done(r, left ? `#rl-rm-${Math.min(i, left - 1)}` : "#rl-field");
+    } catch (err) { fail(err.message); }
+  }
+  async function match(v) {
+    try { done(await api.op({ op: "rules_match", id, value: v })); } catch (err) { fail(err.message); }
+  }
+  const unit = spec.kind === "number" ? ` (${spec.unit})` : "";
+  return (
+    <section class="studio-block" aria-labelledby="rl-h">
+      <h3 id="rl-h">Rules</h3>
+      <p>Rules narrow what this channel shows by what Jellyfin keeps for each film and episode, such as its content rating, running time, studio or cast. With nothing ticked in the list, the rules choose from your whole library. A change starts after the programme on now.</p>
+      <p class="studio-pick" role="status" id="rl-count">{rulesLine(rules.length, data.match)}</p>
+      {rules.length > 0 && (
+        <ul class="rows" aria-label={`Rules for ${name}`}>
+          {rules.map((r, i) => (
+            <li class="row" key={`${r.field}:${r.op}:${r.value}`}>
+              <div><span class="row__title">{r.words}</span></div>
+              <div class="row__side"><button type="button" class="icon-btn" id={`rl-rm-${i}`} aria-label={`Remove the rule: ${r.words}`} onClick={() => remove(i)}><Trash /></button></div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {rules.length > 1 && (
+        <fieldset class="field-group"><legend>Show programmes that match</legend>
+          {[["all", "Every rule"], ["any", "Any rule"]].map(([v, l]) => (
+            <label class="radio" key={v}><input type="radio" name="rl-match" value={v} checked={data.match === v} onChange={() => match(v)} /><span>{l}</span></label>
+          ))}
+        </fieldset>
+      )}
+      {full ? <p class="hint">This channel has {data.most_rules} rules, the most it can have. Remove one to add another.</p> : (
+        <form id="rl-form" onSubmit={add} noValidate aria-labelledby="rl-add-h">
+          <h4 id="rl-add-h">Add a rule</h4>
+          <div class="studio-row studio-row--end">
+            <div class="field studio-field"><label for="rl-field">About</label>
+              <select class="select" id="rl-field" value={field} onChange={(e) => choose(e.currentTarget.value)}>{fields.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}</select></div>
+            <div class="field studio-field"><label for="rl-op">Compare</label>
+              <select class="select" id="rl-op" value={op} onChange={(e) => setOp(e.currentTarget.value)}>{spec.ops.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
+            <div class="field studio-field"><label for="rl-value">{spec.label}{unit}</label>
+              {spec.kind === "choice" ? (
+                <select class="select" id="rl-value" value={value} onChange={(e) => setValue(e.currentTarget.value)}>{spec.choices.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select>
+              ) : (
+                <input class={`input${spec.kind === "number" ? " input--narrow" : ""}`} id="rl-value" inputMode={spec.kind === "number" ? "numeric" : undefined} autoComplete="off" value={value}
+                  aria-invalid={problem ? "true" : undefined} aria-describedby={`rl-hint${problem ? " rl-problem" : ""}`} onInput={(e) => { setValue(e.currentTarget.value); setProblem(""); }} />
+              )}</div>
+            <div class="field studio-field"><button type="submit" class="btn btn--primary" id="rl-add">Add the rule</button></div>
+          </div>
+          <p class="hint" id="rl-hint">{spec.hint || (spec.kind === "number" ? `A whole number of ${spec.unit} from ${spec.min} to ${spec.max}.` : "Choose one.")}</p>
+          {problem && <p class="field-error" id="rl-problem" role="alert">{problem}</p>}
+        </form>
+      )}
+      <p class="studio-pick" id="rl-status">{status}</p>
+    </section>
   );
 }
 

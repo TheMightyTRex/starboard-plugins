@@ -301,7 +301,8 @@
     "**Watch your channels in Kodi or TiviMate:** a help page on adding the channel list and the guide to either app.",
     "**Sound and subtitles on air:** each channel's own rules pick a programme's sound track and subtitles. Subtitles show on a channel that already draws a corner logo or title bars.",
     "**Break items rest:** a short title clip, bumper, trailer or video of your own shown in the last 3 hours waits while another can play. Change the time in **Breaks**.",
-    "**By release date:** a channel can play its films and episodes in the order they first came out, across a collection or a film universe."
+    "**By release date:** a channel can play its films and episodes in the order they first came out, across a collection or a film universe.",
+    "**Rules for what a channel shows:** narrow a channel by content rating, date added, running time, studio, network, actor, director, tag, sound language or picture size, in **What it shows**."
    ],
    "changed": [
     "**Design system copy updated:** it uses the latest shared styles, including the keyboard stop on tables that scroll sideways."

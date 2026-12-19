@@ -751,6 +751,8 @@ def studio_op(body):
             return {"said": "Saved"}
         if op in CHANNEL_OPS:
             return studio_channel_op(s, op, body)
+        if op in ("rule_add", "rule_remove", "rules_match"):
+            return studio_rule_op(s, op, body)
         if op == "series_run":  # how many episodes of one series play in a row on a channel (DASH-853); "" follows the channel
             return series_run(s, body)
         said = model.change(s, body)
@@ -806,7 +808,52 @@ def studio_sources(ch):
                     x["missing"] = True
         except (LookupError, urllib.error.URLError, OSError, ValueError):
             pass  # Jellyfin is not answering: nothing is marked missing on a guess
-    return {"id": ch["id"], "name": ch["name"], "sources": out, "kinds": [{"value": k, "label": v} for k, v in PICK_KINDS]}
+    return {"id": ch["id"], "name": ch["name"], "sources": out, "kinds": [{"value": k, "label": v} for k, v in PICK_KINDS], **studio_rules(ch)}
+
+
+def studio_rules(ch):
+    """A channel's rules for what it shows (DASH-844), in words, with the fields a rule can be about."""
+    return {"rules": [{**r, "words": library.rule_words(r)} for r in ch.get("rules") or []], "match": str(ch.get("rules_match") or "all"),
+            "most_rules": library.MOST_RULES,
+            "rule_fields": [{"value": k, "label": f["label"], "ops": [{"value": o, "label": w} for o, w in f["ops"].items()], "kind": f["value"],
+                             **({"choices": [{"value": c, "label": w} for c, w in f["choices"].items()]} if f["value"] == "choice" else {}),
+                             **({"unit": f["unit"], "min": f["min"], "max": f["max"]} if f["value"] == "number" else {}),
+                             **({"hint": f["hint"]} if f.get("hint") else {})} for k, f in library.RULE_FIELDS.items()]}
+
+
+def studio_rule_op(s, op, body):
+    """Adds or removes one rule, or chooses whether a programme must match every rule or any (DASH-844). Raises ModelError in words."""
+    ch = find(s, str(body.get("id") or ""))
+    if not ch:
+        raise model.ModelError("That channel has gone")
+    rules = ch.setdefault("rules", [])
+    if op == "rule_add":
+        if len(rules) >= library.MOST_RULES:
+            raise model.ModelError(f"A channel has up to {library.MOST_RULES} rules. Remove one first")
+        try:
+            r = library.check_rule({"field": body.get("field"), "op": body.get("compare"), "value": body.get("value")})
+        except ValueError as e:
+            raise model.ModelError(str(e)) from None
+        if r in rules:
+            raise model.ModelError("This channel has that rule already")
+        rules.append(r)
+        said = f"Added the rule: {library.rule_words(r)}"
+    elif op == "rule_remove":
+        i = body.get("index") if isinstance(body.get("index"), int) else -1
+        if not 0 <= i < len(rules):
+            raise model.ModelError("That rule is not on this channel any more")
+        said = f"Removed the rule: {library.rule_words(rules.pop(i))}"
+    else:
+        v = str(body.get("value") or "")
+        if v not in ("all", "any"):
+            raise model.ModelError("Choose every rule or any rule")
+        ch["rules_match"] = v
+        said = "Shows what matches " + ("every rule" if v == "all" else "any rule") + ", saved"
+    if not rules:
+        ch.pop("rules", None)
+    save(s)
+    refresh_soon(ch["id"])
+    return {"said": said, **studio_rules(ch)}
 
 
 def _channel_number(raw, s, ch=None):
@@ -1359,7 +1406,8 @@ def refresh_channel(cid, now=None):
         if not ch:
             return "That channel has gone"
         sources = list(ch["sources"])
-    entries = library.lineup(jf, sources)
+        rules, match = list(ch.get("rules") or []), str(ch.get("rules_match") or "all")
+    entries = library.lineup(jf, sources, rules, match, now)
     entries, left_out = without_3d(entries)
     trailers = library.trailers(jf, entries) if ch.get("trailers") else []
     with _lock:

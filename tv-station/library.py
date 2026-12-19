@@ -1,6 +1,7 @@
 """What a channel shows, read from Jellyfin: series, films, collections, playlists, genres and decades, and the clips
 for its breaks. Asked only when a channel changes and once a night, never while anyone watches."""
 import re
+import time
 import urllib.parse
 
 import three_d
@@ -11,7 +12,7 @@ PAGE = 200
 FIELDS = "Overview,PremiereDate,Genres,MediaStreams,ProductionYear,ParentBackdropItemId,Path,Video3DFormat"  # 0.5.5: 3D
 VIDEO_TYPES = "Movie,Episode"
 KINDS = {"series": "Series", "film": "Film", "collection": "Collection", "playlist": "Playlist", "genre": "Genre",
-         "decade": "Decade"}
+         "decade": "Decade", "person": "Actor or director", "studio": "Studio or network"}
 ID = re.compile(r"^[0-9a-fA-F-]{32,36}$")
 
 
@@ -114,49 +115,70 @@ def sound_for(e, lang="en", described=False):
     return e.get("audio_n")
 
 
-def _episodes(jf, series_id):
+def _episodes(jf, series_id, fields=FIELDS):
     items = _pages(jf, "/Items", ParentId=series_id, IncludeItemTypes="Episode", Recursive="true", IsMissing="false",
-                   SortBy="ParentIndexNumber,IndexNumber,SortName", Fields=FIELDS)
-    return [i for i in items if (i.get("ParentIndexNumber") or 0) != 0]  # specials (series 0) are left out
+                   SortBy="ParentIndexNumber,IndexNumber,SortName", Fields=fields)
+    return (i for i in items if (i.get("ParentIndexNumber") or 0) != 0)  # specials (series 0) are left out
 
 
-def _expand(jf, items):
-    """Films as they are, series as their episodes in aired order."""
+def _expand(jf, items, fields=FIELDS):
+    """Films as they are, series as their episodes in aired order. A page at a time, so only a page is held at once."""
     for i in items:
         if i.get("Type") == "Series":
-            yield from _episodes(jf, i["Id"])
+            yield from _episodes(jf, i["Id"], fields)
         elif i.get("Type") in ("Movie", "Episode", "Video", "MusicVideo"):
             yield i
 
 
-def source_items(jf, source):
+def source_items(jf, source, fields=FIELDS):
     kind, value = source.get("kind"), source.get("id") or source.get("value")
     if kind == "series":
-        return _episodes(jf, value)
+        return _episodes(jf, value, fields)
     if kind == "film":
-        got = jf(f"/Items?{_q(Ids=value, Fields=FIELDS)}") or {}
+        got = jf(f"/Items?{_q(Ids=value, Fields=fields)}") or {}
         return got.get("Items") or []
     if kind == "collection":
-        return list(_expand(jf, _pages(jf, "/Items", ParentId=value, Fields=FIELDS, SortBy="ProductionYear,SortName")))
+        return _expand(jf, _pages(jf, "/Items", ParentId=value, Fields=fields, SortBy="ProductionYear,SortName"), fields)
     if kind == "playlist":
-        return list(_expand(jf, _pages(jf, f"/Playlists/{value}/Items", Fields=FIELDS)))
+        return _expand(jf, _pages(jf, f"/Playlists/{value}/Items", Fields=fields), fields)
     if kind == "genre":
-        return list(_expand(jf, _pages(jf, "/Items", Genres=value, IncludeItemTypes="Movie,Series", Recursive="true",
-                                       SortBy="SortName", Fields=FIELDS)))
+        return _expand(jf, _pages(jf, "/Items", Genres=value, IncludeItemTypes="Movie,Series", Recursive="true",
+                                  SortBy="SortName", Fields=fields), fields)
     if kind == "decade":
         start = int(value)
         years = ",".join(str(y) for y in range(start, start + 10))
-        return list(_expand(jf, _pages(jf, "/Items", Years=years, IncludeItemTypes="Movie,Series", Recursive="true",
-                                       SortBy="ProductionYear,SortName", Fields=FIELDS)))
+        return _expand(jf, _pages(jf, "/Items", Years=years, IncludeItemTypes="Movie,Series", Recursive="true",
+                                  SortBy="ProductionYear,SortName", Fields=fields), fields)
+    if kind == "person":  # an actor or director (Make a channel for me, DASH-843): Jellyfin's own filter by person id
+        return _expand(jf, _pages(jf, "/Items", PersonIds=value, IncludeItemTypes="Movie,Series", Recursive="true",
+                                  SortBy="ProductionYear,SortName", Fields=fields), fields)
+    if kind == "studio":  # a studio or television network (DASH-843): Jellyfin's own filter by studio id
+        return _expand(jf, _pages(jf, "/Items", StudioIds=value, IncludeItemTypes="Movie,Series", Recursive="true",
+                                  SortBy="SortName", Fields=fields), fields)
+    if kind == "library":  # rules with nothing ticked (DASH-844): the whole library, films and episodes, in one paged list
+        return _pages(jf, "/Items", IncludeItemTypes="Movie,Episode", Recursive="true", IsMissing="false",
+                      SortBy="SeriesSortName,ParentIndexNumber,IndexNumber,SortName", Fields=fields)
     return []
 
 
-def lineup(jf, sources):
+def lineup(jf, sources, rules=None, match="all", now=None):
     """The channel's programmes, in the order its sources give them, each once. A playlist keeps its own order, so
-    each of its items is a group of its own."""
+    each of its items is a group of its own.
+
+    rules (DASH-844): only the programmes that match them (every rule, or any with match "any"). The fields they need are
+    read with the line-up, once, and only what the line-up always had is kept. With rules and nothing ticked, the rules run
+    over the whole library (its first MAX_ENTRIES films and episodes)."""
+    rules = [r for r in rules or [] if r.get("field") in RULE_FIELDS]
+    fields = FIELDS + "".join("," + f for f in sorted({x for r in rules for x in RULE_FIELDS[r["field"]]["needs"]}))
+    if rules and not sources:
+        sources = [{"kind": "library"}]
+    today = (time.time() if now is None else now) / 86400
+    series = _Series(jf, rules)
     out, seen = [], set()
     for src in sources:
-        for item in source_items(jf, src):
+        for item in source_items(jf, src, fields):
+            if rules and item.get("Id") not in seen and not keep(rules, match, facts(item, series(item)), today):
+                continue
             e = entry(item)
             if not e or e["id"] in seen:
                 continue
@@ -167,6 +189,153 @@ def lineup(jf, sources):
             if len(out) >= MAX_ENTRIES:
                 return out
     return out
+
+
+# Rules for what a channel shows (DASH-844, issue 341) ----------------------------------------------------------------------
+# Each rule is {"field", "op", "value"} over a field Jellyfin keeps for every film and episode. "needs": the fields to ask for
+# with the line-up. An episode takes its series' rating, studios (its network), cast and tags where it has none of its own.
+RULE_FIELDS = {
+    "kind": {"label": "Kind", "ops": {"is": "is"}, "value": "choice", "choices": {"film": "Film", "episode": "Episode"}, "needs": ()},
+    "rating": {"label": "Content rating", "ops": {"is": "is", "is_not": "is not"}, "value": "text", "hint": "Such as PG or 12A. Separate several with commas.",
+               "needs": ("OfficialRating",)},
+    "added": {"label": "Added to the library", "ops": {"within": "in the last", "before": "more than"}, "value": "number", "unit": "days",
+              "min": 1, "max": 3650, "needs": ("DateCreated",)},
+    "runtime": {"label": "Running time", "ops": {"under": "under", "over": "at least"}, "value": "number", "unit": "minutes", "min": 1, "max": 600,
+                "needs": ()},
+    "studio": {"label": "Studio", "ops": {"is": "is", "is_not": "is not"}, "value": "text", "hint": "Such as Pixar. Separate several with commas.",
+               "needs": ("Studios",)},
+    "network": {"label": "Network", "ops": {"is": "is", "is_not": "is not"}, "value": "text", "hint": "A series' network, such as BBC One.",
+                "needs": ("Studios",)},
+    "actor": {"label": "Actor", "ops": {"is": "is", "is_not": "is not"}, "value": "text", "hint": "Their name as Jellyfin has it.", "needs": ("People",)},
+    "director": {"label": "Director", "ops": {"is": "is", "is_not": "is not"}, "value": "text", "hint": "Their name as Jellyfin has it.",
+                 "needs": ("People",)},
+    "tag": {"label": "Tag", "ops": {"is": "is", "is_not": "is not"}, "value": "text", "hint": "A tag from Jellyfin, such as Christmas.", "needs": ("Tags",)},
+    "language": {"label": "Sound language", "ops": {"is": "is", "is_not": "is not"}, "value": "text", "hint": "A language code, such as en, fr or jpn.",
+                 "needs": ()},
+    "resolution": {"label": "Picture size", "ops": {"at_least": "at least", "under": "under"}, "value": "choice",
+                   "choices": {"480": "480p", "720": "720p", "1080": "1080p", "2160": "4K (2160p)"}, "needs": ()},
+}
+MOST_RULES = 12
+_SERIES_FIELDS = ("OfficialRating", "Studios", "People", "Tags")
+
+
+def check_rule(raw):
+    """A rule as it is kept, or ValueError in words."""
+    raw = raw if isinstance(raw, dict) else {}
+    field, op, value = str(raw.get("field") or ""), str(raw.get("op") or ""), str(raw.get("value") if raw.get("value") is not None else "").strip()
+    spec = RULE_FIELDS.get(field)
+    if not spec:
+        raise ValueError("Choose what the rule is about")
+    if op not in spec["ops"]:
+        raise ValueError("Choose how the rule compares")
+    if spec["value"] == "choice":
+        if value not in spec["choices"]:
+            raise ValueError("Choose one of the choices")
+    elif spec["value"] == "number":
+        if not value.isdigit() or not spec["min"] <= int(value) <= spec["max"]:
+            raise ValueError(f"Enter a whole number of {spec['unit']} from {spec['min']} to {spec['max']}")
+        value = str(int(value))
+    else:
+        value = ", ".join(v.strip() for v in value.split(",") if v.strip())[:120]
+        if not value:
+            raise ValueError(f"Enter the {spec['label'].lower()}")
+    return {"field": field, "op": op, "value": value}
+
+
+def rule_words(r):
+    """A rule in words: "Content rating is PG or 12A", "Running time under 30 minutes"."""
+    spec = RULE_FIELDS.get(r.get("field")) or {}
+    if not spec:
+        return "A rule this version does not know"
+    v = r.get("value", "")
+    if spec["value"] == "choice":
+        v = spec["choices"].get(v, v)
+    elif spec["value"] == "number":
+        v = f"{v} {spec['unit']}" + (" ago" if r.get("op") == "before" else "")
+    else:
+        parts = [p.strip() for p in str(v).split(",") if p.strip()]
+        v = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + f" or {parts[-1]}"
+    return f"{spec['label']} {spec['ops'].get(r.get('op'), '')} {v}"
+
+
+def _res(stream):
+    w, h = int(stream.get("Width") or 0), int(stream.get("Height") or 0)
+    return 2160 if w >= 3200 or h >= 2000 else 1080 if w >= 1800 or h >= 1000 else 720 if w >= 1200 or h >= 700 else 480 if w or h else 0
+
+
+def _names(items, types=None):
+    return {str(p.get("Name") or "").strip().lower() for p in items or [] if p.get("Name") and (types is None or p.get("Type") in types)}
+
+
+def facts(item, series=None):
+    """What the rules compare, for one film or episode (and its series), read from the line-up's own answer."""
+    s = series or {}
+    episode = item.get("Type") == "Episode"
+    video = next((m for m in item.get("MediaStreams") or [] if m.get("Type") == "Video"), {})
+    people = (item.get("People") or []) + (s.get("People") or [])
+    own = _names(item.get("Studios"))
+    try:
+        added = time.mktime(time.strptime(str(item.get("DateCreated") or "")[:10], "%Y-%m-%d")) / 86400
+    except ValueError:
+        added = None
+    return {"kind": "episode" if episode else "film", "rating": {str(item.get("OfficialRating") or s.get("OfficialRating") or "").strip().lower()} - {""},
+            "added": added, "runtime": (item.get("RunTimeTicks") or 0) / 6e8, "studio": own or _names(s.get("Studios")),
+            "network": (_names(s.get("Studios")) or own or ({str(item.get("SeriesStudio")).lower()} if item.get("SeriesStudio") else set())) if episode else set(),
+            "actor": _names(people, ("Actor", "GuestStar")), "director": _names(people, ("Director",)),
+            "tag": {str(t).strip().lower() for t in (item.get("Tags") or []) + (s.get("Tags") or [])},
+            "language": {str(m.get("Language") or "").strip().lower() for m in item.get("MediaStreams") or [] if m.get("Type") == "Audio"} - {""},
+            "resolution": _res(video)}
+
+
+def _codes(v):
+    v = v.strip().lower()
+    for codes in tv_words.SOUND_CODES.values():
+        if v in codes:
+            return codes
+    return {v}
+
+
+def matches(r, f, today):
+    """Whether one film or episode (its facts) matches one rule. `today` is the day number (days since 1970) the line-up is read."""
+    field, op, v = r["field"], r["op"], r["value"]
+    if field == "kind":
+        return f["kind"] == v
+    if field == "added":
+        if f["added"] is None:
+            return False
+        return (today - f["added"] <= int(v)) if op == "within" else (today - f["added"] > int(v))
+    if field == "runtime":
+        return f["runtime"] < int(v) if op == "under" else f["runtime"] >= int(v)
+    if field == "resolution":
+        return bool(f["resolution"]) and (f["resolution"] >= int(v) if op == "at_least" else f["resolution"] < int(v))
+    wanted = set()
+    for part in str(v).split(","):
+        if part.strip():
+            wanted |= _codes(part) if field == "language" else {part.strip().lower()}
+    hit = bool(wanted & f[field])
+    return hit if op == "is" else not hit
+
+
+def keep(rules, match, f, today):
+    got = (matches(r, f, today) for r in rules)
+    return any(got) if match == "any" else all(got)
+
+
+class _Series:
+    """Each series' own rating, studios, cast and tags, asked for once for each series, only when a rule needs them."""
+
+    def __init__(self, jf, rules):
+        needs = {x for r in rules for x in RULE_FIELDS[r["field"]]["needs"]} & set(_SERIES_FIELDS)
+        self.jf, self.fields, self.got = jf, ",".join(sorted(needs)), {}
+
+    def __call__(self, item):
+        sid = item.get("SeriesId") if item.get("Type") == "Episode" else None
+        if not sid or not self.fields:
+            return None
+        if sid not in self.got:
+            got = self.jf(f"/Items?{_q(Ids=sid, Fields=self.fields)}") or {}
+            self.got[sid] = next(iter(got.get("Items") or []), {})
+        return self.got[sid]
 
 
 def search(jf, kind, words):

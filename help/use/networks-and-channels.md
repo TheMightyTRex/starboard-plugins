@@ -69,6 +69,30 @@ Choose **What it shows** for a channel. It lists the series, films, collections,
 
 A source Jellyfin no longer has says **Not found in the library**. If Jellyfin does not answer, the panel says so and offers **Try again**.
 
+### Rules
+
+**Rules**, under the list, narrow what the channel shows by what Jellyfin keeps for each film and episode. For example, a channel of Tom Hanks films under two hours, or of programmes added in the last 30 days. With nothing ticked in the list, the rules choose from your whole library (its first 5,000 films and episodes).
+
+1. Under **Add a rule**, choose what the rule is **About**, how to **Compare**, and the value. The value's own hint says what to enter.
+2. Select **Add the rule**. The rule shows in the list in words, and a line says how many rules the channel has.
+3. With two rules or more, choose whether a programme must match **Every rule** or **Any rule**.
+4. Select **Remove** beside a rule to take it out. Focus moves to the next rule.
+
+| About | Compare | The value |
+|---|---|---|
+| **Kind** | is | Film or Episode |
+| **Content rating** | is, is not | Such as PG or 12A. Separate several with commas |
+| **Added to the library** | in the last, more than | A number of days |
+| **Running time** | under, at least | A number of minutes |
+| **Studio** | is, is not | Such as Pixar |
+| **Network** | is, is not | A series' network, such as BBC One. A film has none |
+| **Actor**, **Director** | is, is not | A name as Jellyfin has it |
+| **Tag** | is, is not | A tag from Jellyfin, such as Christmas |
+| **Sound language** | is, is not | A language code, such as en, fr or jpn |
+| **Picture size** | at least, under | 480p, 720p, 1080p or 4K |
+
+An episode takes its series' content rating, network, cast and tags where it has none of its own. The plug-in reads the fields a rule needs once, with the line-up, when the channel changes and once a night. It keeps only what the line-up always kept, and searches for nothing while a channel plays. A channel holds up to 12 rules. A change starts after the programme on now.
+
 ![The library picker with two series ticked, with the ticked Series number 1 (step 2) and Add the 2 ticked (step 3) outlined](../images/tv-station/networks-and-channels-6.png)
 
 ## Line-up and timing
