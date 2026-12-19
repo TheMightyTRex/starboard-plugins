@@ -62,6 +62,12 @@ Measured on the plug-in's own image, at 720p, with a corner logo, while a 1080p 
 
 Text subtitles add about 5% of one core, and picture subtitles about 24%, only while someone watches. Nothing runs while nobody watches, and the plug-in itself stays at 36 MiB at rest.
 
+## Even loudness between programmes and breaks
+
+Trailers, short title clips, music and the waiting screen all play at -23 LUFS, the broadcast loudness. Programmes do not: measured on a real library, as the channel plays them in stereo, a series episode was -29.8 LUFS and a film -25.6 LUFS, so a break came on up to 7 LU louder than the programme around it.
+
+So a channel that converts its programmes (a corner logo, the clock, a label or title bars) also levels their sound to -23 LUFS as they play, with FFmpeg's loudnorm. A programme that is copied as it is keeps its own sound, unchanged. Levelling costs up to about 11% of one core and about 55 MiB more memory for each channel playing, only while someone watches.
+
 ## Check it
 
 Open the channel in Jellyfin's Live TV. A programme that matches a rule with subtitles shows them along the foot of the picture, under the corner logo and title bars.
