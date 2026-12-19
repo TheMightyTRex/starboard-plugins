@@ -56,6 +56,9 @@ def entry(item):
            "three_d": three_d.said(item)}  # 0.5.5: why Jellyfin or the file name says it is 3D, or ""
     if any(langs):
         out["audio_langs"] = langs
+    subs = subtitle_tracks(item.get("MediaStreams") or [])
+    if subs:  # 1.0.1: for the channel's subtitle rules (playback.py)
+        out["subs"] = subs
     if described_tracks(inside):  # 0.7.0: kept only when the file has one, for audio description on promos
         out["audio_ad"] = described_tracks(inside)
     if episode:
@@ -67,6 +70,21 @@ def entry(item):
 # described_track): "English (Audio Description)", "AD", "Descriptive audio", "DVS". A commentary never counts.
 TRACK_AD = re.compile(r"(?i)(?:\baudio[ ._-]?descri(?:ption|bed)\b|\bdescriptive[ ._-]?(?:audio|video)\b|\bdescribed\b|\bDVS\b|(?:^|[\s\[(._-])AD(?:$|[\s\])._-]))")
 COMMENTARY = re.compile(r"(?i)comment(?:ary)?")
+
+
+def subtitle_tracks(streams):
+    """A programme's subtitle tracks (1.0.1, DASH-842): Jellyfin's Index (which its subtitle address wants), the track's place
+    among the file's own subtitle tracks as FFmpeg numbers them (0:s:N, None for a file beside the video), its language,
+    forced, default, and whether it is text (picture subtitles can only be drawn from inside the file). At most 20."""
+    subs = [s for s in streams if s.get("Type") == "Subtitle"]
+    inside = sorted((s for s in subs if not s.get("IsExternal")), key=lambda s: s.get("Index") or 0)
+    out = []
+    for s in subs[:20]:
+        if not isinstance(s.get("Index"), int):
+            continue
+        out.append({"i": s["Index"], "n": inside.index(s) if s in inside else None, "lang": str(s.get("Language") or "").strip().lower(),
+                    "forced": bool(s.get("IsForced")), "default": bool(s.get("IsDefault")), "text": bool(s.get("IsTextSubtitleStream"))})
+    return out
 
 
 def described_tracks(streams):

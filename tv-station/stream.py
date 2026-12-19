@@ -17,6 +17,7 @@ import animate
 import dog
 import library
 import overlays
+import playback
 import played
 import sting
 import tv_words as words
@@ -106,6 +107,7 @@ def piece_command(piece, now, ctx):
     audio_from = None
     audio_gain = 0.0
     programme = None
+    sub = None
     rel = 0.0
     layout = ctx.get("layout") if kind == "card" else None
     # A drawn design for the whole picture (phase 7): the trailer card, the waiting screen, a short title clip or a break bumper.
@@ -120,8 +122,9 @@ def piece_command(piece, now, ctx):
             args += pace + ctx["stand_in"]
         else:
             args += pace + ["-ss", f"{rel:.3f}"] + jellyfin_input(ctx["jf_url"], ctx["jf_key"], e["id"])
+        track, sub, _ = playback.pick(e, ctx.get("tracks"), lang)  # the channel's sound and subtitle rules (1.0.1)
         if e.get("has_audio", True):
-            audio_from = sound_map(e, lang)
+            audio_from = f"0:a:{track}" if track is not None else sound_map(e, lang)
         label = ""
         if opts["label"] == "live":
             label = words.word("live", lang)
@@ -171,9 +174,7 @@ def piece_command(piece, now, ctx):
         audio_from = f"{n_inputs}:a"
         n_inputs += 1
     trans_in, trans_out = ctx.get("trans_in"), ctx.get("trans_out")
-    copy = (kind == "programme" and ctx.get("copy_ok") and dog.needs_encoding(opts) and not still and not trans_in and not trans_out
-            and not to_file)
-    if copy:
+    if copies(piece, ctx):
         args += ["-map", "0:v:0", "-map", audio_from]
         return args + output_args(W, H, ctx["kbps"], ctx["ts_offset"], left, copy=True)
     pre = []
@@ -244,13 +245,21 @@ def piece_command(piece, now, ctx):
         base = (f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=black,"
                 f"setsar=1,fps={FPS},format=yuv420p")
         chain = []
+    src_v = "[0:v]"
+    if sub and not still:  # the programme's subtitles, burned in under everything drawn (1.0.1): only here, where it converts
+        if ctx.get("sub_file"):
+            base += "," + playback.subs_filter(ctx["sub_file"], rel, dog.FONT)
+        elif not sub.get("text") and sub.get("n") is not None:
+            pre.append(f"[0:v]{base}[pvb];[0:s:{int(sub['n'])}]scale={W}:{H}:force_original_aspect_ratio=decrease,format=yuva420p[pvs];"
+                       f"[pvb][pvs]overlay=(W-w)/2:(H-h)/2:eof_action=pass:format=auto[pv]")
+            src_v, base = "[pv]", "null"
     extra, logo_f = dog.overlay_chain(opts, W, H, kind, ctx["texts"], ctx["names"], logo=ctx.get("logo"), rel=rel, programme=programme,
                                       layers=layers)
     chain = chain + extra
     for ly in layers:
         if not ly.get("logo"):
             chain += [r + f":enable='{animate.at_rest(ly['f'])}'" for r in ly.get("rest") or []]
-    graph = ";".join(pre + [f"[0:v]{base}" + ("," + ",".join(chain) if chain else "")])
+    graph = ";".join(pre + [f"{src_v}{base}" + ("," + ",".join(chain) if chain else "")])
     logo_anim = next((ly["f"] for ly in layers if ly.get("logo")), None)
     if design:
         design.setdefault("words", {"name": ctx["names"]["channel"], "backsoon": words.word("back_soon", lang)})
@@ -315,6 +324,13 @@ def piece_command(piece, now, ctx):
     if audio_gain:
         args += ["-af", f"volume={audio_gain:+.1f}dB"]
     return args + output_args(W, H, ctx["kbps"], ctx["ts_offset"], left)
+
+
+def copies(piece, ctx):
+    """Whether a piece is copied as it is, with no converting: a programme with nothing drawn on it, when the station
+    allows it (copy_plain). Subtitles, tone mapping and levelling are only ever done where a piece converts anyway."""
+    return bool(piece.get("kind") == "programme" and ctx.get("copy_ok") and dog.needs_encoding(ctx["opts"]) and not ctx.get("still")
+                and not ctx.get("trans_in") and not ctx.get("trans_out") and not ctx.get("to_file"))
 
 
 FULL_PARTS = {"card": "trailer_card", "holding": "waiting"}

@@ -43,7 +43,7 @@ const open = async (hash, { w = 1280, h = 800, prefs = {}, opts = {} } = {}) => 
   return { ctx, page };
 };
 const views = (second) => [
-  ["home", "/"], ["basics", `/channel/${cid}/basics`], ["shows", `/channel/${cid}/shows`], ["lineup", `/channel/${cid}/lineup`], ["branding", `/channel/${cid}/branding`], ["animations", `/channel/${cid}/animations`], ["breaks", `/channel/${cid}/breaks`],
+  ["home", "/"], ["basics", `/channel/${cid}/basics`], ["shows", `/channel/${cid}/shows`], ["lineup", `/channel/${cid}/lineup`], ["branding", `/channel/${cid}/branding`], ["animations", `/channel/${cid}/animations`], ["breaks", `/channel/${cid}/breaks`], ["playback", `/channel/${cid}/playback`],
   ["station-settings", "/settings"], ["schedule-week", `/schedule/week/${cid}`], ["schedule-times", `/schedule/times/${cid}`], ["schedule-next24", `/schedule/next24/${cid}`], ["packs", "/packs"], ["kit-theme", `/packs/kit/${kid}/theme`], ["kit-logo", `/packs/kit/${kid}/logo`], ["kit-animations", `/packs/kit/${kid}/animations`], ["kit-audio", `/packs/kit/${kid}/audio`], ["media-idents", "/media/idents"], ["media-bumpers", "/media/bumpers"], ["media-clips", "/media/clips"], ["media-extras", "/media/extras"], ["media-psa", "/media/psa"], ["media-music", "/media/music"], ["media-folders", "/media/folders"], ["add-network", "/add-network"],
   ...(second ? [["network-branding", "/network/kids/branding"], ["network-animations", "/network/kids/animations"]] : []),
 ];
@@ -104,7 +104,7 @@ async function shoot(list) {
 }
 await shoot([["20-packs-gallery", "/packs"], ["21-pack-theme", `/packs/kit/${kid}/theme`], ["22-pack-logo", `/packs/kit/${kid}/logo`], ["23-pack-animations", `/packs/kit/${kid}/animations`], ["24-pack-audio", `/packs/kit/${kid}/audio`], ["25-media-idents", "/media/idents"], ["26-media-bumpers", "/media/bumpers"], ["27-media-extras", "/media/extras"], ["28-media-music", "/media/music"], ["29-media-folders", "/media/folders"]]);
 await shoot([["01-home", "/"], ["02-channel-lineup", `/channel/${cid}/lineup`], ["03-channel-branding", `/channel/${cid}/branding`], ["04-channel-animations", `/channel/${cid}/animations`],
-  ["05-channel-breaks", `/channel/${cid}/breaks`], ["07-station-settings", "/settings"], ["08-schedule-week", `/schedule/week/${cid}`], ["12-schedule-times", `/schedule/times/${cid}`], ["13-schedule-next24", `/schedule/next24/${cid}`], ["14-breaks-grids", `/channel/${cid}/breaks`], ["09-add-network", "/add-network"]]);
+  ["05-channel-breaks", `/channel/${cid}/breaks`], ["07-station-settings", "/settings"], ["08-schedule-week", `/schedule/week/${cid}`], ["12-schedule-times", `/schedule/times/${cid}`], ["13-schedule-next24", `/schedule/next24/${cid}`], ["14-breaks-grids", `/channel/${cid}/breaks`], ["09-add-network", "/add-network"], ["30-channel-playback", `/channel/${cid}/playback`]]);
 if (SHOTS) {
   const { ctx, page } = await open(`/channel/${cid}/branding`);
   await page.getByRole("button", { name: "Display preferences", exact: true }).click();
@@ -1039,6 +1039,44 @@ for (const [mode, opts, prefs] of modes) {
 {
   const { ctx, page } = await open("/settings");
   check("station settings: no Go back section any more", (await page.locator("#ss-back, #goback-ask").count()) === 0);
+  await ctx.close();
+}
+// ---- Sound and subtitles (issue 339): reading order, the Tab walk, focus after each action and the live region
+{
+  await j("op", { op: "tracks", id: cid, rules: [] });
+  const { ctx, page } = await open(`/channel/${cid}/playback`);
+  await page.waitForSelector("#rule-add");
+  const order = await page.evaluate(() => [...document.querySelectorAll(".studio-main h1, .studio-main h2, .studio-main p, .studio-main .notice, .studio-main table")].map((e) => e.id || e.className || e.tagName));
+  check("sound and subtitles: the heading, the section heading, then the words, then Add a rule, in reading order", order.indexOf("studio-main-heading") < order.indexOf("section-heading") && order.indexOf("section-heading") < order.indexOf("rules-none"), order.slice(0, 8));
+  await page.focus("#rule-add");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check("sound and subtitles: Add a rule by keyboard puts focus on the new rule's Sound", (await activeId(page)) === "rule-0-audio", await activeId(page));
+  check("sound and subtitles: the live region says the rule was added", /Rule 1 added/.test(await page.locator(".studio-pick[role=status]").textContent()) && /Rule 1 added/.test(await appSaid(page)));
+  await page.focus("#rule-add");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  await page.focus("#rule-0-audio");
+  const walk = [];
+  for (let i = 0; i < 7; i++) { walk.push(await page.evaluate(() => document.activeElement.id || document.activeElement.getAttribute("aria-label"))); await page.keyboard.press("Tab"); }
+  check("sound and subtitles: the Tab walk goes along each rule, then to the next", JSON.stringify(walk) === JSON.stringify(["rule-0-audio", "rule-0-subs", "rule-0-sub_lang", "Move rule 1 up", "Move rule 1 down", "Remove rule 1", "rule-1-audio"]), walk);
+  await page.selectOption("#rule-0-audio", "ja");
+  await page.waitForTimeout(300);
+  check("sound and subtitles: a change is saved and said", /Rule 1 saved: sound: Japanese/.test(await page.locator(".studio-pick[role=status]").textContent()));
+  await page.focus('#rule-1 [data-move="up"]');
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check("sound and subtitles: Move up keeps focus on the moved rule's Move up", (await page.evaluate(() => document.activeElement.getAttribute("aria-label"))) === "Move rule 1 up" && (await page.inputValue("#rule-1-audio")) === "ja");
+  await axeHere(page, "sound and subtitles with rules");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/31-channel-playback-rules.png`, fullPage: true });
+  await page.focus('#rule-0 [aria-label="Remove rule 1"]');
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check("sound and subtitles: Remove puts focus on the rule now in its place", (await activeId(page)) === "rule-0-audio", await activeId(page));
+  await page.focus('#rule-0 [aria-label="Remove rule 1"]');
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check("sound and subtitles: removing the last rule puts focus on Add a rule", (await activeId(page)) === "rule-add", await activeId(page));
   await ctx.close();
 }
 // ---- the narrow-screen notice

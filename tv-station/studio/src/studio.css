@@ -220,3 +220,6 @@ dialog.studio-slide::backdrop { background: var(--color-backdrop); }
 .table th .hint { font-weight: var(--weight-regular, 400); }
 .file-field__button { min-block-size: 44px; block-size: 44px; }
 .file-field__button > input[type="file"] { inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); }
+/* Sound and subtitles (issue 339): each rule's three choices share the row, wide enough for their longest words. */
+.studio-rules .select { width: 100%; min-width: 10.5rem; }
+.studio-rules th[scope="row"] { width: 3rem; }

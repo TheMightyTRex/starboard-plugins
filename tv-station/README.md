@@ -32,6 +32,7 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
 - [Use branding](../help/use/use-a-broadcast-pack.md): add a pack to the station or a channel, replace or remove it, and try the example pack.
 - [Make branding](../help/use/make-a-broadcast-pack.md): step by step, with the template, the placement guides, every file, `pack.json` and what each problem means.
 - [Watch your channels in Kodi or TiviMate](../help/use/watch-in-kodi-and-tivimate.md): the channel list and guide addresses in Kodi's PVR IPTV Simple Client and in TiviMate.
+- [Sound and subtitles on a channel](../help/use/sound-and-subtitles.md): each channel's rules for its sound track and subtitles, and when subtitles show.
 
 ## What it does
 
