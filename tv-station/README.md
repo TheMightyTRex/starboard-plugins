@@ -31,6 +31,7 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
 - [Its pages in the help centre](https://themightytrex.github.io/starboard/help/plugins/tv-station/index.html): install, the settings in Starboard, the dashboard card and problems. The studio has its own articles under **Use it**.
 - [Use branding](../help/use/use-a-broadcast-pack.md): add a pack to the station or a channel, replace or remove it, and try the example pack.
 - [Make branding](../help/use/make-a-broadcast-pack.md): step by step, with the template, the placement guides, every file, `pack.json` and what each problem means.
+- [Watch your channels in Kodi or TiviMate](../help/use/watch-in-kodi-and-tivimate.md): the channel list and guide addresses in Kodi's PVR IPTV Simple Client and in TiviMate.
 
 ## What it does
 

@@ -78,5 +78,6 @@ After a change of language, each channel's coming-up trailers are made again in 
 - [The studio for your TV channels](../../use/studio-overview.md)
 - [Use branding](../../use/use-a-broadcast-pack.md)
 - [Make branding](../../use/make-a-broadcast-pack.md)
+- [Watch your channels in Kodi or TiviMate](../../use/watch-in-kodi-and-tivimate.md)
 - [Dashboard card](dashboard-card.md)
 - [Problems](problems.md)
