@@ -144,6 +144,29 @@ class Studio(App):
                                 "channels": [{"preset": x["preset"], "choice": x["choice"], "choice_name": x["choice_name"], "name": x["name"]} for x in got]})
         self.assertEqual(len(r["ids"]), 4)
 
+    def test_the_ready_check_says_what_is_missing_with_its_fix(self):
+        self.answers["/System/Info/Public"] = {"Version": "10.11"}
+        got = {x["id"]: x["ok"] for x in self.app.studio_get("setup/ready")["items"]}
+        self.assertEqual((got["jellyfin"], got["answers"]), (True, True))
+        os.remove(os.path.join(os.environ["PLUGIN_RUN"], "jellyfin.json"))
+        got = {x["id"]: x for x in self.app.studio_get("setup/ready")["items"]}
+        self.assertEqual((got["jellyfin"]["ok"], got["answers"]["ok"]), (False, False))
+        self.assertIn("Settings, Apps", got["jellyfin"]["text"])
+
+    def test_the_plug_in_page_offers_set_up_your_first_channel_until_there_is_one(self):
+        os.environ["STARBOARD_HOME_ADDRESS"] = "http://192.0.2.5:8790"
+        try:
+            s = self.app.state()
+            s["channels"] = []
+            self.app.save(s)
+            first = self.app.studio_entry()["items"][0]
+            self.assertEqual((first["id"], first["link"]["label"]), ("setup", "Set up your first channel"))
+            self.assertTrue(first["link"]["url"].endswith("/studio#/setup"))
+            self.app.studio_op({"op": "setup", "kind": "channel", "channels": [binge()]})
+            self.assertEqual([x["id"] for x in self.app.studio_entry()["items"]], ["studio"])
+        finally:
+            del os.environ["STARBOARD_HOME_ADDRESS"]
+
     def test_the_station_holds_up_to_its_most_networks(self):
         for k in range(self.app.model.MOST_NETWORKS - self.station()[1]):
             self.app.studio_op({"op": "setup", "kind": "network", "network": {"name": f"Net {k}"}, "channels": [binge()]})

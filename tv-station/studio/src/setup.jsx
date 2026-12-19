@@ -30,13 +30,26 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
   const [problem, setProblem] = useState(null); // { at, words }
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
+  const [ready, setReady] = useState(null); // the ready check: [{id, ok, title, text, fix}]
+  const [gated, setGated] = useState(false); // something was missing when the wizard opened, so the ready check is its first step
   useEffect(() => { api.get("setup").then(setSpec).catch((e) => fail(e.message)); }, []);
+  useEffect(() => { api.get("setup/ready").then((r) => { setReady(r.items); setGated(r.items.some((x) => !x.ok)); }).catch(() => setReady([])); }, []);
+  async function checkAgain() {
+    try {
+      const r = await api.get("setup/ready");
+      setReady(r.items);
+      const left = r.items.filter((x) => !x.ok).length;
+      say(left ? `Checked again: ${left} still to do` : "Checked again: everything is ready");
+      setProblem(null);
+    } catch (e) { fail(e.message); }
+  }
   useEffect(() => { if (!done) keepDraft(session, d); }, [d, done]);
   const [fill, setFill] = useState(null); // Fill it for me: {items, ticked} | {items: null} while reading
   const net = d.kind === "network";
   const asked = d.start === "ask";
   const inLoop = Boolean(net && d.loop); // adding or changing one of the network's channels
-  const steps = inLoop ? channelSteps({ inNetwork: true }) : net ? networkSteps({ asked }) : channelSteps({ asked, networks: model.networks.length });
+  const pre = gated && !inLoop ? ["ready"] : [];
+  const steps = inLoop ? channelSteps({ inNetwork: true }) : [...pre, ...(net ? networkSteps({ asked }) : channelSteps({ asked, networks: model.networks.length }))];
   const at0 = inLoop ? d.loop.step : d.step;
   const n = steps.length;
   const id = steps[Math.min(at0, n - 1)];
@@ -60,10 +73,10 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
       .then((r) => { setPreview(r); setD((x) => ({ ...x, channels: x.channels.map((y, i) => (i === ci && !y.name ? { ...y, name: r.name } : y)) })); }).catch((e) => fail(e.message));
   }, [id, ci, c.preset, c.choice]);
   const what = net ? "network" : "channel";
-  if (!spec) return <div><Heading>{`Set up a ${what}`}</Heading><p>Loading the steps.</p></div>;
+  if (!spec || !ready) return <div><Heading>{`Set up a ${what}`}</Heading><p>Loading the steps.</p></div>;
 
   const go = (i) => { setD((x) => (x.loop ? { ...x, loop: { ...x.loop, step: i } } : { ...x, step: i })); setProblem(null); focusSoon("#su-step-h"); };
-  const toChannels = () => networkSteps({ asked }).indexOf("channels");
+  const toChannels = () => [...pre, ...networkSteps({ asked })].indexOf("channels");
   function leaveLoop(keep) {
     const name = c.name.trim();
     setD((x) => ({ ...x, loop: null, step: toChannels(), channels: !keep && x.loop.fresh ? x.channels.filter((_, i) => i !== x.loop.index) : x.channels }));
@@ -103,6 +116,7 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
   const play = playOf(c, c.preset === OWN ? null : preview);
   function next(e) {
     e?.preventDefault();
+    if (id === "ready" && ready.some((x) => !x.ok)) return stop("su-ready-again", "Do what is not ready yet, then select Check again");
     const pr = net && !inLoop ? netProblem(id, d, spec, model.networks)
       : stepProblem(id, c, { question: p?.question, channels: model.channels, others: net ? d.channels.filter((_, i) => i !== ci) : [] });
     if (pr) return stop(pr.at, pr.words);
@@ -144,7 +158,7 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
   const err = (at) => (problem?.at === at ? problem.words : "");
   const title = STEP_TITLES[id] === "Your choice" && p ? p.title : STEP_TITLES[id];
   const question = {
-    what: "What do you want to set up?", netname: "What is the network called?", netbranding: "Which branding do its channels share?", channels: "Which channels does it have?",
+    ready: "Is everything ready?", what: "What do you want to set up?", netname: "What is the network called?", netbranding: "Which branding do its channels share?", channels: "Which channels does it have?",
     network: "Which network does it join?", shows: "What does it show?", choose: c.preset === OWN ? "Choose from your library" : p?.question || "",
     how: "How does it play?", branding: "Which branding does it use?", breaks: "What plays in its breaks?", sound: "Which sound and subtitles?",
     name: "What should it be called?", check: "Check your answers",
@@ -224,6 +238,20 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
           <section class="wizard__step">
             <h2 class="wizard__q" id="su-step-h" tabIndex={-1}>{question}</h2>
             {errorSummary}
+            {id === "ready" && (
+              <div class="stack-4">
+                <p>A channel needs these before it can play in Jellyfin. Each one says what to do.</p>
+                <ul class="rows" aria-label="Ready check">
+                  {ready.map((x) => (
+                    <li class="row" key={x.id} id={`su-ready-${x.id}`}>
+                      <div><h3 class="row__title">{x.title}</h3>{!x.ok && <div class="row__meta">{x.text}</div>}
+                        {!x.ok && x.fix && <p><a href={x.fix} target="_blank" rel="noopener">Open Starboard's settings<span class="visually-hidden"> for {x.title.toLowerCase()} (opens in a new tab)</span></a></p>}</div>
+                      <div class="row__side"><span class="chip" data-tone={x.ok ? "success" : "warning"}>{x.ok ? "Ready" : "To do"}</span></div>
+                    </li>))}
+                </ul>
+                <p class="studio-pick" role="status" id="su-ready-count">{`${ready.filter((x) => x.ok).length} of ${ready.length} ready`}</p>
+                <p><button type="button" class="btn" id="su-ready-again" onClick={checkAgain}>Check again</button></p>
+              </div>)}
             {id === "what" && (
               <fieldset class="option-cards"><legend class="visually-hidden">What to set up</legend>
                 {[["channel", "A channel", "One channel from your library, with its own branding, breaks and sound. Recommended for a first channel."],

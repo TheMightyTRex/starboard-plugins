@@ -73,7 +73,8 @@ test("the list: a sortable with Move up and Move down named for each row, the On
   assert.match(many, /, off air/, "an off channel says so in words");
   const none = keep(render(<ChannelsHome model={{ channels: [], networks: [], network_tier_shown: false, first_number: 1 }} refresh={noop} say={noop} fail={noop} />));
   assert.match(none, /No channels yet/);
-  assert.match(none, /Add a channel/);
+  assert.match(none, /Set up your first channel/);
+  assert.match(none, /Add an empty channel/);
   assert.doesNotMatch(none, /in Starboard/, "the empty state no longer sends anyone to the old pages");
 });
 

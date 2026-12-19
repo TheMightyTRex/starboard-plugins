@@ -46,6 +46,8 @@ app.library.people = lambda jf, words: [(f"{0xa00 + i:032x}", n, "Actor or direc
 app.library.studios = lambda jf, words: [(f"{0xb00 + i:032x}", n, "Network") for i, n in enumerate(("BBC One", "Channel 4")) if words.lower() in n.lower()]
 app.library.names = lambda jf, ids: {i: n for k in _LIB.values() for i, n, _ in k if i in ids}
 app.library.genre_counts = lambda jf: [("Comedy", 12), ("Drama", 9), ("Science fiction", 4), ("Family", 3)]  # Fill it for me (DASH-854)
+_ready = app.setup_ready
+app.setup_ready = lambda: [{**x, "ok": True} for x in _ready()]  # the ready check passes here; its own check fakes a missing Jellyfin
 app.later_jellyfin = lambda: None
 app.refresh_soon = lambda cid: None
 if not app.state()["channels"]:

@@ -1369,6 +1369,51 @@ for (const [mode, opts, prefs] of modes) {
   await page.evaluate(() => sessionStorage.clear());
   await ctx.close();
 }
+// ---- Set up your first channel (DASH-854): the ready check as the first step when something is missing, with its fix, Check again
+// and the live region; #/setup asks what to set up
+{
+  const { ctx, page } = await open("/");
+  await page.evaluate(() => sessionStorage.clear());
+  let missing = true;
+  await page.route("**/api/setup/ready", async (route) => {
+    const real = await (await route.fetch()).json();
+    await route.fulfill({ json: { items: real.items.map((x) => (x.id === "jellyfin" ? { ...x, ok: !missing, fix: "https://starboard.invalid/settings/apps" } : x)) } });
+  });
+  await page.goto(url("/setup"));
+  await page.waitForSelector("#su-step-h");
+  await page.waitForTimeout(400);
+  check("ready: with Jellyfin missing, the first step is the ready check, with what to do and a link to fix it", (await page.textContent("#su-step-h")) === "Is everything ready?" && /To do/.test(await page.textContent("#su-ready-jellyfin")) && (await page.locator("#su-ready-jellyfin a[target=_blank]").count()) === 1 && /2 of 3 ready/.test(await page.textContent("#su-ready-count")));
+  await axeHere(page, "set up: ready check");
+  await page.click("#su-next");
+  await page.waitForTimeout(300);
+  check("ready: Continue is refused until it is ready, and the error's link goes to Check again", (await activeId(page)) === "su-errors" && /Check again/.test(await page.textContent("#su-errors")));
+  await page.locator("#su-errors a").click();
+  check("ready: focus on Check again", (await activeId(page)) === "su-ready-again");
+  missing = false;
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(400);
+  check("ready: Check again reads it again, says so in the live regions, and focus stays on the button", (await activeId(page)) === "su-ready-again" && /3 of 3 ready/.test(await page.textContent("#su-ready-count")) && /everything is ready/.test(await appSaid(page)));
+  await page.click("#su-next");
+  await page.waitForTimeout(300);
+  check("ready: then the wizard asks what to set up, a channel recommended, with focus on the question", (await page.textContent("#su-step-h")) === "What do you want to set up?" && (await activeId(page)) === "su-step-h" && (await page.isChecked("#su-what-0")) && /^Step 2 of /.test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")));
+  await axeHere(page, "set up: what to set up");
+  await page.check("#su-what-1");
+  await page.click("#su-next");
+  await page.waitForTimeout(300);
+  check("ready: choosing a network goes on to the network's name", (await page.textContent("#su-step-h")) === "What is the network called?" && /^Step 3 of 6/.test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")));
+  await page.evaluate(() => sessionStorage.clear());
+  await ctx.close();
+}
+// ---- First visit, no channels (DASH-854): the empty state's main button is Set up your first channel
+{
+  const { ctx, page } = await open("/");
+  await page.route("**/api/model", async (route) => { const m = await (await route.fetch()).json(); await route.fulfill({ json: { ...m, channels: [] } }); });
+  await page.reload();
+  await page.waitForSelector("#setup-first");
+  check("empty: with no channels, Set up your first channel is the main button and opens the wizard", (await page.getAttribute("#setup-first", "class")).includes("btn--primary") && (await page.getAttribute("#setup-first", "href")) === "#/setup" && (await page.locator(".empty .btn--primary").count()) === 1);
+  await axeHere(page, "networks and channels: no channels yet");
+  await ctx.close();
+}
 // ---- Troubleshoot a channel (issue 347): the one button, focus on the result, the live region, the Tab walk and axe on the report
 {
   const { ctx, page } = await open(`/channel/${cid}/troubleshoot`);

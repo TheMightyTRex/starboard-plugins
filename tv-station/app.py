@@ -308,6 +308,8 @@ def studio_get(what, s=None, query=None):
         except presets.PresetError as e:
             raise LookupError(str(e)) from None
         return {"name": made["name"], "words": presets.words(made), "order": made["order"], "run": made["run"], "start_on": made["start_on"]}
+    if what == "setup/ready":  # Set up a channel or network: what is missing before a first channel, each with its fix
+        return {"items": setup_ready()}
     if what == "setup/fill":  # Fill it for me (DASH-854): read once, only when selected
         try:
             return {"items": setup_fill()}
@@ -871,6 +873,28 @@ def preset_make(s, body):
 def setup_packs():
     """The packs a new network can start from: those the station already has (the wizard never makes one)."""
     return [pid for pid in ("example", "station") if load_pack(pid)]
+
+
+def setup_ready():
+    """The ready check (DASH-854), read when the wizard opens: Jellyfin added in Starboard, the address Jellyfin reaches this plug-in
+    at, and Jellyfin answering. Each item that is not ready says what to do, so nothing fails at the end."""
+    sb = str(os.environ.get("STARBOARD_URL") or "").rstrip("/")
+    c = jf_conf()
+    added = bool(c.get("url") and c.get("api_key"))
+    answers = False
+    if added:
+        try:
+            jf("/System/Info/Public")
+            answers = True
+        except (LookupError, urllib.error.URLError, OSError, ValueError):
+            answers = False
+    return [
+        {"id": "jellyfin", "ok": added, "title": "Jellyfin is added in Starboard",
+         "text": "Add Jellyfin in Starboard: Settings, Apps. The channels play in Jellyfin's Live TV.", "fix": f"{sb}/settings/apps" if sb else ""},
+        {"id": "address", "ok": bool(address()), "title": "The plug-in knows its address", "text": NO_ADDRESS, "fix": ""},
+        {"id": "answers", "ok": answers, "title": "Jellyfin answers",
+         "text": "Jellyfin did not answer. Check that it is running, then select Check again.", "fix": ""},
+    ]
 
 
 def setup_fill():
@@ -3557,6 +3581,10 @@ def studio_entry():
            "intro": "Everything about your channels is in the studio. It opens in its own tab and is made for a computer screen."}
     if base:
         item["link"] = {"url": f"{base}/t/{s['token']}/studio", "label": "Open the studio"}
+        if not s["channels"]:  # Set up your first channel (DASH-854): the studio opened straight at the wizard
+            out["items"].insert(0, {"id": "setup", "title": "Set up your first channel", "group": "Studio", "state": "ok", "state_label": "Start here",
+                                    "detail": "A few questions take you from nothing to a channel in Jellyfin's Live TV, or a network with its channels.",
+                                    "actions": [], "link": {"url": f"{base}/t/{s['token']}/studio#/setup", "label": "Set up your first channel"}})
     else:
         out["notices"] = [{"id": "address", "tone": "warning", "title": "The studio cannot be opened yet", "text": NO_ADDRESS}]
     err = sbplugin.last_error()
