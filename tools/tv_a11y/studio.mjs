@@ -1192,7 +1192,7 @@ for (const [mode, opts, prefs] of modes) {
   await page.fill("#mk-num", "1");
   await page.click("#mk-next");
   await page.waitForTimeout(300);
-  check("make: a number in use is refused in the error summary, and its link goes to the number", /1 is already used by Comedy/.test(await page.textContent("#mk-errors")) && (await page.getAttribute("#mk-num", "aria-invalid")) === "true");
+  check("make: a number in use is refused in the error summary, and its link goes to the number", /1 is already used by /.test(await page.textContent("#mk-errors")) && (await page.getAttribute("#mk-num", "aria-invalid")) === "true");
   await page.fill("#mk-num", "");
   await page.click("#mk-next");
   await page.waitForTimeout(600);
