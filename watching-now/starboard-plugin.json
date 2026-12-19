@@ -13,6 +13,9 @@
   "jellyfin:key",
   "network:lan"
  ],
+ "needs": [
+  "jellyfin"
+ ],
  "containers": [
   {
    "name": "main",

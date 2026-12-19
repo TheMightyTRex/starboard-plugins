@@ -1,6 +1,6 @@
 # Line speed
 
-Tests your internet download speed once a night, outside download hours, and keeps a week of results.
+Tests your internet download speed once a night, at 04:00 unless you choose another hour, and keeps a week of results.
 
 An example Starboard plug-in by TheMightyTRexUK, MIT licence.
 
@@ -16,7 +16,7 @@ An example Starboard plug-in by TheMightyTRexUK, MIT licence.
 
 ## Settings
 
-- **Test at**: Choose an hour when nothing is downloading.
+- **Test at**: Choose an hour when nothing is downloading. It does not check for downloads itself.
 - **Test size**: Larger is more accurate on fast lines, and uses more of any data allowance.
 
 ## Updating

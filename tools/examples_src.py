@@ -108,6 +108,7 @@ EXAMPLES = {}
 EXAMPLES["vpn-check"] = ({
     "name": "VPN check", "description": "Shows the address and country your downloads use through the VPN, and warns if it is your home address.",
     "permissions": ["network:vpn"],
+    "needs": ["gluetun"],
     "containers": [{"name": "main", "image": image("vpn-check"), "port": 7791, "network": "vpn", "volumes": ["data"],
                     "env": {"PORT": "7791"}}],
     "resources": {"main": {"memory": 48, "cpus": 0.1}}, "health": "/health",
@@ -151,12 +152,12 @@ serve({"/card": card, ("POST", "/check"): check}, port=int(os.environ.get("PORT"
 
 # 2. Line speed -----------------------------------------------------------------------------------------------------
 EXAMPLES["line-speed"] = ({
-    "name": "Line speed", "description": "Tests your internet download speed once a night, outside download hours, and keeps a week of results.",
+    "name": "Line speed", "description": "Tests your internet download speed once a night, at 04:00 unless you choose another hour, and keeps a week of results.",
     "permissions": ["network:lan"],
     "containers": [{"name": "main", "image": image("line-speed"), "port": 8080, "network": "lan", "volumes": ["data"]}],
     "resources": {"main": {"memory": 64, "cpus": 0.25}}, "health": "/health",
     "settings": [{"key": "hour", "label": "Test at", "type": "number", "unit": "o'clock", "default": 4, "min": 0, "max": 23,
-                  "hint": "Choose an hour when nothing is downloading."},
+                  "hint": "Choose an hour when nothing is downloading. It does not check for downloads itself."},
                  {"key": "megabytes", "label": "Test size", "type": "number", "unit": "MB", "default": 25, "min": 5, "max": 200,
                   "hint": "Larger is more accurate on fast lines, and uses more of any data allowance."}],
     "actions": [{"id": "test", "label": "Test now", "path": "/test", "confirm": "Download a test file now? It uses some of any data allowance."}],
@@ -212,6 +213,7 @@ serve({"/card": card, "/week": week, ("POST", "/test"): test})
 EXAMPLES["watching-now"] = ({
     "name": "Watching now", "description": "Who is watching what in Jellyfin right now, with how far through they are.",
     "permissions": ["jellyfin:key", "network:lan"],
+    "needs": ["jellyfin"],
     "containers": [{"name": "main", "image": image("watching-now"), "port": 8080, "network": "lan"}],
     "resources": {"main": {"memory": 48, "cpus": 0.1}}, "health": "/health",
     "cards": [{"id": "now", "title": "Watching now", "type": "list", "path": "/card", "refresh_seconds": 30,
@@ -245,6 +247,7 @@ serve({"/card": card})
 EXAMPLES["most-watched"] = ({
     "name": "Most watched", "description": "The films and series most people watched in Jellyfin in the last week.",
     "permissions": ["jellyfin:key", "network:lan"],
+    "needs": ["jellyfin"],
     "containers": [{"name": "main", "image": image("most-watched"), "port": 8080, "network": "lan", "volumes": ["data"]}],
     "resources": {"main": {"memory": 64, "cpus": 0.1}}, "health": "/health",
     "settings": [{"key": "days", "label": "Over the last", "type": "number", "unit": "days", "default": 7, "min": 1, "max": 90}],
@@ -289,6 +292,7 @@ serve({"/card": card})
 EXAMPLES["library-health"] = ({
     "name": "Library health", "description": "Films and series in Jellyfin with no poster, no description or no year, so you can fix them.",
     "permissions": ["jellyfin:key", "network:lan"],
+    "needs": ["jellyfin"],
     "containers": [{"name": "main", "image": image("library-health"), "port": 8080, "network": "lan", "volumes": ["data"]}],
     "resources": {"main": {"memory": 96, "cpus": 0.25}}, "health": "/health",
     "actions": [{"id": "check", "label": "Check now", "path": "/check"}],
