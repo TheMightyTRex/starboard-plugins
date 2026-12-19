@@ -50,7 +50,17 @@ Jellyfin knows a programme's subtitles after its next read, each night at 04:40 
 
 ## What it costs
 
-Measured at 720p on a 1080p programme, with a corner logo, on the plug-in's 2 cores: the [pull request for this change](https://github.com/TheMightyTRex/starboard-plugins/issues/339) has the figures. Text subtitles add a little processor work, and picture subtitles a little more, only while someone watches. Nothing runs while nobody watches.
+Measured on the plug-in's own image, at 720p, with a corner logo, while a 1080p programme plays (the container has 2 cores):
+
+| Programme | Processor, share of one core | FFmpeg's memory at most |
+|---|---|---|
+| Copied, nothing drawn | 7% | 42 MiB |
+| Converting with a corner logo | 172% to 175% | 232 MiB |
+| The same, with text subtitles | 179% | 236 MiB |
+| A Blu-ray film with a corner logo | 170% | 207 MiB |
+| The same, with picture subtitles | 194% | 234 MiB |
+
+Text subtitles add about 5% of one core, and picture subtitles about 24%, only while someone watches. Nothing runs while nobody watches, and the plug-in itself stays at 36 MiB at rest.
 
 ## Check it
 
