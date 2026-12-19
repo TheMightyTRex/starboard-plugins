@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { OWN, moreOnly, blankChannel, blankDraft, channelSteps, draftBody, playOf, readDraft, keepDraft, stepProblem } from "../src/setup-logic.js";
+import { OWN, moreOnly, blankChannel, fromSuggestion, netProblem, networkSteps, blankDraft, channelSteps, draftBody, playOf, readDraft, keepDraft, stepProblem } from "../src/setup-logic.js";
 
 test("set up a channel: the steps, with Network only when there is more than one", () => {
   assert.deepEqual(channelSteps({ networks: 1 }), ["shows", "choose", "how", "branding", "breaks", "sound", "name", "check"]);
@@ -47,4 +47,20 @@ test("set up a channel: the draft goes in one call, and a reload keeps it in thi
   assert.equal(readDraft(store, "channel").step, 3);
   assert.equal(readDraft(store, "network").step, 0); // another start begins again
   assert.equal(readDraft({ getItem: () => "{bad" }, "channel").step, 0);
+});
+
+test("set up a network: its steps, its limits checked on the step, and Fill it for me's suggestions as draft channels", () => {
+  assert.deepEqual(networkSteps(), ["netname", "netbranding", "channels", "check"]);
+  assert.deepEqual(networkSteps({ asked: true })[0], "what");
+  const spec = { networks_left: 1, most_networks: 12 };
+  const d = { ...blankDraft("network"), net: { name: "Kids", branding: {} } };
+  assert.equal(d.channels.length, 0);
+  assert.match(netProblem("netname", d, spec, [{ name: "kids" }]).words, /There is a network called Kids already/);
+  assert.match(netProblem("netname", d, { ...spec, networks_left: 0 }, []).words, /up to 12 networks/);
+  assert.equal(netProblem("netname", d, spec, []), null);
+  assert.equal(netProblem("channels", d, spec, []).at, "su-add");
+  const c = fromSuggestion({ preset: "genre", choice: "Comedy", choice_name: "Comedy", name: "Comedy" });
+  assert.deepEqual([c.preset, c.choice, c.choiceName, c.name, c.breaks.choice], ["genre", "Comedy", "Comedy", "Comedy", "short"]);
+  const body = draftBody({ ...d, channels: [c], net: { ...d.net, branding: { pack: "", corner: "top_left", more: { dog_size: "large" } }, showMore: false } });
+  assert.deepEqual([body.kind, body.network.name, body.network.branding.more, body.channels.length], ["network", "Kids", {}, 1]);
 });

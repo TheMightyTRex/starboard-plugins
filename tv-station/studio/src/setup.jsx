@@ -9,7 +9,7 @@ import { Heading, focusSoon } from "./common.jsx";
 import { PlainRow } from "./parts.jsx";
 import { LibraryPicker } from "./channels.jsx";
 import { BrandingStep, BreaksStep, SoundStep } from "./setup-steps.jsx";
-import { OWN, STEP_TITLES, blankDraft, channelSteps, draftBody, dropDraft, keepDraft, playOf, playWords, readDraft, stepProblem } from "./setup-logic.js";
+import { OWN, STEP_TITLES, blankChannel, blankDraft, channelSteps, draftBody, dropDraft, fromSuggestion, keepDraft, netProblem, networkSteps, playOf, playWords, readDraft, stepProblem } from "./setup-logic.js";
 
 const session = (() => {
   try {
@@ -32,12 +32,18 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
   const [done, setDone] = useState(null);
   useEffect(() => { api.get("setup").then(setSpec).catch((e) => fail(e.message)); }, []);
   useEffect(() => { if (!done) keepDraft(session, d); }, [d, done]);
-  const c = d.channels[d.cur] || d.channels[0];
-  const steps = channelSteps({ asked: false, networks: model.networks.length });
+  const [fill, setFill] = useState(null); // Fill it for me: {items, ticked} | {items: null} while reading
+  const net = d.kind === "network";
+  const asked = d.start === "ask";
+  const inLoop = Boolean(net && d.loop); // adding or changing one of the network's channels
+  const steps = inLoop ? channelSteps({ inNetwork: true }) : net ? networkSteps({ asked }) : channelSteps({ asked, networks: model.networks.length });
+  const at0 = inLoop ? d.loop.step : d.step;
   const n = steps.length;
-  const id = steps[Math.min(d.step, n - 1)];
+  const id = steps[Math.min(at0, n - 1)];
+  const ci = inLoop ? d.loop.index : 0;
+  const c = d.channels[ci] || blankChannel();
   const p = spec?.presets.find((x) => x.id === c.preset);
-  const setC = (more) => setD((x) => ({ ...x, channels: x.channels.map((y, i) => (i === x.cur ? { ...y, ...more } : y)) }));
+  const setC = (more) => setD((x) => ({ ...x, channels: x.channels.map((y, i) => (i === ci ? { ...y, ...more } : y)) }));
   useEffect(() => {
     if (id !== "choose" || !p) return undefined;
     if (p.choose === "before") { setItems(spec.before.map((b) => ({ ...b, detail: "" }))); return undefined; }
@@ -51,19 +57,58 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
   useEffect(() => {
     if (!p || !c.choice || steps.indexOf(id) <= steps.indexOf("choose")) return;
     api.get(`make/preview?preset=${c.preset}&choice=${encodeURIComponent(c.choice)}&choice_name=${encodeURIComponent(c.choiceName)}`)
-      .then((r) => { setPreview(r); setD((x) => ({ ...x, channels: x.channels.map((y, i) => (i === x.cur && !y.name ? { ...y, name: r.name } : y)) })); }).catch((e) => fail(e.message));
-  }, [id, c.preset, c.choice]);
-  if (!spec) return <div><Heading>Set up a channel</Heading><p>Loading the steps.</p></div>;
+      .then((r) => { setPreview(r); setD((x) => ({ ...x, channels: x.channels.map((y, i) => (i === ci && !y.name ? { ...y, name: r.name } : y)) })); }).catch((e) => fail(e.message));
+  }, [id, ci, c.preset, c.choice]);
+  const what = net ? "network" : "channel";
+  if (!spec) return <div><Heading>{`Set up a ${what}`}</Heading><p>Loading the steps.</p></div>;
 
-  const go = (i) => { setD((x) => ({ ...x, step: i })); setProblem(null); focusSoon("#su-step-h"); };
+  const go = (i) => { setD((x) => (x.loop ? { ...x, loop: { ...x.loop, step: i } } : { ...x, step: i })); setProblem(null); focusSoon("#su-step-h"); };
+  const toChannels = () => networkSteps({ asked }).indexOf("channels");
+  function leaveLoop(keep) {
+    const name = c.name.trim();
+    setD((x) => ({ ...x, loop: null, step: toChannels(), channels: !keep && x.loop.fresh ? x.channels.filter((_, i) => i !== x.loop.index) : x.channels }));
+    setProblem(null); setPreview(null); setItems(null); setQ("");
+    if (keep) say(`${name} is on the list`);
+    focusSoon(keep ? "#su-add" : "#su-step-h");
+  }
+  function addChannel() {
+    if (d.channels.length >= spec.most_channels) return;
+    setD((x) => ({ ...x, channels: [...x.channels, blankChannel()], loop: { index: x.channels.length, step: 0, fresh: true } }));
+    setProblem(null); setPreview(null); setItems(null); setQ("");
+    focusSoon("#su-step-h");
+  }
+  const changeChannel = (i) => { setD((x) => ({ ...x, loop: { index: i, step: 0, fresh: false } })); setProblem(null); setPreview(null); focusSoon("#su-step-h"); };
+  function removeChannel(i) {
+    const name = d.channels[i].name;
+    setD((x) => ({ ...x, channels: x.channels.filter((_, k) => k !== i) }));
+    say(`${name} removed from the list`);
+    focusSoon("#su-add");
+  }
+  async function fillIt() {
+    setFill({ items: null });
+    try {
+      const r = await api.get("setup/fill");
+      setFill({ items: r.items, ticked: Object.fromEntries(r.items.map((_, i) => [i, true])) });
+      focusSoon("#su-fill-h");
+    } catch (e) { setFill(null); stop("su-fill", e.message); }
+  }
+  function addFilled() {
+    const chosen = fill.items.filter((_, i) => fill.ticked[i]).slice(0, Math.max(0, spec.most_channels - d.channels.length));
+    setD((x) => ({ ...x, channels: [...x.channels, ...chosen.map(fromSuggestion)] }));
+    setFill(null);
+    say(`${chosen.length} channel${chosen.length === 1 ? "" : "s"} added to the list`);
+    focusSoon("#su-list-h");
+  }
   const stop = (at, words) => { setProblem({ at, words }); focusSoon("#su-errors"); };
   const play = playOf(c, c.preset === OWN ? null : preview);
   function next(e) {
     e?.preventDefault();
-    const pr = stepProblem(id, c, { question: p?.question, channels: model.channels });
+    const pr = net && !inLoop ? netProblem(id, d, spec, model.networks)
+      : stepProblem(id, c, { question: p?.question, channels: model.channels, others: net ? d.channels.filter((_, i) => i !== ci) : [] });
     if (pr) return stop(pr.at, pr.words);
+    if (inLoop && at0 === n - 1) return leaveLoop(true);
     const at = steps.indexOf("check");
-    go(toCheck && at > d.step ? at : d.step + 1);
+    go(toCheck && at > at0 ? at : at0 + 1);
     if (toCheck) setToCheck(false);
   }
   function choosePreset(pid) {
@@ -83,20 +128,23 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
       focusSoon("#su-done-h");
     } catch (err) {
       setBusy(false);
-      const to = steps.indexOf(err.step);
-      if (to >= 0 && to !== d.step) setD((x) => ({ ...x, step: to }));
-      const at = { shows: "su-p-0", choose: "su-c-0", how: "su-how-order", branding: "su-brand-0", breaks: "su-breaks-0", sound: "su-sound-0", name: "su-name", network: "su-net-0" }[err.step] || "su-next";
+      const loopSteps = channelSteps({ inNetwork: true });
+      const step = net && err.index == null ? { network: "netname", branding: "netbranding" }[err.step] || err.step : err.step;
+      if (net && err.index != null) setD((x) => ({ ...x, loop: { index: err.index, step: Math.max(0, loopSteps.indexOf(step)), fresh: false } }));
+      else if (steps.indexOf(step) >= 0) setD((x) => ({ ...x, step: steps.indexOf(step) }));
+      const at = { shows: "su-p-0", choose: "su-c-0", how: "su-how-order", branding: "su-brand-0", netbranding: "su-brand-0", breaks: "su-breaks-0", sound: "su-sound-0", name: "su-name", network: "su-net-0", netname: "su-net-name", channels: "su-add" }[step] || "su-next";
       stop(at, err.message);
     }
   }
   function again() {
     const fresh = blankDraft(d.start);
-    setD(fresh); setDone(null); setPreview(null); setItems(null); setQ(""); setProblem(null);
+    setD(fresh); setDone(null); setPreview(null); setItems(null); setQ(""); setProblem(null); setFill(null);
     focusSoon("#su-step-h");
   }
   const err = (at) => (problem?.at === at ? problem.words : "");
   const title = STEP_TITLES[id] === "Your choice" && p ? p.title : STEP_TITLES[id];
   const question = {
+    what: "What do you want to set up?", netname: "What is the network called?", netbranding: "Which branding do its channels share?", channels: "Which channels does it have?",
     network: "Which network does it join?", shows: "What does it show?", choose: c.preset === OWN ? "Choose from your library" : p?.question || "",
     how: "How does it play?", branding: "Which branding does it use?", breaks: "What plays in its breaks?", sound: "Which sound and subtitles?",
     name: "What should it be called?", check: "Check your answers",
@@ -107,6 +155,25 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
       <ul><li><a href={`#${problem.at}`} onClick={(e) => { e.preventDefault(); document.getElementById(problem.at)?.focus(); }}>{problem.words}</a></li></ul>
     </div>);
 
+  if (done && net) {
+    return (
+      <div>
+        <Heading>Set up a network</Heading>
+        <div class="wizard-main">
+          <section class="wizard__step">
+            <h2 class="wizard__q" id="su-done-h" tabIndex={-1}>Your network is made</h2>
+            <div class="notice" data-tone="success" role="status"><div class="notice__body"><span class="notice__title">{done.said}</span>
+              <p>Its channels show in Jellyfin's Live TV once Jellyfin reads the guide again, usually within a few minutes. Everything you chose can be changed in the studio.</p></div></div>
+            <p class="studio-tools">
+              <a class="btn btn--primary" id="su-open" href={`#/network/${done.network}/branding`}>Open the network in the studio</a>
+              <a class="btn" id="su-preview" href={`#/channel/${done.ids[0]}/basics`}>Open its first channel</a>
+              <button type="button" class="btn" id="su-again" onClick={again}>Set up another network</button>
+            </p>
+          </section>
+        </div>
+      </div>
+    );
+  }
   if (done) {
     const cid = done.ids[0];
     return (
@@ -128,29 +195,82 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
     );
   }
 
-  const checkRows = [
+  const netRows = [
+    ["netname", "Network name", d.net.name.trim()],
+    ["netbranding", "Branding", `${spec.network_packs.find((x) => x.value === d.net.branding.pack)?.label || "No pack"}, ${d.net.branding.corner === "off" ? "no corner logo" : `corner logo ${spec.corners.find((x) => x.value === d.net.branding.corner)?.label.toLowerCase()}`}`],
+    ["channels", "Channels", d.channels.map((x) => x.name).join(", ")],
+  ];
+  const checkRows = net && !inLoop ? netRows : [
     ...(steps.includes("network") ? [["network", "Network", model.networks.find((x) => x.id === (d.network || model.networks[0].id))?.name]] : []),
     ["shows", "What it shows", c.preset === OWN ? "Chosen from your library" : p?.label],
     ["choose", c.preset === OWN ? "From your library" : p?.title, c.preset === OWN ? c.pickNames.join(", ") : c.choiceName],
     ["how", "How it plays", playWords(play, spec)],
-    ["branding", "Branding", `${spec.channel_packs.find((x) => x.value === c.branding.pack)?.label}, ${c.branding.corner === "off" ? "no corner logo" : c.branding.corner ? `corner logo ${spec.corners.find((x) => x.value === c.branding.corner)?.label.toLowerCase()}` : "corner logo where the network puts it"}` + (c.showMore.branding && Object.keys(c.branding.more).length ? ", with showMore settings" : "")],
-    ["breaks", "Breaks", spec.breaks.find((x) => x.value === c.breaks.choice)?.label + (c.showMore.breaks && Object.keys(c.breaks.more).length ? ", with showMore settings" : "")],
-    ["sound", "Sound and subtitles", spec.sound.find((x) => x.value === c.sound.choice)?.label + (c.showMore.sound && Object.keys(c.sound.more).length ? ", with showMore settings" : "")],
+    ["branding", "Branding", `${spec.channel_packs.find((x) => x.value === c.branding.pack)?.label}, ${c.branding.corner === "off" ? "no corner logo" : c.branding.corner ? `corner logo ${spec.corners.find((x) => x.value === c.branding.corner)?.label.toLowerCase()}` : "corner logo where the network puts it"}` + (c.showMore.branding && Object.keys(c.branding.more).length ? ", with more settings" : "")],
+    ["breaks", "Breaks", spec.breaks.find((x) => x.value === c.breaks.choice)?.label + (c.showMore.breaks && Object.keys(c.breaks.more).length ? ", with more settings" : "")],
+    ["sound", "Sound and subtitles", spec.sound.find((x) => x.value === c.sound.choice)?.label + (c.showMore.sound && Object.keys(c.sound.more).length ? ", with more settings" : "")],
     ["name", "Name", c.name.trim()],
     ["name", "Number", String(c.number || "").trim() || "By its place in the list"],
   ];
   return (
     <div>
-      <Heading>Set up a channel</Heading>
-      <p>Answer a few questions and the studio makes a whole channel from your library. Every step has a recommended answer, so you can select Continue all the way through. Nothing is made until the last step, and you can change everything afterwards.</p>
+      <Heading>{`Set up a ${what}`}</Heading>
+      <p>{net ? "Name the network, choose the branding its channels share, then add its channels or let the studio fill it from your library. " : "Answer a few questions and the studio makes a whole channel from your library. "}
+        Every step has a recommended answer, so you can select Continue all the way through. Nothing is made until the last step, and you can change everything afterwards.</p>
       <div class="wizard-main">
-        <div class="meter wizard-progress"><div class="meter__label"><span>Step {d.step + 1} of {n}: {title}</span><span class="numeric">{d.step + 1 === n ? "Last step" : `${n - d.step - 1} to go`}</span></div>
-          <div class="progress" role="progressbar" aria-label="Progress through Set up a channel" aria-valuemin="1" aria-valuemax={String(n)} aria-valuenow={String(d.step + 1)} aria-valuetext={`Step ${d.step + 1} of ${n}: ${title}`}>
-            <span style={{ width: `${Math.round(((d.step + 1) / n) * 100)}%` }} /></div></div>
+        <div class="meter wizard-progress"><div class="meter__label"><span>{inLoop ? `Channel ${ci + 1}, step` : "Step"} {at0 + 1} of {n}: {title}</span><span class="numeric">{at0 + 1 === n ? "Last step" : `${n - at0 - 1} to go`}</span></div>
+          <div class="progress" role="progressbar" aria-label={inLoop ? `Progress through channel ${ci + 1}` : `Progress through Set up a ${what}`} aria-valuemin="1" aria-valuemax={String(n)} aria-valuenow={String(at0 + 1)} aria-valuetext={`${inLoop ? `Channel ${ci + 1}, step` : "Step"} ${at0 + 1} of ${n}: ${title}`}>
+            <span style={{ width: `${Math.round(((at0 + 1) / n) * 100)}%` }} /></div></div>
         <form class="wizard" onSubmit={id === "check" ? (e) => { e.preventDefault(); make(); } : next} noValidate>
           <section class="wizard__step">
             <h2 class="wizard__q" id="su-step-h" tabIndex={-1}>{question}</h2>
             {errorSummary}
+            {id === "what" && (
+              <fieldset class="option-cards"><legend class="visually-hidden">What to set up</legend>
+                {[["channel", "A channel", "One channel from your library, with its own branding, breaks and sound. Recommended for a first channel."],
+                  ["network", "A network with its channels", "A group of channels that share a name and branding, such as a set of film and comedy channels."]].map(([v, label, hint], i) => (
+                  <label class="option-card" key={v}><input type="radio" name="su-what" id={`su-what-${i}`} value={v} checked={d.kind === v}
+                    onChange={() => { setD((x) => ({ ...x, kind: v, loop: null, channels: v === "network" ? [] : [blankChannel()] })); setProblem(null); }} />
+                    <strong>{label}</strong><small>{hint}</small></label>))}
+              </fieldset>)}
+            {id === "netname" && (
+              <div class="stack-4">
+                {spec.networks_left < 1 && <div class="notice" data-tone="warning"><div class="notice__body"><span class="notice__title">{`This station has ${spec.most_networks} networks, the most it holds`}</span><p>Remove one in Networks and channels first, or set up a channel in a network you have.</p></div></div>}
+                <div class="field"><label for="su-net-name">Network name</label><p class="hint" id="su-net-name-h">Up to 40 characters, such as Kestrel TV. Its channels are listed under it in the studio.</p>
+                  <input class="input" id="su-net-name" maxLength={40} autoComplete="off" value={d.net.name} aria-invalid={err("su-net-name") ? "true" : undefined} aria-describedby={`su-net-name-h${err("su-net-name") ? " su-net-name-e" : ""}`}
+                    onInput={(e) => { const v = e.currentTarget.value; setD((x) => ({ ...x, net: { ...x.net, name: v } })); setProblem(null); }} />
+                  {err("su-net-name") && <p class="field-error" id="su-net-name-e">{problem.words}</p>}</div>
+              </div>)}
+            {id === "netbranding" && <BrandingStep network spec={spec} value={d.net.branding} showMore={d.net.showMore} error={err("su-brand-0")} onChange={(v) => setD((x) => ({ ...x, net: { ...x.net, branding: v } }))} onMore={(on) => setD((x) => ({ ...x, net: { ...x.net, showMore: on } }))} />}
+            {id === "channels" && (
+              <div class="stack-4">
+                <h3 id="su-list-h" tabIndex={-1}>{d.channels.length ? `${d.channels.length} channel${d.channels.length === 1 ? "" : "s"} on the list` : "No channels on the list yet"}</h3>
+                {d.channels.length > 0 && (
+                  <ul class="wizard-summary wizard-summary--check" aria-labelledby="su-list-h">
+                    {d.channels.map((x, i) => (
+                      <li key={i}><span><b>{x.name}</b><span>{x.preset === OWN ? `${x.pick.length} chosen from your library` : `${spec.presets.find((y) => y.id === x.preset)?.label}: ${x.choiceName}`}</span></span>
+                        <span class="actions"><a href="#/setup" onClick={(e) => { e.preventDefault(); changeChannel(i); }}>Change<span class="visually-hidden"> {x.name}</span></a>
+                          <button type="button" class="btn btn--quiet btn--compact" onClick={() => removeChannel(i)}>Remove<span class="visually-hidden"> {x.name}</span></button></span></li>))}
+                  </ul>)}
+                {err("su-add") && <p class="field-error" id="su-add-err">{problem.words}</p>}
+                <p class="studio-tools">
+                  <button type="button" class="btn btn--primary" id="su-add" disabled={d.channels.length >= spec.most_channels} aria-describedby={err("su-add") ? "su-add-err" : "su-add-h"} onClick={addChannel}>{d.channels.length ? "Add another channel" : "Add a channel"}</button>
+                  <button type="button" class="btn" id="su-fill" disabled={d.channels.length >= spec.most_channels || Boolean(fill)} onClick={fillIt}>Fill it for me</button></p>
+                <p class="hint" id="su-add-h">{d.channels.length >= spec.most_channels ? `A network made here has up to ${spec.most_channels} channels. Add more in the studio afterwards.` : "Fill it for me suggests channels from what your library has most of. Each is one of the presets, so you can change it."}</p>
+                {fill && (
+                  <section class="stack-4" aria-labelledby="su-fill-h">
+                    <h3 id="su-fill-h" tabIndex={-1}>Suggested from your library</h3>
+                    <p class="studio-pick" role="status">{fill.items === null ? "Reading your library." : fill.items.length ? `${fill.items.length} suggested. Untick any you do not want.` : "Your library has too little to suggest channels from. Add channels yourself."}</p>
+                    {fill.items && fill.items.length > 0 && (
+                      <ul class="rows" aria-label="Suggested channels">
+                        {fill.items.map((x, i) => (
+                          <li class="row row--select" key={i}><input type="checkbox" id={`su-fill-${i}`} checked={Boolean(fill.ticked[i])} aria-describedby={`su-fill-${i}-m`} onChange={(e) => { const on = e.currentTarget.checked; setFill((f) => ({ ...f, ticked: { ...f.ticked, [i]: on } })); }} />
+                            <div><h4 class="row__title"><label for={`su-fill-${i}`}>{x.name}</label></h4><div class="row__meta" id={`su-fill-${i}-m`}>{x.hint}</div></div></li>))}
+                      </ul>)}
+                    {fill.items && (
+                      <p class="studio-tools">{fill.items.length > 0 && <button type="button" class="btn btn--primary" id="su-fill-add" onClick={addFilled}>Add the ticked channels</button>}
+                        <button type="button" class="btn btn--quiet" id="su-fill-cancel" onClick={() => { setFill(null); focusSoon("#su-fill"); }}>Cancel</button></p>)}
+                  </section>)}
+              </div>)}
             {id === "network" && (
               <fieldset class="option-cards"><legend class="visually-hidden">Network</legend>
                 {model.networks.map((x, i) => (
@@ -196,7 +316,7 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
                 <p class="hint">The recommended answers come from what you chose. Line-up and timing in the studio has the rest.</p>
                 {[["order", "Order"], ["run", "Episodes of a series in a row"], ["start_on", "Programmes start"]].map(([k, label]) => (
                   <PlainRow key={k} id={`su-how-${k}`} label={label} value={play[k]} choices={spec.timing[k]} onChange={(v) => setC({ how: { ...c.how, [k]: v } })} />))}
-                {steps.indexOf("name") > d.step + 1 && (
+                {steps.indexOf("name") > at0 + 1 && (
                   <p><a href="#/setup" id="su-rest" onClick={(e) => { e.preventDefault(); go(steps.indexOf("name")); }}>Use the recommended settings for the rest</a></p>)}
               </div>)}
             {id === "branding" && <BrandingStep spec={spec} value={c.branding} showMore={Boolean(c.showMore.branding)} error={err("su-brand-0")} onChange={(v) => setC({ branding: v })} onMore={(on) => setC({ showMore: { ...c.showMore, branding: on } })} />}
@@ -221,12 +341,12 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
                       <a href="#/setup" onClick={(e) => { e.preventDefault(); change(to); }}>Change<span class="visually-hidden"> {q2.toLowerCase()}</span></a></li>))}
                 </ul>
                 {preview && c.preset !== OWN && (<div><h3 id="su-what-h">What the channel will be</h3><ul aria-labelledby="su-what-h">{preview.words.map((w) => <li key={w}>{w}</li>)}</ul></div>)}
-                <p class="hint">Nothing is made until you select Make the channel.</p>
+                <p class="hint">{`Nothing is made until you select Make the ${what}.`}</p>
               </div>)}
           </section>
           <div class="wizard__foot">
-            <button type="submit" class="btn btn--primary" id="su-next" disabled={busy}>{id === "check" ? "Make the channel" : toCheck ? "Check your answers" : "Continue"}</button>
-            {d.step > 0 ? <button type="button" class="btn" id="su-back" onClick={() => go(d.step - 1)}>Back</button> : <a class="btn" href="#/" onClick={() => dropDraft(session)}>Cancel</a>}
+            <button type="submit" class="btn btn--primary" id="su-next" disabled={busy}>{id === "check" ? `Make the ${what}` : inLoop && at0 === n - 1 ? "Add to the network" : toCheck ? "Check your answers" : "Continue"}</button>
+            {at0 > 0 || inLoop ? <button type="button" class="btn" id="su-back" onClick={() => (inLoop && at0 === 0 ? leaveLoop(false) : go(at0 - 1))}>Back</button> : <a class="btn" href="#/" onClick={() => dropDraft(session)}>Cancel</a>}
           </div>
         </form>
       </div>

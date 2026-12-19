@@ -25,7 +25,32 @@ export const blankChannel = () => ({
   branding: { pack: "", corner: "", colour: "", more: {} }, breaks: { choice: "short", more: {} }, sound: { choice: "forced", more: {} }, showMore: {},
 });
 
-export const blankDraft = (start = "channel") => ({ start, kind: start === "network" ? "network" : "channel", step: 0, cur: 0, network: "", net: { name: "", branding: { pack: "", corner: "", more: {} } }, channels: [blankChannel()] });
+// start: "channel" or "network" (from their own buttons), or "ask" (What do you want to set up? first).
+export const blankDraft = (start = "channel") => ({
+  start, kind: start === "network" ? "network" : "channel", step: 0, cur: 0, loop: null, network: "",
+  net: { name: "", branding: { pack: "", corner: "top_right", more: {} }, showMore: false }, channels: start === "network" ? [] : [blankChannel()],
+});
+
+// The steps of a network: its name, its branding (which its channels inherit), its channels (each through the channel steps), then
+// Check your answers.
+export function networkSteps({ asked = false } = {}) {
+  return [...(asked ? ["what"] : []), "netname", "netbranding", "channels", "check"];
+}
+
+// What a network step needs before Continue: the limits are checked here, not at the end.
+export function netProblem(id, d, spec, networks) {
+  if (id === "netname") {
+    const name = d.net.name.trim();
+    if (spec.networks_left < 1) return { at: "su-net-name", words: `A station holds up to ${spec.most_networks} networks. Remove one in Networks and channels first` };
+    if (!name) return { at: "su-net-name", words: "Give the network a name" };
+    if (networks.some((n) => n.name.toLowerCase() === name.toLowerCase())) return { at: "su-net-name", words: `There is a network called ${name} already. Choose another name` };
+  }
+  if (id === "channels" && !d.channels.length) return { at: "su-add", words: "Add at least one channel, or select Fill it for me" };
+  return null;
+}
+
+// Fill it for me: the suggestions as draft channels, each a preset with its choice and name.
+export const fromSuggestion = (s) => ({ ...blankChannel(), preset: s.preset, choice: s.choice, choiceName: s.choice_name, name: s.name });
 
 // What a channel's how it plays is: its own answers, else what its preset (or Choose it myself) fills in.
 export const PICK_PLAY = { order: "shuffle", run: "1", start_on: "30" };
@@ -47,8 +72,8 @@ export function draftBody(d) {
     how: c.how, name: c.name.trim(), number: String(c.number || "").trim(), ...moreOnly(c),
   });
   return d.kind === "network"
-    ? { op: "setup", kind: "network", network: { name: d.net.name.trim(), branding: d.net.branding }, channels: d.channels.map(one) }
-    : { op: "setup", kind: "channel", network: d.network, channels: [one(d.channels[d.cur] || d.channels[0])] };
+    ? { op: "setup", kind: "network", network: { name: d.net.name.trim(), branding: { ...d.net.branding, more: d.net.showMore ? d.net.branding.more : {} } }, channels: d.channels.map(one) }
+    : { op: "setup", kind: "channel", network: d.network, channels: [one(d.channels[0])] };
 }
 
 // The answer a step needs before Continue, in words, with the id of the control to go to; or null.
@@ -70,7 +95,7 @@ export function stepProblem(id, c, ctx = {}) {
 export function readDraft(store, start) {
   try {
     const d = JSON.parse(store?.getItem(DRAFT_KEY) || "null");
-    if (d && d.start === start && Array.isArray(d.channels) && d.channels.length) return d;
+    if (d && d.start === start && Array.isArray(d.channels)) return d;
   } catch {
     // A draft that cannot be read is started again.
   }

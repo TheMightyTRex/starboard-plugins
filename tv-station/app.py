@@ -308,6 +308,11 @@ def studio_get(what, s=None, query=None):
         except presets.PresetError as e:
             raise LookupError(str(e)) from None
         return {"name": made["name"], "words": presets.words(made), "order": made["order"], "run": made["run"], "start_on": made["start_on"]}
+    if what == "setup/fill":  # Fill it for me (DASH-854): read once, only when selected
+        try:
+            return {"items": setup_fill()}
+        except (LookupError, urllib.error.URLError, OSError, ValueError) as e:
+            raise LookupError(f"The library did not answer: {str(e)[:120]}") from None
     if what == "setup":  # Set up a channel or network (DASH-854): every step's choices, with the recommended one first
         return {**wizard.view(setup_packs(), model.networks(s), model.MOST_NETWORKS, COLOURS, setup_timing(), studiopage.fields()["fields"]),
                 "kinds": [{"value": k, "label": v} for k, v in PICK_KINDS]}
@@ -866,6 +871,13 @@ def preset_make(s, body):
 def setup_packs():
     """The packs a new network can start from: those the station already has (the wizard never makes one)."""
     return [pid for pid in ("example", "station") if load_pack(pid)]
+
+
+def setup_fill():
+    """Fill it for me: three small reads of Jellyfin (how many films, the genres with their counts, the decades), then wizard.fill."""
+    films = library.browse(jf, "film", "", 0, 1)[1]
+    decades = [int(x) for x, _, _ in library.browse(jf, "decade", "", 0, 30)[0]]
+    return wizard.fill(films, library.genre_counts(jf), decades)
 
 
 def setup_timing():

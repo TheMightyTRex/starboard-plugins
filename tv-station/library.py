@@ -412,6 +412,12 @@ def browse(jf, kind, words="", start=0, limit=100):
     return out, int(got.get("TotalRecordCount") or 0)
 
 
+def genre_counts(jf, limit=200):
+    """The genres with how many films and series each has (Set up a network, Fill it for me, DASH-854): [(name, count)]."""
+    got = jf(f"/Genres?{_q(IncludeItemTypes='Movie,Series', Recursive='true', Fields='ItemCounts', SortBy='SortName', Limit=limit)}") or {}
+    return [(g["Name"], int(g.get("MovieCount") or 0) + int(g.get("SeriesCount") or 0)) for g in got.get("Items") or [] if g.get("Name")]
+
+
 def people(jf, words="", limit=30):
     """Actors and directors for Make a channel for me (DASH-843), by Jellyfin's own search: [(id, name, detail)]."""
     words = (words or "").strip()[:80]
