@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "direct-play",
  "name": "Direct play",
- "version": "1.0.5",
+ "version": "1.0.6",
  "description": "Makes your films and series play directly on the devices you choose, so Jellyfin does not convert them as they play. It works on one file at a time, in the hours you choose.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -303,6 +303,13 @@
   "alt": "Direct play logo"
  },
  "changes": [
+  {
+   "version": "1.0.6",
+   "date": "2026-12-19",
+   "fixed": [
+    "**Large films:** re-encoding a large film no longer runs at the edge of its memory. The picture encoder reads 20 frames ahead instead of 40, which keeps it well inside its 512 MB, so a long film is not slowed by swapping or stopped part way."
+   ]
+  },
   {
    "version": "1.0.5",
    "date": "2026-12-09",

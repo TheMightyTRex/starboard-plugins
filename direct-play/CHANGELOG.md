@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6 (19 December 2026)
+
+### Fixed
+- Large films: re-encoding a large film no longer runs at the edge of its memory. The picture encoder reads 20 frames ahead instead of 40, which keeps it well inside its 512 MB, so a long film is not slowed by swapping or stopped part way.
+
 ## 1.0.5 (9 December 2026)
 
 ### Changed
