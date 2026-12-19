@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { OWN, advancedOnly, blankChannel, blankDraft, channelSteps, draftBody, playOf, readDraft, keepDraft, stepProblem } from "../src/setup-logic.js";
+import { OWN, moreOnly, blankChannel, blankDraft, channelSteps, draftBody, playOf, readDraft, keepDraft, stepProblem } from "../src/setup-logic.js";
 
 test("set up a channel: the steps, with Network only when there is more than one", () => {
   assert.deepEqual(channelSteps({ networks: 1 }), ["shows", "choose", "how", "branding", "breaks", "sound", "name", "check"]);
@@ -26,11 +26,11 @@ test("set up a channel: each step says what it needs, and where", () => {
   assert.equal(stepProblem("name", { ...c, name: "Film", number: "" }, { channels: chans }), null);
 });
 
-test("set up a channel: the Advanced values count only while Advanced is on", () => {
+test("set up a channel: the more settings count only while Show more settings is on", () => {
   const c = { ...blankChannel(), breaks: { choice: "none", more: { break_seconds: "180" } }, sound: { choice: "any", more: { audio: "any" } } };
-  assert.deepEqual(advancedOnly(c).breaks, { choice: "none", more: {} });
-  assert.deepEqual(advancedOnly({ ...c, advanced: { breaks: true } }).breaks.more, { break_seconds: "180" });
-  assert.deepEqual(advancedOnly({ ...c, advanced: { breaks: true } }).sound.more, {});
+  assert.deepEqual(moreOnly(c).breaks, { choice: "none", more: {} });
+  assert.deepEqual(moreOnly({ ...c, showMore: { breaks: true } }).breaks.more, { break_seconds: "180" });
+  assert.deepEqual(moreOnly({ ...c, showMore: { breaks: true } }).sound.more, {});
 });
 
 test("set up a channel: the draft goes in one call, and a reload keeps it in this tab", () => {

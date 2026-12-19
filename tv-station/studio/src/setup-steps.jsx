@@ -1,6 +1,7 @@
-// Set up a channel or network (DASH-854): Branding, Breaks, and Sound and subtitles. Each shows the simple choices as option cards, and
-// an Advanced switch adds that step's fuller settings: the studio's own fields and choices (PlainRow), so nothing here is a second
-// version of a setting. A value only counts while Advanced is on.
+// Set up a channel or network (DASH-854): Branding, Breaks, and Sound and subtitles. Each shows its few choices as option cards, and the
+// design system's More rows part (Show more settings) adds that step's fuller
+// settings: the studio's own fields and choices (PlainRow), so nothing here is a second version of a setting. A value only counts
+// while the switch is on.
 import { PlainRow } from "./parts.jsx";
 
 function Cards({ name, legend, rows, value, onChange, error }) {
@@ -14,18 +15,19 @@ function Cards({ name, legend, rows, value, onChange, error }) {
   );
 }
 
-export function Advanced({ id, on, onToggle, hint, children }) {
+// The design system's More rows part: the switch stays in place, so focus never moves, and the change is said in a status.
+export function MoreRows({ id, on, onToggle, hint, count, children }) {
   return (
-    <div class="stack-4">
-      <div class="field"><label class="switch">
-        <span class="check__text"><strong>Advanced</strong><span class="check__hint" id={`${id}-h`}>{hint}</span></span>
+    <div class="more">
+      <div class="more__switch"><label class="switch"><span class="check__text"><strong>Show more settings</strong><span class="check__hint" id={`${id}-h`}>{hint}</span></span>
         <input type="checkbox" role="switch" id={id} checked={on} aria-describedby={`${id}-h`} onChange={(e) => onToggle(e.currentTarget.checked)} /></label></div>
-      {on && <div class="stack-4" role="group" aria-label="Advanced settings">{children}</div>}
+      <p class="visually-hidden" role="status">{on ? `More settings shown: ${count}` : ""}</p>
+      {on && <div class="stack-4" data-more>{children}</div>}
     </div>
   );
 }
 
-// A field of the studio's own (studiopage.FIELDS) for the Advanced part: a choice, a switch or a whole number.
+// A field of the studio's own (studiopage.FIELDS) for the more settings: a choice, a switch or a whole number.
 function MoreField({ f, value, onChange }) {
   const id = `su-more-${f.key}`;
   if (f.kind === "choice") return <PlainRow id={id} label={f.label} hint={f.hint} value={value ?? ""} choices={[{ value: "", label: "As the network sets it" }, ...f.choices]} onChange={(v) => onChange(v || undefined)} />;
@@ -44,7 +46,7 @@ function MoreField({ f, value, onChange }) {
 
 const without = (o, k, v) => { const c = { ...o }; if (v === undefined) delete c[k]; else c[k] = v; return c; };
 
-export function BrandingStep({ spec, value, advanced, onChange, onAdvanced, network, error }) {
+export function BrandingStep({ spec, value, showMore, onChange, onMore, network, error }) {
   const packs = network ? spec.network_packs : spec.channel_packs;
   const fields = spec.branding_fields.filter((f) => f.section === "branding" && f.key !== "dog_kind" && f.key !== "dog_corner");
   return (
@@ -54,39 +56,39 @@ export function BrandingStep({ spec, value, advanced, onChange, onAdvanced, netw
         <PlainRow id="su-corner" label="Corner logo" value={value.corner} choices={network ? spec.corners.filter((c) => c.value) : spec.corners} onChange={(v) => onChange({ ...value, corner: v })} />
         {!network && <PlainRow id="su-colour" label="Channel colour" value={value.colour} choices={[{ value: "", label: "Chosen for you" }, ...spec.colours]} onChange={(v) => onChange({ ...value, colour: v })} />}
       </div>
-      <Advanced id="su-brand-adv" on={advanced} onToggle={onAdvanced} hint="The size, place, opacity and overlays of the corner logo, as in Branding and overlays.">
+      <MoreRows id="su-brand-adv" on={showMore} onToggle={onMore} count={fields.length} hint="The size, place, opacity and overlays of the corner logo, as in Branding and overlays.">
         {fields.map((f) => <MoreField key={f.key} f={f} value={value.more[f.key]} onChange={(v) => onChange({ ...value, more: without(value.more, f.key, v) })} />)}
-      </Advanced>
+      </MoreRows>
     </div>
   );
 }
 
-export function BreaksStep({ spec, value, advanced, onChange, onAdvanced, error }) {
+export function BreaksStep({ spec, value, showMore, onChange, onMore, error }) {
   const chosen = spec.breaks.find((b) => b.value === value.choice) || spec.breaks[0];
   return (
     <div class="stack-4">
       <Cards name="su-breaks" legend="Breaks" rows={spec.breaks} value={value.choice} error={error} onChange={(v) => onChange({ choice: v, more: {} })} />
-      <Advanced id="su-breaks-adv" on={advanced} onToggle={onAdvanced} hint="How long breaks are between programmes and inside them. What plays in each break is in Breaks in the studio.">
+      <MoreRows id="su-breaks-adv" on={showMore} onToggle={onMore} count={2} hint="How long breaks are between programmes and inside them. What plays in each break is in Breaks in the studio.">
         <div class="studio-row">
           {[["break_seconds", "Break between programmes"], ["mid_break_seconds", "Breaks inside programmes"]].map(([k, label]) => (
             <PlainRow key={k} id={`su-more-${k}`} label={label} value={value.more[k] ?? chosen.set[k]} choices={spec.timing[k]} onChange={(v) => onChange({ ...value, more: { ...value.more, [k]: v } })} />))}
         </div>
-      </Advanced>
+      </MoreRows>
     </div>
   );
 }
 
-export function SoundStep({ spec, value, advanced, onChange, onAdvanced, error }) {
+export function SoundStep({ spec, value, showMore, onChange, onMore, error }) {
   const chosen = spec.sound.find((b) => b.value === value.choice) || spec.sound[0];
   return (
     <div class="stack-4">
       <Cards name="su-sound" legend="Sound and subtitles" rows={spec.sound} value={value.choice} error={error} onChange={(v) => onChange({ choice: v, more: {} })} />
-      <Advanced id="su-sound-adv" on={advanced} onToggle={onAdvanced} hint="The sound track, the subtitles and their language, as one rule in Sound and subtitles.">
+      <MoreRows id="su-sound-adv" on={showMore} onToggle={onMore} count={3} hint="The sound track, the subtitles and their language, as one rule in Sound and subtitles.">
         <div class="studio-row">
           {[["audio", "Sound track"], ["subs", "Subtitles"], ["sub_lang", "Subtitle language"]].map(([k, label]) => (
             <PlainRow key={k} id={`su-more-${k}`} label={label} value={value.more[k] ?? chosen.rule[k]} choices={spec.playback[k]} onChange={(v) => onChange({ ...value, more: { ...value.more, [k]: v } })} />))}
         </div>
-      </Advanced>
+      </MoreRows>
     </div>
   );
 }

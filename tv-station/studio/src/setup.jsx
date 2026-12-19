@@ -98,7 +98,7 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
   const title = STEP_TITLES[id] === "Your choice" && p ? p.title : STEP_TITLES[id];
   const question = {
     network: "Which network does it join?", shows: "What does it show?", choose: c.preset === OWN ? "Choose from your library" : p?.question || "",
-    how: "How does it play?", branding: "How does it look?", breaks: "What plays in its breaks?", sound: "Which sound and subtitles?",
+    how: "How does it play?", branding: "Which branding does it use?", breaks: "What plays in its breaks?", sound: "Which sound and subtitles?",
     name: "What should it be called?", check: "Check your answers",
   }[id];
   const errorSummary = problem && (
@@ -133,9 +133,9 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
     ["shows", "What it shows", c.preset === OWN ? "Chosen from your library" : p?.label],
     ["choose", c.preset === OWN ? "From your library" : p?.title, c.preset === OWN ? c.pickNames.join(", ") : c.choiceName],
     ["how", "How it plays", playWords(play, spec)],
-    ["branding", "Branding", `${spec.channel_packs.find((x) => x.value === c.branding.pack)?.label}, ${c.branding.corner === "off" ? "no corner logo" : c.branding.corner ? `corner logo ${spec.corners.find((x) => x.value === c.branding.corner)?.label.toLowerCase()}` : "corner logo where the network puts it"}` + (c.advanced.branding && Object.keys(c.branding.more).length ? ", with advanced settings" : "")],
-    ["breaks", "Breaks", spec.breaks.find((x) => x.value === c.breaks.choice)?.label + (c.advanced.breaks && Object.keys(c.breaks.more).length ? ", with advanced settings" : "")],
-    ["sound", "Sound and subtitles", spec.sound.find((x) => x.value === c.sound.choice)?.label + (c.advanced.sound && Object.keys(c.sound.more).length ? ", with advanced settings" : "")],
+    ["branding", "Branding", `${spec.channel_packs.find((x) => x.value === c.branding.pack)?.label}, ${c.branding.corner === "off" ? "no corner logo" : c.branding.corner ? `corner logo ${spec.corners.find((x) => x.value === c.branding.corner)?.label.toLowerCase()}` : "corner logo where the network puts it"}` + (c.showMore.branding && Object.keys(c.branding.more).length ? ", with showMore settings" : "")],
+    ["breaks", "Breaks", spec.breaks.find((x) => x.value === c.breaks.choice)?.label + (c.showMore.breaks && Object.keys(c.breaks.more).length ? ", with showMore settings" : "")],
+    ["sound", "Sound and subtitles", spec.sound.find((x) => x.value === c.sound.choice)?.label + (c.showMore.sound && Object.keys(c.sound.more).length ? ", with showMore settings" : "")],
     ["name", "Name", c.name.trim()],
     ["name", "Number", String(c.number || "").trim() || "By its place in the list"],
   ];
@@ -199,9 +199,9 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
                 {steps.indexOf("name") > d.step + 1 && (
                   <p><a href="#/setup" id="su-rest" onClick={(e) => { e.preventDefault(); go(steps.indexOf("name")); }}>Use the recommended settings for the rest</a></p>)}
               </div>)}
-            {id === "branding" && <BrandingStep spec={spec} value={c.branding} advanced={Boolean(c.advanced.branding)} error={err("su-brand-0")} onChange={(v) => setC({ branding: v })} onAdvanced={(on) => setC({ advanced: { ...c.advanced, branding: on } })} />}
-            {id === "breaks" && <BreaksStep spec={spec} value={c.breaks} advanced={Boolean(c.advanced.breaks)} error={err("su-breaks-0")} onChange={(v) => setC({ breaks: v })} onAdvanced={(on) => setC({ advanced: { ...c.advanced, breaks: on } })} />}
-            {id === "sound" && <SoundStep spec={spec} value={c.sound} advanced={Boolean(c.advanced.sound)} error={err("su-sound-0")} onChange={(v) => setC({ sound: v })} onAdvanced={(on) => setC({ advanced: { ...c.advanced, sound: on } })} />}
+            {id === "branding" && <BrandingStep spec={spec} value={c.branding} showMore={Boolean(c.showMore.branding)} error={err("su-brand-0")} onChange={(v) => setC({ branding: v })} onMore={(on) => setC({ showMore: { ...c.showMore, branding: on } })} />}
+            {id === "breaks" && <BreaksStep spec={spec} value={c.breaks} showMore={Boolean(c.showMore.breaks)} error={err("su-breaks-0")} onChange={(v) => setC({ breaks: v })} onMore={(on) => setC({ showMore: { ...c.showMore, breaks: on } })} />}
+            {id === "sound" && <SoundStep spec={spec} value={c.sound} showMore={Boolean(c.showMore.sound)} error={err("su-sound-0")} onChange={(v) => setC({ sound: v })} onMore={(on) => setC({ showMore: { ...c.showMore, sound: on } })} />}
             {id === "name" && (
               <div class="stack-4">
                 <div class="field"><label for="su-name">Channel name</label><p class="hint" id="su-name-h">Up to 40 characters. The studio suggests one from your answers.</p>
