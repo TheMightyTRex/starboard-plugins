@@ -14,6 +14,15 @@ A break grid says what plays in a break. You build it from columns of items, and
 
 In **Breaks**, **When breaks happen** sets the longest break between programmes, the longest break inside a programme, and where inside breaks go: at silence, at set times or at the end of a scene. It also sets the breaks in each 30 minutes and in a film. Each is kept as soon as you change it.
 
+## Do not repeat a break item too soon
+
+**Do not repeat a break item within**, at the top of **Breaks**, keeps the same short title clip, bumper, trailer or video of your own from showing again too soon. An item shown to someone watching within the time you choose waits while another can play, so the ones not shown for a while come first. When every item has shown within the time, the one shown longest ago plays.
+
+- It is **3 hours** to start with. Choose **1 hour**, **6 hours**, **12 hours** or **1 day**, or **Off** to choose from them all.
+- It counts only what was shown to someone watching, which the plug-in already keeps for the **Media library**. Nothing runs while nobody watches.
+- Each break is worked out once for each programme, from what showed before the programme started. So a break never changes while it plays, and the guide and the stream always agree.
+- Short title clips set to play **In order** keep their order.
+
 ## Two grids
 
 - **In between programmes** plays between one programme and the next.

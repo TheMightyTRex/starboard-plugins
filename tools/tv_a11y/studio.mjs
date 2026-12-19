@@ -357,6 +357,15 @@ const statusOf = (page) => page.locator("#sch-status").textContent();
   const { ctx, page } = await open(`/channel/${cid}/breaks`);
   check("breaks: both grids, each with a preview bar that is aria-hidden and a numbered list", (await page.locator(".break-grid").count()) === 2 && (await page.locator(".break-timeline[aria-hidden=true]").count()) >= 2 && (await page.locator("ol.break-legend").count()) >= 2);
   check("breaks: the over-length warning is an alert", (await page.locator(".break-col__warning[role=alert]").count()) >= 0);
+  // Do not repeat a break item within (DASH-845): named by its label, kept, announced, and focus stays on it
+  check("breaks: the cooldown is named by its label and comes first", (await page.locator("label[for=t-cooldown]").textContent()) === "Do not repeat a break item within"
+    && await page.evaluate(() => { const c = document.getElementById("t-cooldown"), g = document.querySelector(".break-grid"); return Boolean(c && g && (c.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING)); }));
+  await page.selectOption("#t-cooldown", "360");
+  await page.waitForTimeout(500);
+  check("breaks: the cooldown is kept and announced", (await j(`channel/${cid}`)).timing.cooldown === "360" && /Do not repeat a break item within: saved/.test(await page.locator(".studio-main [role=status]").first().textContent()));
+  check("breaks: focus stays on the cooldown", (await page.evaluate(() => document.activeElement?.id)) === "t-cooldown");
+  await page.selectOption("#t-cooldown", "180");
+  await page.waitForTimeout(300);
   const add = page.getByRole("button", { name: /^Add Very short title clip to Column 1 of In between programmes/ });
   await add.click();
   await page.waitForTimeout(500);

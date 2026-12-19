@@ -353,19 +353,46 @@ MID_LEAST = 20.0  # a break inside a programme shorter than this (bumpers and cl
 END_ROOM = 15.0  # the end break keeps at least this, past its bumpers and ident, when breaks inside take their time
 
 
-def _pick(items, rng, last=None):
-    choice = [c for c in items if c.get("id") != last] or items
+def rested(options, cutoff):
+    """The cooldown for break items (DASH-845, issue 342): a function that narrows a pool of clips to those not shown for at least
+    options["cooldown"] seconds before `cutoff` (the start of the programme the break belongs to), else to those shown longest ago.
+    options["last_shown"](clip id, before) gives when a clip last showed before a moment, from what the plug-in keeps (plays.py).
+    Only showings before the programme started count, so every break of one programme is the same however often it is worked out.
+    With no cooldown, or nothing kept, every pool is as it was."""
+    cool = float(options.get("cooldown") or 0)
+    last_of = options.get("last_shown")
+    if cool <= 0 or not last_of or cutoff is None:
+        return _same
+
+    def narrow(pool):
+        if len(pool) < 2:
+            return pool
+        lasts = {c["id"]: last_of(c["id"], cutoff) for c in pool}
+        ok = [c for c in pool if lasts[c["id"]] is None or cutoff - lasts[c["id"]] >= cool]
+        if ok:
+            return ok
+        oldest = min(lasts.values())
+        return [c for c in pool if lasts[c["id"]] == oldest]
+    return narrow
+
+
+def _same(pool):
+    return pool
+
+
+def _pick(items, rng, last=None, favour=_same):
+    choice = favour([c for c in items if c.get("id") != last] or items)
     return choice[rng.below(len(choice))]
 
 
-def _fill(fillers, extras, room, rng, most):
+def _fill(fillers, extras, room, rng, most, favour=_same):
     """The promos, trailers and clips for a break (0.5.0): up to `most` of them, each once, in a random order, then one
     extra video at random. Only those that fit in `room` seconds. most None: as many as fit, repeating (before 0.5.0)."""
     picked, used = [], 0.0
     if most is None:
         last = None
         while fillers:
-            fits = [c for c in fillers if c["dur"] <= room - used and (c["id"] != last or len(fillers) == 1)]
+            fits = favour([c for c in fillers if c["dur"] <= room - used and (c["id"] != last or len(fillers) == 1)])
             if not fits:
                 break
             c = fits[rng.below(len(fits))]
@@ -375,14 +402,14 @@ def _fill(fillers, extras, room, rng, most):
     else:
         pool = list(fillers)
         while pool and len(picked) < int(most):
-            fits = [c for c in pool if c["dur"] <= room - used]
+            fits = favour([c for c in pool if c["dur"] <= room - used])
             if not fits:
                 break
             c = fits[rng.below(len(fits))]
             pool = [x for x in pool if x["id"] != c["id"]]
             picked.append((c, "filler"))
             used += float(c["dur"])
-    fits = [c for c in extras or [] if c.get("dur", 0) > 0 and c["dur"] <= room - used]
+    fits = favour([c for c in extras or [] if c.get("dur", 0) > 0 and c["dur"] <= room - used])
     if fits:
         c = fits[rng.below(len(fits))]
         picked.append((c, "extra"))
@@ -413,6 +440,7 @@ def plan_break(airing, after, clips, options):
         return out
     slot_no = airing["slot_no"]
     rng = Rng(seed_of(options.get("seed", 0), "break", int(airing["start"]), slot_no))
+    favour = rested(options, airing["start"])
     holding = clips.get("holding")
     idents = [c for c in clips.get("idents") or [] if c.get("dur", 0) > 0]
     fillers = [c for c in clips.get("fillers") or [] if c.get("dur", 0) > 0 and float(c.get("airs") or end + 1) > end]
@@ -422,13 +450,13 @@ def plan_break(airing, after, clips, options):
     ident = None
     if idents:
         in_order = options.get("ident_order", "in_order") == "in_order" and not clips.get("random_idents")
-        ident = idents[slot_no % len(idents)] if in_order else idents[rng.below(len(idents))]
+        ident = idents[slot_no % len(idents)] if in_order else _pick(idents, rng, favour=favour)
     elif sting:
         ident = sting
     if ident and float(ident["dur"]) > gap:
         ident = None
     stop = end - (float(ident["dur"]) if ident else 0.0)  # where the middle of the break ends
-    opening = _pick(bumpers, rng) if bumpers else None
+    opening = _pick(bumpers, rng, favour=favour) if bumpers else None
     if opening and float(opening["dur"]) > stop - t:
         opening = None
     cards = bool(options.get("cards", True)) and bool(after) and not holding
@@ -441,7 +469,7 @@ def plan_break(airing, after, clips, options):
     if opening:
         add("clip", float(opening["dur"]), clip=opening, role="bumper")
     reserve = min(CARD_SECONDS, max(0.0, stop - t)) if cards else 0.0
-    for c, role in _fill(fillers, clips.get("extras"), stop - t - reserve, rng, options.get("fill_most")):
+    for c, role in _fill(fillers, clips.get("extras"), stop - t - reserve, rng, options.get("fill_most"), favour):
         add("clip", float(c["dur"]), clip=c, role=role)
     left = stop - t
     if left >= MIN_PIECE:
@@ -473,7 +501,7 @@ def plan_break(airing, after, clips, options):
     return out
 
 
-def plan_mid_break(t, most, clips, seed, fill_most=None):
+def plan_mid_break(t, most, clips, seed, fill_most=None, favour=_same):
     """A break inside a programme (0.4.0; 0.5.0 order): from t for at most `most` seconds, a bumper, promos, trailers
     and clips (up to fill_most, each once), one extra video, the holding slide with Back soon for the rest, and a
     bumper; no ident. Without a holding slide it is as long as what plays. Empty when no promo, clip or extra video
@@ -482,10 +510,10 @@ def plan_mid_break(t, most, clips, seed, fill_most=None):
     end = t + most
     fillers = [c for c in clips.get("fillers") or [] if c.get("dur", 0) > 0 and float(c.get("airs") or end + 1) > end]
     bumpers = [c for c in clips.get("bumpers") or [] if c.get("dur", 0) > 0]
-    opening = _pick(bumpers, rng) if bumpers else None
-    closing = _pick(bumpers, rng, opening["id"]) if bumpers else None
+    opening = _pick(bumpers, rng, favour=favour) if bumpers else None
+    closing = _pick(bumpers, rng, opening["id"], favour) if bumpers else None
     ends = (float(opening["dur"]) + float(closing["dur"])) if bumpers else 0.0
-    picked = _fill(fillers, clips.get("extras"), most - ends, rng, fill_most)
+    picked = _fill(fillers, clips.get("extras"), most - ends, rng, fill_most, favour)
     if not picked:
         return []
     out = []
@@ -534,13 +562,16 @@ PRIORITY = {"ident": 0, "bumper": 1, "adverts": 2, "psa": 2, "promo": 3, "other_
 CLIP_ROLES = {"bumper": "bumper", "ident": "ident", "adverts": "extra", "psa": "psa"}
 
 
-def fit_adverts(pool, room, turn=0):
+def fit_adverts(pool, room, turn=0, first=()):
     """Whole adverts that fit in `room` seconds, as many as will: the pool in a fixed order turned round by `turn` (so
-    over a day every advert has its turn first), each taken when it still fits, never cut short, each once. Pure."""
+    over a day every advert has its turn first), each taken when it still fits, never cut short, each once. Pure.
+    `first`: the ids of adverts that rest longest (the cooldown, DASH-845), tried before the others in the same order."""
     order = sorted(pool, key=lambda c: str(c["id"]))
     if order:
         k = int(turn) % len(order)
         order = order[k:] + order[:k]
+    if first and len(first) < len(order):
+        order = [c for c in order if c["id"] in first] + [c for c in order if c["id"] not in first]
     out, left = [], float(room)
     for c in order:
         if float(c["dur"]) <= left + 1e-9:
@@ -549,15 +580,19 @@ def fit_adverts(pool, room, turn=0):
     return out
 
 
-def resolve_column(column, clips, options, rng, end, slot_no, longest, room=None, reserve=0.0, turn=0):
+def resolve_column(column, clips, options, rng, end, slot_no, longest, room=None, reserve=0.0, turn=0, cutoff=None):
     """A grid column's items as what plays: [(kind, clip)], in order; a holding item gives (kind, None). Each promo,
     clip or extra video plays once at most in a break, and a bumper or ident is not the same twice running when there
     is another. An item with nothing to draw from is left out, and so is a clip longer than `longest`.
 
     Adverts set to Fit (0.9.0, DASH-549) take what the other items leave: `room` seconds for the break, less `reserve`
     kept free. They are worked out after the other items, in the order the column gives, and add as many whole adverts as
-    fit. With no `room` they add none."""
+    fit. With no `room` they add none.
+
+    cutoff (DASH-845): the start of the programme the break belongs to, for the cooldown (rested): a clip not shown for a while is
+    chosen first, and Fit adverts take the rested ones first."""
     cid = options.get("cid")
+    favour = rested(options, cutoff)
     fillers = [c for c in clips.get("fillers") or [] if c.get("dur", 0) > 0 and float(c.get("airs") or end + 1) > end]
     made = [c for c in fillers if c.get("role") == "promo"]
     idents = [c for c in clips.get("idents") or [] if c.get("dur", 0) > 0]
@@ -591,6 +626,7 @@ def resolve_column(column, clips, options, rng, end, slot_no, longest, room=None
                 if float(c["dur"]) > longest:
                     break
             else:
+                pool = favour(pool)
                 c = pool[rng.below(len(pool))]
             used.add(c["id"])
             last[kind] = c["id"]
@@ -601,7 +637,8 @@ def resolve_column(column, clips, options, rng, end, slot_no, longest, room=None
         done = []
         for at in fits:
             pool = [c for c in pools["adverts"] if float(c["dur"]) <= longest and c["id"] not in used]
-            got = fit_adverts(pool, max(0.0, left), turn) if room is not None else []
+            first = {c["id"] for c in favour(pool)} if len(pool) > 1 else set()
+            got = fit_adverts(pool, max(0.0, left), turn, first) if room is not None else []
             for c in got:
                 used.add(c["id"])
             left -= sum(float(c["dur"]) for c in got)
@@ -679,7 +716,8 @@ def plan_break_grid(airing, after, clips, options, column, length=0):
     cards = bool(options.get("cards", True)) and bool(after)
     has_elastic = any(it["kind"] in breakgrid.ELASTIC for it in column)
     soft = min(CARD_SECONDS, gap) if cards and not (has_elastic and holding) else 0.0
-    seq = resolve_column(column, clips, options, rng, end, airing["slot_no"], budget, room=budget, reserve=soft, turn=airing["slot_no"])
+    seq = resolve_column(column, clips, options, rng, end, airing["slot_no"], budget, room=budget, reserve=soft, turn=airing["slot_no"],
+                         cutoff=airing["start"])
     elastic = next((k for k, c in seq if c is None), None)
     if elastic is None:
         j = len(seq)
@@ -714,7 +752,7 @@ def plan_mid_grid(t, most, clips, seed, column, options, airing, length=0):
     most = min(most, float(length)) if length else most
     end = t + most
     holding = clips.get("holding")
-    seq = resolve_column(column, clips, options, rng, end, 0, most, room=most, turn=int(t) // 60)
+    seq = resolve_column(column, clips, options, rng, end, 0, most, room=most, turn=int(t) // 60, cutoff=(airing or {}).get("start"))
     seq = [(k, c) for k, c in seq if c or holding]
     seq = trim(seq, most)
     if not seq:
@@ -807,7 +845,7 @@ def split_programme(a, clips, options):
         if inside:
             mid = plan_mid_grid(when, give, clips, mid_seed, inside["columns"][col], options, a)
         else:
-            mid = plan_mid_break(when, give, clips, mid_seed, options.get("fill_most"))
+            mid = plan_mid_break(when, give, clips, mid_seed, options.get("fill_most"), rested(options, a["start"]))
         if not mid:
             continue
         parts.append((at, p))
