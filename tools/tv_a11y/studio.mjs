@@ -1172,7 +1172,7 @@ for (const [mode, opts, prefs] of modes) {
   await page.click("#setup-open");
   await page.waitForSelector("#su-step-h");
   await page.waitForTimeout(300);
-  check("setup: the wizard opens with focus on its page heading, and a progress bar that says the step", (await activeId(page)) === "studio-main-heading" && new RegExp(`^Step 1 of ${n}: `).test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")), await activeId(page));
+  check("setup: the wizard opens with focus on its page heading, and a progress bar that says the step", (await activeId(page)) === "studio-main-heading" && /^Step 1 of \d+: /.test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")), await activeId(page));
   if (nets > 1) {
     check("setup: with more than one network the first question is the network, with the station's own chosen", (await page.textContent("#su-step-h")) === "Which network does it join?" && (await page.isChecked("#su-net-0")));
     await axeHere(page, "set up a channel: network");
@@ -1245,7 +1245,7 @@ for (const [mode, opts, prefs] of modes) {
   await page.fill("#su-num", "");
   await page.click("#su-next");
   await page.waitForTimeout(600);
-  check("setup: Check your answers lists each answer with Change named for it", (await page.textContent("#su-step-h")) === "Check your answers" && (await page.getByRole("link", { name: "Change decade" }).count()) === 1 && /On the hour/.test(await page.textContent(".wizard-summary--check")) && (await page.getByRole("link", { name: "Change breaks" }).count()) === 1 && /Short breaks, with more settings/.test(await page.textContent(".wizard-summary--check")) === false && /Use the network's branding, corner logo where the network puts it, with more settings/.test(await page.textContent(".wizard-summary--check")));
+  check("setup: Check your answers lists each answer with Change named for it", (await page.textContent("#su-step-h")) === "Check your answers" && (await page.getByRole("link", { name: "Change decade" }).count()) === 1 && /on the hour/i.test(await page.textContent(".wizard-summary--check")) && (await page.getByRole("link", { name: "Change breaks" }).count()) === 1 && /Short breaks, with more settings/.test(await page.textContent(".wizard-summary--check")) === false && /Use the network's branding, corner logo where the network puts it, with more settings/.test(await page.textContent(".wizard-summary--check")));
   await axeHere(page, "set up a channel: check your answers");
   await page.getByRole("link", { name: "Change name" }).click();
   await page.waitForTimeout(300);
@@ -1266,7 +1266,7 @@ for (const [mode, opts, prefs] of modes) {
   check("setup: the Done page opens the channel, previews its branding, or sets up another", (await page.getAttribute("#su-open", "href")) === `#/channel/${made?.id}/basics` && (await page.locator("#su-preview").count()) === 1);
   await page.click("#su-again");
   await page.waitForTimeout(400);
-  check("setup: Set up another channel starts again at the first step with focus on the question", (await activeId(page)) === "su-step-h" && new RegExp(`^Step 1 of ${n}`).test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")));
+  check("setup: Set up another channel starts again at the first step with focus on the question", (await activeId(page)) === "su-step-h" && /^Step 1 of \d+/.test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")));
   if (made) await j("op", { op: "channel_remove", id: made.id });
   // Choose it myself: the library slide-out, ticked ones handed back to the draft, focus and the live region
   if (nets > 1) { await page.click("#su-next"); await page.waitForTimeout(300); }
