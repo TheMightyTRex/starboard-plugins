@@ -33,12 +33,15 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
 - [Make branding](../help/use/make-a-broadcast-pack.md): step by step, with the template, the placement guides, every file, `pack.json` and what each problem means.
 - [Watch your channels in Kodi or TiviMate](../help/use/watch-in-kodi-and-tivimate.md): the channel list and guide addresses in Kodi's PVR IPTV Simple Client and in TiviMate.
 - [Sound and subtitles on a channel](../help/use/sound-and-subtitles.md): each channel's rules for its sound track and subtitles, and when subtitles show.
+- [Set up a channel or network](../help/use/set-up-a-channel-or-network.md): the wizard, from a first channel to a network with its channels.
 
 ## What it does
 
 - **A station and its channels.** You name the station and each channel. A channel has a name, number, logo and colour.
-- **Make a channel for me** (1.0.1). A wizard builds a whole channel from your library in one go: 24/7 shuffle, Movie
-  channel, Binge, Genre, Actor or director, Decade, Network or Classic TV day. You can change everything afterwards.
+- **Set up a channel or network** (1.0.1). A wizard takes you from nothing to a channel, or a network with its channels, one
+  question at a time: what it shows (24/7 shuffle, Movie channel, Binge, Genre, Actor or director, Decade, Network, Classic TV day,
+  or your own choice), how it plays, its branding, breaks, sound and subtitles. Fill it for me suggests a network's channels.
+  Nothing is made until the last step, and you can change everything afterwards.
 - **What each channel shows.** You tick series, films, collections, playlists, genres or decades from Jellyfin in a
   slide-out that lists every one (**Choose from your library**, Starboard 0.23.0 and later). Programmes play in order
   or shuffled, with up to 12 episodes of a series in a row, and each series can have its own number. Two-part episodes

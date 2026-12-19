@@ -39,6 +39,7 @@ Select **Display preferences** in the top bar to choose light or dark, high cont
 ## What next
 
 - [Networks and channels: add, order, show and remove channels](networks-and-channels.md)
+- [Set up a channel or network: a channel, or a network with its channels, one question at a time](set-up-a-channel-or-network.md)
 - [Schedule: week grid, set times and the next 24 hours](schedule-three-views.md)
 - [Break grids](break-grids.md)
 - [Choose a broadcast pack](broadcast-packs.md)
