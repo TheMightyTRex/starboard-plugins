@@ -6,7 +6,8 @@ import { PlaybackSection } from "./playback.jsx";
 import { TroubleshootSection } from "./troubleshoot.jsx";
 import { ScheduleArea } from "./schedule.jsx";
 import { Heading } from "./common.jsx";
-import { Basics, ChannelsHome, MakeChannel, Shows } from "./channels.jsx";
+import { Basics, ChannelsHome, Shows } from "./channels.jsx";
+import { SetupWizard } from "./setup.jsx";
 import { MediaArea } from "./media.jsx";
 import { PacksArea } from "./packs.jsx";
 import { DesignsSection } from "./designs.jsx";
@@ -101,7 +102,7 @@ function App() {
   useEffect(() => {
     const h1 = document.getElementById("studio-main-heading");
     document.title = `${h1?.textContent || "Studio"} - Studio for your TV channels`;
-    const loaded = detailKey === key || route.kind === "home" || route.kind === "add" || route.kind === "make" || (route.kind === "area" && route.area !== "settings");
+    const loaded = detailKey === key || route.kind === "home" || route.kind === "add" || route.kind === "setup" || (route.kind === "area" && route.area !== "settings");
     if (loaded && pending.current) {
       pending.current = false;
       h1?.focus();
@@ -202,7 +203,7 @@ function View(props) {
   const { route, model, spec, detail, extra } = props;
   if (route.kind === "home") return <ChannelsHome model={model} refresh={props.refresh} say={props.say} fail={props.fail} />;
   if (route.kind === "add") return <AddNetwork model={model} run={props.run} />;
-  if (route.kind === "make") return <MakeChannel model={model} loadModel={props.loadModel} say={props.say} fail={props.fail} />;
+  if (route.kind === "setup") return <SetupWizard key={route.start} route={route} model={model} loadModel={props.loadModel} say={props.say} fail={props.fail} />;
   if (route.kind === "area" && route.area === "schedule") return <ScheduleArea route={route} model={model} />;
   if (route.kind === "area" && route.area === "packs") return <PacksArea route={route} model={model} say={props.say} fail={props.fail} />;
   if (route.kind === "area" && route.area === "media") return <MediaArea route={route} say={props.say} fail={props.fail} />;
