@@ -295,6 +295,10 @@
   {
    "version": "1.0.1",
    "date": "2026-12-16",
+   "added": [
+    "**Two-part episodes stay together:** the parts of one story play back to back, even when a channel shuffles. Turn it off in **Line-up and timing**.",
+    "**Episodes in a row for each series:** up to 12 episodes of a series in a row, and each series can have its own number in **Line-up and timing**."
+   ],
    "changed": [
     "**Design system copy updated:** it uses the latest shared styles, including the keyboard stop on tables that scroll sideways."
    ]

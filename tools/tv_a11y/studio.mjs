@@ -210,6 +210,21 @@ for (const [n, h] of [["packs", "/packs"], ["kit theme", `/packs/kit/${kid}/them
   check("line-up: the flag is announced", /marked new/i.test(await page.locator(".studio-main [role=status]").first().textContent()));
   check("line-up: the flag is kept", (await j(`programmes/${cid}`)).programmes.some((p) => p.flag === "new"));
   await flags.first().selectOption("auto");
+  // Episodes in a row for each series and two-part episodes (DASH-853, DASH-848)
+  const runs = page.locator("select[id^=run-]");
+  check("line-up: each series has an In a row control named for it", (await runs.count()) >= 1 && /^Episodes in a row for .{2,}/.test(await runs.first().getAttribute("aria-label")));
+  const runId = await runs.first().getAttribute("id");
+  await runs.first().selectOption("3");
+  await page.waitForTimeout(600);
+  check("line-up: In a row is announced", /in a row: 3, saved/i.test(await page.locator(".studio-main [role=status]").first().textContent()));
+  check("line-up: In a row is kept", (await j(`programmes/${cid}`)).programmes.some((p) => p.run === "3"));
+  check("line-up: focus stays on the In a row control", await page.evaluate((id) => document.activeElement?.id === id, runId));
+  await page.locator(`#${runId}`).selectOption("");
+  await page.waitForTimeout(400);
+  await page.selectOption("#t-parts", "off");
+  await page.waitForTimeout(400);
+  check("line-up: Two-part episodes is kept", (await j(`channel/${cid}`)).timing.parts === "off");
+  await page.selectOption("#t-parts", "on");
   await page.selectOption("#t-start_on", "60");
   await page.waitForTimeout(400);
   check("line-up: timing is kept", (await j(`channel/${cid}`)).timing.start_on === "60");

@@ -91,9 +91,14 @@ def fields():
     return {"fields": FIELDS, "sections": SECTIONS}
 
 
-def timing(start_on, breaks, mid_breaks):
-    return {"order": _c(("in_order", "In order"), ("shuffle", "Shuffled")), "start_on": _labels(start_on),
-            "break_seconds": _labels(breaks), "mid_break_seconds": _labels(mid_breaks)}
+def timing(start_on, breaks, mid_breaks, in_a_row=None, parts=None):
+    out = {"order": _c(("in_order", "In order"), ("shuffle", "Shuffled")), "start_on": _labels(start_on),
+           "break_seconds": _labels(breaks), "mid_break_seconds": _labels(mid_breaks)}
+    if in_a_row:
+        out["run"] = _labels(in_a_row)
+    if parts:
+        out["parts"] = _labels(parts)
+    return out
 
 
 def kept(cfg):
@@ -110,7 +115,7 @@ def programmes(ch, flags):
             if g and g not in seen:
                 seen.add(g)
                 out.append({"id": g, "title": str(e.get("title") or "Programme")[:80], "kind": "Series" if e.get("kind") == "Episode" else "Film",
-                            "flag": flags.get(g, "auto")})
+                            "flag": flags.get(g, "auto"), "run": str((ch.get("runs") or {}).get(g) or "") if e.get("kind") == "Episode" else None})
     return sorted(out, key=lambda p: p["title"].lower())[:200]
 
 

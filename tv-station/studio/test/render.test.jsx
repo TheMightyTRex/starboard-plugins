@@ -52,6 +52,16 @@ test("the flag rows name each programme by its title", () => {
   assert.match(html, /<option selected value="new"/);
 });
 
+test("each series has its own In a row choice, named for it; a film has none (DASH-853)", () => {
+  const choices = [{ value: "1", label: "1 in a row" }, { value: "3", label: "3 in a row" }];
+  const rows = [{ ...programmes[0], run: "3" }, { id: "f9", title: "A quiet harbour", kind: "Film", flag: "auto", run: null }];
+  const html = keep(`<table>${render(<tbody>{rows.map((p) => <FlagRow key={p.id} programme={p} onFlag={noop} runChoices={choices} channelRun="1" onRun={noop} />)}</tbody>)}</table>`);
+  assert.match(html, /aria-label="Episodes in a row for Harbour lights"/);
+  assert.match(html, /<option value="">Channel setting \(1\)<\/option>/);
+  assert.match(html, /<option selected value="3"/);
+  assert.match(html, /Not a series/);
+});
+
 test("the preview stage uses the design system's markup and names each corner", () => {
   const html = keep(render(<PreviewStage title="Comedy preview" values={values} names={{ station: "Home TV", channel: "Comedy" }} moment="start_bar" paused={false} replaying={false} status="Logo placed at top left." onCorner={noop} onMoment={noop} onPause={noop} onReplay={noop} />));
   assert.match(html, /class="preview-stage"[^>]*data-logo-corner="top-left"/);

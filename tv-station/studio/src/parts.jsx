@@ -140,8 +140,10 @@ export function PlainRow({ id, label, value, choices, onChange, hint }) {
 }
 
 // The New, Repeat or Auto flag of one programme or series. The visible name of each is the title, so each is unique.
-export function FlagRow({ programme, onFlag }) {
+// In a row (DASH-853): a series' own number of episodes in a row, or the channel's setting. A film has none.
+export function FlagRow({ programme, onFlag, runChoices, channelRun, onRun }) {
   const id = `flag-${programme.id}`;
+  const rid = `run-${programme.id}`;
   return (
     <tr>
       <th scope="row"><label for={id}>{programme.title}</label></th>
@@ -150,6 +152,14 @@ export function FlagRow({ programme, onFlag }) {
         <select class="select" id={id} value={programme.flag} onChange={(e) => onFlag(programme, e.currentTarget.value)}>
           {FLAG_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
         </select>
+      </td>
+      <td>
+        {programme.kind === "Series" && runChoices && onRun ? (
+          <select class="select" id={rid} aria-label={`Episodes in a row for ${programme.title}`} value={programme.run || ""} onChange={(e) => onRun(e.currentTarget.value)}>
+            <option value="">Channel setting ({channelRun})</option>
+            {runChoices.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+          </select>
+        ) : <span class="hint">Not a series</span>}
       </td>
     </tr>
   );

@@ -22,12 +22,12 @@ Choosing for a series sets it for every episode of that series.
 
 ## Set it
 
-1. In a channel, open **Line-up and timing**. In **Label on each programme**, choose a programme's label.
+1. In a channel, open **Line-up and timing**. In **Each programme**, choose a programme's **Label**.
 2. Or, in the **Schedule** week grid, use **Label and start of each programme**.
 
 The message at the foot says the label was saved.
 
-![Line-up and timing in a channel, with the Label on each programme table outlined (step 1)](../images/tv-station/new-repeat-auto-flag-1.png)
+![Line-up and timing in a channel, with the Each programme table outlined (step 1)](../images/tv-station/new-repeat-auto-flag-1.png)
 
 ## Where it shows
 
