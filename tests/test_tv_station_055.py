@@ -53,10 +53,10 @@ class TheRefresh(App):
         for e in fresh:
             e["audio_n"] = 0
         ch["sources"] = [{"kind": "series", "id": "aa"}]
-        ch["lineup_hash"] = schedule.lineup_hash(fresh) + f":{ch['order']}:{ch['run']}:{ch['start_on']}:{ch['break_seconds']}"
+        ch["lineup_hash"] = schedule.lineup_hash(fresh) + f":{ch['order']}:{ch['run']}:{ch['start_on']}:{ch['break_seconds']}" + schedule.options_key(ch)
         eras_before = len(ch["eras"])
         self.app.save(s)
-        with mock.patch.object(self.app.library, "lineup", lambda jf, sources: copy.deepcopy(fresh)), \
+        with mock.patch.object(self.app.library, "lineup", lambda jf, sources, *rules: copy.deepcopy(fresh)), \
                 mock.patch.object(self.app.library, "trailers", lambda jf, entries: []):
             self.app.refresh_channel(cid, now=1794600123.0)
         ch = self.app.find(self.app.state(), cid)
