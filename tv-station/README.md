@@ -44,6 +44,8 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
   first came out, across a collection or a whole film universe. They run back to back, or start on the quarter, half or
   whole hour with a break filling the time to it. **Rules** narrow what a channel shows by content rating, date added,
   running time, studio, network, actor, director, tag, sound language or picture size, read once with the line-up. New episodes join the line-up at the end of the programme on air.
+- **Schedules by date** (1.0.1). A channel can switch to another week grid on set dates every year (such as Christmas),
+  once between two dates, or on days of the week (such as weekends). The usual week grid plays on every other day.
 - **Break layouts** (0.8.0). Each channel has two grids, In between programmes and Breaks, with up to 7 columns each.
   The modes are Random, Sequence, Day of week, and Morning, afternoon and evening. You drag these items into the
   columns, and say how many times each is shown: Very short title clip, Coming-up trailer, Your own short videos, Short title clip, Other channel coming-up trailer, Coming soon coming-up trailer,

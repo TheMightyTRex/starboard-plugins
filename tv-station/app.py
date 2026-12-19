@@ -248,8 +248,20 @@ def grid_doc(cid, kind=""):
 
 
 def sched_of(ch):
-    """What a channel shows: its schedule grid's fixed slots, over its automatic line-up."""
-    return grid.channel_of(ch, grid_doc(ch["id"]))
+    """What a channel shows: its schedule grid's fixed slots, over its automatic line-up, and on the days of a schedule by date
+    (DASH-851) that schedule's own grid."""
+    dated = [(d["when"], grid_doc(ch["id"], variant_of(d))) for d in ch.get("dated") or []]
+    return grid.channel_of(ch, grid_doc(ch["id"]), dated=dated or None)
+
+
+def variant_of(d):
+    """The grid files of a schedule by date: <channel>.d-<id>.json, with its own draft and Undo (DASH-851)."""
+    return f"d-{d['id']}"
+
+
+def vkind(variant, kind=""):
+    """The kind of grid file for a variant ("" the usual week, "d-<id>" a schedule by date) and a kind ("", "draft" or "prev")."""
+    return "-".join(x for x in (variant, kind) if x)
 
 
 def find(s, cid):
@@ -354,7 +366,8 @@ def studio_get(what, s=None, query=None):
         ch = find(s, m.group(1))
         if not ch:
             raise LookupError("That channel has gone")
-        return {**grid_state(ch["id"]), "flags": ch.get("flags") or {}, "start_modes": ["first", "unwatched", "episode"], "step": grid.STEP}
+        return {**grid_state(ch["id"], variant=str((query or {}).get("variant") or "")), "flags": ch.get("flags") or {},
+                "start_modes": ["first", "unwatched", "episode"], "step": grid.STEP}
     m = re.match(r"^guide/([0-9a-f]{8})$", what)
     if m:
         ch = find(s, m.group(1))
@@ -753,6 +766,8 @@ def studio_op(body):
             return studio_channel_op(s, op, body)
         if op in ("rule_add", "rule_remove", "rules_match"):
             return studio_rule_op(s, op, body)
+        if op in ("dated_add", "dated_remove", "dated_order"):
+            return studio_dated_op(s, op, body)
         if op == "series_run":  # how many episodes of one series play in a row on a channel (DASH-853); "" follows the channel
             return series_run(s, body)
         said = model.change(s, body)
@@ -785,6 +800,53 @@ def series_run(s, body):
     save(s)
     refresh_soon(ch["id"])
     return {"said": f"In a row: {v}, saved" if v else f"In a row: the channel's setting ({ch.get('run') or 1}), saved"}
+
+
+def studio_dated_op(s, op, body):
+    """Adds, removes or puts in order a channel's schedules by date (DASH-851). Each has its own week grid; a new one starts as a copy
+    of the usual week, so it can be changed from there. Raises ModelError in words."""
+    ch = find(s, str(body.get("id") or ""))
+    if not ch:
+        raise model.ModelError("That channel has gone")
+    dated = ch.setdefault("dated", [])
+    if op == "dated_add":
+        if len(dated) >= grid.MOST_DATED:
+            raise model.ModelError(f"A channel has up to {grid.MOST_DATED} schedules by date. Remove one first")
+        name = str(body.get("name") or "").strip()[:40]
+        if not name:
+            raise model.ModelError("Give the schedule a name, such as Christmas")
+        if any(d["name"].lower() == name.lower() for d in dated):
+            raise model.ModelError(f"This channel has a schedule called {name} already")
+        try:
+            when = grid.check_when(body.get("when"))
+        except grid.GridError as e:
+            raise model.ModelError(str(e)) from None
+        d = {"id": secrets.token_hex(3), "name": name, "when": when}
+        usual = grid_doc(ch["id"])
+        if usual and usual.get("slots") and body.get("copy", True):
+            grid.store(grid_folder(), ch["id"], {k: v for k, v in usual.items() if k not in ("suggested", "note")}, variant_of(d))
+        dated.append(d)
+        said = f"Added {name}: {grid.when_words(when)}"
+    elif op == "dated_remove":
+        d = next((x for x in dated if x["id"] == str(body.get("dated") or "")), None)
+        if not d:
+            raise model.ModelError("That schedule is not on this channel any more")
+        dated.remove(d)
+        for kind in ("", "draft", "prev"):
+            grid.drop(grid_folder(), ch["id"], vkind(variant_of(d), kind))
+        said = f"Removed {d['name']}. On its days the usual week plays"
+    else:
+        ids = [str(i) for i in body.get("order") or []]
+        if sorted(ids) != sorted(d["id"] for d in dated):
+            raise model.ModelError("The list changed. Open it again")
+        by = {d["id"]: d for d in dated}
+        dated[:] = [by[i] for i in ids]
+        said = "Order saved. When two match a day, the first plays"
+    if not dated:
+        ch.pop("dated", None)
+    save(s)
+    later_jellyfin()
+    return {"said": said, "dated": dated_view(ch)}
 
 
 def studio_channel_facts(s, ch):
@@ -2832,13 +2894,23 @@ def promos_job(now=None, limit_seconds=40 * 60):
 _grid_lock = threading.Lock()
 
 
-def grid_target(cid):
+def grid_target(cid, variant=""):
     """What a change applies to: the suggestion being looked over, when there is one, else the saved grid."""
-    draft = grid_doc(cid, "draft")
-    return (draft, "draft") if draft is not None else (grid_doc(cid) or grid.empty(), "")
+    draft = grid_doc(cid, vkind(variant, "draft"))
+    return (draft, "draft") if draft is not None else (grid_doc(cid, variant) or grid.empty(), "")
 
 
-def grid_state(cid, said="", now=None):
+def grid_variant(ch, raw):
+    """A schedule by date's grid ("d-<id>") when it is one of the channel's, else the usual week ("")."""
+    v = str(raw or "")
+    return v if any(variant_of(d) == v for d in ch.get("dated") or []) else ""
+
+
+def dated_view(ch):
+    return [{"id": d["id"], "variant": variant_of(d), "name": d["name"], "words": grid.when_words(d["when"]), "when": d["when"]} for d in ch.get("dated") or []]
+
+
+def grid_state(cid, said="", now=None, variant=""):
     now = time.time() if now is None else now
     s = state()
     chans = numbered(s)
@@ -2849,11 +2921,13 @@ def grid_state(cid, said="", now=None):
                 "said": "Add a channel first, in the studio: Settings, Plug-ins, Create your own TV channel, Studio"}
     if not find(s, cid):
         cid = chans[0]["id"]
-    doc, kind = grid_target(cid)
+    variant = grid_variant(find(s, cid), variant)
+    doc, kind = grid_target(cid, variant)
     monday = grid.week_start(now)
     out = {"channels": [{"id": c["id"], "name": c["name"], "number": c["number"]} for c in chans], "cid": cid, "monday": monday,
            "today": time.localtime(now).tm_wday, "days": list(grid.DAYS), "draft": kind == "draft",
-           "can_undo": kind == "" and grid_doc(cid, "prev") is not None, "said": said, **grid.view(doc, monday),
+           "can_undo": kind == "" and grid_doc(cid, vkind(variant, "prev")) is not None, "said": said, **grid.view(doc, monday),
+           "variant": variant, "dated": dated_view(find(s, cid)), "most_dated": grid.MOST_DATED,
            "rules": [{k: r[k] for k in ("id", "words", "name", "days", "start", "n")} for r in grid.rules(doc)],
            "suggest_from": find(s, cid).get("suggest_from") or "history",
            "suggest_hours": find(s, cid).get("suggest_hours") or suggest_defaults()}
@@ -2936,7 +3010,8 @@ def grid_op(body, now=None):
         ch = find(s, cid)
         if not ch:
             raise grid.GridError("That channel has gone")
-        doc, kind = grid_target(cid)
+        v = grid_variant(ch, body.get("variant"))  # a schedule by date's own grid (DASH-851), else the usual week
+        doc, kind = grid_target(cid, v)
         focus = str(body.get("slot") or "")
         if op == "add":
             day, start = _int(body.get("day"), 0, 6, "a day"), _int(body.get("start"), 0, grid.DAY - grid.STEP, "a time")
@@ -3013,12 +3088,12 @@ def grid_op(body, now=None):
                 extra = {"unwatched_index": unwatched_index(sid, (doc["series"].get(sid) or {}).get("episodes") or [], seen_on(cid))}
             doc, said = grid.set_start(doc, sid, mode, now, **extra)
         elif op == "undo":
-            prev = grid_doc(cid, "prev")
+            prev = grid_doc(cid, vkind(v, "prev"))
             if kind == "draft" or prev is None:
                 raise grid.GridError("Nothing to undo")
-            grid.store(grid_folder(), cid, prev)
-            grid.drop(grid_folder(), cid, "prev")
-            return grid_state(cid, "Undone: the grid is as it was before the last change", now)
+            grid.store(grid_folder(), cid, prev, v)
+            grid.drop(grid_folder(), cid, vkind(v, "prev"))
+            return grid_state(cid, "Undone: the grid is as it was before the last change", now, v)
         elif op == "suggest":
             import suggest  # only when asked
             source = str(body.get("from") or ch.get("suggest_from") or "history")
@@ -3038,35 +3113,35 @@ def grid_op(body, now=None):
                     if hours:
                         c2["suggest_hours"] = {k: ([suggest.hm24(v[0]), suggest.hm24(v[1])] if v else None) for k, v in hours.items()}
                     save(s2)
-            grid.store(grid_folder(), cid, doc, "draft")
+            grid.store(grid_folder(), cid, doc, vkind(v, "draft"))
             n = len(doc["slots"])
             return grid_state(cid, (f"Suggested {n} slot{'s' if n != 1 else ''} from {suggest.SOURCES[source]}. Change them, then save or discard the suggestion"
-                                    if n else notes[-1]), now)
+                                    if n else notes[-1]), now, v)
         elif op == "save_draft":
             if kind != "draft":
                 raise grid.GridError("There is no suggestion to save")
-            old = grid_doc(cid)
+            old = grid_doc(cid, v)
             if old is not None:
-                grid.store(grid_folder(), cid, old, "prev")
-            doc = {k: v for k, v in doc.items() if k not in ("suggested", "note")}
-            grid.store(grid_folder(), cid, doc)
-            grid.drop(grid_folder(), cid, "draft")
+                grid.store(grid_folder(), cid, old, vkind(v, "prev"))
+            doc = {k: x for k, x in doc.items() if k not in ("suggested", "note")}
+            grid.store(grid_folder(), cid, doc, v)
+            grid.drop(grid_folder(), cid, vkind(v, "draft"))
             later_jellyfin()
-            return grid_state(cid, "Saved the suggestion: it is the grid now. Undo goes back to the grid before it", now)
+            return grid_state(cid, "Saved the suggestion: it is the grid now. Undo goes back to the grid before it", now, v)
         elif op == "discard_draft":
-            grid.drop(grid_folder(), cid, "draft")
-            return grid_state(cid, "Discarded the suggestion. The saved grid is as it was", now)
+            grid.drop(grid_folder(), cid, vkind(v, "draft"))
+            return grid_state(cid, "Discarded the suggestion. The saved grid is as it was", now, v)
         else:
             raise grid.GridError("That is not something the grid does")
         if kind == "draft":
-            grid.store(grid_folder(), cid, doc, "draft")
+            grid.store(grid_folder(), cid, doc, vkind(v, "draft"))
         else:
-            old = grid_doc(cid)
-            grid.store(grid_folder(), cid, old or grid.empty(), "prev")
+            old = grid_doc(cid, v)
+            grid.store(grid_folder(), cid, old or grid.empty(), vkind(v, "prev"))
             doc["saved"] = int(now)
-            grid.store(grid_folder(), cid, doc)
+            grid.store(grid_folder(), cid, doc, v)
             later_jellyfin()
-    out = grid_state(cid, said, now)
+    out = grid_state(cid, said, now, v)
     out["focus"] = focus
     return out
 
