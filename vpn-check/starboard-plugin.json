@@ -12,6 +12,9 @@
  "permissions": [
   "network:vpn"
  ],
+ "needs": [
+  "gluetun"
+ ],
  "containers": [
   {
    "name": "main",

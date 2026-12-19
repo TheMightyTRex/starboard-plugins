@@ -1,4 +1,4 @@
-"""Line speed: Tests your internet download speed once a night, outside download hours, and keeps a week of results."""
+"""Line speed: Tests your internet download speed once a night, at 04:00 unless you choose another hour, and keeps a week of results."""
 import time
 from sbplugin import band, every, fetch, keep, last_error, remember, serve, setting
 

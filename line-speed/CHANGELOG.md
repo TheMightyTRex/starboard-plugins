@@ -45,4 +45,4 @@
 ## 1.0.0 (12 November 2026)
 
 ### Added
-- Tests your internet download speed once a night, outside download hours, and keeps a week of results.
+- Tests your internet download speed once a night, at 04:00 unless you choose another hour, and keeps a week of results.
