@@ -299,7 +299,8 @@
     "**Two-part episodes stay together:** the parts of one story play back to back, even when a channel shuffles. Turn it off in **Line-up and timing**.",
     "**Episodes in a row for each series:** up to 12 episodes of a series in a row, and each series can have its own number in **Line-up and timing**.",
     "**Watch your channels in Kodi or TiviMate:** a help page on adding the channel list and the guide to either app.",
-    "**Sound and subtitles on air:** each channel's own rules pick a programme's sound track and subtitles. Subtitles show on a channel that already draws a corner logo or title bars."
+    "**Sound and subtitles on air:** each channel's own rules pick a programme's sound track and subtitles. Subtitles show on a channel that already draws a corner logo or title bars.",
+    "**Break items rest:** a short title clip, bumper, trailer or video of your own shown in the last 3 hours waits while another can play. Change the time in **Breaks**."
    ],
    "changed": [
     "**Design system copy updated:** it uses the latest shared styles, including the keyboard stop on tables that scroll sideways."

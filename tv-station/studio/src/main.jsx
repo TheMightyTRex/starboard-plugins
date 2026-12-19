@@ -290,7 +290,12 @@ function Editor(props) {
             return groups.length ? groups.map((g) => <fieldset class="field-group" key={g.name}><legend>{g.name}</legend>{rows(g.fields)}</fieldset>) : null;
           }} />
       )}
-      {sec.id === "breaks" && <BreaksEditor cid={route.id} say={props.say} fail={props.fail} />}
+      {sec.id === "breaks" && (
+        <div>
+          {timing("cooldown", "Do not repeat a break item within", "A short title clip, bumper, trailer or video of your own shown within this time waits while another can play, so the ones not shown for a while come first. Off chooses from them all.")}
+          <BreaksEditor cid={route.id} say={props.say} fail={props.fail} />
+        </div>
+      )}
       {sec.id === "playback" && <PlaybackSection cid={route.id} say={props.say} fail={props.fail} />}
     </div>
   );

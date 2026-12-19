@@ -368,7 +368,7 @@ class Phase4b(App):
         self.assertFalse(plays.note(data, "psa:p1", 0.2))
         self.assertTrue(plays.note(data, "psa:p1", 5.0, now=100))
         self.assertTrue(plays.note(data, "psa:p1", 5.0, now=200))
-        self.assertEqual(plays.read(data)["psa:p1"], {"n": 2, "last": 200})
+        self.assertEqual(plays.read(data)["psa:p1"], {"n": 2, "last": 200, "t": [100, 200]})
 
     def test_the_stream_tells_the_count_when_a_break_file_has_shown(self):
         self.clip("psa", "p1")

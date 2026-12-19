@@ -86,6 +86,8 @@ START_ON = {"0": "Back to back", "15": "On the quarter hour", "30": "On the half
 BREAKS = {"0": "No break", "60": "1 minute", "120": "2 minutes", "180": "3 minutes", "300": "5 minutes"}
 IN_A_ROW = {str(n): f"{n} in a row" for n in (1, 2, 3, 4, 5, 6, 8, 10, 12)}  # episodes of a series in a row (DASH-853)
 PARTS = {"on": "Keep them together", "off": "Play each on its own"}  # two-part episodes (DASH-848)
+COOLDOWN = {"0": "Off", "60": "1 hour", "180": "3 hours", "360": "6 hours", "720": "12 hours", "1440": "1 day"}  # break items (DASH-845)
+COOLDOWN_DEFAULT = "180"
 MID_BREAKS = {"0": "Off", "60": "Up to 1 minute each", "120": "Up to 2 minutes each", "180": "Up to 3 minutes each"}  # 0.4.0
 PLACE_HOW = breaks.METHOD_WORDS  # 0.8.0: where breaks go inside a programme
 PER_30 = {"": "Automatic", "1": "1 break", "2": "2 breaks", "3": "3 breaks", "4": "4 breaks"}  # in each 30 minutes of a programme
@@ -315,7 +317,7 @@ def studio_get(what, s=None, query=None):
         return {"id": ch["id"], "name": ch["name"], "network": ch.get("network") or model.networks(s)[0].id, "values": got,
                 "basics": studio_channel_facts(s, ch),
                 "flags": ch.get("flags") or {},
-                "timing": {"order": str(ch.get("order") or "in_order"), "run": str(ch.get("run") or 1), "parts": "on" if ch.get("parts", True) else "off", "start_on": str(ch.get("start_on", 30)),
+                "timing": {"order": str(ch.get("order") or "in_order"), "run": str(ch.get("run") or 1), "parts": "on" if ch.get("parts", True) else "off", "cooldown": str(cooldown_of(ch)), "start_on": str(ch.get("start_on", 30)),
                            "break_seconds": str(ch.get("break_seconds", 0)), "mid_break_seconds": str(ch.get("mid_break_seconds") or 0)}}
     if what == "catalogue":  # the 210 designs and the 7 parts (phase 5)
         return catalogue.public()
@@ -326,7 +328,7 @@ def studio_get(what, s=None, query=None):
     if m:
         return studio_designs(s, m.group(1), m.group(2))
     if what == "fields":
-        return {**studiopage.fields(), "timing": studiopage.timing(START_ON, BREAKS, MID_BREAKS, IN_A_ROW, PARTS)}
+        return {**studiopage.fields(), "timing": studiopage.timing(START_ON, BREAKS, MID_BREAKS, IN_A_ROW, PARTS, COOLDOWN)}
     if what == "settings":
         net = model.networks(s)[0]
         return {"network": net.id, "kept": studiopage.kept(settings()), "starboard_url": str(os.environ.get("STARBOARD_URL") or "").rstrip("/"),
@@ -736,9 +738,9 @@ def studio_op(body):
             key = str(body.get("key") or "")
             if not ch:
                 raise model.ModelError("That channel has gone")
-            if key not in ("order", "run", "parts", "start_on", "break_seconds", "mid_break_seconds", "place_how", "breaks_per_30", "breaks_per_film"):
+            if key not in ("order", "run", "parts", "cooldown", "start_on", "break_seconds", "mid_break_seconds", "place_how", "breaks_per_30", "breaks_per_film"):
                 raise model.ModelError("That cannot be changed here")
-            allowed = {"order": {"in_order": 1, "shuffle": 1}, "run": IN_A_ROW, "parts": PARTS, "start_on": START_ON, "break_seconds": BREAKS, "mid_break_seconds": MID_BREAKS,
+            allowed = {"order": {"in_order": 1, "shuffle": 1}, "run": IN_A_ROW, "parts": PARTS, "cooldown": COOLDOWN, "start_on": START_ON, "break_seconds": BREAKS, "mid_break_seconds": MID_BREAKS,
                        "place_how": PLACE_HOW, "breaks_per_30": PER_30, "breaks_per_film": PER_FILM}[key]
             if str(body.get("value")) not in allowed:
                 raise model.ModelError("That is not one of the choices")
@@ -1941,6 +1943,10 @@ def break_options(ch, opts):
     """What schedule.pieces_at needs to plan a channel's breaks."""
     out = {"seed": ch["seed"], "cards": opts["cards"], "ident_order": ch.get("ident_order", "in_order"),
            "fill_most": int(ch.get("per_break") or 3), "cid": ch["id"]}  # 0.5.0: each once, up to this many
+    cool = cooldown_of(ch)
+    if cool:  # DASH-845: a break item not shown for a while is chosen first, from the showings plays.py keeps
+        out["cooldown"] = cool * 60
+        out["last_shown"] = plays.last_shown(sbplugin.DATA)
     grids = {w: g for w in breakgrid.GRIDS if (g := breakgrid.grid_of(ch, w))}  # 0.8.0: a saved grid replaces the classic order
     if grids:
         out["grids"] = grids
@@ -1951,6 +1957,12 @@ def break_options(ch, opts):
         out["mid_seconds"] = mid
         out["breaks_in"] = lambda e: found.places(e, how, per_30, per_film)  # reads the small file: nothing is run
     return out
+
+
+def cooldown_of(ch):
+    """Minutes before a break item is shown again when another can be (DASH-845): the channel's choice, else COOLDOWN_DEFAULT."""
+    v = str(ch.get("cooldown", COOLDOWN_DEFAULT))
+    return int(v) if v in COOLDOWN else int(COOLDOWN_DEFAULT)
 
 
 def place_choice(ch):
@@ -2350,6 +2362,8 @@ def choose(ch, key, value):
         ch["run"] = int(v)
     elif key == "parts" and v in PARTS:
         ch["parts"] = v == "on"
+    elif key == "cooldown" and v in COOLDOWN:
+        ch["cooldown"] = int(v)
     elif key == "start_on" and v in START_ON:
         ch["start_on"] = int(v)
     elif key == "break_seconds" and v in BREAKS:

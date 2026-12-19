@@ -50,6 +50,8 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
 - **Where breaks go inside a programme** (0.8.0). Breaks can go at silence, at set times or at the end of a scene, with
   your choice of how many in each 30 minutes and in a film. The plug-in finds the places once for each programme in the
   quiet hours and keeps them in a small file. It searches for nothing while a channel streams.
+- **Break items rest** (1.0.1). A short title clip, bumper, trailer or video of your own shown within the last 3 hours (or
+  the time you choose) waits while another can play, from the showings the plug-in already counts.
 - **Breaks.** A break can have these:
   - Short title clips for each channel or for the whole station, in order or in a random order.
   - Jellyfin's own trailers of the films on the channel.
