@@ -57,6 +57,9 @@ def entry(item):
            "three_d": three_d.said(item)}  # 0.5.5: why Jellyfin or the file name says it is 3D, or ""
     if any(langs):
         out["audio_langs"] = langs
+    hdr = hdr_transfer(item.get("MediaStreams") or [])
+    if hdr:  # 1.0.1: tone mapped to normal colour where the channel converts (stream.TONE_MAP)
+        out["hdr"] = hdr
     subs = subtitle_tracks(item.get("MediaStreams") or [])
     if subs:  # 1.0.1: for the channel's subtitle rules (playback.py)
         out["subs"] = subs
@@ -71,6 +74,16 @@ def entry(item):
 # described_track): "English (Audio Description)", "AD", "Descriptive audio", "DVS". A commentary never counts.
 TRACK_AD = re.compile(r"(?i)(?:\baudio[ ._-]?descri(?:ption|bed)\b|\bdescriptive[ ._-]?(?:audio|video)\b|\bdescribed\b|\bDVS\b|(?:^|[\s\[(._-])AD(?:$|[\s\])._-]))")
 COMMENTARY = re.compile(r"(?i)comment(?:ary)?")
+
+
+HDR_TRANSFERS = ("smpte2084", "arib-std-b67")  # PQ (HDR10, HDR10+, Dolby Vision with an HDR10 base) and HLG
+
+
+def hdr_transfer(streams):
+    """The colour transfer of a programme's picture when it is HDR (1.0.1, DASH-846): smpte2084 or arib-std-b67, else ""."""
+    video = next((s for s in streams if s.get("Type") == "Video"), None) or {}
+    t = str(video.get("ColorTransfer") or "").lower()
+    return t if t in HDR_TRANSFERS else ""
 
 
 def subtitle_tracks(streams):

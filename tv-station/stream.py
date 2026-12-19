@@ -242,8 +242,10 @@ def piece_command(piece, now, ctx):
         base = "setsar=1,format=yuv420p"
         chain = dog.slate_chain(W, H, ctx["texts"], f"{ctx['names']['station']}  ·  {ctx['names']['channel']}")
     else:
+        # An HDR programme (1.0.1) is tone mapped to normal colour after it is made smaller, so the work is on the output size.
+        hdr = (piece["airing"]["entry"].get("hdr") if kind == "programme" else "") or ""
         base = (f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=black,"
-                f"setsar=1,fps={FPS},format=yuv420p")
+                f"setsar=1,fps={FPS}," + (tone_map(hdr) + "," if hdr in TONE_FROM else "") + "format=yuv420p")
         chain = []
     src_v = "[0:v]"
     if sub and not still:  # the programme's subtitles, burned in under everything drawn (1.0.1): only here, where it converts
@@ -324,6 +326,17 @@ def piece_command(piece, now, ctx):
     if audio_gain:
         args += ["-af", f"volume={audio_gain:+.1f}dB"]
     return args + output_args(W, H, ctx["kbps"], ctx["ts_offset"], left)
+
+
+TONE_FROM = ("smpte2084", "arib-std-b67")
+
+
+def tone_map(transfer):
+    """HDR to normal colour (BT.709), only for a programme whose picture is HDR and only where the piece converts anyway:
+    the picture is made linear, mapped with Hable's curve (no colour lost to desaturation) and put back as BT.709. zimg
+    does the colour work in the processor; there is no graphics card in the plug-in's container."""
+    return (f"zscale=tin={transfer}:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,"
+            "tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv")
 
 
 def copies(piece, ctx):
