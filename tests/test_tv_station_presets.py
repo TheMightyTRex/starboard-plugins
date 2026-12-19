@@ -1,5 +1,6 @@
 """Create your own TV channel 1.0.1: Make a channel for me (DASH-843, issue 340). Presets that fill a new channel's line-up in one
 step from Jellyfin. A preset only fills in ordinary settings, which can all be changed afterwards."""
+import importlib
 import json
 import os
 import sys
@@ -11,6 +12,7 @@ from helpers import ROOT  # noqa: E402
 
 TV = os.path.join(ROOT, "tv-station")
 sys.path.insert(0, TV)
+import library  # noqa: E402
 import model  # noqa: E402
 import presets  # noqa: E402
 import schedule  # noqa: E402
@@ -51,6 +53,7 @@ class Build(unittest.TestCase):
 
 class Studio(App):
     def setUp(self):
+        importlib.reload(library)  # another test may have put a made-up library in its place
         super().setUp()
         json.dump(DEFAULT_SETTINGS, open(os.path.join(os.environ["PLUGIN_RUN"], "settings.json"), "w"))
 
