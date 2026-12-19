@@ -261,12 +261,16 @@ function Editor(props) {
         <div>
           {timing("order", "Order", "How the channel plays its programmes.")}
           {timing("start_on", "Programmes start", "When each programme begins on the clock.")}
-          <section aria-labelledby="flags-h"><h3 id="flags-h">Label on each programme</h3>
-            <p class="hint">Auto marks a programme New for its first weeks after its premiere date, then Repeat. Choose New or Repeat to set it for every episode of a series. The label shows beside the corner logo when Label is on.</p>
+          {timing("run", "Episodes of a series in a row", "How many episodes of one series play before the next series. A series can have its own number under Each programme.")}
+          {timing("parts", "Two-part episodes", "Keep them together plays the parts of one story back to back, even when the channel shuffles. A change starts after the programme on now.")}
+          <section aria-labelledby="flags-h"><h3 id="flags-h">Each programme</h3>
+            <p class="hint">Label: Auto marks a programme New for its first weeks after its premiere date, then Repeat. Choose New or Repeat to set it for every episode of a series. The label shows beside the corner logo when Label is on.</p>
+            <p class="hint">In a row: how many episodes of that series play before the next series. Channel setting follows Episodes of a series in a row.</p>
             {extra && extra.programmes.length === 0 ? <p>No programmes on this channel yet. Choose them in <a href={`#/channel/${route.id}/shows`}>What it shows</a>.</p> : (
-              <table class="table table--list"><caption class="visually-hidden">Programmes and their label</caption>
-                <thead><tr><th scope="col">Programme</th><th scope="col">Kind</th><th scope="col">Label on screen</th></tr></thead>
-                <tbody>{(extra?.programmes || []).map((p) => <FlagRow key={p.id} programme={p} onFlag={onFlag} />)}</tbody>
+              <table class="table table--list"><caption class="visually-hidden">Programmes, their label and how many episodes play in a row</caption>
+                <thead><tr><th scope="col">Programme</th><th scope="col">Kind</th><th scope="col">Label</th><th scope="col">In a row</th></tr></thead>
+                <tbody>{(extra?.programmes || []).map((p) => <FlagRow key={p.id} programme={p} onFlag={onFlag} runChoices={spec.timing.run} channelRun={detail.timing.run}
+                  onRun={(v) => run({ op: "series_run", id: route.id, series: p.id, value: v }, null, `run-${p.id}`)} />)}</tbody>
               </table>)}
           </section>
         </div>

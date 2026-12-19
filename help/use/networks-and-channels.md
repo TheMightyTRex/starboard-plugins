@@ -71,6 +71,26 @@ A source Jellyfin no longer has says **Not found in the library**. If Jellyfin d
 
 ![The library picker with two series ticked, with the ticked Series number 1 (step 2) and Add the 2 ticked (step 3) outlined](../images/tv-station/networks-and-channels-6.png)
 
+## Line-up and timing
+
+Choose **Line-up and timing** for a channel. It says how the channel plays what it shows. A change starts after the programme on now, so nobody watching notices a jump.
+
+| Setting | What it does |
+|---|---|
+| **Order** | **In order** plays each series' episodes in turn with the other series and films. **Shuffled** plays them in a new order each time round |
+| **Programmes start** | Back to back, or on the quarter, half or whole hour, with a break filling the time to it |
+| **Episodes of a series in a row** | How many episodes of one series play before the next series or film, from 1 to 12. It is 1 to start with |
+| **Two-part episodes** | **Keep them together** plays the parts of one story back to back, even when the channel shuffles. **Play each on its own** treats each part as any other episode |
+
+The plug-in knows two parts of one story by their names: **The Best of Both Worlds (1)** and **(2)**, **Part 1** and **Part 2**, **Part one** and **Part two**, or **Pt. 2**. The parts must be in the same series, and either share the rest of their name or be the next episode.
+
+### Each programme
+
+The **Each programme** table lists every series and film the channel shows.
+
+- **Label** sets [New, Repeat or Auto](new-repeat-auto-flag.md).
+- **In a row** gives a series its own number of episodes in a row, such as 4 for a series you want to binge and 1 for the rest. **Channel setting** follows **Episodes of a series in a row**. A film has no **In a row**.
+
 ## Add a network
 
 1. In the list of channels, select **Add a network**.
@@ -106,6 +126,6 @@ With **Keep still** in **Display preferences**, or a device set to reduce motion
 ## Check it
 
 - Each change is kept at once. Select **Reset** on a setting to go back.
-- The **Label on each programme** table in **Line-up and timing** sets [New, Repeat or Auto](new-repeat-auto-flag.md).
+- The **Each programme** table in **Line-up and timing** sets [New, Repeat or Auto](new-repeat-auto-flag.md) and how many episodes of a series play in a row.
 
 ![Add a network, with the Network name field filled in and Add network outlined (step 2)](../images/tv-station/networks-and-channels-3.png)

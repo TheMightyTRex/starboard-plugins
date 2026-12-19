@@ -2,6 +2,10 @@
 
 ## 1.0.1 (not released yet)
 
+### Added
+- **Two-part episodes stay together** (DASH-848, issue 345): the parts of one story, known by their names ("(1)" and "(2)", "Part 1" and "Part 2", "Part two", "Pt. 2"), play back to back, even when a channel shuffles. **Two-part episodes** in **Line-up and timing** turns it off. A change starts after the programme on now; an era from before plays as it did.
+- **Episodes in a row for each series** (DASH-853, issue 350): **Episodes of a series in a row** in **Line-up and timing** now goes up to 12, and each series can have its own number in the **Each programme** table (**In a row**).
+
 ### Changed
 - Matches the design system again: it uses the latest shared styles, including the keyboard stop on tables that scroll sideways.
 

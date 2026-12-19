@@ -102,7 +102,7 @@ class TheOps(App):
 
     def setUp(self):
         super().setUp()
-        self.app.library.lineup = lambda jf, src: eps(SID, 12) if src[0]["kind"] == "series" else [FILM]
+        self.app.library.lineup = lambda jf, src, *rules: eps(SID, 12) if src[0]["kind"] == "series" else [FILM]
         self.cid = self.channel("Comedy")
 
     def op(self, **body):

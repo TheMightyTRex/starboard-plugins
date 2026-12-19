@@ -79,7 +79,7 @@ class Api(App):
     def test_the_channel_read_has_its_name_and_timing(self):
         got = self.app.studio_get(f"channel/{self.cid}")
         self.assertEqual(got["name"], "Comedy")
-        self.assertEqual(set(got["timing"]), {"order", "start_on", "break_seconds", "mid_break_seconds"})
+        self.assertEqual(set(got["timing"]), {"order", "run", "parts", "start_on", "break_seconds", "mid_break_seconds"})
 
     def test_timing_is_changed_with_the_choices_the_old_page_offers(self):
         self.op(op="channel", id=self.cid, key="start_on", value="60")

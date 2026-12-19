@@ -14,6 +14,7 @@ Times are seconds since 1970 (UTC). Local time is used only for words people rea
 import bisect
 import hashlib
 import math
+import re
 
 import breakgrid
 
@@ -56,8 +57,46 @@ def shuffled(items, seed):
     return out
 
 
-def group_runs(entries, run):
-    """Each series' episodes in their order, cut into runs of `run` in a row. A film is a run of its own."""
+# Two-part episodes (DASH-848): "Best of both worlds (1)" and "(2)", "Part 1" and "Part 2", "Pt. 2" or "Part two". Two episodes of a
+# series are kept back to back when the second is the next part of the first and they share a name or follow on in a series.
+_PART = re.compile(r"(?i)(?:\(\s*(?:part\s+)?(\d{1,2}|one|two|three|four|five|i{1,3}|iv|v)\s*\)|\bpart\s+(\d{1,2}|one|two|three|four|five|i{1,3}|iv|v)\b|\bpt\.?\s*(\d{1,2})\b)")
+_PART_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5}
+MOST_IN_A_ROW = 12  # the most episodes of one series in a row (DASH-853)
+
+
+def part_of(e):
+    """(part number, the name without it) for an episode whose name says it is one part of several, else (None, "")."""
+    if e.get("kind") != "Episode":
+        return None, ""
+    name = str(e.get("ep") or "")
+    m = _PART.search(name)
+    if not m:
+        return None, ""
+    word = next(g for g in m.groups() if g).lower()
+    n = int(word) if word.isdigit() else _PART_WORDS.get(word)
+    base = re.sub(r"[\s:,.\-]+", " ", (name[:m.start()] + name[m.end():])).strip().lower()
+    return n, base
+
+
+def follows(a, b):
+    """Whether episode b is the next part of episode a: the same series, the next part number, and the same name or the next episode."""
+    if a.get("group") != b.get("group"):
+        return False
+    pa, na = part_of(a)
+    pb, nb = part_of(b)
+    if not pa or not pb or pb != pa + 1:
+        return False
+    if na and na == nb:
+        return True
+    try:
+        return a.get("s") == b.get("s") and int(b.get("e")) == int(a.get("e")) + 1
+    except (TypeError, ValueError):
+        return False
+
+
+def group_runs(entries, run, runs=None, parts=False):
+    """Each series' episodes in their order, cut into runs of `run` in a row (or the series' own number in `runs`). A film is a
+    run of its own. With `parts`, a run never ends between two parts of one story, so they stay back to back (DASH-848)."""
     groups, order = {}, []
     for i, e in enumerate(entries):
         g = e.get("group") or e["id"]
@@ -65,17 +104,33 @@ def group_runs(entries, run):
             groups[g] = []
             order.append(g)
         groups[g].append(i)
-    n = max(1, int(run or 1))
-    return [[groups[g][k:k + n] for k in range(0, len(groups[g]), n)] for g in order]
+    out = []
+    for g in order:
+        n = max(1, min(MOST_IN_A_ROW, int((runs or {}).get(g) or run or 1)))
+        idx = groups[g]
+        if not parts:
+            out.append([idx[k:k + n] for k in range(0, len(idx), n)])
+            continue
+        cut, cur = [], []
+        for k, i in enumerate(idx):
+            cur.append(i)
+            joined = k + 1 < len(idx) and follows(entries[i], entries[idx[k + 1]])
+            if len(cur) >= n and not joined:
+                cut.append(cur)
+                cur = []
+        if cur:
+            cut.append(cur)
+        out.append(cut)
+    return out
 
 
-def cycle_order(entries, order, run, seed, cycle):
+def cycle_order(entries, order, run, seed, cycle, runs=None, parts=False):
     """The order of the line-up's programmes in one cycle, as positions in `entries`.
     In order: each series' runs in turn (A1 A2, B1 B2, A3 A4 ...). Shuffled: the runs in a new order each cycle."""
-    groups = group_runs(entries, run)
+    groups = group_runs(entries, run, runs, parts)
     if order == "shuffle":
-        runs = [r for g in groups for r in g]
-        return [i for r in shuffled(runs, seed_of(seed, cycle)) for i in r]
+        runs_ = [r for g in groups for r in g]
+        return [i for r in shuffled(runs_, seed_of(seed, cycle)) for i in r]
     out, k = [], 0
     while True:
         took = False
@@ -118,6 +173,8 @@ class Era:
         self.start_on = int(spec.get("start_on") or 0)
         self.break_seconds = int(spec.get("break_seconds") or 0)
         self.skip = int(spec.get("skip") or 0)
+        self.runs = spec.get("runs") or {}  # a series' own number in a row (DASH-853); an era from before has none
+        self.parts = bool(spec.get("parts"))  # two-part episodes kept together (DASH-848); an era from before has it off
         self.slots = [slot_length(e["dur"], self.start_on, self.break_seconds) for e in self.entries]
         self.length = sum(self.slots)
         self._cache = {}
@@ -125,7 +182,7 @@ class Era:
     def _cycle(self, cycle):
         got = self._cache.get(cycle)
         if got is None:
-            order = cycle_order(self.entries, self.order, self.run, self.seed, cycle)
+            order = cycle_order(self.entries, self.order, self.run, self.seed, cycle, self.runs, self.parts)
             sums, t = [], 0.0
             for i in order:
                 sums.append(t)
@@ -229,8 +286,9 @@ def new_era(spec, lineup, now, settings_changed=False):
         follow = None
     era = {"from": start, "lineup": lineup, "seed": spec.get("seed", 0), "order": order, "run": int(spec.get("run") or 1),
            "start_on": start_on, "break_seconds": int(spec.get("break_seconds") or 0), "skip": 0}
+    era.update(lineup_options(spec, lineup))
     if follow and lineup:
-        first = cycle_order(lineup, order, era["run"], era["seed"], 0)
+        first = cycle_order(lineup, order, era["run"], era["seed"], 0, era.get("runs"), era.get("parts", False))
         where = {lineup[i]["id"]: k for k, i in enumerate(first)}
         era["skip"] = where.get(follow, 0)
     keep = [e for e in spec.get("eras") or [] if float(e["from"]) < start]
@@ -238,6 +296,25 @@ def new_era(spec, lineup, now, settings_changed=False):
     while len(keep) > 1 and float(keep[1]["from"]) < now - 86400:
         keep.pop(0)
     return keep + [era]
+
+
+def lineup_options(spec, lineup):
+    """What an era keeps of a channel's choices for its line-up, only when set, so an era from before reads the same:
+    "parts" (two-part episodes together, on unless turned off) and "runs" (each series' own number in a row, for the series in it)."""
+    out = {}
+    if spec.get("parts", True):
+        out["parts"] = True
+    groups = {e.get("group") for e in lineup or []}
+    runs = {g: int(n) for g, n in (spec.get("runs") or {}).items() if g in groups and str(n).isdigit() and 1 <= int(n) <= MOST_IN_A_ROW}
+    if runs:
+        out["runs"] = runs
+    return out
+
+
+def options_key(spec):
+    """The line-up choices that start a new era when they change, as a short text for the channel's line-up hash."""
+    runs = ",".join(f"{g}={n}" for g, n in sorted((spec.get("runs") or {}).items()))
+    return (":p" if spec.get("parts", True) else "") + (f":r{hashlib.sha256(runs.encode()).hexdigest()[:8]}" if runs else "")
 
 
 # What a refresh may change in a programme already in a line-up (0.5.5): its details, never what the timing rests on

@@ -83,6 +83,8 @@ COLOURS = {"0x1f5f99": "Blue", "0x2e7d32": "Green", "0xb3261e": "Red", "0x6a3d9a
            "0x00695c": "Teal", "0xad1457": "Pink", "0x455a64": "Grey", "0x8d6e00": "Gold", "0x1a237e": "Navy"}
 START_ON = {"0": "Back to back", "15": "On the quarter hour", "30": "On the half hour", "60": "On the hour"}
 BREAKS = {"0": "No break", "60": "1 minute", "120": "2 minutes", "180": "3 minutes", "300": "5 minutes"}
+IN_A_ROW = {str(n): f"{n} in a row" for n in (1, 2, 3, 4, 5, 6, 8, 10, 12)}  # episodes of a series in a row (DASH-853)
+PARTS = {"on": "Keep them together", "off": "Play each on its own"}  # two-part episodes (DASH-848)
 MID_BREAKS = {"0": "Off", "60": "Up to 1 minute each", "120": "Up to 2 minutes each", "180": "Up to 3 minutes each"}  # 0.4.0
 PLACE_HOW = breaks.METHOD_WORDS  # 0.8.0: where breaks go inside a programme
 PER_30 = {"": "Automatic", "1": "1 break", "2": "2 breaks", "3": "3 breaks", "4": "4 breaks"}  # in each 30 minutes of a programme
@@ -303,7 +305,7 @@ def studio_get(what, s=None, query=None):
         return {"id": ch["id"], "name": ch["name"], "network": ch.get("network") or model.networks(s)[0].id, "values": got,
                 "basics": studio_channel_facts(s, ch),
                 "flags": ch.get("flags") or {},
-                "timing": {"order": str(ch.get("order") or "in_order"), "start_on": str(ch.get("start_on", 30)),
+                "timing": {"order": str(ch.get("order") or "in_order"), "run": str(ch.get("run") or 1), "parts": "on" if ch.get("parts", True) else "off", "start_on": str(ch.get("start_on", 30)),
                            "break_seconds": str(ch.get("break_seconds", 0)), "mid_break_seconds": str(ch.get("mid_break_seconds") or 0)}}
     if what == "catalogue":  # the 210 designs and the 7 parts (phase 5)
         return catalogue.public()
@@ -314,7 +316,7 @@ def studio_get(what, s=None, query=None):
     if m:
         return studio_designs(s, m.group(1), m.group(2))
     if what == "fields":
-        return {**studiopage.fields(), "timing": studiopage.timing(START_ON, BREAKS, MID_BREAKS)}
+        return {**studiopage.fields(), "timing": studiopage.timing(START_ON, BREAKS, MID_BREAKS, IN_A_ROW, PARTS)}
     if what == "settings":
         net = model.networks(s)[0]
         return {"network": net.id, "kept": studiopage.kept(settings()), "starboard_url": str(os.environ.get("STARBOARD_URL") or "").rstrip("/"),
@@ -710,9 +712,9 @@ def studio_op(body):
             key = str(body.get("key") or "")
             if not ch:
                 raise model.ModelError("That channel has gone")
-            if key not in ("order", "start_on", "break_seconds", "mid_break_seconds", "place_how", "breaks_per_30", "breaks_per_film"):
+            if key not in ("order", "run", "parts", "start_on", "break_seconds", "mid_break_seconds", "place_how", "breaks_per_30", "breaks_per_film"):
                 raise model.ModelError("That cannot be changed here")
-            allowed = {"order": {"in_order": 1, "shuffle": 1}, "start_on": START_ON, "break_seconds": BREAKS, "mid_break_seconds": MID_BREAKS,
+            allowed = {"order": {"in_order": 1, "shuffle": 1}, "run": IN_A_ROW, "parts": PARTS, "start_on": START_ON, "break_seconds": BREAKS, "mid_break_seconds": MID_BREAKS,
                        "place_how": PLACE_HOW, "breaks_per_30": PER_30, "breaks_per_film": PER_FILM}[key]
             if str(body.get("value")) not in allowed:
                 raise model.ModelError("That is not one of the choices")
@@ -722,6 +724,8 @@ def studio_op(body):
             return {"said": "Saved"}
         if op in CHANNEL_OPS:
             return studio_channel_op(s, op, body)
+        if op == "series_run":  # how many episodes of one series play in a row on a channel (DASH-853); "" follows the channel
+            return series_run(s, body)
         said = model.change(s, body)
         save(s)
         return {"said": said}
@@ -732,6 +736,26 @@ def studio_op(body):
 CHANNEL_OPS = ("channel_add", "channel_set", "channel_order", "channel_remove", "logo_remove", "source_add", "source_remove", "source_order")
 LOGO_TYPES = (".png",)
 LOGO_MOST = 2 * 1024 * 1024
+
+
+def series_run(s, body):
+    """Sets one series' own number of episodes in a row on a channel, or clears it ("") so it follows the channel's setting."""
+    ch = find(s, str(body.get("id") or ""))
+    sid, v = str(body.get("series") or "")[:64], str(body.get("value") if body.get("value") is not None else "")
+    if not ch or not sid:
+        raise model.ModelError("That channel or series has gone")
+    if v and v not in IN_A_ROW:
+        raise model.ModelError("That is not one of the choices")
+    runs = ch.setdefault("runs", {})
+    if v:
+        runs[sid] = int(v)
+    else:
+        runs.pop(sid, None)
+    if not runs:
+        ch.pop("runs")
+    save(s)
+    refresh_soon(ch["id"])
+    return {"said": f"In a row: {v}, saved" if v else f"In a row: the channel's setting ({ch.get('run') or 1}), saved"}
 
 
 def studio_channel_facts(s, ch):
@@ -1317,7 +1341,7 @@ def refresh_channel(cid, now=None):
         if not ch:
             return "That channel has gone"
         ch["trailer_clips"] = trailers
-        h = schedule.lineup_hash(entries) + f":{ch['order']}:{ch['run']}:{ch['start_on']}:{ch['break_seconds']}"
+        h = schedule.lineup_hash(entries) + f":{ch['order']}:{ch['run']}:{ch['start_on']}:{ch['break_seconds']}" + schedule.options_key(ch)
         if h != ch.get("lineup_hash"):
             ch["eras"] = schedule.new_era(ch, entries, now)
             ch["lineup_hash"] = h
@@ -2292,8 +2316,10 @@ def choose(ch, key, value):
         ch["colour"] = v
     elif key == "order" and v in ("in_order", "shuffle"):
         ch["order"] = v
-    elif key == "run" and v.isdigit():
-        ch["run"] = max(1, min(6, int(v)))
+    elif key == "run" and v in IN_A_ROW:
+        ch["run"] = int(v)
+    elif key == "parts" and v in PARTS:
+        ch["parts"] = v == "on"
     elif key == "start_on" and v in START_ON:
         ch["start_on"] = int(v)
     elif key == "break_seconds" and v in BREAKS:
