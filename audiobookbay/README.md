@@ -40,7 +40,7 @@ On 16 December 2026 the listings, the info hash and the trackers were all shown 
 
 - **AudioBookBay (cached)**: a status card.
 - **Discover, AudioBookBay**: newest, categories, authors, series and search, with Add.
-- **Search the sites**: it is offered as a source, "AudioBookBay (cached)".
+- **Search the sites**: under **Audiobooks**, Starboard asks the cache first and names its matches "AudioBookBay (cached)". When the cache has nothing for the words, is turned off or does not answer, Starboard searches the sites through Reelix instead and says so. **Get** sends a cached book to Reelix the same way as **Add**. This needs the Starboard release after 0.46.3.
 
 ## Settings
 
