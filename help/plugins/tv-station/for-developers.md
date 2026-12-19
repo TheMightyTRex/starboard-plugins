@@ -41,6 +41,7 @@ A channel is a function from time to programme, an idea from [Clickarr](https://
 
 - **Shuffled** uses a SplitMix64 random number generator of its own, so a shuffle is the same on every computer.
 - **Episodes in a row and two-part episodes** (1.0.1) are kept in each era, only when set: `runs` (a series' own number in a row, up to 12) and `parts` (a run never ends between two parts of one story, known from the episode names). An era from before has neither, so it plays as it did; a change of either starts a new era.
+- **By release date** (1.0.1) sorts the whole line-up by premiere date, the same each time round; an episode with no date takes the date of the episode before it in its series.
 - **A new line-up** starts at the end of the programme on air, carrying on from the programme that would have come next.
 - **Breaks** are planned from the same inputs. They use a broadcast pack's logo with music, an ident, trailers, clips and promos that fit. Later and Coming up next cards fill the rest. The plug-in chooses a pack's idents at random from the break's seed, so the same break always has the same ident.
 - **The break cooldown** (1.0.1) narrows each choice of break item to those not shown for the channel's cooldown, else to the one shown longest ago. It reads the last 4 showings of each file that `plays.json` keeps, and counts only those before the programme started, so a programme's breaks stay the same however often they are worked out.

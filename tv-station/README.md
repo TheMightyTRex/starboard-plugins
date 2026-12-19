@@ -40,7 +40,8 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
 - **What each channel shows.** You tick series, films, collections, playlists, genres or decades from Jellyfin in a
   slide-out that lists every one (**Choose from your library**, Starboard 0.23.0 and later). Programmes play in order
   or shuffled, with up to 12 episodes of a series in a row, and each series can have its own number. Two-part episodes
-  stay back to back, even when the channel shuffles. They run back to back, or start on the quarter, half or
+  stay back to back, even when the channel shuffles. **By release date** plays every film and episode in the order they
+  first came out, across a collection or a whole film universe. They run back to back, or start on the quarter, half or
   whole hour with a break filling the time to it. New episodes join the line-up at the end of the programme on air.
 - **Break layouts** (0.8.0). Each channel has two grids, In between programmes and Breaks, with up to 7 columns each.
   The modes are Random, Sequence, Day of week, and Morning, afternoon and evening. You drag these items into the

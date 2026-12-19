@@ -250,7 +250,7 @@ function Editor(props) {
   const rows = (fields) => <Rows {...props} fields={fields} />;
   const timing = (k, label, hint) => (
     <PlainRow id={`t-${k}`} label={label} value={detail.timing[k]} choices={spec.timing[k]} hint={hint}
-      onChange={(v) => run({ op: "channel", id: route.id, key: k, value: v }, `${label}: saved`)} />
+      onChange={(v) => run({ op: "channel", id: route.id, key: k, value: v }, `${label}: saved`, `t-${k}`)} />
   );
   return (
     <div>
@@ -260,7 +260,7 @@ function Editor(props) {
       {sec.id === "shows" && <Shows detail={detail} refresh={props.refresh} say={props.say} fail={props.fail} />}
       {sec.id === "lineup" && (
         <div>
-          {timing("order", "Order", "How the channel plays its programmes.")}
+          {timing("order", "Order", "How the channel plays its programmes. By release date plays every film and episode on the channel in the order they first came out, across all its collections and series.")}
           {timing("start_on", "Programmes start", "When each programme begins on the clock.")}
           {timing("run", "Episodes of a series in a row", "How many episodes of one series play before the next series. A series can have its own number under Each programme.")}
           {timing("parts", "Two-part episodes", "Keep them together plays the parts of one story back to back, even when the channel shuffles. A change starts after the programme on now.")}
