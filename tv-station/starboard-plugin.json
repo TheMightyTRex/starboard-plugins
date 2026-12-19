@@ -306,7 +306,8 @@
     "**Rules for what a channel shows:** narrow a channel by content rating, date added, running time, studio, network, actor, director, tag, sound language or picture size, in **What it shows**.",
     "**Schedules by date:** a channel can switch to another week grid at Christmas, on other dates or at weekends, in **Schedule**, **By date**.",
     "**HDR to normal colour:** on a channel that converts, HDR programmes play in normal colour instead of grey and washed out.",
-    "**Troubleshoot a channel:** in the studio, one button runs a channel once for a few seconds and shows FFmpeg's log, the settings and the programme's media details."
+    "**Troubleshoot a channel:** in the studio, one button runs a channel once for a few seconds and shows FFmpeg's log, the settings and the programme's media details.",
+    "**Even loudness:** on a channel that converts, programmes are levelled to the same loudness as the breaks."
    ],
    "changed": [
     "**Design system copy updated:** it uses the latest shared styles, including the keyboard stop on tables that scroll sideways."
