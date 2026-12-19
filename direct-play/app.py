@@ -306,7 +306,7 @@ def build_cmd(src, bucket, info, tmp, prof):
         if (v.get("width") or 0) > cap_w or (v.get("height") or 0) > cap_h + 8:
             vf.append(f"scale=w={cap_w}:h={cap_h}:force_original_aspect_ratio=decrease:force_divisible_by=2")
         cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high", "-level:v", "4.1" if cap_h <= 1080 else "5.1",
-                "-pix_fmt", "yuv420p", "-fps_mode", "passthrough", "-threads", "2"]
+                "-pix_fmt", "yuv420p", "-fps_mode", "passthrough", "-threads", "2", "-rc-lookahead", "20"]
         if bucket == "shrink" or (v.get("height") or 0) > 800:
             cmd += ["-maxrate", "10M", "-bufsize", "20M"] if cap_h <= 1080 else ["-maxrate", "20M", "-bufsize", "40M"]
         if vf:
