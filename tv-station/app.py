@@ -45,6 +45,7 @@ import migrate
 import model
 import musicpage
 import pack
+import playback
 import played
 import plays
 import safepath
@@ -296,6 +297,15 @@ def studio_get(what, s=None, query=None):
             return browse(ch, str(q.get("q") or "")[:80], str(q.get("kind") or ""), q.get("start"))
         except (LookupError, urllib.error.URLError, OSError, ValueError) as e:
             raise LookupError(f"The library did not answer: {str(e)[:120]}") from None
+    m = re.match(r"^playback/([0-9a-f]{8})$", what)
+    if m:  # Sound and subtitles (1.0.1): the channel's rules, their choices, and whether the channel converts
+        ch = find(s, m.group(1))
+        if not ch:
+            raise LookupError("That channel has gone")
+        cfg = settings()
+        opts = opts_for(s, ch, cfg, channel_pack(s, ch))
+        return {"id": ch["id"], "rules": ch.get("tracks") or [], "choices": playback.choices(),
+                "converts": not (truthy(cfg.get("copy_plain"), True) and dog.needs_encoding(opts))}
     m = re.match(r"^channel/([0-9a-f]{8})$", what)
     if m:
         ch = find(s, m.group(1))
@@ -693,6 +703,20 @@ def studio_op(body):
         return {"said": "Checked for flashing and loudness: nothing to change" if got["ok"] else "Checked: " + guards.words(got), "guard": got}
     if op == "mount":
         return studio_mount(body)
+    if op == "tracks":  # a channel's sound and subtitle rules (1.0.1)
+        with _lock:
+            s = state()
+            ch = find(s, str(body.get("id") or ""))
+            if not ch:
+                raise model.ModelError("That channel has gone")
+            try:
+                ch["tracks"] = playback.clean(body.get("rules"))
+            except ValueError as e:
+                raise model.ModelError(str(e)) from None
+            if not ch["tracks"]:
+                ch.pop("tracks")
+            save(s)
+        return {"said": str(body.get("said") or "Sound and subtitle rules saved")[:120]}
     if op in ("folders_set", "folders_create"):
         return studio_folders_op(op, body)
     with _lock:
@@ -2064,7 +2088,8 @@ def plan_for(cid, still=False):
         localise = localiser(lang)
         ctx = {"W": W, "H": H, "kbps": kbps, "opts": opts, "names": names, "logo": logo_file(cid, pk), "jf_url": c.get("url", ""),
                "jf_key": c.get("api_key", ""), "ts_offset": max(0.0, now - started) + 1.0, "texts": texts, "clip_path": clip_path,
-               "colour": ch.get("colour"), "copy_ok": bool(cfg.get("copy_plain", True)), "still": still, "lang": lang}
+               "colour": ch.get("colour"), "copy_ok": bool(cfg.get("copy_plain", True)), "still": still, "lang": lang,
+               "tracks": ch.get("tracks") or []}
         if localise:
             ctx["localise"] = localise
             ask_titles([x["entry"] for x in sched.airings(now, now + TITLES_AHEAD, limit=60)], lang)
@@ -2083,6 +2108,11 @@ def plan_for(cid, still=False):
                 after = sched.airing(nxt["end"])
                 if after:
                     ctx["later"] = {"title": (localise(after["entry"]) if localise else after["entry"]).get("title"), "start": after["start"]}
+        if piece["kind"] == "programme" and ctx["tracks"] and not still and not stream.copies(piece, ctx):
+            # Text subtitles the rules choose are read from Jellyfin for this programme only, into the piece's folder (1.0.1).
+            _, sub, _ = playback.pick(piece["airing"]["entry"], ctx["tracks"], lang)
+            if sub and sub.get("text"):
+                ctx["sub_file"] = playback.fetch_subs(ctx["jf_url"], ctx["jf_key"], piece["airing"]["entry"]["id"], sub["i"], folder)
         if piece["kind"] == "card":
             url = f"{c.get('url', '').rstrip('/')}/Items/{piece['airing']['entry'].get('backdrop')}/Images/Backdrop?maxWidth={W}&quality=85"
             if c.get("url") and _art_ok(url, c.get("api_key", "")):

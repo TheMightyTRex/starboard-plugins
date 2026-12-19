@@ -2,6 +2,7 @@ import { render } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import * as api from "./api.js";
 import { BreaksEditor } from "./breaks.jsx";
+import { PlaybackSection } from "./playback.jsx";
 import { ScheduleArea } from "./schedule.jsx";
 import { Heading } from "./common.jsx";
 import { Basics, ChannelsHome, Shows } from "./channels.jsx";
@@ -290,6 +291,7 @@ function Editor(props) {
           }} />
       )}
       {sec.id === "breaks" && <BreaksEditor cid={route.id} say={props.say} fail={props.fail} />}
+      {sec.id === "playback" && <PlaybackSection cid={route.id} say={props.say} fail={props.fail} />}
     </div>
   );
 }

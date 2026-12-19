@@ -54,7 +54,7 @@ These settings are in Starboard, in **Station**. These are the choices most peop
 **Language** is for every channel. It changes three things, from the next piece that plays:
 
 - **Words on the picture and in the guide.** These are the programme's name title bar with its series and episode, and **Up next** at a time. They also include the **Coming up next** and **Later on** cards with the day and time. They also include the **New**, **Repeat** or **Live** label, **Coming soon** on coming-up trailers, and **Back soon** or the countdown on the waiting screen. In German, for example, a card says Als Nächstes and Morgen um 21:00. The clock stays 24-hour. The plug-in's own pages in Starboard stay in English.
-- **Sound track:** a programme with more than one sound track plays the one in this language, else its default track, as before. A line-up read before 0.6.0 knows each track's language after its next read, each night at 04:40 or with **Read the channels from Jellyfin again**.
+- **Sound track:** a programme with more than one sound track plays the one in this language, else its default track, as before. A channel's own rules in **Sound and subtitles** come first ([Sound and subtitles on a channel](../../use/sound-and-subtitles.md)). A line-up read before 0.6.0 knows each track's language after its next read, each night at 04:40 or with **Read the channels from Jellyfin again**.
 - **Titles and descriptions.** For a language other than English, the plug-in reads a film's title and description, and a series' name, in this language. It gets them from the film database (TMDB) through Jellyfin. It reads them only for programmes about to be shown. These are the next 3 hours of a channel someone is watching, the guide's days each night, and each coming-up trailer as it is made. It reads at most 60 an hour and keeps each one, so a new language takes a day or so to reach the whole guide. A programme the film database has nothing for keeps Jellyfin's own title. Nothing in Jellyfin is changed.
 
 Jellyfin cannot give an episode's own name and plot in another language this way, so they stay as Jellyfin has them. To have those in your language too, set the library's language in Jellyfin:
@@ -79,5 +79,6 @@ After a change of language, each channel's coming-up trailers are made again in 
 - [Use branding](../../use/use-a-broadcast-pack.md)
 - [Make branding](../../use/make-a-broadcast-pack.md)
 - [Watch your channels in Kodi or TiviMate](../../use/watch-in-kodi-and-tivimate.md)
+- [Sound and subtitles on a channel](../../use/sound-and-subtitles.md)
 - [Dashboard card](dashboard-card.md)
 - [Problems](problems.md)
