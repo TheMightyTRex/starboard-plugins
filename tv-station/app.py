@@ -84,6 +84,7 @@ COLOURS = {"0x1f5f99": "Blue", "0x2e7d32": "Green", "0xb3261e": "Red", "0x6a3d9a
            "0x00695c": "Teal", "0xad1457": "Pink", "0x455a64": "Grey", "0x8d6e00": "Gold", "0x1a237e": "Navy"}
 START_ON = {"0": "Back to back", "15": "On the quarter hour", "30": "On the half hour", "60": "On the hour"}
 BREAKS = {"0": "No break", "60": "1 minute", "120": "2 minutes", "180": "3 minutes", "300": "5 minutes"}
+ORDERS = {"in_order": "In order", "shuffle": "Shuffled", "release": "By release date"}  # By release date: DASH-847
 IN_A_ROW = {str(n): f"{n} in a row" for n in (1, 2, 3, 4, 5, 6, 8, 10, 12)}  # episodes of a series in a row (DASH-853)
 PARTS = {"on": "Keep them together", "off": "Play each on its own"}  # two-part episodes (DASH-848)
 COOLDOWN = {"0": "Off", "60": "1 hour", "180": "3 hours", "360": "6 hours", "720": "12 hours", "1440": "1 day"}  # break items (DASH-845)
@@ -740,7 +741,7 @@ def studio_op(body):
                 raise model.ModelError("That channel has gone")
             if key not in ("order", "run", "parts", "cooldown", "start_on", "break_seconds", "mid_break_seconds", "place_how", "breaks_per_30", "breaks_per_film"):
                 raise model.ModelError("That cannot be changed here")
-            allowed = {"order": {"in_order": 1, "shuffle": 1}, "run": IN_A_ROW, "parts": PARTS, "cooldown": COOLDOWN, "start_on": START_ON, "break_seconds": BREAKS, "mid_break_seconds": MID_BREAKS,
+            allowed = {"order": ORDERS, "run": IN_A_ROW, "parts": PARTS, "cooldown": COOLDOWN, "start_on": START_ON, "break_seconds": BREAKS, "mid_break_seconds": MID_BREAKS,
                        "place_how": PLACE_HOW, "breaks_per_30": PER_30, "breaks_per_film": PER_FILM}[key]
             if str(body.get("value")) not in allowed:
                 raise model.ModelError("That is not one of the choices")
@@ -2356,7 +2357,7 @@ def choose(ch, key, value):
     before = styles.values_of(ch)
     if key == "colour" and v in COLOURS:
         ch["colour"] = v
-    elif key == "order" and v in ("in_order", "shuffle"):
+    elif key == "order" and v in ORDERS:
         ch["order"] = v
     elif key == "run" and v in IN_A_ROW:
         ch["run"] = int(v)

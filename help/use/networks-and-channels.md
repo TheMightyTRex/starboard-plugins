@@ -77,10 +77,12 @@ Choose **Line-up and timing** for a channel. It says how the channel plays what 
 
 | Setting | What it does |
 |---|---|
-| **Order** | **In order** plays each series' episodes in turn with the other series and films. **Shuffled** plays them in a new order each time round |
+| **Order** | **In order** plays each series' episodes in turn with the other series and films. **Shuffled** plays them in a new order each time round. **By release date** plays every film and episode the channel shows in the order they first came out, across all its collections and series, such as a film universe with its series between the films |
 | **Programmes start** | Back to back, or on the quarter, half or whole hour, with a break filling the time to it |
 | **Episodes of a series in a row** | How many episodes of one series play before the next series or film, from 1 to 12. It is 1 to start with |
 | **Two-part episodes** | **Keep them together** plays the parts of one story back to back, even when the channel shuffles. **Play each on its own** treats each part as any other episode |
+
+**By release date** reads each programme's premiere date from Jellyfin. An episode without one keeps its place after the episode before it, and a film with only a year goes at the end of that year. **Episodes of a series in a row** and **Two-part episodes** do not apply to it, because the dates set the order.
 
 The plug-in knows two parts of one story by their names: **The Best of Both Worlds (1)** and **(2)**, **Part 1** and **Part 2**, **Part one** and **Part two**, or **Pt. 2**. The parts must be in the same series, and either share the rest of their name or be the next episode.
 

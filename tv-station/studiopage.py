@@ -92,7 +92,7 @@ def fields():
 
 
 def timing(start_on, breaks, mid_breaks, in_a_row=None, parts=None, cooldown=None):
-    out = {"order": _c(("in_order", "In order"), ("shuffle", "Shuffled")), "start_on": _labels(start_on),
+    out = {"order": _c(("in_order", "In order"), ("shuffle", "Shuffled"), ("release", "By release date")), "start_on": _labels(start_on),
            "break_seconds": _labels(breaks), "mid_break_seconds": _labels(mid_breaks)}
     if in_a_row:
         out["run"] = _labels(in_a_row)

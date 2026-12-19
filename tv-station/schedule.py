@@ -124,9 +124,28 @@ def group_runs(entries, run, runs=None, parts=False):
     return out
 
 
+def release_order(entries):
+    """Every programme by the date it was first shown (DASH-847, issue 344): films and episodes of every series and collection on
+    the channel in one line, as a film universe or a shared world was released. An episode with no date takes the date of the
+    episode before it in its series, so a series keeps its own order; a film with only a year goes at that year's end. Ties keep
+    the line-up's order. Pure: the same line-up always gives the same order."""
+    keys, last = [], {}
+    for i, e in enumerate(entries):
+        g = e.get("group") or e["id"]
+        when = str(e.get("premiere") or "")[:10]
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", when):
+            when = last.get(g) or (f"{int(e['year']):04d}-12-31" if str(e.get("year") or "").isdigit() else "9999-12-31")
+        last[g] = when
+        keys.append((when, i))
+    return [i for _, i in sorted(keys)]
+
+
 def cycle_order(entries, order, run, seed, cycle, runs=None, parts=False):
     """The order of the line-up's programmes in one cycle, as positions in `entries`.
-    In order: each series' runs in turn (A1 A2, B1 B2, A3 A4 ...). Shuffled: the runs in a new order each cycle."""
+    In order: each series' runs in turn (A1 A2, B1 B2, A3 A4 ...). Shuffled: the runs in a new order each cycle.
+    By release date (DASH-847): every programme by its first showing, the same each cycle."""
+    if order == "release":
+        return release_order(entries)
     groups = group_runs(entries, run, runs, parts)
     if order == "shuffle":
         runs_ = [r for g in groups for r in g]
