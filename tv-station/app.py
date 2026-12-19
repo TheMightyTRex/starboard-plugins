@@ -49,6 +49,7 @@ import playback
 import played
 import plays
 import presets
+import wizard
 import safepath
 import pool
 import promopick
@@ -306,7 +307,10 @@ def studio_get(what, s=None, query=None):
             made = presets.build(str(q.get("preset") or ""), q.get("choice"), q.get("choice_name"))
         except presets.PresetError as e:
             raise LookupError(str(e)) from None
-        return {"name": made["name"], "words": presets.words(made)}
+        return {"name": made["name"], "words": presets.words(made), "order": made["order"], "run": made["run"], "start_on": made["start_on"]}
+    if what == "setup":  # Set up a channel or network (DASH-854): every step's choices, with the recommended one first
+        return {**wizard.view(setup_packs(), model.networks(s), model.MOST_NETWORKS, COLOURS, setup_timing(), studiopage.fields()["fields"]),
+                "kinds": [{"value": k, "label": v} for k, v in PICK_KINDS]}
     m = re.match(r"^make/(series|film_genre|genre|person|decade|studio)$", what)
     if m:  # the choices for a preset's question, from Jellyfin's own lists and search
         try:
@@ -319,9 +323,9 @@ def studio_get(what, s=None, query=None):
         if not ch:
             raise LookupError("That channel has gone")
         return studio_sources(ch)
-    m = re.match(r"^library/([0-9a-f]{8})$", what)
-    if m:  # a page of the library for the picker: what the channel has already cannot be ticked again
-        ch = find(s, m.group(1))
+    m = re.match(r"^library/([0-9a-f]{8}|new)$", what)
+    if m:  # a page of the library for the picker: what the channel has already cannot be ticked again ("new": Set up a channel)
+        ch = {"sources": []} if m.group(1) == "new" else find(s, m.group(1))
         if not ch:
             raise LookupError("That channel has gone")
         q = query or {}
@@ -789,6 +793,8 @@ def studio_op(body):
             return studio_dated_op(s, op, body)
         if op == "preset_make":
             return preset_make(s, body)
+        if op == "setup":
+            return setup_make(s, body)
         if op == "series_run":  # how many episodes of one series play in a row on a channel (DASH-853); "" follows the channel
             return series_run(s, body)
         said = model.change(s, body)
@@ -855,6 +861,87 @@ def preset_make(s, body):
     refresh_soon(ch["id"])
     later_jellyfin()
     return {"said": f"Made {ch['name']}. Change anything on it as on any other channel", "id": ch["id"]}
+
+
+def setup_packs():
+    """The packs a new network can start from: those the station already has (the wizard never makes one)."""
+    return [pid for pid in ("example", "station") if load_pack(pid)]
+
+
+def setup_timing():
+    return studiopage.timing(START_ON, BREAKS, MID_BREAKS, IN_A_ROW, PARTS, COOLDOWN)
+
+
+def setup_make(s, body):
+    """Set up a channel or network (DASH-854): the whole draft from the wizard, made in one go with the changes the studio already has
+    (model.change for networks and their settings, choose for a channel's timing and breaks), then saved once. The station was read
+    from its file for this call, so when any part fails, SetupError names its step and nothing is kept. Returns the ids made."""
+    nets = model.networks(s)
+    plan = wizard.draft(body, networks=nets, most_networks=model.MOST_NETWORKS, timing=setup_timing(), fields=studiopage.fields()["fields"],
+                        colours=COLOURS, packs_here=setup_packs())
+    if plan["kind"] == "network":
+        b = plan["network"]["branding"]
+        try:
+            model.change(s, {"op": "add_network", "name": plan["network"]["name"]})
+            nid = s["networks"][-1]["id"]
+            if b["pack"]:
+                guards.allow(studio_pack_by_id(b["pack"]), False)
+                model.change(s, {"op": "set_pack", "id": nid, "pack": b["pack"]})
+            for key, value in b["dog"].items():
+                model.change(s, {"op": "set", "scope": "network", "id": nid, "key": key, "value": value})
+        except ValueError as e:
+            raise wizard.SetupError(str(e), "network" if "network" in str(e) else "branding") from None
+    else:
+        nid = plan["network"]
+    made = []
+    for i, c in enumerate(plan["channels"]):
+        at = i if plan["kind"] == "network" else None
+        ch = new_channel(s, c["name"])
+        s["channels"].append(ch)
+        try:
+            ch["number_set"] = _channel_number(c["number"], s, ch)
+        except model.ModelError as e:
+            raise wizard.SetupError(str(e), "name", at) from None
+        try:
+            model.change(s, {"op": "set_network", "id": ch["id"], "network": nid})
+            m = c["what"]["made"]
+            if c["what"]["pick"]:
+                pick_sources(ch, c["what"]["pick"])
+            else:
+                ch["sources"] = m["sources"]
+                if m["rules"]:
+                    ch["rules"] = m["rules"]
+            for key, value in c["play"].items():
+                choose(ch, key, value)
+        except model.ModelError as e:
+            raise wizard.SetupError(str(e), "shows", at) from None
+        b = c["branding"]
+        if b["pack"]:
+            choose(ch, "pack", b["pack"])
+        if b["colour"]:
+            choose(ch, "colour", b["colour"])
+        for key, value in b["dog"].items():
+            try:
+                model.change(s, {"op": "set", "scope": "channel", "id": ch["id"], "key": key, "value": value})
+            except model.ModelError as e:
+                raise wizard.SetupError(str(e), "branding", at) from None
+        for key, value in c["breaks"]["set"].items():
+            choose(ch, key, value)
+        if c["breaks"]["grids"]:
+            ch["break_grids"] = c["breaks"]["grids"]
+        if c["tracks"]:
+            ch["tracks"] = c["tracks"]
+        made.append(ch)
+    save(s)
+    for ch in made:
+        refresh_soon(ch["id"])
+    later_jellyfin()
+    if plan["kind"] == "network":
+        names = ", ".join(c["name"] for c in made[:-1]) + (f" and {made[-1]['name']}" if len(made) > 1 else made[-1]["name"])
+        said = f"Made {plan['network']['name']} with {len(made)} channel{'s' if len(made) > 1 else ''}: {names}"
+    else:
+        said = f"Made {made[0]['name']}. Change anything on it as on any other channel"
+    return {"said": said[:200], "ids": [c["id"] for c in made], "network": nid}
 
 
 def studio_dated_op(s, op, body):
@@ -3808,6 +3895,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(200, studio_op(self._body()))
                 except trim.TrimError as e:
                     return self._json(400, {"error": str(e)[:300], "fields": e.errors})
+                except wizard.SetupError as e:  # Set up a channel or network: the step (and channel) the problem belongs to
+                    return self._json(400, {"error": str(e)[:300], "step": e.step, "index": e.index})
                 except (model.ModelError, grid.GridError, breakgrid.GridError, FileNotFoundError, OSError, ValueError) as e:  # ValueError: the sentences of guards, kits, files and music
                     return self._json(400, {"error": str(e)[:300]})
             m = re.match(r"^/t/([A-Za-z0-9_-]+)/studio/api/upload/(style|media|music|logo|packzip)$", p)

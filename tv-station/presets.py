@@ -94,5 +94,5 @@ def words(made):
     if made["rules"]:
         shows += ", " + ("films only" if made["rules"][0]["value"] == "film" else "episodes only")
     order = {"shuffle": "Shuffled", "in_order": "In order", "release": "By release date"}[made["order"]]
-    start = "Back to back" if not made["start_on"] else "On the half hour"
+    start = {0: "Back to back", 15: "On the quarter hour", 60: "On the hour"}.get(made["start_on"], "On the half hour")
     return [f"Shows: {shows}", f"Order: {order}" + (f", {made['run']} episodes of a series in a row" if made["run"] > 1 else ""), f"Programmes start: {start}"]
