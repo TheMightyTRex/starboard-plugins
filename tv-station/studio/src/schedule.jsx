@@ -73,7 +73,10 @@ async function grid(cid, args, variant = "") {
 }
 
 // Which week the grid and the set times change (DASH-851): the usual week, or a schedule by date's own.
+let focusWhich = ""; // the Which week control to focus once its week has loaded, after Week grid on a schedule by date
+
 function WeekChoice({ data, variant, onWeek, id }) {
+  useEffect(() => { if (focusWhich === id) { focusWhich = ""; focusSoon(`#${id}`); } }, [id, data.variant]);
   if (!data.dated?.length) return null;
   return (
     <div class="field studio-field"><label for={id}>Which week</label>
@@ -198,7 +201,7 @@ function WeekGrid({ cid, variant, onWeek, setSaid, setError }) {
 
   return (
     <div onKeyDown={onKeyDown}>
-      <WeekChoice data={data} variant={variant} onWeek={(v) => { onWeek(v, "week"); focusSoon("#wk-which"); }} id="wk-which" />
+      <WeekChoice data={data} variant={variant} onWeek={(v) => { focusWhich = "wk-which"; onWeek(v, "week"); }} id="wk-which" />
       <p>Each cell is half an hour. Choose a programme, then a cell, or pick up a programme in the grid and place it in another cell. You can also drag a programme to a cell. Every change is kept at once, and Undo goes back one step.</p>
       {data.draft && (
         <div class="notice" role="note"><p id="sug-draft" tabIndex={-1}>A suggestion is waiting. Check it, then save it or discard it.</p>
@@ -369,7 +372,7 @@ function SetTimes({ cid, variant, onWeek, setSaid, setError }) {
   }
   return (
     <div>
-      <WeekChoice data={data} variant={variant} onWeek={(v) => { onWeek(v, "times"); focusSoon("#st-which"); }} id="st-which" />
+      <WeekChoice data={data} variant={variant} onWeek={(v) => { focusWhich = "st-which"; onWeek(v, "times"); }} id="st-which" />
       <p>Say what plays when, such as a show at 19:00 on weekdays. These are the same slots as the week grid: a change here shows there, and the other way round. The time between shows keeps the automatic line-up.</p>
       <section aria-labelledby="st-h" class="studio-block">
         <h2 id="st-h" class="studio-h2" tabIndex={-1}>Shows at set times</h2>
@@ -472,7 +475,7 @@ function DatedSchedules({ cid, onWeek, setSaid, setError }) {
                 <span class="sortable__label"><strong>{d.name}</strong></span>
                 <span class="sortable__meta">{d.words}</span>
                 <Moves name={d.name} onUp={() => move(d, "up")} onDown={() => move(d, "down")}>
-                  <button type="button" class="btn btn--quiet" id={`dt-edit-${d.id}`} aria-label={`Open the week grid of ${d.name}`} onClick={() => { onWeek(d.variant, "week"); focusSoon("#wk-which"); }}>Week grid</button>
+                  <button type="button" class="btn btn--quiet" id={`dt-edit-${d.id}`} aria-label={`Open the week grid of ${d.name}`} onClick={() => { focusWhich = "wk-which"; onWeek(d.variant, "week"); }}>Week grid</button>
                   <button type="button" class="icon-btn" id={`dt-rm-${d.id}`} aria-label={`Remove ${d.name}`} onClick={() => remove(d, i)}><Trash /></button>
                 </Moves>
               </li>
