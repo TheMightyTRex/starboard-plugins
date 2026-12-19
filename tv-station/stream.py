@@ -329,14 +329,34 @@ def piece_command(piece, now, ctx):
 
 
 TONE_FROM = ("smpte2084", "arib-std-b67")
+TONE_PEAK = 2.0  # Hable's curve reaches white at 200 nits: closest to FFmpeg's own tonemap on real HDR10 films
+TONE_CHROMA = 1.8  # BT.2020 colour read as BT.709 looks washed out; this brings it back near FFmpeg's own result
+
+
+def _tone_curve(transfer):
+    """A lutyuv expression for the 10-bit luma: the HDR signal to light (1.0 is 100 nits), Hable's curve, then BT.709."""
+    def hable(x):
+        return f"(({x})*(0.15*({x})+0.05)+0.004)/(({x})*(0.15*({x})+0.5)+0.06)-0.0666667"
+    top = (TONE_PEAK * (0.15 * TONE_PEAK + 0.05) + 0.004) / (TONE_PEAK * (0.15 * TONE_PEAK + 0.5) + 0.06) - 0.0666667
+    e = "clip((val-64)/876,0,1)"
+    if transfer == "arib-std-b67":  # HLG: scene light, then a 1000 nit screen (system gamma 1.2, on luma)
+        scene = f"if(lte({e},0.5),{e}*{e}/3,(exp(({e}-0.55991073)/0.17883277)+0.28466892)/12)"
+        light = f"st(0,10*pow({scene},1.2))"
+    else:  # PQ: SMPTE ST 2084
+        m1, m2, c1, c2, c3 = 2610 / 16384, 2523 / 4096 * 128, 3424 / 4096, 2413 / 4096 * 32, 2392 / 4096 * 32
+        p = f"pow({e},{1 / m2:.8f})"
+        light = f"st(0,pow(max({p}-{c1:.8f},0)/({c2:.8f}-{c3:.8f}*{p}),{1 / m1:.8f})*100)"
+    mapped = f"st(1,({hable('ld(0)')})/{top:.8f})"
+    return f"{light};{mapped};64+876*clip(if(lt(ld(1),0.018),4.5*ld(1),1.099*pow(ld(1),0.45)-0.099),0,1)"
 
 
 def tone_map(transfer):
-    """HDR to normal colour (BT.709), only for a programme whose picture is HDR and only where the piece converts anyway:
-    the picture is made linear, mapped with Hable's curve (no colour lost to desaturation) and put back as BT.709. zimg
-    does the colour work in the processor; there is no graphics card in the plug-in's container."""
-    return (f"zscale=tin={transfer}:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,"
-            "tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv")
+    """HDR to normal colour, only for a programme whose picture is HDR and only where the piece converts anyway. One table
+    lookup for each pixel (lutyuv) on the 10-bit picture after it is made smaller: the luma through Hable's curve, the colour
+    lifted. FFmpeg's exact route (zscale to 32-bit linear light, tonemap, back) ran a 1080p HDR10 film at 0.7 times real
+    time on the plug-in's 2 cores, so the stream would stall; this keeps it in real time and looks close to it."""
+    k = f"(val-512)*{TONE_CHROMA}+512"
+    return f"format=yuv420p10le,lutyuv=y='{_tone_curve(transfer)}':u='{k}':v='{k}',setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709"
 
 
 def copies(piece, ctx):

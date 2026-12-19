@@ -42,17 +42,17 @@ class Hdr(unittest.TestCase):
 
     def test_tone_mapped_where_it_converts_after_it_is_made_smaller(self):
         got = command(entry("smpte2084"))
-        self.assertIn("zscale=tin=smpte2084", got)
-        self.assertIn("tonemap=tonemap=hable", got)
-        self.assertLess(got.index("scale=1280:720"), got.index("zscale=tin"))
-        self.assertIn("zscale=tin=arib-std-b67", command(entry("arib-std-b67")))
-        self.assertIn("tonemap=", command(entry("smpte2084"), still=True))  # the studio's preview frame too
+        self.assertIn("lutyuv=y=", got)
+        self.assertIn("setparams=color_primaries=bt709", got)
+        self.assertLess(got.index("scale=1280:720"), got.index("lutyuv"))
+        self.assertIn("exp(", command(entry("arib-std-b67")))
+        self.assertIn("lutyuv", command(entry("smpte2084"), still=True))  # the studio's preview frame too
 
     def test_never_for_a_normal_picture_or_a_copied_programme(self):
-        self.assertNotIn("tonemap", command(entry("bt709")))
+        self.assertNotIn("lutyuv", command(entry("bt709")))
         got = command(entry("smpte2084"), **PLAIN)
         self.assertIn("-c:v copy", got)
-        self.assertNotIn("tonemap", got)
+        self.assertNotIn("lutyuv", got)
 
     def test_a_refresh_brings_hdr_and_drops_it_when_gone(self):
         spec = channel(episodes("a", 1, 1500))
