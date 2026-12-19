@@ -355,12 +355,12 @@ const statusOf = (page) => page.locator("#sch-status").textContent();
   check("by date: none yet says so", /None yet/.test(await page.locator("#panel-dates").textContent()));
   await page.click("#dt-add");
   await page.waitForTimeout(200);
-  check("by date: no name is said in words and focus goes to Name", /Give the schedule a name/.test(await page.locator("#dt-problem").textContent()) && (await activeId(page)) === "dt-name");
+  check("by date: no name is said in words and focus goes to Name", /Give the schedule a name/.test(await page.locator("#dt-problem").textContent()) && (await page.evaluate(() => document.activeElement.id)) === "dt-name");
   await page.fill("#dt-name", "Christmas");
   await page.locator("#dt-name").press("Enter");
   await page.waitForTimeout(700);
   const dated = (await j(`schedule/${cid}`)).dated;
-  check("by date: added, announced, and focus goes to its Week grid button", dated.length === 1 && /Added Christmas: Every year, 24 December to 26 December/.test(await page.locator("#dt-status").textContent()) && (await activeId(page)) === `dt-edit-${dated[0].id}`, await activeId(page));
+  check("by date: added, announced, and focus goes to its Week grid button", dated.length === 1 && /Added Christmas: Every year, 24 December to 26 December/.test(await page.locator("#dt-status").textContent()) && (await page.evaluate(() => document.activeElement.id)) === `dt-edit-${dated[0].id}`, await page.evaluate(() => document.activeElement.id));
   await page.getByLabel("On days of the week").check();
   await page.fill("#dt-name", "Weekends");
   await page.click("#dt-add");
@@ -373,7 +373,7 @@ const statusOf = (page) => page.locator("#sch-status").textContent();
   await page.getByRole("button", { name: "Open the week grid of Christmas" }).click();
   await page.waitForSelector("#wk-which");
   await page.waitForTimeout(400);
-  check("by date: its week grid opens with Which week on it and focus there", (await page.inputValue("#wk-which")) === dated[0].variant && (await activeId(page)) === "wk-which" && /for Christmas only/.test(await page.locator("#wk-which-hint").textContent()));
+  check("by date: its week grid opens with Which week on it and focus there", (await page.inputValue("#wk-which")) === dated[0].variant && (await page.evaluate(() => document.activeElement.id)) === "wk-which" && /for Christmas only/.test(await page.locator("#wk-which-hint").textContent()));
   await axeHere(page, "week grid of a schedule by date");
   await page.selectOption("#wk-which", "");
   await page.waitForTimeout(500);
@@ -384,7 +384,7 @@ const statusOf = (page) => page.locator("#sch-status").textContent();
     await page.getByRole("button", { name: `Remove ${n}`, exact: true }).click();
     await page.waitForTimeout(600);
   }
-  check("by date: after the last Remove focus goes to Name", (await j(`schedule/${cid}`)).dated.length === 0 && (await activeId(page)) === "dt-name", await activeId(page));
+  check("by date: after the last Remove focus goes to Name", (await j(`schedule/${cid}`)).dated.length === 0 && (await page.evaluate(() => document.activeElement.id)) === "dt-name", await page.evaluate(() => document.activeElement.id));
   await ctx.close();
 }
 {

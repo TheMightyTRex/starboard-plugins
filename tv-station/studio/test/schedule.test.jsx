@@ -50,8 +50,10 @@ test("rules take weekdays, weekends, every day or one day", () => {
 });
 
 test("the schedule routes keep the tab and the channel", () => {
-  assert.deepEqual(parseRoute("#/schedule"), { area: "schedule", kind: "area", tab: "week", id: "" });
-  assert.deepEqual(parseRoute("#/schedule/times/aaaaaaaa"), { area: "schedule", kind: "area", tab: "times", id: "aaaaaaaa" });
+  assert.deepEqual(parseRoute("#/schedule"), { area: "schedule", kind: "area", tab: "week", id: "", variant: "" });
+  assert.deepEqual(parseRoute("#/schedule/times/aaaaaaaa"), { area: "schedule", kind: "area", tab: "times", id: "aaaaaaaa", variant: "" });
+  assert.equal(parseRoute("#/schedule/week/aaaaaaaa/d-abc123").variant, "d-abc123");
+  assert.equal(parseRoute("#/schedule/week/aaaaaaaa/nonsense").variant, "");
 });
 
 // The same cases the Python tests check against the stream's own rules (tests/test_tv_station_p3.py).

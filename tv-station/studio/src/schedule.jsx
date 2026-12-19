@@ -453,9 +453,9 @@ function DatedSchedules({ cid, onWeek, setSaid, setError }) {
   const dayField = (id, label, v, setV) => (
     <fieldset class="field-group studio-date"><legend>{label}</legend>
       <div class="studio-row">
-        <div class="field studio-field"><label for={`${id}-d`}>Day</label>
+        <div class="field studio-field"><label for={`${id}-d`}>{label} day</label>
           <select class="select" id={`${id}-d`} value={String(v.d)} onChange={(e) => setV({ ...v, d: Number(e.currentTarget.value) })}>{Array.from({ length: 31 }, (_, k) => <option key={k} value={String(k + 1)}>{k + 1}</option>)}</select></div>
-        <div class="field studio-field"><label for={`${id}-m`}>Month</label>
+        <div class="field studio-field"><label for={`${id}-m`}>{label} month</label>
           <select class="select" id={`${id}-m`} value={String(v.m)} onChange={(e) => setV({ ...v, m: Number(e.currentTarget.value) })}>{MONTHS.map((m, k) => <option key={m} value={String(k + 1)}>{m}</option>)}</select></div>
       </div></fieldset>
   );
@@ -489,7 +489,7 @@ function DatedSchedules({ cid, onWeek, setSaid, setError }) {
               {[["yearly", "Every year, between two dates"], ["days", "On days of the week"], ["once", "Once, between two dates"]].map(([v, l]) => (
                 <label class="radio" key={v}><input type="radio" name="dt-kind" value={v} checked={kind === v} onChange={() => { setKind(v); setProblem(null); }} /><span>{l}</span></label>))}
             </fieldset>
-            {kind === "yearly" && <div class="studio-row">{dayField("dt-from", "From", from, setFrom)}{dayField("dt-to", "To", to, setTo)}</div>}
+            {kind === "yearly" && <div class="studio-row">{dayField("dt-from", "Start", from, setFrom)}{dayField("dt-to", "End", to, setTo)}</div>}
             {kind === "days" && (
               <fieldset class="field-group"><legend>Days</legend>
                 {DAYS.map((d, k) => <label class="studio-check" key={d}><input type="checkbox" id={`dt-day-${k}`} checked={days.includes(k)} onChange={(e) => { setDays(e.currentTarget.checked ? [...days, k].sort() : days.filter((x) => x !== k)); setProblem(null); }} /> {d}</label>)}

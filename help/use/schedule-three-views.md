@@ -75,7 +75,7 @@ A schedule by date has its own week grid and shows at set times, and plays on th
 
 1. Open **By date**. Under **Add a schedule by date**, enter a **Name**, such as Christmas.
 2. Under **When it plays**, choose one:
-   - **Every year, between two dates**, with a day and a month for **From** and **To**. It can run over the new year, such as 20 December to 2 January.
+   - **Every year, between two dates**, with a day and a month for **Start** and **End**. It can run over the new year, such as 20 December to 2 January.
    - **On days of the week**, and tick the days, such as Saturday and Sunday.
    - **Once, between two dates**, with the **First date** and **Last date**, up to a year apart.
 3. Select **Add the schedule**. It starts as a copy of the usual week, and focus moves to its **Week grid** button.
