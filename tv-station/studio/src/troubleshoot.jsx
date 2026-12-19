@@ -55,9 +55,11 @@ export function TroubleshootReport({ report }) {
             : report.log.map((l, i) => <li key={i} class="log-view__line" data-level={l.level}><span class="log-view__time">{i + 1}</span><span class="log-view__level">{l.level}</span><span class="log-view__text">{l.text}</span></li>)}</ol>
         </div>
       </section>
-      <h3 id="ts-cmd-h">The command</h3>
-      <p class="hint">The Jellyfin key is hidden.</p>
-      <pre class="code-block"><code>{report.command}</code></pre>
+      <details class="disclosure">
+        <summary>The command FFmpeg ran</summary>
+        <p class="hint">The Jellyfin key is hidden.</p>
+        <pre class="code-block"><code>{report.command}</code></pre>
+      </details>
     </section>
   );
 }

@@ -19,8 +19,8 @@ import troubleshoot  # noqa: E402
 
 class TheRun(unittest.TestCase):
     def test_the_key_is_hidden_in_the_command_and_the_log(self):
-        got = troubleshoot.hide('ffmpeg -headers Authorization: MediaBrowser Token="secret1"\r\n -i http://jf/x?api_key=secret1', "secret1")
-        self.assertNotIn("secret1", got)
+        got = troubleshoot.hide('ffmpeg -headers Authorization: MediaBrowser Token="secret12345"\r\n -i http://jf/x?api_key=secret12345', "secret12345")
+        self.assertNotIn("secret12345", got)
         self.assertIn('Token="(hidden)"', got)
 
     def test_log_lines_keep_their_level(self):

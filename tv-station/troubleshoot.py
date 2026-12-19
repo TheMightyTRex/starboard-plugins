@@ -27,7 +27,7 @@ class Busy(Exception):
 def hide(text, key):
     """The command or log with the Jellyfin key taken out."""
     text = str(text)
-    if key:
+    if key and len(key) >= 8:  # a real key; a very short one would hide ordinary letters
         text = text.replace(key, "(hidden)")
     return re.sub(r'(MediaBrowser Token=)"[^"]*"', r'\1"(hidden)"', text)
 
