@@ -1,5 +1,6 @@
 """Create your own TV channel 1.0.1: rules for what a channel shows (DASH-844, issue 341). Rules over the fields Jellyfin keeps,
 read once with the line-up, beside the ticked series, films, collections, playlists, genres and decades. No search engine."""
+import importlib
 import json
 import os
 import sys
@@ -107,6 +108,8 @@ class Jellyfin:
 
 
 class Lineup(unittest.TestCase):
+    def setUp(self):
+        importlib.reload(library)  # another test may have put a made-up line-up in its place
     def test_rules_narrow_the_ticked_ones_and_read_the_fields_they_need_once(self):
         jf = Jellyfin()
         got = library.lineup(jf, [{"kind": "genre", "id": "Family"}], [rule("network", "is", "BBC One")], "all", NOW)
@@ -131,6 +134,7 @@ class Lineup(unittest.TestCase):
 
 class Studio(App):
     def setUp(self):
+        importlib.reload(library)
         super().setUp()
         json.dump(DEFAULT_SETTINGS, open(os.path.join(os.environ["PLUGIN_RUN"], "settings.json"), "w"))
         self.cid = self.channel("Comedy")
