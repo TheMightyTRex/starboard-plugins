@@ -323,11 +323,17 @@ def piece_command(piece, now, ctx):
         return args + ["-filter_complex", graph, "-map", f"[{out}]", "-t", f"{max(0.5, left):.3f}", "-c:v", "libx264", "-preset", "veryfast",
                        "-crf", "20", "-pix_fmt", "yuv420p", "-threads", "2", "-movflags", "+faststart", "-an", "-y", to_file]
     args += ["-filter_complex", graph, "-map", f"[{out}]", "-map", audio_from]
-    if audio_gain:
+    if kind == "programme" and audio_from.startswith("0:a"):
+        # Even loudness (1.0.1, issue 346): a programme is levelled to -23 LUFS, as the trailers, clips and music already
+        # are, only here, where it converts anyway. One pass, as it plays: loudnorm works at 192 kHz, so it is put back to 48 kHz.
+        args += ["-af", LEVEL]
+    elif audio_gain:
         args += ["-af", f"volume={audio_gain:+.1f}dB"]
     return args + output_args(W, H, ctx["kbps"], ctx["ts_offset"], left)
 
 
+# Made stereo first: loudnorm on 5.1 sound reads the surround channels and barely moves (a 5.1 episode stayed at -30.6 LUFS).
+LEVEL = "aresample=48000:ochl=stereo,loudnorm=I=-23:TP=-2:LRA=11,aresample=48000"
 TONE_FROM = ("smpte2084", "arib-std-b67")
 TONE_PEAK = 2.0  # Hable's curve reaches white at 200 nits: closest to FFmpeg's own tonemap on real HDR10 films
 TONE_CHROMA = 1.8  # BT.2020 colour read as BT.709 looks washed out; this brings it back near FFmpeg's own result
