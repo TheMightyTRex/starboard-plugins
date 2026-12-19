@@ -5,7 +5,7 @@
 # Plug-in API for the collection
 
 Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.29
-(each plug-in's Install page says which), and Starboard 0.45.0 has plug-in API 1.27. This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
+(each plug-in's Install page says which), and Starboard 0.46.3 has plug-in API 1.29. This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
 Starboard's help has the full references.
 
 ## When would you use it
@@ -16,6 +16,18 @@ Starboard's help has the full references.
 ## What plug-in API 1.29 added
 
 - `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers: views (rows of covers, or lists such as categories), search, covers from up to eight named hosts, and Add, which Starboard sends to Reelix as a raw grab so the plug-in never has Reelix's key. AudioBookBay (cached) uses it. Read [A Discover page](https://themightytrex.github.io/starboard/help/developers/plugin-manifest-reference.html#a-discover-page-discover).
+
+## What plug-in API 1.28 added
+
+- `media_types`: up to four kinds of media a plug-in adds to Starboard's list (an id, a label, a plural name, an icon and its capabilities). Starboard lists them at `GET /api/media-types` and `GET /api/v1/media-types`. The six core types cannot be replaced, and an unknown type is drawn with a generic icon. Added 16 December 2026.
+
+## What plug-in API 1.27 added
+
+- `media-server`: a plug-in with its own container can be Starboard's media server. It answers the media server contract over HTTP at `/media-server/`. Jellyfin, Emby and Plex stay built in. Added 13 December 2026.
+
+## What plug-in API 1.26 added
+
+- The one shared wizard, a sentence with selects, media cards whose preview plays only when pressed, rows shown by Show more settings, a preview pane, and the desktop notice on a plug-in page. A plug-in names these in its answers, and Starboard says which it can draw in `X-Starboard-Can`. Added 28 November 2026, with the TV channel settings redesign.
 
 ## What plug-in API 1.25 added
 
