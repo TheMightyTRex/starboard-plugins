@@ -250,7 +250,7 @@ function Editor(props) {
   const rows = (fields) => <Rows {...props} fields={fields} />;
   const timing = (k, label, hint) => (
     <PlainRow id={`t-${k}`} label={label} value={detail.timing[k]} choices={spec.timing[k]} hint={hint}
-      onChange={(v) => run({ op: "channel", id: route.id, key: k, value: v }, `${label}: saved`)} />
+      onChange={(v) => run({ op: "channel", id: route.id, key: k, value: v }, `${label}: saved`, `t-${k}`)} />
   );
   return (
     <div>

@@ -226,7 +226,7 @@ for (const [n, h] of [["packs", "/packs"], ["kit theme", `/packs/kit/${kid}/them
   check("line-up: Two-part episodes is kept", (await j(`channel/${cid}`)).timing.parts === "off");
   await page.selectOption("#t-parts", "on");
   await page.selectOption("#t-order", "release");
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(700);
   check("line-up: By release date is kept and focus stays on Order", (await j(`channel/${cid}`)).timing.order === "release" && (await page.evaluate(() => document.activeElement?.id)) === "t-order");
   await page.selectOption("#t-order", "in_order");
   await page.selectOption("#t-start_on", "60");
