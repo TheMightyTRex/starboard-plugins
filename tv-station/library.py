@@ -399,6 +399,22 @@ def browse(jf, kind, words="", start=0, limit=100):
     return out, int(got.get("TotalRecordCount") or 0)
 
 
+def people(jf, words="", limit=30):
+    """Actors and directors for Make a channel for me (DASH-843), by Jellyfin's own search: [(id, name, detail)]."""
+    words = (words or "").strip()[:80]
+    if not words:
+        return []
+    got = jf(f"/Persons?{_q(SearchTerm=words, PersonTypes='Actor,Director', Limit=limit)}") or {}
+    return [(i["Id"], i.get("Name") or "Someone", "Actor or director") for i in got.get("Items") or [] if i.get("Id")]
+
+
+def studios(jf, words="", limit=60):
+    """Television networks and studios for Make a channel for me (DASH-843), those with series first: [(id, name, detail)]."""
+    words = (words or "").strip()[:80]
+    got = jf(f"/Studios?{_q(SearchTerm=words, IncludeItemTypes='Series', Recursive='true', SortBy='SortName', Limit=limit)}") or {}
+    return [(i["Id"], i.get("Name") or "Network", "Network") for i in got.get("Items") or [] if i.get("Id")]
+
+
 def names(jf, ids):
     """The names of Jellyfin items by id, with their year: {id: "Name (1999)"}."""
     out = {}
