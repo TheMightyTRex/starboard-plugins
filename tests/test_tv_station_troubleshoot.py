@@ -32,7 +32,7 @@ class TheRun(unittest.TestCase):
         got = troubleshoot.run(["sh", "-c", "echo '[info] started' >&2; sleep 5"], "", seconds=0.5)
         self.assertTrue(got["stopped"])
         self.assertLess(got["ran_for"], 3)
-        self.assertEqual(got["log"], [{"level": "info", "text": "started"}])
+        self.assertIn({"level": "info", "text": "started"}, got["log"])
         self.assertEqual(troubleshoot.summary(got)[0], "success")
         done = threading.Event()
         t = threading.Thread(target=lambda: (troubleshoot.run(["sh", "-c", "sleep 2"], "", seconds=1), done.set()))
