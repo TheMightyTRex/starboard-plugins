@@ -365,6 +365,22 @@ class Answers(unittest.TestCase):
         self.assertTrue(out["results"] and all(r["id"] and r["title"] for r in out["results"]))
         self.assertEqual(self.abb.search({"q": "x"})["results"], [])
 
+    def test_search_answers_what_starboard_cache_first_search_reads(self):
+        # Starboard's reelix_search (cache first under Audiobooks) sends {q, limit} and keeps rows with a text id,
+        # an int size and an http(s) info_url; Get then sends that id to /item.
+        out = self.abb.search({"q": "star trek", "limit": 1})
+        self.assertEqual(set(out), {"source", "total", "results"})
+        self.assertEqual(len(out["results"]), 1)
+        self.assertGreaterEqual(out["total"], 1)
+        r = out["results"][0]
+        self.assertTrue(isinstance(r["id"], str) and r["id"].strip())
+        self.assertTrue(r["size"] is None or (isinstance(r["size"], int) and not isinstance(r["size"], bool)))
+        self.assertTrue(str(r["info_url"]).startswith(("https://", "http://")))
+        self.assertEqual(r["categories"], [3030])
+        self.assertEqual(self.abb.one(r["id"])["id"], int(r["id"]))
+        self.assertLessEqual(len(self.abb.search({"q": "star trek", "limit": 1000})["results"]), 100)
+        self.assertEqual(self.abb.search({"q": "zzzz nothing like this"})["results"], [])
+
     def test_the_cache_screen_counts_what_is_cached_in_each_category(self):
         cats = {e["label"]: e["count"] for e in self.abb.discover({"view": "categories"})["entries"]}
         self.assertTrue(cats)

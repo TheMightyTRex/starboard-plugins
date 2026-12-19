@@ -11,11 +11,13 @@ q: What does its card say?
   Stopped early -> 3
   Ready, but Discover is empty -> 4
   Add does not work -> 5
+  Search the sites does not show it -> 6
 1: Start the first read #start-the-first-read
 2: The site asked it to wait #the-site-asked-it-to-wait
 3: Find out why it stopped #find-out-why-it-stopped
 4: Check the cache #check-the-cache
 5: Check Reelix #check-reelix
+6: Check Search the sites #check-search-the-sites
 ```
 
 ## Start the first read
@@ -41,6 +43,10 @@ Under **What is in the cache** the number of audiobooks should be more than 0. I
 ## Check Reelix
 
 **Add** sends a book to Reelix. Reelix needs at least one torrent site turned on, and a download app. Starboard says in words what Reelix said. A book with no download link yet is fetched when you add it, which needs the site to answer.
+
+## Check Search the sites
+
+Under **Discover**, **Search**, **Search the sites**, choose **Audiobooks** and leave the site choice on all sites. Starboard asks the cache first. If the page says "Not in the cache; searched the sites through Reelix", the cache had no match for the words, the plug-in is turned off, or it did not answer, and the page gives the reason when there is one. Use at least 2 letters, and words from the title or the author. A book the plug-in has not read yet is not in the cache, so **Read the site now** in **Settings**, **Plug-ins**, **AudioBookBay (cached)** may help. This needs the Starboard release after 0.46.3.
 
 ## Find out more
 
