@@ -16,6 +16,7 @@ export const CHANNEL_SECTIONS = [
   { id: "animations", label: "Animations and bumpers" },
   { id: "breaks", label: "Breaks" },
   { id: "playback", label: "Sound and subtitles" },
+  { id: "troubleshoot", label: "Troubleshoot" },
 ];
 
 export const NETWORK_SECTIONS = CHANNEL_SECTIONS.filter((s) => s.id === "branding" || s.id === "animations");

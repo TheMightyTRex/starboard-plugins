@@ -43,7 +43,7 @@ const open = async (hash, { w = 1280, h = 800, prefs = {}, opts = {} } = {}) => 
   return { ctx, page };
 };
 const views = (second) => [
-  ["home", "/"], ["basics", `/channel/${cid}/basics`], ["shows", `/channel/${cid}/shows`], ["lineup", `/channel/${cid}/lineup`], ["branding", `/channel/${cid}/branding`], ["animations", `/channel/${cid}/animations`], ["breaks", `/channel/${cid}/breaks`], ["playback", `/channel/${cid}/playback`],
+  ["home", "/"], ["basics", `/channel/${cid}/basics`], ["shows", `/channel/${cid}/shows`], ["lineup", `/channel/${cid}/lineup`], ["branding", `/channel/${cid}/branding`], ["animations", `/channel/${cid}/animations`], ["breaks", `/channel/${cid}/breaks`], ["playback", `/channel/${cid}/playback`], ["troubleshoot", `/channel/${cid}/troubleshoot`],
   ["station-settings", "/settings"], ["schedule-week", `/schedule/week/${cid}`], ["schedule-times", `/schedule/times/${cid}`], ["schedule-next24", `/schedule/next24/${cid}`], ["schedule-dates", `/schedule/dates/${cid}`], ["packs", "/packs"], ["kit-theme", `/packs/kit/${kid}/theme`], ["kit-logo", `/packs/kit/${kid}/logo`], ["kit-animations", `/packs/kit/${kid}/animations`], ["kit-audio", `/packs/kit/${kid}/audio`], ["media-idents", "/media/idents"], ["media-bumpers", "/media/bumpers"], ["media-clips", "/media/clips"], ["media-extras", "/media/extras"], ["media-psa", "/media/psa"], ["media-music", "/media/music"], ["media-folders", "/media/folders"], ["add-network", "/add-network"], ["make", "/make"],
   ...(second ? [["network-branding", "/network/kids/branding"], ["network-animations", "/network/kids/animations"]] : []),
 ];
@@ -104,7 +104,7 @@ async function shoot(list) {
 }
 await shoot([["20-packs-gallery", "/packs"], ["21-pack-theme", `/packs/kit/${kid}/theme`], ["22-pack-logo", `/packs/kit/${kid}/logo`], ["23-pack-animations", `/packs/kit/${kid}/animations`], ["24-pack-audio", `/packs/kit/${kid}/audio`], ["25-media-idents", "/media/idents"], ["26-media-bumpers", "/media/bumpers"], ["27-media-extras", "/media/extras"], ["28-media-music", "/media/music"], ["29-media-folders", "/media/folders"]]);
 await shoot([["01-home", "/"], ["02-channel-lineup", `/channel/${cid}/lineup`], ["03-channel-branding", `/channel/${cid}/branding`], ["04-channel-animations", `/channel/${cid}/animations`],
-  ["05-channel-breaks", `/channel/${cid}/breaks`], ["07-station-settings", "/settings"], ["08-schedule-week", `/schedule/week/${cid}`], ["12-schedule-times", `/schedule/times/${cid}`], ["13-schedule-next24", `/schedule/next24/${cid}`], ["14-breaks-grids", `/channel/${cid}/breaks`], ["09-add-network", "/add-network"], ["30-channel-playback", `/channel/${cid}/playback`]]);
+  ["05-channel-breaks", `/channel/${cid}/breaks`], ["07-station-settings", "/settings"], ["08-schedule-week", `/schedule/week/${cid}`], ["12-schedule-times", `/schedule/times/${cid}`], ["13-schedule-next24", `/schedule/next24/${cid}`], ["14-breaks-grids", `/channel/${cid}/breaks`], ["09-add-network", "/add-network"], ["30-channel-playback", `/channel/${cid}/playback`], ["32-channel-troubleshoot", `/channel/${cid}/troubleshoot`]]);
 if (SHOTS) {
   const { ctx, page } = await open(`/channel/${cid}/branding`);
   await page.getByRole("button", { name: "Display preferences", exact: true }).click();
@@ -1212,7 +1212,26 @@ for (const [mode, opts, prefs] of modes) {
   if (made) await j("op", { op: "channel_remove", id: made.id });
   await ctx.close();
 }
-// ---- the narrow-screen notice
+// ---- Troubleshoot a channel (issue 347): the one button, focus on the result, the live region, the Tab walk and axe on the report
+{
+  const { ctx, page } = await open(`/channel/${cid}/troubleshoot`);
+  await page.waitForSelector("#ts-run");
+  check("troubleshoot: nothing runs until the button is selected", (await page.locator("#ts-result-h").count()) === 0);
+  await page.focus("#ts-run");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("#ts-result-h", { timeout: 30000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  check("troubleshoot: focus goes to What the check found", (await activeId(page)) === "ts-result-h", await activeId(page));
+  check("troubleshoot: the live region says how it went", (await appSaid(page)).length > 10, await appSaid(page));
+  const walk = [];
+  await page.focus("#ts-run");
+  for (let i = 0; i < 2; i++) { await page.keyboard.press("Tab"); walk.push(await page.evaluate(() => document.activeElement.getAttribute("aria-label") || document.activeElement.id)); }
+  check("troubleshoot: after the button, Tab reaches the log's scrolling region", walk.includes("FFmpeg's log lines"), walk);
+  check("troubleshoot: the key is never on the page", !(await page.content()).includes(`Token="k"`));
+  await axeHere(page, "troubleshoot report");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/33-channel-troubleshoot-report.png`, fullPage: true });
+  await ctx.close();
+}// ---- the narrow-screen notice
 {
   const { ctx, page } = await open("/", { w: 700, h: 800 });
   check("narrow screen: the plain notice shows and the studio is out of the way", (await page.isVisible(".desktop-notice")) && !(await page.isVisible(".studio-body")), await page.textContent(".desktop-notice"));

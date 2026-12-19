@@ -62,6 +62,7 @@ import schedule
 import stream
 import styles
 import three_d
+import troubleshoot
 import titles
 import youtarr
 import trim
@@ -735,6 +736,8 @@ def studio_op(body):
         return {"said": "Checked for flashing and loudness: nothing to change" if got["ok"] else "Checked: " + guards.words(got), "guard": got}
     if op == "mount":
         return studio_mount(body)
+    if op == "troubleshoot":  # Troubleshoot a channel (1.0.1): on demand only, FFmpeg runs once for a few seconds
+        return studio_troubleshoot(str(body.get("id") or ""))
     if op == "tracks":  # a channel's sound and subtitle rules (1.0.1)
         with _lock:
             s = state()
@@ -2232,6 +2235,56 @@ def _art_ok(url, key):
             return r.status == 200
     except (urllib.error.URLError, OSError, ValueError):
         return False
+
+
+def studio_troubleshoot(cid):
+    """Runs a channel's FFmpeg once, as the stream would now, for troubleshoot.SECONDS, with its output thrown away, and
+    says how it went: the log, the settings that made the command and what the programme's file holds (DASH-850)."""
+    s = state()
+    ch = find(s, cid)
+    if not ch:
+        raise model.ModelError("That channel has gone")
+    cfg = settings()
+    most = max(1, min(6, int(cfg.get("most_at_once") or 2)))
+    if len(_streams.playing()) >= most and cid not in _streams.playing():
+        raise model.ModelError(f"{most} channels are playing, the most at once. Try again when one stops")
+    now = time.time()
+    piece, ctx, cleanup = plan_for(cid)(now, now)
+    if piece is None:
+        raise model.ModelError("This channel has nothing to play now. Add programmes in What it shows")
+    key = ctx["jf_key"]
+    try:
+        argv = stream.piece_command(piece, now, ctx)
+        try:
+            got = troubleshoot.run(argv, key)
+        except troubleshoot.Busy as e:
+            raise model.ModelError(str(e)) from None
+    finally:
+        cleanup()
+    tone, said = troubleshoot.summary(got)
+    entry = (piece.get("airing") or {}).get("entry") or {}
+    opts = ctx["opts"]
+    copies = stream.copies(piece, ctx)
+    W, H = ctx["W"], ctx["H"]
+    track, sub, rule = playback.pick(entry, ctx.get("tracks"), ctx.get("lang") or "en") if piece["kind"] == "programme" else (None, None, None)
+    kinds = {"programme": "A programme", "clip": "A short clip or trailer", "card": "A Coming up next card", "holding": "The waiting screen", "slate": "The fallback slate"}
+    settings_rows = [
+        {"what": "Playing now", "value": f"{kinds.get(piece['kind'], piece['kind'])}" + (f": {entry.get('title')}" if entry.get("title") else "")},
+        {"what": "Picture", "value": f"{W} by {H}, {ctx['kbps']} kilobits a second" + ("" if not copies else ", but this programme is copied as it is")},
+        {"what": "Converting", "value": "No: nothing is drawn on it, so the programme is copied as it is" if copies else "Yes"},
+        {"what": "Drawn on the picture", "value": ", ".join(x for x in (
+            "a corner logo" if opts.get("kind") != "none" else "", "the clock" if opts.get("clock") else "", "a label" if opts.get("label") != "none" else "",
+            "title bars" if opts.get("strap_start") or opts.get("strap_end") else "") if x) or "Nothing"},
+        {"what": "Language", "value": str(ctx.get("lang") or "en")},
+        {"what": "Sound and subtitle rule", "value": (f"Rule {rule + 1}" if rule is not None else "None matched") if ctx.get("tracks") else "No rules"},
+        {"what": "Sound track", "value": f"0:a:{track}" if track is not None else "The usual choice"},
+        {"what": "Subtitles", "value": ("None" if not sub else f"{sub.get('lang') or 'no language'}, " + ("text" if sub.get("text") else "picture")
+                                        + (", not shown: the programme is copied" if copies else ""))},
+        {"what": "HDR", "value": (f"Yes ({entry['hdr']}), " + ("left as it is: the programme is copied" if copies else "tone mapped to normal colour")) if entry.get("hdr") else "No"},
+    ]
+    url = f"{ctx['jf_url'].rstrip('/')}/Videos/{entry['id']}/stream?static=true" if piece["kind"] == "programme" and entry.get("id") and ctx.get("jf_url") else ""
+    return {"said": said, "report": {"tone": tone, "summary": said, "ran_for": got["ran_for"], "exit": got["exit"], "log": got["log"],
+                                     "command": troubleshoot.hide(" ".join(argv), key), "settings": settings_rows, "media": troubleshoot.probe(url, key)}}
 
 
 def plan_for(cid, still=False):

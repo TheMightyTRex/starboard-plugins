@@ -24,7 +24,7 @@ RUN apk add --no-cache py3-pillow && apk add --no-cache --virtual .pip py3-pip \
     && apk del .pip
 ENV PYTHONPATH=/opt/lib
 WORKDIR /app
-COPY sbplugin.py app.py inherit.py model.py migrate.py studiopage.py studiopacks.py guards.py plays.py folders.py schedule.py guide.py dog.py animate.py played.py breaks.py three_d.py stream.py playback.py library.py pack.py promo.py promopick.py marks.py youtarr.py breakpreview.py example_pack.py grid.py suggest.py tv_words.py titles.py speak.py breakgrid.py filelist.py flash.py draw.py kit.py lottie.py handoff.py recipes.py overlays.py catalogue.py catalogue.json stylepage.py safepath.py sting.py styles.py pool.py trim.py credits.py musicpage.py presets.py pack.schema.json ds-tokens.css ds-components.css /app/
+COPY sbplugin.py app.py inherit.py model.py migrate.py studiopage.py studiopacks.py guards.py plays.py folders.py schedule.py guide.py dog.py animate.py played.py breaks.py three_d.py stream.py playback.py troubleshoot.py library.py pack.py promo.py promopick.py marks.py youtarr.py breakpreview.py example_pack.py grid.py suggest.py tv_words.py titles.py speak.py breakgrid.py filelist.py flash.py draw.py kit.py lottie.py handoff.py recipes.py overlays.py catalogue.py catalogue.json stylepage.py safepath.py sting.py styles.py pool.py trim.py credits.py musicpage.py presets.py pack.schema.json ds-tokens.css ds-components.css /app/
 COPY --from=studio /out/studio.js /out/studio.css /app/studio-dist/
 COPY recipes /app/recipes/
 COPY atkinson-hyperlegible-next.woff2 LICENSE-OFL.txt /app/

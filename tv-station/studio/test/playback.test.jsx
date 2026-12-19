@@ -13,8 +13,8 @@ const langs = [{ value: "station", label: "Station language" }, { value: "any", 
 const choices = { audio: langs, sub_lang: langs.filter((l) => l.value !== "ja"), most: 8,
   subs: [{ value: "none", label: "No subtitles" }, { value: "forced", label: "Forced only" }, { value: "default", label: "The file's default" }, { value: "any", label: "Any" }] };
 
-test("Sound and subtitles is the last section of a channel and opens by its address", () => {
-  assert.equal(CHANNEL_SECTIONS.at(-1).id, "playback");
+test("Sound and subtitles is a section of a channel and opens by its address", () => {
+  assert.ok(CHANNEL_SECTIONS.some((s) => s.id === "playback"));
   assert.equal(parseRoute("#/channel/0123abcd/playback").section, "playback");
 });
 
