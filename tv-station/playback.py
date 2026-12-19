@@ -122,7 +122,7 @@ def fetch_subs(base, key, item_id, index, folder):
 
 def choices():
     """The choices of each field of a rule, for the studio."""
-    langs = [{"value": "station", "label": "The station's language"}, {"value": "any", "label": "Any language"}]
+    langs = [{"value": "station", "label": "Station language"}, {"value": "any", "label": "Any language"}]
     return {"audio": langs + [{"value": k, "label": NAMES[k]} for k in SOUND_LANGS],
             "subs": [{"value": k, "label": v} for k, v in SUB_MODES.items()],
             "sub_lang": langs + [{"value": k, "label": NAMES[k]} for k in SUB_LANGS], "most": MOST_RULES}

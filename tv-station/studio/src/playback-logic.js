@@ -14,5 +14,5 @@ const label = (list, value) => (list.find((o) => o.value === value) || { label: 
 export function ruleWords(rule, choices) {
   const sound = `sound: ${label(choices.audio, rule.audio)}`;
   if (rule.subs === "none") return `${sound}, no subtitles`;
-  return `${sound}, subtitles: ${label(choices.subs, rule.subs)} in ${label(choices.sub_lang, rule.sub_lang).replace(/^The /, "the ")}`;
+  return `${sound}, subtitles: ${label(choices.subs, rule.subs)} in ${label(choices.sub_lang, rule.sub_lang).replace(/^Station language$/, "the station language")}`;
 }

@@ -9,7 +9,7 @@ import { CHANNEL_SECTIONS, parseRoute } from "../src/logic.js";
 const out = process.env.STUDIO_OUT;
 const keep = (html) => { if (out) appendFileSync(out, `${html}\n`); return html; };
 const noop = () => {};
-const langs = [{ value: "station", label: "The station's language" }, { value: "any", label: "Any language" }, { value: "ja", label: "Japanese" }, { value: "en", label: "English" }];
+const langs = [{ value: "station", label: "Station language" }, { value: "any", label: "Any language" }, { value: "ja", label: "Japanese" }, { value: "en", label: "English" }];
 const choices = { audio: langs, sub_lang: langs.filter((l) => l.value !== "ja"), most: 8,
   subs: [{ value: "none", label: "No subtitles" }, { value: "forced", label: "Forced only" }, { value: "default", label: "The file's default" }, { value: "any", label: "Any" }] };
 
@@ -23,7 +23,7 @@ test("a rule moves by one and says what it does in words", () => {
   assert.deepEqual(movedRules(r, 0, 1).map((x) => x.audio), ["en", "ja", "any"]);
   assert.deepEqual(movedRules(r, 2, 0).map((x) => x.audio), ["any", "ja", "en"]);
   assert.equal(ruleWords({ audio: "ja", subs: "any", sub_lang: "en" }, choices), "sound: Japanese, subtitles: Any in English");
-  assert.equal(ruleWords({ audio: "station", subs: "none", sub_lang: "station" }, choices), "sound: The station's language, no subtitles");
+  assert.equal(ruleWords({ audio: "station", subs: "none", sub_lang: "station" }, choices), "sound: Station language, no subtitles");
 });
 
 test("the rules table: a labelled select for each choice, moves and remove named for the rule, and the notice when nothing converts", () => {
