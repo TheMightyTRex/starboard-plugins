@@ -338,7 +338,7 @@ def options_key(spec):
 
 # What a refresh may change in a programme already in a line-up (0.5.5): its details, never what the timing rests on
 # (its id, length, series or kind), so the schedule stays exactly as it was.
-DETAIL_KEYS = ("audio_n", "audio_langs", "subs", "has_audio", "title", "ep", "s", "e", "plot", "year", "premiere", "genres", "art", "backdrop")
+DETAIL_KEYS = ("audio_n", "audio_langs", "subs", "hdr", "has_audio", "title", "ep", "s", "e", "plot", "year", "premiere", "genres", "art", "backdrop")
 
 
 def refresh_details(eras, entries):
@@ -352,8 +352,8 @@ def refresh_details(eras, entries):
             if not f:
                 continue
             new = {k: f[k] for k in DETAIL_KEYS if k in f}
-            # 0.6.0: audio_langs is kept only for a file with several sound tracks; 1.0.1: subs only for a file with subtitles
-            gone = [k for k in ("audio_langs", "subs") if k in e and k not in f]
+            # 0.6.0: audio_langs is kept only for a file with several sound tracks; 1.0.1: subs and hdr only when the file has them
+            gone = [k for k in ("audio_langs", "subs", "hdr") if k in e and k not in f]
             if any(e.get(k) != v for k, v in new.items()) or "audio" in e or gone:
                 e.update(new)
                 e.pop("audio", None)
