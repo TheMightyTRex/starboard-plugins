@@ -1005,6 +1005,37 @@ for (const [mode, opts, prefs] of modes) {
   await page.getByRole("button", { name: "Undo" }).click();
   await page.waitForTimeout(500);
   check("remove a source: Undo puts it back and focus goes to Choose from your library", (await names()).length === 4 && (await activeId(page)) === "pk-open");
+  // Rules (DASH-844): each control named by its label, side-by-side controls of one height, errors in words, focus after each action
+  const heights = await page.evaluate(() => ["rl-field", "rl-op", "rl-value", "rl-add"].map((i) => Math.round(document.getElementById(i).getBoundingClientRect().height)));
+  const tops = await page.evaluate(() => ["rl-field", "rl-op", "rl-value", "rl-add"].map((i) => Math.round(document.getElementById(i).getBoundingClientRect().bottom)));
+  check("rules: the four controls of Add a rule share one height and line up", new Set(heights).size === 1 && new Set(tops).size === 1, { heights, tops });
+  check("rules: no rules yet says so", /No rules/.test(await page.locator("#rl-count").textContent()));
+  await page.selectOption("#rl-field", "runtime");
+  await page.locator("#rl-value").fill("abc");
+  await page.locator("#rl-value").press("Enter");
+  await page.waitForTimeout(300);
+  check("rules: a wrong value is said in words and focus stays on it", /whole number of minutes/.test(await page.locator("#rl-problem").textContent()) && (await activeId(page)) === "rl-value" && (await page.getAttribute("#rl-value", "aria-invalid")) === "true");
+  await page.locator("#rl-value").fill("45");
+  await page.locator("#rl-value").press("Enter");
+  await page.waitForTimeout(600);
+  check("rules: a rule is added, said in words, announced, and focus is back on the value", (await j(`sources/${id}`)).rules.length === 1 && (await page.locator("ul.rows li").count()) === 1
+    && /Added the rule: Running time under 45 minutes/.test(await page.locator(".studio-main [role=status]").first().textContent()) && (await activeId(page)) === "rl-value", await page.locator(".studio-main [role=status]").first().textContent());
+  await page.selectOption("#rl-field", "kind");
+  await page.click("#rl-add");
+  await page.waitForTimeout(600);
+  check("rules: with two rules Every rule or Any rule is offered", (await page.locator("input[name=rl-match]").count()) === 2);
+  await page.getByLabel("Any rule").check();
+  await page.waitForTimeout(500);
+  check("rules: Any rule is kept and announced", (await j(`sources/${id}`)).match === "any" && /any rule/.test(await page.locator(".studio-main [role=status]").first().textContent()));
+  await page.getByRole("button", { name: "Remove the rule: Running time under 45 minutes" }).click();
+  await page.waitForTimeout(500);
+  check("rules: after Remove focus moves to the next rule", (await j(`sources/${id}`)).rules.length === 1 && (await activeId(page)) === "rl-rm-0", await activeId(page));
+  await page.locator("#rl-rm-0").click();
+  await page.waitForTimeout(500);
+  check("rules: after the last Remove focus moves to About", (await j(`sources/${id}`)).rules.length === 0 && (await activeId(page)) === "rl-field", await activeId(page));
+  await page.locator("#rl-field").focus();
+  for (const k of ["rl-op", "rl-value", "rl-add"]) await page.keyboard.press("Tab");
+  check("rules: the Tab order runs About, Compare, the value, Add the rule", (await activeId(page)) === "rl-add", await activeId(page));
   await axeHere(page, "shows");
   await ctx.close();
 }

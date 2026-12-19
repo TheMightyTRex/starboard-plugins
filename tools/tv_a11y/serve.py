@@ -31,7 +31,7 @@ def eps(n):
 
 
 app.library.search = lambda jf, kind, words: [(SID, "Harbour lights")] if kind == "series" else [(FID, "A quiet harbour")]
-app.library.lineup = lambda jf, src: eps(12) if src[0]["kind"] == "series" else [
+app.library.lineup = lambda jf, src, *rules: eps(12) if src[0]["kind"] == "series" else [
     {"id": FID, "dur": 6000, "title": "A quiet harbour", "group": FID, "kind": "Movie", "year": 1999}]
 app.jf = lambda *a, **k: {}
 # The library picker and the names of what a channel shows (DASH-772): a made-up library of 30 series, 6 films and the decades.

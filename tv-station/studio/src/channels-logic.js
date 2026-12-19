@@ -56,3 +56,20 @@ export function sourcesLine(sources) {
 }
 
 export const sourceLabel = (s) => `${s.kind_word}: ${s.name}`;
+
+// Rules (DASH-844): what is wrong with a rule's value before it is sent, in words, and how many rules a channel has.
+export function ruleProblem(spec, value) {
+  const v = String(value ?? "").trim();
+  if (spec.kind === "choice") return "";
+  if (spec.kind === "number") {
+    if (!/^\d+$/.test(v) || Number(v) < spec.min || Number(v) > spec.max) return `Enter a whole number of ${spec.unit} from ${spec.min} to ${spec.max}`;
+    return "";
+  }
+  return v.replace(/,/g, "").trim() ? "" : `Enter the ${spec.label.toLowerCase()}`;
+}
+
+export function rulesLine(n, match) {
+  if (!n) return "No rules: the channel shows everything in its list.";
+  if (n === 1) return "1 rule: the channel shows only what matches it.";
+  return `${n} rules: the channel shows what matches ${match === "any" ? "any of them" : "every one"}.`;
+}
