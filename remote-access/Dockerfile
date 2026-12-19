@@ -1,6 +1,6 @@
 # Remote access: Tailscale (userspace networking) or Cloudflare Tunnel, run by a small Python helper (Python's
 # standard library only). Every base pinned by digest. Built and published by .github/workflows/remote-access-image.yml.
-FROM tailscale/tailscale:v1.106.4@sha256:f35eb2bb8142b452a8f3bd04b163406200c3a28cb11437b539efdec9bad23a9c AS tailscale
+FROM tailscale/tailscale:v1.106.5@sha256:9119cc18a8d35d208f30dab95072c4311516c05f2419bc58b6f380008d10b387 AS tailscale
 FROM cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254 AS cloudflared
 FROM python:3.12-alpine@sha256:e064671ca452259bab50e8e2c7bd896e39e9a343bb06ca25234adf6fe18d0fc7
 # Every package of the base image takes Alpine's fixed version at build (as Starboard does), so a fix such as
