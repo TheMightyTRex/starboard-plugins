@@ -4,7 +4,22 @@ export const SCHEDULE_TABS = [
   { id: "week", label: "Week grid" },
   { id: "times", label: "Shows at set times" },
   { id: "next24", label: "Next 24 hours" },
+  { id: "dates", label: "By date" },
 ];
+
+// Schedules by date (DASH-851): the months, a "MM-DD" from a month and a day, and what is wrong with a new one, in words.
+export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const monthDay = (m, d) => `${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+export function datedProblem(name, when, taken) {
+  if (!String(name || "").trim()) return { at: "dt-name", words: "Give the schedule a name, such as Christmas" };
+  if (taken.some((n) => n.toLowerCase() === String(name).trim().toLowerCase())) return { at: "dt-name", words: `This channel has a schedule called ${String(name).trim()} already` };
+  if (when.kind === "days" && !when.days.length) return { at: "dt-day-0", words: "Tick at least one day" };
+  if (when.kind === "days" && when.days.length === 7) return { at: "dt-day-0", words: "Every day is the usual week. Tick fewer days" };
+  if (when.kind === "once" && (!/^\d{4}-\d{2}-\d{2}$/.test(when.from) || !/^\d{4}-\d{2}-\d{2}$/.test(when.to))) return { at: "dt-once-from", words: "Enter the first and last dates" };
+  if (when.kind === "once" && when.to < when.from) return { at: "dt-once-to", words: "The last date is before the first" };
+  return null;
+}
+export const weekWords = (dated, variant) => (variant ? dated.find((d) => d.variant === variant)?.name || "Usual week" : "Usual week");
 
 export const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 export const minutesOf = (t) => {

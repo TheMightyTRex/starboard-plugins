@@ -44,7 +44,7 @@ const open = async (hash, { w = 1280, h = 800, prefs = {}, opts = {} } = {}) => 
 };
 const views = (second) => [
   ["home", "/"], ["basics", `/channel/${cid}/basics`], ["shows", `/channel/${cid}/shows`], ["lineup", `/channel/${cid}/lineup`], ["branding", `/channel/${cid}/branding`], ["animations", `/channel/${cid}/animations`], ["breaks", `/channel/${cid}/breaks`], ["playback", `/channel/${cid}/playback`],
-  ["station-settings", "/settings"], ["schedule-week", `/schedule/week/${cid}`], ["schedule-times", `/schedule/times/${cid}`], ["schedule-next24", `/schedule/next24/${cid}`], ["packs", "/packs"], ["kit-theme", `/packs/kit/${kid}/theme`], ["kit-logo", `/packs/kit/${kid}/logo`], ["kit-animations", `/packs/kit/${kid}/animations`], ["kit-audio", `/packs/kit/${kid}/audio`], ["media-idents", "/media/idents"], ["media-bumpers", "/media/bumpers"], ["media-clips", "/media/clips"], ["media-extras", "/media/extras"], ["media-psa", "/media/psa"], ["media-music", "/media/music"], ["media-folders", "/media/folders"], ["add-network", "/add-network"],
+  ["station-settings", "/settings"], ["schedule-week", `/schedule/week/${cid}`], ["schedule-times", `/schedule/times/${cid}`], ["schedule-next24", `/schedule/next24/${cid}`], ["schedule-dates", `/schedule/dates/${cid}`], ["packs", "/packs"], ["kit-theme", `/packs/kit/${kid}/theme`], ["kit-logo", `/packs/kit/${kid}/logo`], ["kit-animations", `/packs/kit/${kid}/animations`], ["kit-audio", `/packs/kit/${kid}/audio`], ["media-idents", "/media/idents"], ["media-bumpers", "/media/bumpers"], ["media-clips", "/media/clips"], ["media-extras", "/media/extras"], ["media-psa", "/media/psa"], ["media-music", "/media/music"], ["media-folders", "/media/folders"], ["add-network", "/add-network"],
   ...(second ? [["network-branding", "/network/kids/branding"], ["network-animations", "/network/kids/animations"]] : []),
 ];
 async function axeAll(list, tag) {
@@ -112,7 +112,7 @@ if (SHOTS) {
   await ctx.close();
 }
 await axeAll(views(false), "");
-for (const [n, h] of [["packs", "/packs"], ["kit theme", `/packs/kit/${kid}/theme`], ["kit logo", `/packs/kit/${kid}/logo`], ["kit audio", `/packs/kit/${kid}/audio`], ["media idents", "/media/idents"], ["media bumpers", "/media/bumpers"], ["media extras", "/media/extras"], ["media music", "/media/music"], ["media folders", "/media/folders"], ["schedule week", `/schedule/week/${cid}`], ["schedule times", `/schedule/times/${cid}`], ["schedule next 24", `/schedule/next24/${cid}`], ["breaks", `/channel/${cid}/breaks`], ["branding", `/channel/${cid}/branding`], ["lineup", `/channel/${cid}/lineup`], ["animations", `/channel/${cid}/animations`], ["station settings", "/settings"]]) await nameChecks(h, n);
+for (const [n, h] of [["packs", "/packs"], ["kit theme", `/packs/kit/${kid}/theme`], ["kit logo", `/packs/kit/${kid}/logo`], ["kit audio", `/packs/kit/${kid}/audio`], ["media idents", "/media/idents"], ["media bumpers", "/media/bumpers"], ["media extras", "/media/extras"], ["media music", "/media/music"], ["media folders", "/media/folders"], ["schedule week", `/schedule/week/${cid}`], ["schedule times", `/schedule/times/${cid}`], ["schedule next 24", `/schedule/next24/${cid}`], ["schedule by date", `/schedule/dates/${cid}`], ["breaks", `/channel/${cid}/breaks`], ["branding", `/channel/${cid}/branding`], ["lineup", `/channel/${cid}/lineup`], ["animations", `/channel/${cid}/animations`], ["station settings", "/settings"]]) await nameChecks(h, n);
 
 // ---- reading order, Tab walk
 {
@@ -250,8 +250,8 @@ const statusOf = (page) => page.locator("#sch-status").textContent();
 {
   const { ctx, page } = await open(`/schedule/week/${cid}`);
   // tab list: roles, roving tabindex, arrow keys, Home and End
-  check("schedule: a tablist with three tabs, one selected", (await page.locator("[role=tablist] [role=tab]").count()) === 3 && (await page.locator("[role=tab][aria-selected=true]").count()) === 1);
-  check("schedule: roving tabindex (only the selected tab is in the Tab order)", (await page.locator("[role=tab][tabindex='0']").count()) === 1 && (await page.locator("[role=tab][tabindex='-1']").count()) === 2);
+  check("schedule: a tablist with four tabs, one selected", (await page.locator("[role=tablist] [role=tab]").count()) === 4 && (await page.locator("[role=tab][aria-selected=true]").count()) === 1);
+  check("schedule: roving tabindex (only the selected tab is in the Tab order)", (await page.locator("[role=tab][tabindex='0']").count()) === 1 && (await page.locator("[role=tab][tabindex='-1']").count()) === 3);
   check("schedule: each tab controls a panel named by it", await page.evaluate(() => [...document.querySelectorAll("[role=tab]")].every((t) => { const p = document.getElementById(t.getAttribute("aria-controls")); return p && p.getAttribute("aria-labelledby") === t.id && p.getAttribute("role") === "tabpanel"; })));
   await page.locator("#tab-week").focus();
   await page.keyboard.press("ArrowRight");
@@ -259,7 +259,7 @@ const statusOf = (page) => page.locator("#sch-status").textContent();
   check("tabs: ArrowRight selects the next tab and keeps focus on it", (await page.evaluate(() => document.activeElement.id)) === "tab-times" && (await page.locator("#tab-times").getAttribute("aria-selected")) === "true" && /times/.test(await page.evaluate(() => location.hash)));
   await page.keyboard.press("End");
   await page.waitForTimeout(400);
-  check("tabs: End goes to the last tab", (await page.evaluate(() => document.activeElement.id)) === "tab-next24");
+  check("tabs: End goes to the last tab", (await page.evaluate(() => document.activeElement.id)) === "tab-dates");
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(400);
   check("tabs: the list wraps to the first tab", (await page.evaluate(() => document.activeElement.id)) === "tab-week");
@@ -347,6 +347,44 @@ const statusOf = (page) => page.locator("#sch-status").textContent();
   check("set times: a weekend rule is added to the same slots as the grid", rules.some((r) => r.days.join() === "5,6" && r.start === 1200), rules.map((r) => r.words));
   await page.fill("#st-q", "x").catch(() => {});
   await page.fill("#st-time", "7pm").catch(() => {});
+  await ctx.close();
+}
+{
+  // Schedules by date (DASH-851): errors in words with focus on the field, add, open its week grid, Which week, order and remove
+  const { ctx, page } = await open(`/schedule/dates/${cid}`);
+  check("by date: none yet says so", /None yet/.test(await page.locator("#panel-dates").textContent()));
+  await page.click("#dt-add");
+  await page.waitForTimeout(200);
+  check("by date: no name is said in words and focus goes to Name", /Give the schedule a name/.test(await page.locator("#dt-problem").textContent()) && (await activeId(page)) === "dt-name");
+  await page.fill("#dt-name", "Christmas");
+  await page.locator("#dt-name").press("Enter");
+  await page.waitForTimeout(700);
+  const dated = (await j(`schedule/${cid}`)).dated;
+  check("by date: added, announced, and focus goes to its Week grid button", dated.length === 1 && /Added Christmas: Every year, 24 December to 26 December/.test(await page.locator("#dt-status").textContent()) && (await activeId(page)) === `dt-edit-${dated[0].id}`, await activeId(page));
+  await page.getByLabel("On days of the week").check();
+  await page.fill("#dt-name", "Weekends");
+  await page.click("#dt-add");
+  await page.waitForTimeout(700);
+  check("by date: a second one, from ticked days", (await j(`schedule/${cid}`)).dated[1]?.words === "Saturday and Sunday");
+  await page.getByRole("button", { name: "Move Weekends up", exact: true }).click();
+  await page.waitForTimeout(600);
+  check("by date: Move up puts it first, says so and keeps focus", (await j(`schedule/${cid}`)).dated[0].name === "Weekends" && (await page.evaluate(() => document.activeElement.getAttribute("aria-label"))) === "Move Weekends up");
+  await axeHere(page, "schedules by date");
+  await page.getByRole("button", { name: "Open the week grid of Christmas" }).click();
+  await page.waitForSelector("#wk-which");
+  await page.waitForTimeout(400);
+  check("by date: its week grid opens with Which week on it and focus there", (await page.inputValue("#wk-which")) === dated[0].variant && (await activeId(page)) === "wk-which" && /for Christmas only/.test(await page.locator("#wk-which-hint").textContent()));
+  await axeHere(page, "week grid of a schedule by date");
+  await page.selectOption("#wk-which", "");
+  await page.waitForTimeout(500);
+  check("by date: Which week goes back to the usual week", /\/schedule\/week\/[0-9a-f]{8}$/.test(await page.evaluate(() => location.hash)));
+  await page.goto(url(`/schedule/dates/${cid}`));
+  await page.waitForSelector("#dt-h");
+  for (const n of ["Weekends", "Christmas"]) {
+    await page.getByRole("button", { name: `Remove ${n}`, exact: true }).click();
+    await page.waitForTimeout(600);
+  }
+  check("by date: after the last Remove focus goes to Name", (await j(`schedule/${cid}`)).dated.length === 0 && (await activeId(page)) === "dt-name", await activeId(page));
   await ctx.close();
 }
 {

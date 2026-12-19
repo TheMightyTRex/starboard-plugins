@@ -18,6 +18,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import secrets
 import time
 
@@ -543,13 +544,173 @@ class GridChannel:
         return out
 
 
-def channel_of(ch, doc=None):
-    """The schedule a channel follows: its grid, when it has slots, over its automatic line-up."""
-    base = schedule.Channel(ch)
+def channel_of(ch, doc=None, base=None, dated=None):
+    """The schedule a channel follows: its grid, when it has slots, over its automatic line-up. dated (DASH-851): [(when, its
+    grid)] for the channel's schedules by date, each over the same line-up, on the days they match."""
+    base = base or schedule.Channel(ch)
     doc = doc if doc is not None else ch.get("_grid")
-    if doc and doc.get("slots"):
-        return GridChannel(base, doc)
-    return base
+    usual = GridChannel(base, doc) if doc and doc.get("slots") else base
+    if dated:
+        return DatedChannel(usual, [(w, GridChannel(base, d) if d and d.get("slots") else base) for w, d in dated])
+    return usual
+
+
+# Schedules by date (DASH-851, issue 348) ------------------------------------------------------------------------------------
+# A channel can switch to another week grid on set dates or days: every year (Christmas, 24 to 26 December), once (a date range)
+# or on days of the week (weekends). The first in the channel's list that matches a day wins; on any other day the usual week
+# grid plays. Worked out from the time alone, like the rest of the schedule: nothing runs when a day starts.
+MOST_DATED = 8
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+_MD = re.compile(r"^(\d{2})-(\d{2})$")
+_YMD = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+
+
+def _md_ok(md):
+    m = _MD.match(str(md or ""))
+    if not m:
+        return False
+    mo, d = int(m.group(1)), int(m.group(2))
+    return 1 <= mo <= 12 and 1 <= d <= (29 if mo == 2 else 30 if mo in (4, 6, 9, 11) else 31)
+
+
+def _ymd(text):
+    m = _YMD.match(str(text or ""))
+    if not m:
+        return None
+    try:
+        t = time.strptime(text, "%Y-%m-%d")
+    except ValueError:
+        return None
+    return (t.tm_year, t.tm_mon, t.tm_mday)
+
+
+def check_when(raw):
+    """When a dated schedule plays, as it is kept, or GridError in words:
+    {"kind": "yearly", "from": "MM-DD", "to": "MM-DD"} (it may run over the new year), {"kind": "once", "from": "YYYY-MM-DD",
+    "to": "YYYY-MM-DD"} (up to a year) or {"kind": "days", "days": [0 Monday .. 6 Sunday]}."""
+    raw = raw if isinstance(raw, dict) else {}
+    kind = raw.get("kind")
+    if kind == "yearly":
+        a, b = str(raw.get("from") or ""), str(raw.get("to") or "")
+        if not _md_ok(a) or not _md_ok(b):
+            raise GridError("Choose a day and month for the start and the end")
+        return {"kind": kind, "from": a, "to": b}
+    if kind == "once":
+        a, b = _ymd(raw.get("from")), _ymd(raw.get("to"))
+        if not a or not b:
+            raise GridError("Enter the first and last dates, such as 2026-12-24")
+        da = time.mktime((*a, 12, 0, 0, 0, 0, -1)) // 86400
+        db = time.mktime((*b, 12, 0, 0, 0, 0, -1)) // 86400
+        if db < da:
+            raise GridError("The last date is before the first")
+        if db - da > 366:
+            raise GridError("Choose up to a year. For every year, choose Every year")
+        return {"kind": kind, "from": str(raw["from"]), "to": str(raw["to"])}
+    if kind == "days":
+        days = sorted({int(d) for d in raw.get("days") or [] if str(d).isdigit() and 0 <= int(d) <= 6})
+        if not days:
+            raise GridError("Tick at least one day")
+        if len(days) == 7:
+            raise GridError("Every day is the usual week. Tick fewer days")
+        return {"kind": kind, "days": days}
+    raise GridError("Choose every year, once or days of the week")
+
+
+def when_words(w):
+    """"Every year, 24 December to 26 December", "Saturday and Sunday", "20 December 2026 to 2 January 2027"."""
+    def md(x):
+        mo, d = int(x[:2]), int(x[3:])
+        return f"{d} {MONTHS[mo - 1]}"
+    if w.get("kind") == "yearly":
+        return f"Every year, {md(w['from'])}" + (f" to {md(w['to'])}" if w["to"] != w["from"] else "")
+    if w.get("kind") == "once":
+        a, b = _ymd(w["from"]), _ymd(w["to"])
+        one = lambda y: f"{y[2]} {MONTHS[y[1] - 1]} {y[0]}"  # noqa: E731
+        return one(a) + (f" to {one(b)}" if b != a else "")
+    if w.get("kind") == "days":
+        words = days_words(w["days"])
+        return words[0].upper() + words[1:]
+    return "Never"
+
+
+def when_matches(w, t):
+    """Whether the local day holding t is one of a dated schedule's days."""
+    lt = time.localtime(t)
+    if w.get("kind") == "days":
+        return lt.tm_wday in w["days"]
+    if w.get("kind") == "yearly":
+        md = f"{lt.tm_mon:02d}-{lt.tm_mday:02d}"
+        a, b = w["from"], w["to"]
+        return a <= md <= b if a <= b else (md >= a or md <= b)  # a range over the new year
+    if w.get("kind") == "once":
+        ymd = f"{lt.tm_year:04d}-{lt.tm_mon:02d}-{lt.tm_mday:02d}"
+        return w["from"] <= ymd <= w["to"]
+    return False
+
+
+def midnight(t, days=0):
+    """Local midnight of the day holding t, `days` days later."""
+    lt = time.localtime(t)
+    return time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday + days, 0, 0, 0, 0, 0, -1))
+
+
+class DatedChannel:
+    """A channel with schedules by date: each day plays the first dated schedule that matches it, else the usual one. Answers the
+    same questions as schedule.Channel. At midnight between two schedules, the programme on air plays to its end and its break runs
+    to the first programme of the new day's schedule that starts at midnight or after, so the channel never jumps part way."""
+
+    def __init__(self, usual, dated):
+        self.usual = usual
+        self.dated = dated  # [(when, schedule)], in the channel's order
+        self._carry = {}
+
+    def pick(self, t):
+        return next((sch for w, sch in self.dated if when_matches(w, t)), self.usual)
+
+    def carry(self, b):
+        """The programme on air as the day starting at local midnight `b` begins, when that day plays another schedule, with
+        its end moved to the new schedule's first start; None when the two days play the same schedule."""
+        if b in self._carry:
+            return self._carry[b]
+        before, after = self.pick(b - 3600), self.pick(b + 3600)
+        got = None
+        if before is not after:
+            a = before.airing(b - 0.001)
+            if a:
+                floor = max(b, a["content_end"])
+                n = after.airing(floor)
+                guard = 0
+                while n and n["start"] < floor and guard < 50:
+                    n = after.airing(n["end"] if n["end"] > floor else floor + 1)
+                    guard += 1
+                got = {**a, "end": n["start"] if n else max(b, a["content_end"])}
+                got["content_end"] = min(got["content_end"], got["end"])
+        if len(self._carry) > 16:
+            self._carry.clear()
+        self._carry[b] = got
+        return got
+
+    def airing(self, t):
+        b = midnight(t)
+        c = self.carry(b)
+        if c and c["start"] <= t < c["end"]:
+            return dict(c)
+        a = self.pick(t).airing(t)
+        if a and a["end"] >= midnight(t, 1):
+            c = self.carry(midnight(t, 1))
+            if c and c["start"] == a["start"]:
+                return dict(c)
+        return a
+
+    def airings(self, start, stop, limit=2000):
+        out, t = [], float(start)
+        while t < stop and len(out) < limit:
+            a = self.airing(t)
+            if a is None:
+                break
+            out.append(a)
+            t = a["end"] if a["end"] > t else t + 1
+        return out
 
 
 # Files ------------------------------------------------------------------------------------------------------------------

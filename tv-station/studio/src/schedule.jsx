@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import * as api from "./api.js";
 import { BreakMarks } from "./marks.jsx";
 import { FLAG_CHOICES } from "./logic.js";
-import { DAYS, RULE_DAYS, SCHEDULE_TABS, START_MODES, addCellName, gridRows, hm, lengthWords, minutesOf, pickedWords, placeCellName, programmeOf, rowOf, ruleDays, slotName, tabKey, unique } from "./schedule-logic.js";
+import { DAYS, MONTHS, RULE_DAYS, SCHEDULE_TABS, START_MODES, addCellName, datedProblem, gridRows, hm, lengthWords, minutesOf, monthDay, pickedWords, placeCellName, programmeOf, rowOf, ruleDays, slotName, tabKey, unique, weekWords } from "./schedule-logic.js";
+import { Moves, Trash } from "./common.jsx";
 
 const focusSoon = (sel) => requestAnimationFrame(() => document.querySelector(sel)?.focus());
 
@@ -17,8 +18,9 @@ export function ScheduleArea({ route, model }) {
   const tab = SCHEDULE_TABS.some((t) => t.id === route.tab) ? route.tab : "week";
   const [said, setSaid] = useState("");
   const [error, setError] = useState("");
-  const href = (t, c) => `#/schedule/${t}/${c}`;
-  const go = (t) => { location.hash = href(t, cid); focusSoon(`#tab-${t}`); };
+  const variant = route.variant || "";
+  const href = (t, c, v) => `#/schedule/${t}/${c}${v ? `/${v}` : ""}`;
+  const go = (t) => { location.hash = href(t, cid, t === "week" || t === "times" ? variant : ""); focusSoon(`#tab-${t}`); };
   const onKey = (e, i) => {
     const to = tabKey(e.key, i, SCHEDULE_TABS.length);
     if (to === null) return;
@@ -28,7 +30,7 @@ export function ScheduleArea({ route, model }) {
   if (!channels.length) {
     return <div><H1>Schedule</H1><p>This station has no channels yet. Add one in <a href="#/">Networks and channels</a>.</p></div>;
   }
-  const props = { cid, setSaid, setError, channel: channels.find((c) => c.id === cid) };
+  const props = { cid, variant, setSaid, setError, channel: channels.find((c) => c.id === cid), onWeek: (v, t) => { location.hash = href(t || tab, cid, v); } };
   return (
     <div class="studio-schedule">
       <H1>Schedule</H1>
@@ -47,7 +49,8 @@ export function ScheduleArea({ route, model }) {
         </div>
         {SCHEDULE_TABS.map((t) => (
           <div key={t.id} role="tabpanel" class="tabs__panel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} tabIndex={0} hidden={t.id !== tab}>
-            {t.id === tab && (t.id === "week" ? <WeekGrid key={cid} {...props} /> : t.id === "times" ? <SetTimes key={cid} {...props} /> : <Next24 key={cid} {...props} />)}
+            {t.id === tab && (t.id === "week" ? <WeekGrid key={`${cid}${variant}`} {...props} /> : t.id === "times" ? <SetTimes key={`${cid}${variant}`} {...props} />
+              : t.id === "dates" ? <DatedSchedules key={cid} {...props} /> : <Next24 key={cid} {...props} />)}
           </div>
         ))}
       </div>
@@ -58,15 +61,28 @@ export function ScheduleArea({ route, model }) {
 }
 
 // What the schedule says, loaded for a channel and changed through the grid's own operations (so the older pages read the same files).
-function useSchedule(cid, setError) {
+function useSchedule(cid, setError, variant = "") {
   const [data, setData] = useState(null);
-  const load = useCallback(() => api.get(`schedule/${cid}`).then((d) => { setData(d); setError(""); return d; }).catch((e) => setError(e.message)), [cid]);
+  const load = useCallback(() => api.get(`schedule/${cid}${variant ? `?variant=${variant}` : ""}`).then((d) => { setData(d); setError(""); return d; }).catch((e) => setError(e.message)), [cid, variant]);
   useEffect(() => { load(); }, [load]);
   return [data, load];
 }
 
-async function grid(cid, args) {
-  return api.op({ op: "grid", args: { cid, ...args } });
+async function grid(cid, args, variant = "") {
+  return api.op({ op: "grid", args: { cid, ...args, ...(variant ? { variant } : {}) } });
+}
+
+// Which week the grid and the set times change (DASH-851): the usual week, or a schedule by date's own.
+function WeekChoice({ data, variant, onWeek, id }) {
+  if (!data.dated?.length) return null;
+  return (
+    <div class="field studio-field"><label for={id}>Which week</label>
+      <select class="select" id={id} value={variant} aria-describedby={`${id}-hint`} onChange={(e) => onWeek(e.currentTarget.value)}>
+        <option value="">Usual week</option>
+        {data.dated.map((d) => <option key={d.variant} value={d.variant}>{d.name}: {d.words}</option>)}
+      </select>
+      <p class="hint" id={`${id}-hint`}>{variant ? `Changes here are for ${weekWords(data.dated, variant)} only. The usual week plays on every other day.` : "The week that plays on every day no schedule by date covers."}</p></div>
+  );
 }
 
 // A search of the library and its results, as buttons. The chosen one is read out and can be changed.
@@ -117,8 +133,8 @@ function StartMode({ id, value, onChange }) {
 }
 const startArgs = (v) => (v.mode === "episode" ? { start_mode: "episode", s: v.s, e: v.e } : { start_mode: v.mode });
 
-function WeekGrid({ cid, setSaid, setError }) {
-  const [data, load] = useSchedule(cid, setError);
+function WeekGrid({ cid, variant, onWeek, setSaid, setError }) {
+  const [data, load] = useSchedule(cid, setError, variant);
   const [pick, setPick] = useState(null); // { slot } an existing slot picked up, or { item } a chosen film or series
   const [suggest, setSuggest] = useState(false);
   const [target, setTarget] = useState(null); // { day, start } a cell chosen before the programme
@@ -131,7 +147,7 @@ function WeekGrid({ cid, setSaid, setError }) {
 
   async function act(args, words, after) {
     try {
-      const r = await grid(cid, args);
+      const r = await grid(cid, args, variant);
       setPick(null); setTarget(null);
       await load();
       setSaid(r.said || words || "Saved");
@@ -182,6 +198,7 @@ function WeekGrid({ cid, setSaid, setError }) {
 
   return (
     <div onKeyDown={onKeyDown}>
+      <WeekChoice data={data} variant={variant} onWeek={(v) => { onWeek(v, "week"); focusSoon("#wk-which"); }} id="wk-which" />
       <p>Each cell is half an hour. Choose a programme, then a cell, or pick up a programme in the grid and place it in another cell. You can also drag a programme to a cell. Every change is kept at once, and Undo goes back one step.</p>
       {data.draft && (
         <div class="notice" role="note"><p id="sug-draft" tabIndex={-1}>A suggestion is waiting. Check it, then save it or discard it.</p>
@@ -321,8 +338,8 @@ function SeriesStart({ sid, title, words, onSet }) {
   );
 }
 
-function SetTimes({ cid, setSaid, setError }) {
-  const [data, load] = useSchedule(cid, setError);
+function SetTimes({ cid, variant, onWeek, setSaid, setError }) {
+  const [data, load] = useSchedule(cid, setError, variant);
   const [item, setItem] = useState(null);
   const [days, setDays] = useState("weekdays");
   const [one, setOne] = useState("0");
@@ -337,14 +354,14 @@ function SetTimes({ cid, setSaid, setError }) {
     if (!item) { setProblem("Choose a film or series first"); focusSoon("#st-q"); return; }
     if (m === null) { setProblem("Enter the time as hours and minutes, such as 19:00"); focusSoon("#st-time"); return; }
     try {
-      const r = await grid(cid, { op: "rule_add", kind: item.kind, id: item.id, days: ruleDays(days, one), start: m, n: Number(n), ...startArgs(start) });
+      const r = await grid(cid, { op: "rule_add", kind: item.kind, id: item.id, days: ruleDays(days, one), start: m, n: Number(n), ...startArgs(start) }, variant);
       setItem(null); setProblem(""); await load(); setSaid(r.said || "Added"); setError("");
       focusSoon("#st-q");
     } catch (er) { setProblem(er.message); }
   }
   async function remove(r, i) {
     try {
-      const res = await grid(cid, { op: "rule_remove", rule: r.id });
+      const res = await grid(cid, { op: "rule_remove", rule: r.id }, variant);
       const next = data.rules[i + 1] || data.rules[i - 1];
       await load(); setSaid(res.said || `Removed ${r.words}`);
       focusSoon(next ? `#rule-${next.id}` : "#st-h");
@@ -352,6 +369,7 @@ function SetTimes({ cid, setSaid, setError }) {
   }
   return (
     <div>
+      <WeekChoice data={data} variant={variant} onWeek={(v) => { onWeek(v, "times"); focusSoon("#st-which"); }} id="st-which" />
       <p>Say what plays when, such as a show at 19:00 on weekdays. These are the same slots as the week grid: a change here shows there, and the other way round. The time between shows keeps the automatic line-up.</p>
       <section aria-labelledby="st-h" class="studio-block">
         <h2 id="st-h" class="studio-h2" tabIndex={-1}>Shows at set times</h2>
@@ -380,6 +398,111 @@ function SetTimes({ cid, setSaid, setError }) {
           <p><button type="submit" class="btn btn--primary">Add the show</button></p>
         </form>
       </section>
+    </div>
+  );
+}
+
+// Schedules by date (DASH-851): a list in order (the first that matches a day plays), each with its days, a link to its own week grid,
+// Move up, Move down and Remove; then Add a schedule by date. Each change is one operation, saved at once.
+function DatedSchedules({ cid, onWeek, setSaid, setError }) {
+  const [data, setData] = useState(null);
+  const [name, setName] = useState("");
+  const [kind, setKind] = useState("yearly");
+  const [from, setFrom] = useState({ m: 12, d: 24 });
+  const [to, setTo] = useState({ m: 12, d: 26 });
+  const [days, setDays] = useState([5, 6]);
+  const [once, setOnce] = useState({ from: "", to: "" });
+  const [problem, setProblem] = useState(null);
+  const [status, setStatus] = useState("");
+  const load = useCallback(() => api.get(`schedule/${cid}`).then((d) => { setData(d); setError(""); return d; }).catch((e) => setError(e.message)), [cid]);
+  useEffect(() => { load(); }, [load]);
+  if (!data) return <p>Loading the schedules by date.</p>;
+  const list = data.dated || [];
+  const say = (w) => { setStatus(w); setSaid(w); };
+  const when = kind === "yearly" ? { kind, from: monthDay(from.m, from.d), to: monthDay(to.m, to.d) } : kind === "days" ? { kind, days } : { kind, from: once.from, to: once.to };
+  async function add(e) {
+    e.preventDefault();
+    const p = datedProblem(name, when, list.map((d) => d.name));
+    setProblem(p);
+    if (p) { focusSoon(`#${p.at}`); return; }
+    try {
+      const r = await api.op({ op: "dated_add", id: cid, name: name.trim(), when });
+      setName(""); await load(); say(r.said); setError("");
+      focusSoon(`#dt-edit-${r.dated[r.dated.length - 1].id}`);
+    } catch (er) { setProblem({ at: "dt-name", words: er.message }); focusSoon("#dt-name"); }
+  }
+  async function remove(d, i) {
+    try {
+      const r = await api.op({ op: "dated_remove", id: cid, dated: d.id });
+      await load(); say(r.said);
+      const next = r.dated[Math.min(i, r.dated.length - 1)];
+      focusSoon(next ? `#dt-rm-${next.id}` : "#dt-name");
+    } catch (er) { setError(er.message); }
+  }
+  async function move(d, dir) {
+    const i = list.indexOf(d), j = dir === "up" ? i - 1 : i + 1;
+    if (j < 0 || j >= list.length) { say(`${d.name} is already ${dir === "up" ? "first" : "last"}.`); return; }
+    const ids = list.map((x) => x.id);
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    try {
+      await api.op({ op: "dated_order", id: cid, order: ids });
+      await load(); say(`${d.name} is now number ${j + 1} of ${list.length}. When two match a day, the first plays. Saved.`);
+      focusSoon(`[data-value="${d.id}"] [data-move="${dir}"]`);
+    } catch (er) { setError(er.message); }
+  }
+  const dayField = (id, label, v, setV) => (
+    <fieldset class="field-group studio-date"><legend>{label}</legend>
+      <div class="studio-row">
+        <div class="field studio-field"><label for={`${id}-d`}>Day</label>
+          <select class="select" id={`${id}-d`} value={String(v.d)} onChange={(e) => setV({ ...v, d: Number(e.currentTarget.value) })}>{Array.from({ length: 31 }, (_, k) => <option key={k} value={String(k + 1)}>{k + 1}</option>)}</select></div>
+        <div class="field studio-field"><label for={`${id}-m`}>Month</label>
+          <select class="select" id={`${id}-m`} value={String(v.m)} onChange={(e) => setV({ ...v, m: Number(e.currentTarget.value) })}>{MONTHS.map((m, k) => <option key={m} value={String(k + 1)}>{m}</option>)}</select></div>
+      </div></fieldset>
+  );
+  return (
+    <div>
+      <p>A schedule by date has its own week grid and set times, and plays on the days you choose, such as Christmas or weekends. On every other day the usual week plays. Between them, the programme on air at midnight plays to its end.</p>
+      <section aria-labelledby="dt-h" class="studio-block">
+        <h2 id="dt-h" class="studio-h2" tabIndex={-1}>Schedules by date</h2>
+        <p class="studio-pick" role="status" id="dt-status">{status}</p>
+        {list.length === 0 ? <p>None yet. The usual week plays every day.</p> : (
+          <ol class="sortable" aria-label="Schedules by date, the first that matches a day plays">
+            {list.map((d, i) => (
+              <li class="sortable__row" key={d.id} data-value={d.id}>
+                <span class="sortable__label"><strong>{d.name}</strong></span>
+                <span class="sortable__meta">{d.words}</span>
+                <Moves name={d.name} onUp={() => move(d, "up")} onDown={() => move(d, "down")}>
+                  <button type="button" class="btn btn--quiet" id={`dt-edit-${d.id}`} aria-label={`Open the week grid of ${d.name}`} onClick={() => { onWeek(d.variant, "week"); focusSoon("#wk-which"); }}>Week grid</button>
+                  <button type="button" class="icon-btn" id={`dt-rm-${d.id}`} aria-label={`Remove ${d.name}`} onClick={() => remove(d, i)}><Trash /></button>
+                </Moves>
+              </li>
+            ))}
+          </ol>)}
+      </section>
+      {list.length >= data.most_dated ? <p class="hint">This channel has {data.most_dated} schedules by date, the most it can have.</p> : (
+        <section aria-labelledby="dt-add-h" class="studio-block">
+          <h2 id="dt-add-h" class="studio-h2">Add a schedule by date</h2>
+          <form onSubmit={add} noValidate>
+            <div class="field studio-field"><label for="dt-name">Name</label><p class="hint" id="dt-name-h">Up to 40 characters, such as Christmas or Weekends. It starts as a copy of the usual week.</p>
+              <input class="input" id="dt-name" maxLength={40} autoComplete="off" value={name} aria-invalid={problem?.at === "dt-name" ? "true" : undefined} aria-describedby={`dt-name-h${problem?.at === "dt-name" ? " dt-problem" : ""}`} onInput={(e) => { setName(e.currentTarget.value); setProblem(null); }} /></div>
+            <fieldset class="field-group"><legend>When it plays</legend>
+              {[["yearly", "Every year, between two dates"], ["days", "On days of the week"], ["once", "Once, between two dates"]].map(([v, l]) => (
+                <label class="radio" key={v}><input type="radio" name="dt-kind" value={v} checked={kind === v} onChange={() => { setKind(v); setProblem(null); }} /><span>{l}</span></label>))}
+            </fieldset>
+            {kind === "yearly" && <div class="studio-row">{dayField("dt-from", "From", from, setFrom)}{dayField("dt-to", "To", to, setTo)}</div>}
+            {kind === "days" && (
+              <fieldset class="field-group"><legend>Days</legend>
+                {DAYS.map((d, k) => <label class="studio-check" key={d}><input type="checkbox" id={`dt-day-${k}`} checked={days.includes(k)} onChange={(e) => { setDays(e.currentTarget.checked ? [...days, k].sort() : days.filter((x) => x !== k)); setProblem(null); }} /> {d}</label>)}
+              </fieldset>)}
+            {kind === "once" && (
+              <div class="studio-row">
+                <div class="field studio-field"><label for="dt-once-from">First date</label><input class="input" type="date" id="dt-once-from" value={once.from} onInput={(e) => { setOnce({ ...once, from: e.currentTarget.value }); setProblem(null); }} /></div>
+                <div class="field studio-field"><label for="dt-once-to">Last date</label><input class="input" type="date" id="dt-once-to" value={once.to} onInput={(e) => { setOnce({ ...once, to: e.currentTarget.value }); setProblem(null); }} /></div>
+              </div>)}
+            {problem && <p class="field-error" id="dt-problem" role="alert">{problem.words}</p>}
+            <p><button type="submit" class="btn btn--primary" id="dt-add">Add the schedule</button></p>
+          </form>
+        </section>)}
     </div>
   );
 }

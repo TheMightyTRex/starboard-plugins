@@ -3,19 +3,20 @@
 
 # Schedule: week grid, set times and the next 24 hours
 
-The **Schedule** area shows one channel's schedule three ways. They read and write the same files as the older schedule pages, so a change in one shows in all of them.
+The **Schedule** area shows one channel's schedule three ways, and its schedules by date. They read and write the same files as the older schedule pages, so a change in one shows in all of them.
 
 ## When would you use it
 
 - You want a show at an exact time, such as 19:30 on a Monday.
 - You want a show at the same time on weekdays, or every day.
 - You want to check what the channel will play in the next day.
+- You want another schedule on set dates, such as Christmas, or on weekends.
 
 ## Choose a channel and a view
 
 1. Open **Schedule** at the top of the studio.
 2. Choose the **Channel**.
-3. Choose a tab: **Week grid**, **Shows at set times** or **Next 24 hours**. With the keyboard, use the left and right arrow keys, **Home** and **End** in the list of tabs.
+3. Choose a tab: **Week grid**, **Shows at set times**, **Next 24 hours** or **By date**. With the keyboard, use the left and right arrow keys, **Home** and **End** in the list of tabs.
 
 ![The Week grid with Harbour lights chosen: the Chosen line (step 1), Start the series (step 2) and the Place cell for Tuesday at 06:00 (step 3) outlined](../images/tv-station/schedule-three-views-1.png)
 
@@ -67,6 +68,22 @@ Marks made by hand replace the automatic places for that programme. **Use the au
 ![The breaks of one programme, with the Add a break at field and Add the break (step 1) outlined, and two marks, at 8:00 and 16:00, listed under the bar](../images/tv-station/schedule-three-views-4.png)
 
 ![Next 24 hours, with Refresh the guide and the Breaks link of the first programme outlined](../images/tv-station/schedule-three-views-3.png)
+
+## Schedules by date
+
+A schedule by date has its own week grid and shows at set times, and plays on the days you choose. On every other day the usual week plays. The automatic line-up fills the time between shows, as usual.
+
+1. Open **By date**. Under **Add a schedule by date**, enter a **Name**, such as Christmas.
+2. Under **When it plays**, choose one:
+   - **Every year, between two dates**, with a day and a month for **From** and **To**. It can run over the new year, such as 20 December to 2 January.
+   - **On days of the week**, and tick the days, such as Saturday and Sunday.
+   - **Once, between two dates**, with the **First date** and **Last date**, up to a year apart.
+3. Select **Add the schedule**. It starts as a copy of the usual week, and focus moves to its **Week grid** button.
+4. Select **Week grid** to change it. **Which week**, at the top of **Week grid** and **Shows at set times**, says which week you are changing. Choose **Usual week** to go back.
+
+When two schedules by date match a day, the first in the list plays. Use **Move up** and **Move down** to change the order. **Remove** takes one out, and its days play the usual week again.
+
+At midnight between two schedules, the programme on air plays to its end. Its break then runs until the first programme of the new day's schedule, so the channel never jumps part way through a programme. **Next 24 hours** and Jellyfin's guide show each day as it will play.
 
 ## Check it
 
