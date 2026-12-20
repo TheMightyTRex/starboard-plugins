@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.7 (20 December 2026)
+
+### Added
+- **A backup before the move to Jellystat 2:** Jellystat 1 is no longer developed. The next update, 2.0.0, moves Jellystat to the maintained version 2 with a new database. Before that update, Starboard asks Jellystat for its own backup of your watch history and keeps a copy in the plug-in's folder. If the backup cannot be made, the update stops and changes nothing.
+
+### Changed
+- The update step may now take up to 5 minutes, for a large history.
+
 ## 1.1.6 (9 December 2026)
 
 ### Changed
