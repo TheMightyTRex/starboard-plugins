@@ -133,9 +133,9 @@ export function SetupWizard({ route, model, loadModel, say, fail }) {
     ["shows", "What it shows", c.preset === OWN ? "Chosen from your library" : p?.label],
     ["choose", c.preset === OWN ? "From your library" : p?.title, c.preset === OWN ? c.pickNames.join(", ") : c.choiceName],
     ["how", "How it plays", playWords(play, spec)],
-    ["branding", "Branding", `${spec.channel_packs.find((x) => x.value === c.branding.pack)?.label}, ${c.branding.corner === "off" ? "no corner logo" : c.branding.corner ? `corner logo ${spec.corners.find((x) => x.value === c.branding.corner)?.label.toLowerCase()}` : "corner logo where the network puts it"}` + (c.showMore.branding && Object.keys(c.branding.more).length ? ", with showMore settings" : "")],
-    ["breaks", "Breaks", spec.breaks.find((x) => x.value === c.breaks.choice)?.label + (c.showMore.breaks && Object.keys(c.breaks.more).length ? ", with showMore settings" : "")],
-    ["sound", "Sound and subtitles", spec.sound.find((x) => x.value === c.sound.choice)?.label + (c.showMore.sound && Object.keys(c.sound.more).length ? ", with showMore settings" : "")],
+    ["branding", "Branding", `${spec.channel_packs.find((x) => x.value === c.branding.pack)?.label}, ${c.branding.corner === "off" ? "no corner logo" : c.branding.corner ? `corner logo ${spec.corners.find((x) => x.value === c.branding.corner)?.label.toLowerCase()}` : "corner logo where the network puts it"}` + (c.showMore.branding && Object.keys(c.branding.more).length ? ", with more settings" : "")],
+    ["breaks", "Breaks", spec.breaks.find((x) => x.value === c.breaks.choice)?.label + (c.showMore.breaks && Object.keys(c.breaks.more).length ? ", with more settings" : "")],
+    ["sound", "Sound and subtitles", spec.sound.find((x) => x.value === c.sound.choice)?.label + (c.showMore.sound && Object.keys(c.sound.more).length ? ", with more settings" : "")],
     ["name", "Name", c.name.trim()],
     ["name", "Number", String(c.number || "").trim() || "By its place in the list"],
   ];
