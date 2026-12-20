@@ -119,7 +119,7 @@ class BackupBeforeVersion2(unittest.TestCase):
             if url.endswith("/backup/beginBackup"):
                 return b"Backup completed successfully"
             if url.endswith("/backup/files"):
-                return [{"name": "old.json", "datecreated": "2026-01-01"}, {"name": "new.json", "datecreated": "2026-12-19"}]
+                return [{"name": "old.json", "datecreated": "2026-01-01"}, {"name": "backup new.jsonl", "datecreated": "2026-12-19"}]
             return b'[{"jf_playback_activity": []}]'
         return f
 
@@ -138,6 +138,7 @@ class BackupBeforeVersion2(unittest.TestCase):
         self.assertEqual(self.keys, '[{"name": "mine", "key": "k"}]')
         files = os.listdir(self.app.BACKUP_DIR)
         self.assertEqual(len(files), 1)
+        self.assertTrue(files[0].endswith(".jsonl"))  # the format Jellystat 1 made, which Jellystat 2 reads
         with open(os.path.join(self.app.BACKUP_DIR, files[0]), "rb") as f:
             self.assertEqual(f.read(), b'[{"jf_playback_activity": []}]')
         self.assertIn("Backup before the move", self.app.screen()["items"][0]["title"])

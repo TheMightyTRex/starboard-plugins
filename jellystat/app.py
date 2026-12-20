@@ -199,7 +199,7 @@ def make_backup(stamp=None):
         raise RuntimeError("Jellystat's backup is empty")
     os.makedirs(BACKUP_DIR, exist_ok=True)
     stamp = stamp or dt.datetime.now().strftime("%Y%m%d_%H%M%S")
-    name = f"jellystat-1-{stamp}.json"
+    name = f"jellystat-1-{stamp}{os.path.splitext(newest)[1]}"  # .jsonl for Jellystat 1.1.12, as it made it
     path = os.path.join(BACKUP_DIR, name)
     with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
         f.write(body)
