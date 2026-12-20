@@ -14,7 +14,7 @@ async function answer(r) {
   } catch {
     // An answer with no body is read as the status alone.
   }
-  if (!r.ok) throw Object.assign(new Error(body.error || "That did not work. Try again"), { fields: body.fields });
+  if (!r.ok) throw Object.assign(new Error(body.error || "That did not work. Try again"), { fields: body.fields, step: body.step, index: body.index });
   return body;
 }
 

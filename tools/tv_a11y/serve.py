@@ -41,7 +41,7 @@ _LIB["decade"] = [(str(d), f"The {d}s", "Decade") for d in (2010, 2000, 1990, 19
 _LIB["genre"] = [(g, g, "Genre") for g in ("Comedy", "Drama", "Science fiction")]
 app.library.browse = lambda jf, kind, words, start, limit=12: ([x for x in _LIB.get(kind, []) if words.lower() in x[1].lower()][start:start + limit],
                                                                len([x for x in _LIB.get(kind, []) if words.lower() in x[1].lower()]))
-# Make a channel for me (DASH-843): made-up actors, directors and networks from Jellyfin's own search
+# Set up a channel (DASH-854, from Make a channel for me): made-up actors, directors and networks from Jellyfin's own search
 app.library.people = lambda jf, words: [(f"{0xa00 + i:032x}", n, "Actor or director") for i, n in enumerate(("Tom Hanks", "Hannah Gadsby")) if words and words.lower() in n.lower()]
 app.library.studios = lambda jf, words: [(f"{0xb00 + i:032x}", n, "Network") for i, n in enumerate(("BBC One", "Channel 4")) if words.lower() in n.lower()]
 app.library.names = lambda jf, ids: {i: n for k in _LIB.values() for i, n, _ in k if i in ids}

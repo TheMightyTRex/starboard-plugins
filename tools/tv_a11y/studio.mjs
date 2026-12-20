@@ -1161,55 +1161,104 @@ for (const [mode, opts, prefs] of modes) {
   check("sound and subtitles: removing the last rule puts focus on Add a rule", (await activeId(page)) === "rule-add", await activeId(page));
   await ctx.close();
 }
-// ---- Make a channel for me (DASH-843): the shared wizard's steps, an error summary, keyboard only, focus after each step, Check your answers
+// ---- Set up a channel (DASH-854): the shared wizard's steps, an error summary, keyboard only, focus after each step, reading order, the Tab
+// walk, live regions, Check your answers with Change, the draft kept over a reload, and the Done page
 {
+  const nets = (await j("model")).networks.length;
+  const n = nets > 1 ? 6 : 5;
   const { ctx, page } = await open("/");
-  check("make: Make a channel for me sits beside Add a channel", (await page.locator("#make-open").textContent()) === "Make a channel for me");
-  await page.click("#make-open");
-  await page.waitForSelector("#mk-step-h");
+  check("setup: Set up a channel sits beside Add a channel", (await page.locator("#setup-open").textContent()) === "Set up a channel");
+  await page.evaluate(() => sessionStorage.clear());
+  await page.click("#setup-open");
+  await page.waitForSelector("#su-step-h");
   await page.waitForTimeout(300);
-  check("make: the wizard opens with focus on its page heading, and a progress bar that says the step", (await activeId(page)) === "studio-main-heading" && /Step 1 of 4: Kind of channel/.test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")), await activeId(page));
-  await axeHere(page, "make a channel: kind");
-  check("make: 8 kinds as option cards, Continue first then Cancel", (await page.locator(".option-card input[name=mk-preset]").count()) === 8 && (await page.locator(".wizard__foot > *").first().textContent()) === "Continue");
-  await page.click("#mk-next");
+  check("setup: the wizard opens with focus on its page heading, and a progress bar that says the step", (await activeId(page)) === "studio-main-heading" && /^Step 1 of \d+: /.test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")), await activeId(page));
+  if (nets > 1) {
+    check("setup: with more than one network the first question is the network, with the station's own chosen", (await page.textContent("#su-step-h")) === "Which network does it join?" && (await page.isChecked("#su-net-0")));
+    await axeHere(page, "set up a channel: network");
+    await page.click("#su-next");
+    await page.waitForTimeout(300);
+  }
+  await axeHere(page, "set up a channel: what it shows");
+  check("setup: the 8 presets and Choose it myself as option cards, Continue first then Cancel", (await page.locator("input[name=su-preset]").count()) === 9 && (await page.locator(".wizard__foot > *").first().textContent()) === "Continue" && (await page.locator(".wizard__foot > *").last().textContent()) === (nets > 1 ? "Back" : "Cancel"));
+  const order = await page.evaluate(() => [...document.querySelectorAll(".studio-main h1, .studio-main .wizard-progress, .studio-main h2, .studio-main fieldset, .studio-main .wizard__foot")].map((e) => e.id || e.className.split(" ")[0]));
+  check("setup: reading order is the page heading, the progress, the question, the choices, then Continue", JSON.stringify(order) === JSON.stringify(["studio-main-heading", "meter", "su-step-h", "option-cards", "wizard__foot"]), order);
+  await page.click("#su-next");
   await page.waitForTimeout(300);
-  check("make: Continue with nothing chosen shows the error summary, focused, with a link to the choice", (await activeId(page)) === "mk-errors" && /Choose a kind of channel/.test(await page.textContent("#mk-errors")));
-  await page.locator("#mk-errors a").click();
-  check("make: the error's link moves focus to the first choice", (await activeId(page)) === "mk-p-0");
-  await page.keyboard.press("ArrowDown"); // Movie channel, then Binge, Genre, Actor or director, Decade
-  for (let k = 0; k < 4; k += 1) await page.keyboard.press("ArrowDown");
-  check("make: the arrow keys move through the kinds", (await page.inputValue("input[name=mk-preset]:checked")) === "decade");
+  check("setup: Continue with nothing chosen shows the error summary, focused, with a link to the choice", (await activeId(page)) === "su-errors" && /Choose what the channel shows/.test(await page.textContent("#su-errors")));
+  await axeHere(page, "set up a channel: error summary");
+  await page.locator("#su-errors a").click();
+  check("setup: the error's link moves focus to the first choice", (await activeId(page)) === "su-p-0");
+  for (let k = 0; k < 5; k += 1) await page.keyboard.press("ArrowDown");
+  check("setup: the arrow keys move through the presets", (await page.inputValue("input[name=su-preset]:checked")) === "decade");
   await page.keyboard.press("Enter");
   await page.waitForTimeout(500);
-  check("make: Enter goes on, and focus moves to the question", (await activeId(page)) === "mk-step-h" && (await page.textContent("#mk-step-h")) === "Which decade?" && /Step 2 of 4/.test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")));
-  await page.waitForSelector("#mk-c-0");
-  check("make: the decades are read from the library and counted in a live region", (await page.locator("input[name=mk-choice]").count()) === 5 && /5 to choose from/.test(await page.textContent("#mk-count")) && (await page.getAttribute("#mk-count", "role")) === "status");
-  await axeHere(page, "make a channel: choice");
-  await page.check("#mk-c-3");
-  await page.click("#mk-next");
+  check("setup: Enter goes on, and focus moves to the question", (await activeId(page)) === "su-step-h" && (await page.textContent("#su-step-h")) === "Which decade?");
+  await page.waitForSelector("#su-c-0");
+  check("setup: the decades are read from the library and counted in a live region", (await page.locator("input[name=su-choice]").count()) === 5 && /5 to choose from/.test(await page.textContent("#su-count")) && (await page.getAttribute("#su-count", "role")) === "status");
+  await axeHere(page, "set up a channel: choice");
+  await page.check("#su-c-3");
+  await page.click("#su-next");
   await page.waitForTimeout(600);
-  check("make: the name is suggested from the answers", (await page.inputValue("#mk-name")) === "The 1980s" && (await activeId(page)) === "mk-step-h");
-  await page.fill("#mk-num", "1");
-  await page.click("#mk-next");
+  check("setup: How does it play has the preset's answers, focus on the question", (await page.textContent("#su-step-h")) === "How does it play?" && (await activeId(page)) === "su-step-h" && (await page.inputValue("#su-how-order")) === "shuffle" && (await page.inputValue("#su-how-start_on")) === "30");
+  await axeHere(page, "set up a channel: how it plays");
+  await page.focus("#su-how-order");
+  const walk = [];
+  for (let i = 0; i < 5; i++) { walk.push(await activeId(page)); await page.keyboard.press("Tab"); }
+  check("setup: the Tab walk goes through the three choices, then Continue and Back", JSON.stringify(walk.filter((x) => x !== "su-rest")) === JSON.stringify(["su-how-order", "su-how-run", "su-how-start_on", "su-next", "su-back"].slice(0, walk.filter((x) => x !== "su-rest").length)), walk);
+  await page.selectOption("#su-how-start_on", "60");
+  await page.click("#su-next");
+  await page.waitForTimeout(600);
+  while ((await page.textContent("#su-step-h")) !== "What should it be called?") { await page.click("#su-next"); await page.waitForTimeout(300); } // the steps between keep their recommended answers
+  check("setup: the name is suggested from the answers", (await page.inputValue("#su-name")) === "The 1980s" && (await activeId(page)) === "su-step-h");
+  await page.fill("#su-num", "1");
+  await page.click("#su-next");
   await page.waitForTimeout(300);
-  check("make: a number in use is refused in the error summary, and its link goes to the number", /1 is already used by /.test(await page.textContent("#mk-errors")) && (await page.getAttribute("#mk-num", "aria-invalid")) === "true");
-  await page.fill("#mk-num", "");
-  await page.click("#mk-next");
+  check("setup: a number in use is refused in the error summary, and the field says so", /1 is already used by /.test(await page.textContent("#su-errors")) && (await page.getAttribute("#su-num", "aria-invalid")) === "true");
+  await page.fill("#su-num", "");
+  await page.click("#su-next");
   await page.waitForTimeout(600);
-  check("make: Check your answers lists each answer with Change named for it, and what the channel will be", (await page.locator(".wizard-summary--check li").count()) === 4 && (await page.getByRole("link", { name: "Change decade" }).count()) === 1 && /Shows: The 1980s/.test(await page.textContent(".wizard__step")) && (await page.textContent("#mk-next")) === "Make the channel");
-  await axeHere(page, "make a channel: check your answers");
+  check("setup: Check your answers lists each answer with Change named for it", (await page.textContent("#su-step-h")) === "Check your answers" && (await page.getByRole("link", { name: "Change decade" }).count()) === 1 && /on the hour/i.test(await page.textContent(".wizard-summary--check")));
+  await axeHere(page, "set up a channel: check your answers");
   await page.getByRole("link", { name: "Change name" }).click();
   await page.waitForTimeout(300);
-  check("make: Change goes to that step, and its button says Check your answers", (await page.textContent("#mk-step-h")) === "What should it be called?" && (await page.textContent("#mk-next")) === "Check your answers");
-  await page.fill("#mk-name", "Eighties");
-  await page.click("#mk-next");
+  check("setup: Change goes to that step, and its button says Check your answers", (await page.textContent("#su-step-h")) === "What should it be called?" && (await page.textContent("#su-next")) === "Check your answers" && (await activeId(page)) === "su-step-h");
+  await page.fill("#su-name", "Eighties");
+  await page.click("#su-next");
   await page.waitForTimeout(500);
-  check("make: and comes straight back to Check your answers", (await page.textContent("#mk-step-h")) === "Check your answers" && /Eighties/.test(await page.textContent(".wizard-summary--check")));
-  await page.click("#mk-next");
+  check("setup: and comes straight back to Check your answers", (await page.textContent("#su-step-h")) === "Check your answers" && /Eighties/.test(await page.textContent(".wizard-summary--check")));
+  await page.reload();
+  await page.waitForSelector("#su-step-h");
+  await page.waitForTimeout(500);
+  check("setup: a reload keeps the draft and the step, and nothing was made yet", (await page.textContent("#su-step-h")) === "Check your answers" && /Eighties/.test(await page.textContent(".wizard-summary--check")) && !(await j("model")).channels.some((c) => c.name === "Eighties"));
+  await page.click("#su-next");
   await page.waitForTimeout(900);
   const made = (await j("model")).channels.find((c) => c.name === "Eighties");
-  check("make: the channel is made, and the studio opens it on What it shows with a notice and focus on the heading", Boolean(made) && /\/shows$/.test(page.url()) && /Made Eighties/.test(await page.textContent(".notice[data-tone=success]")) && (await activeId(page)) === "studio-main-heading", page.url());
+  check("setup: the channel is made in one go, and the Done page has focus on its heading and says so in a live region", Boolean(made) && (await activeId(page)) === "su-done-h" && /Made Eighties/.test(await page.textContent(".notice[data-tone=success][role=status]")) && /Made Eighties/.test(await appSaid(page)));
+  await axeHere(page, "set up a channel: done");
+  check("setup: the Done page opens the channel, previews its branding, or sets up another", (await page.getAttribute("#su-open", "href")) === `#/channel/${made?.id}/basics` && (await page.locator("#su-preview").count()) === 1);
+  await page.click("#su-again");
+  await page.waitForTimeout(400);
+  check("setup: Set up another channel starts again at the first step with focus on the question", (await activeId(page)) === "su-step-h" && /^Step 1 of \d+/.test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")));
   if (made) await j("op", { op: "channel_remove", id: made.id });
+  // Choose it myself: the library slide-out, ticked ones handed back to the draft, focus and the live region
+  if (nets > 1) { await page.click("#su-next"); await page.waitForTimeout(300); }
+  await page.check("#su-p-8");
+  await page.click("#su-next");
+  await page.waitForTimeout(300);
+  check("setup: Choose it myself asks to choose from the library", (await page.textContent("#su-step-h")) === "Choose from your library" && /Nothing chosen yet/.test(await page.textContent("#su-pick-count")));
+  await page.click("#su-next");
+  await page.waitForTimeout(300);
+  await page.locator("#su-errors a").click();
+  check("setup: nothing chosen is refused, and the error's link goes to Choose from your library", (await activeId(page)) === "su-pick");
+  await page.click("#su-pick");
+  await page.waitForSelector("#pk-0");
+  await page.check("#pk-0");
+  check("setup: the slide-out's button chooses, and adds nothing yet", (await page.textContent("#pk-add")) === "Choose the 1 ticked");
+  await page.click("#pk-add");
+  await page.waitForTimeout(400);
+  check("setup: the choice comes back to the step, said in the live region, with focus on Continue", (await activeId(page)) === "su-next" && /^1 chosen: /.test(await page.textContent("#su-pick-count")));
+  await page.evaluate(() => sessionStorage.clear());
   await ctx.close();
 }
 // ---- Troubleshoot a channel (issue 347): the one button, focus on the result, the live region, the Tab walk and axe on the report
