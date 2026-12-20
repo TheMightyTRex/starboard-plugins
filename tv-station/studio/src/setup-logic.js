@@ -7,7 +7,7 @@ export const STEP_TITLES = {
   netbranding: "Branding", channels: "Its channels",
 };
 export const OWN = "own"; // Choose it myself: the library picker in place of a preset
-export const EXTRA = []; // the steps between How it plays and Name and number
+export const EXTRA = ["branding", "breaks", "sound"]; // the steps between How it plays and Name and number (a few choices, each with Show more settings)
 export const DRAFT_KEY = "tv-setup-draft";
 
 // The steps of a channel: on its own, or inside a network (where branding comes from the network).
@@ -22,7 +22,7 @@ export function channelSteps({ asked = false, networks = 1, inNetwork = false, e
 
 export const blankChannel = () => ({
   preset: "", choice: "", choiceName: "", pick: [], pickNames: [], how: {}, name: "", number: "",
-  branding: { pack: "", corner: "", colour: "", more: {} }, breaks: { choice: "short", more: {} }, sound: { choice: "forced", more: {} }, advanced: {},
+  branding: { pack: "", corner: "", colour: "", more: {} }, breaks: { choice: "short", more: {} }, sound: { choice: "forced", more: {} }, showMore: {},
 });
 
 export const blankDraft = (start = "channel") => ({ start, kind: start === "network" ? "network" : "channel", step: 0, cur: 0, network: "", net: { name: "", branding: { pack: "", corner: "", more: {} } }, channels: [blankChannel()] });
@@ -34,11 +34,17 @@ export function playOf(c, preview) {
   return { ...base, ...c.how };
 }
 
+// Branding, breaks and sound as sent: the more settings count only while that step's Show more settings is on.
+export function moreOnly(c) {
+  const a = c.showMore || {};
+  return { branding: { ...c.branding, more: a.branding ? c.branding.more : {} }, breaks: { ...c.breaks, more: a.breaks ? c.breaks.more : {} }, sound: { ...c.sound, more: a.sound ? c.sound.more : {} } };
+}
+
 // The draft as the one call takes it (op "setup").
 export function draftBody(d) {
   const one = (c) => ({
     ...(c.preset === OWN ? { pick: c.pick } : { preset: c.preset, choice: c.choice, choice_name: c.choiceName }),
-    how: c.how, name: c.name.trim(), number: String(c.number || "").trim(), branding: c.branding, breaks: c.breaks, sound: c.sound,
+    how: c.how, name: c.name.trim(), number: String(c.number || "").trim(), ...moreOnly(c),
   });
   return d.kind === "network"
     ? { op: "setup", kind: "network", network: { name: d.net.name.trim(), branding: d.net.branding }, channels: d.channels.map(one) }

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { OWN, blankChannel, blankDraft, channelSteps, draftBody, playOf, readDraft, keepDraft, stepProblem } from "../src/setup-logic.js";
+import { OWN, moreOnly, blankChannel, blankDraft, channelSteps, draftBody, playOf, readDraft, keepDraft, stepProblem } from "../src/setup-logic.js";
 
 test("set up a channel: the steps, with Network only when there is more than one", () => {
-  assert.deepEqual(channelSteps({ networks: 1 }), ["shows", "choose", "how", "name", "check"]);
-  assert.deepEqual(channelSteps({ networks: 2 }), ["network", "shows", "choose", "how", "name", "check"]);
+  assert.deepEqual(channelSteps({ networks: 1 }), ["shows", "choose", "how", "branding", "breaks", "sound", "name", "check"]);
+  assert.deepEqual(channelSteps({ networks: 2, extra: [] }), ["network", "shows", "choose", "how", "name", "check"]);
   assert.deepEqual(channelSteps({ networks: 3, inNetwork: true, extra: ["branding", "breaks"] }), ["shows", "choose", "how", "breaks", "name"]);
 });
 
@@ -24,6 +24,13 @@ test("set up a channel: each step says what it needs, and where", () => {
   assert.match(stepProblem("name", { ...c, name: "Film", number: "5" }, { channels: chans }).words, /5 is already used by News/);
   assert.match(stepProblem("name", { ...c, name: "Film", number: "7" }, { channels: [], others: [{ name: "Comedy", number: "7" }] }).words, /used by Comedy/);
   assert.equal(stepProblem("name", { ...c, name: "Film", number: "" }, { channels: chans }), null);
+});
+
+test("set up a channel: the more settings count only while Show more settings is on", () => {
+  const c = { ...blankChannel(), breaks: { choice: "none", more: { break_seconds: "180" } }, sound: { choice: "any", more: { audio: "any" } } };
+  assert.deepEqual(moreOnly(c).breaks, { choice: "none", more: {} });
+  assert.deepEqual(moreOnly({ ...c, showMore: { breaks: true } }).breaks.more, { break_seconds: "180" });
+  assert.deepEqual(moreOnly({ ...c, showMore: { breaks: true } }).sound.more, {});
 });
 
 test("set up a channel: the draft goes in one call, and a reload keeps it in this tab", () => {

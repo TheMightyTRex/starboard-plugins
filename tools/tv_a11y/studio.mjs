@@ -1209,7 +1209,34 @@ for (const [mode, opts, prefs] of modes) {
   await page.selectOption("#su-how-start_on", "60");
   await page.click("#su-next");
   await page.waitForTimeout(600);
-  while ((await page.textContent("#su-step-h")) !== "What should it be called?") { await page.click("#su-next"); await page.waitForTimeout(300); } // the steps between keep their recommended answers
+  check("setup: Branding has the simple choices with the recommended one chosen, and focus on the question", (await page.textContent("#su-step-h")) === "Which branding does it use?" && (await activeId(page)) === "su-step-h" && (await page.isChecked("#su-brand-0")) && (await page.locator("input[name=su-brand]").count()) === 2);
+  const hs = await Promise.all(["#su-corner", "#su-colour"].map((s) => page.locator(s).boundingBox()));
+  check("setup: Corner logo and Channel colour sit side by side at one height", hs[0] && hs[1] && Math.abs(hs[0].height - hs[1].height) < 0.5 && Math.abs(hs[0].y - hs[1].y) < 0.5, hs);
+  await axeHere(page, "set up a channel: branding");
+  await page.focus("#su-brand-adv");
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(300);
+  check("setup: Show more settings on Branding adds the studio's own branding fields, says how many in a status, and focus stays on the switch", (await activeId(page)) === "su-brand-adv" && (await page.getAttribute("#su-brand-adv", "role")) === "switch" && (await page.locator(".more [data-more] select, .more [data-more] input").count()) >= 3 && /More settings shown: \d+/.test(await page.locator(".more [role=status]").textContent()));
+  await axeHere(page, "set up a channel: branding, more settings");
+  await page.selectOption("#su-more-dog_size", "large");
+  await page.keyboard.press("Tab");
+  await page.click("#su-next");
+  await page.waitForTimeout(400);
+  check("setup: Breaks has three simple choices, Short breaks recommended and first", (await page.textContent("#su-step-h")) === "What plays in its breaks?" && (await page.locator("input[name=su-breaks]").count()) === 3 && (await page.isChecked("#su-breaks-0")) && /Short breaks/.test(await page.textContent("label.option-card:first-of-type")));
+  await page.check("#su-breaks-adv");
+  await page.waitForTimeout(200);
+  check("setup: Show more settings on Breaks shows the break lengths of the choice made", (await page.inputValue("#su-more-break_seconds")) === "60" && (await page.inputValue("#su-more-mid_break_seconds")) === "0");
+  await axeHere(page, "set up a channel: breaks, more settings");
+  await page.click("#su-next");
+  await page.waitForTimeout(400);
+  check("setup: Sound and subtitles has the simple choices, forced subtitles recommended", (await page.textContent("#su-step-h")) === "Which sound and subtitles?" && (await page.isChecked("#su-sound-0")) && (await page.locator("#su-more-audio").count()) === 0);
+  await page.check("#su-sound-adv");
+  await page.waitForTimeout(200);
+  const sh = await Promise.all(["#su-more-audio", "#su-more-subs", "#su-more-sub_lang"].map((s) => page.locator(s).boundingBox()));
+  check("setup: Show more settings on Sound and subtitles has the rule's three fields at one height", sh.every((b) => b && Math.abs(b.height - sh[0].height) < 0.5) && (await page.inputValue("#su-more-subs")) === "forced", sh);
+  await axeHere(page, "set up a channel: sound, more settings");
+  await page.click("#su-next");
+  await page.waitForTimeout(400);
   check("setup: the name is suggested from the answers", (await page.inputValue("#su-name")) === "The 1980s" && (await activeId(page)) === "su-step-h");
   await page.fill("#su-num", "1");
   await page.click("#su-next");
@@ -1218,7 +1245,7 @@ for (const [mode, opts, prefs] of modes) {
   await page.fill("#su-num", "");
   await page.click("#su-next");
   await page.waitForTimeout(600);
-  check("setup: Check your answers lists each answer with Change named for it", (await page.textContent("#su-step-h")) === "Check your answers" && (await page.getByRole("link", { name: "Change decade" }).count()) === 1 && /on the hour/i.test(await page.textContent(".wizard-summary--check")));
+  check("setup: Check your answers lists each answer with Change named for it", (await page.textContent("#su-step-h")) === "Check your answers" && (await page.getByRole("link", { name: "Change decade" }).count()) === 1 && /on the hour/i.test(await page.textContent(".wizard-summary--check")) && (await page.getByRole("link", { name: "Change breaks" }).count()) === 1 && /Short breaks, with more settings/.test(await page.textContent(".wizard-summary--check")) === false && /Use the network's branding, corner logo where the network puts it, with more settings/.test(await page.textContent(".wizard-summary--check")));
   await axeHere(page, "set up a channel: check your answers");
   await page.getByRole("link", { name: "Change name" }).click();
   await page.waitForTimeout(300);
@@ -1258,6 +1285,11 @@ for (const [mode, opts, prefs] of modes) {
   await page.click("#pk-add");
   await page.waitForTimeout(400);
   check("setup: the choice comes back to the step, said in the live region, with focus on Continue", (await activeId(page)) === "su-next" && /^1 chosen: /.test(await page.textContent("#su-pick-count")));
+  await page.click("#su-next");
+  await page.waitForTimeout(400);
+  await page.click("#su-rest");
+  await page.waitForTimeout(400);
+  check("setup: Use the recommended settings for the rest goes straight to Name and number, with focus on the question", (await page.textContent("#su-step-h")) === "What should it be called?" && (await activeId(page)) === "su-step-h" && /Name and number/.test(await page.getAttribute(".wizard-progress .progress", "aria-valuetext")));
   await page.evaluate(() => sessionStorage.clear());
   await ctx.close();
 }

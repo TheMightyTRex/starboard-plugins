@@ -20,7 +20,7 @@ NETWORK_PACKS = {"": ("No pack", "The channel's name in the corner. You can choo
                  "example": ("The example pack", "Example TV: a full set of title clips, bumpers and overlays to start from."),
                  "station": ("The station's own pack", "The pack you made or uploaded for the station.")}
 
-# Breaks: three simple choices, each a set of the channel's ordinary break settings and, where it needs one, a break grid.
+# Breaks: three choices, each a set of the channel's ordinary break settings and, where it needs one, a break grid.
 _HOLDING = {"kind": "holding", "times": 1}
 BREAKS = {
     "none": ("No breaks", "Programmes follow each other. Only the waiting screen fills a gap before the next one starts.",
@@ -56,8 +56,8 @@ def _rows(pairs):
 
 
 def view(packs_here, networks, most_networks, colours, timing_choices, branding_fields):
-    """What the wizard asks, for the page: the presets, the simple choices of each step with the recommended one first, and the
-    fuller settings the Advanced toggles show (the studio's own fields and choices)."""
+    """What the wizard asks, for the page: the presets, the few choices of each step with the recommended one first, and the
+    fuller settings that Show more settings adds (the studio's own fields and choices)."""
     nets = [{"id": n.id, "name": n.name} for n in networks]
     return {
         **presets.view(),
@@ -67,8 +67,8 @@ def view(packs_here, networks, most_networks, colours, timing_choices, branding_
         "corners": [{"value": "", "label": "Where the network puts it"}, *[{"value": c, "label": c.replace("_", " ").capitalize()} for c in CORNERS],
                     {"value": "off", "label": "No corner logo"}],
         "colours": [{"value": k, "label": v} for k, v in colours.items()],
-        "breaks": [{"value": k, "label": v[0], "hint": v[1]} for k, v in sorted(BREAKS.items(), key=lambda kv: kv[0] != "short")],
-        "sound": [{"value": k, "label": v[0], "hint": v[1]} for k, v in SOUND.items()],
+        "breaks": [{"value": k, "label": v[0], "hint": v[1], "set": v[2]} for k, v in sorted(BREAKS.items(), key=lambda kv: kv[0] != "short")],
+        "sound": [{"value": k, "label": v[0], "hint": v[1], "rule": v[2]} for k, v in SOUND.items()],
         "playback": playback.choices(), "timing": timing_choices, "branding_fields": branding_fields,
         "most_channels": MOST_CHANNELS_AT_ONCE,
     }
@@ -96,7 +96,7 @@ def _one(value, allowed, words, step, i):
 
 
 def _dog(more, fields, step, i):
-    """The Advanced branding values: only the studio's own branding fields, each one of its choices or in its range."""
+    """The branding values from Show more settings: only the studio's own branding fields, each one of its choices or in its range."""
     out = {}
     for key, value in (more or {}).items() if isinstance(more, dict) else ():
         f = fields.get(key)
@@ -139,7 +139,7 @@ def branding(b, fields, *, network=False, packs_here=(), colours=None, i=None):
 
 
 def breaks(b, timing, i=None):
-    """The breaks answer: {"set": {choose key: value}, "grids": {which: grid}}. Advanced values replace the simple choice's own."""
+    """The breaks answer: {"set": {choose key: value}, "grids": {which: grid}}. Values from Show more settings replace the choice's own."""
     b = b if isinstance(b, dict) else {}
     key = _one(b.get("choice") or "short", BREAKS, "Choose how the channel has breaks", "breaks", i)
     _, _, values, between, inside = BREAKS[key]
@@ -157,7 +157,7 @@ def breaks(b, timing, i=None):
 
 
 def sound(b, i=None):
-    """The sound and subtitles answer: one rule, from the simple choice or the Advanced fields."""
+    """The sound and subtitles answer: one rule, from the choice or the fields under Show more settings."""
     b = b if isinstance(b, dict) else {}
     key = _one(b.get("choice") or "forced", SOUND, "Choose the sound and subtitles", "sound", i)
     rule = dict(SOUND[key][2])
