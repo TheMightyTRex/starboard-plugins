@@ -2,7 +2,7 @@
 import { nameProblem, numberProblem } from "./channels-logic.js";
 
 export const STEP_TITLES = {
-  what: "What to set up", network: "Network", shows: "What it shows", choose: "Your choice", how: "How it plays", branding: "Branding",
+  ready: "Ready check", what: "What to set up", network: "Network", shows: "What it shows", choose: "Your choice", how: "How it plays", branding: "Branding",
   breaks: "Breaks", sound: "Sound and subtitles", name: "Name and number", check: "Check your answers", netname: "Network name",
   netbranding: "Branding", channels: "Its channels",
 };

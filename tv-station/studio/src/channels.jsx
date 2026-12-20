@@ -90,11 +90,10 @@ export function ChannelsHome({ model, refresh, say, fail }) {
       )}
       {rows.length === 0 ? (
         <div class="empty"><h3>No channels yet</h3>
-          <p>A channel is a stream of programmes that shows in Jellyfin's Live TV. Add your first one, then choose what it shows from your library.</p>
-          <p class="studio-tools"><button type="button" class="btn btn--primary" id="add-open" onClick={() => setAdding(true)}>Add a channel</button>
-            <a class="btn" id="setup-open" href="#/setup/channel">Set up a channel</a>
-            <a class="btn" id="setup-net-open" href="#/setup/network">Set up a network</a></p>
-          <p class="hint">Set up a channel builds a whole channel from your library in a few steps, such as a 24/7 shuffle of one series or a channel of one decade.</p></div>
+          <p>A channel is a stream of programmes that shows in Jellyfin's Live TV. Set up your first one in a few steps: what it shows, how it plays, its branding, breaks and sound. Each step has a recommended answer.</p>
+          <p class="studio-tools"><a class="btn btn--primary" id="setup-first" href="#/setup">Set up your first channel</a>
+            <button type="button" class="btn" id="add-open" onClick={() => setAdding(true)}>Add an empty channel</button></p>
+          <p class="hint">Set up your first channel can also make a network with its channels. Add an empty channel makes a channel with only a name, and you choose the rest in its sections.</p></div>
       ) : (
         <section class="studio-block" aria-labelledby="home-channels"><h2 id="home-channels" class="studio-h2">Channels</h2>
           <p class="studio-tools"><button type="button" class="btn btn--primary" id="add-open" onClick={() => setAdding(true)}>Add a channel</button>
