@@ -23,6 +23,8 @@ In **Breaks**, **When breaks happen** sets the longest break between programmes,
 - Each break is worked out once for each programme, from what showed before the programme started. So a break never changes while it plays, and the guide and the stream always agree.
 - Short title clips set to play **In order** keep their order.
 
+![Breaks in a channel, with Do not repeat a break item within, set to 3 hours, outlined at the top](../images/tv-station/break-grids-4.png)
+
 ## Two grids
 
 - **In between programmes** plays between one programme and the next.

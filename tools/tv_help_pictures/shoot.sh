@@ -21,6 +21,8 @@ server=$!
 for _ in $(seq 1 30); do grep -q READY "$work/server.log" 2>/dev/null && break; sleep 1; done
 grep -q READY "$work/server.log" || { cat "$work/server.log"; echo "The made-up plug-in did not start" >&2; exit 1; }
 TOKEN="$(grep '^token ' "$work/server.log" | cut -d' ' -f2)"
+# The two HDR frames (hdr-to-normal-colour-1.png), made with the plug-in's own tone map.
+command -v ffmpeg >/dev/null && python3 tools/tv_help_pictures/hdr_frames.py "$work/hdr" >/dev/null
 docker run --rm --memory 3g --memory-swap 3g --cpus 2 --network host -u "$(id -u):$(id -g)" -e HOME=/tmp \
   -e BASE="http://127.0.0.1:$PORT" -e TOKEN="$TOKEN" -e OUT=/out -e ONLY="${ONLY:-}" -e DEBUG_FAIL="${DEBUG_FAIL:-}" -e PACKZIP=/work/data/work/pack.zip \
   -v "$work:/work" -v "$OUT:/out" -v "$sb/tools/screenshots/annotate.js:/shots/annotate.js:ro" -v "$PWD/tools/tv_help_pictures:/j:ro" \

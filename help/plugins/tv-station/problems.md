@@ -69,7 +69,13 @@ A channel with nothing in **What it shows**, or whose series and films Jellyfin 
 
 1. A programme that will not play is replaced by a slate with the station's name for 20 seconds, then the channel goes on.
 2. In the studio, open the channel, then **Troubleshoot**, and select **Run the channel once**. The channel's FFmpeg runs for about 6 seconds, as the stream would run it now, with its picture sent nowhere. The page then shows whether it played, the settings that made its command, what the programme's file holds (its picture, sound and subtitle tracks, and whether it is HDR), FFmpeg's log with errors and warnings marked, and the command itself. The Jellyfin key is hidden in both. It runs only when you select the button, and counts as one of the channels playing at once while it runs.
+
+   ![A channel's Troubleshoot section before a run, with Run the channel once outlined (step 2)](../../images/tv-station/troubleshoot-a-channel-1.png)
+
 3. The first error in the log usually names the fault: a file Jellyfin cannot find, a sound or subtitle track that is not there, or Jellyfin not answering.
+
+   ![The Troubleshoot report after Run the channel once on a channel whose Jellyfin cannot be reached, with the notice It did not play cleanly and the count of FFmpeg's log lines, 4 errors and 0 warnings, outlined. The first error says the Jellyfin address could not be found](../../images/tv-station/troubleshoot-a-channel-2.png)
+
 4. Check **System**, then **Logs**, for Create your own TV channel.
 5. If the server is busy, choose **Lighter (720p)** in **Picture quality**. Or turn off the corner logo and the title bars for that channel, so it copies its programmes with no converting.
 

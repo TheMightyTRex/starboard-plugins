@@ -43,6 +43,12 @@ These settings are in Starboard, in **Station**. These are the choices most peop
 
 An HDR film or episode (HDR10, HDR10+, HLG, or Dolby Vision with an HDR10 base) is grey and washed out on a normal television when it is played as it is. On a channel that converts its programmes (a corner logo, the clock, a label or title bars), the plug-in turns an HDR programme into normal colour as it plays. It does this only for programmes whose picture is HDR, which it knows from Jellyfin after the line-up's next read. A channel that copies its programmes as they are leaves them unchanged, so a television that shows HDR still gets it.
 
+![A made-up test pattern as an HDR programme, played as it is, grey and washed out, beside the same picture turned into normal colour as the channel plays it, outlined](../../images/tv-station/hdr-to-normal-colour-1.png)
+
+To check a programme, open the channel in the studio, then **Troubleshoot**, and select **Run the channel once**. **HDR** says whether the programme playing now is HDR and whether it is turned into normal colour.
+
+![A channel's Troubleshoot report, with Converting, Yes, and HDR, Yes (smpte2084), tone mapped to normal colour, outlined in the settings](../../images/tv-station/hdr-to-normal-colour-2.png)
+
 It costs almost nothing. Measured at 720p on the plug-in's 2 cores with a 1080p HDR10 film and a corner logo: 177% of one core with the change and 179% without it, which is the same within the measuring, and about 8 MiB more memory. FFmpeg's exact method, which works in 32-bit colour, was measured too: it took 199% of one core and could not keep up with real time, so the stream would have stalled. The plug-in uses one table for each dot of the picture instead, after the picture is made smaller, and the result is very close.
 
 ## Station

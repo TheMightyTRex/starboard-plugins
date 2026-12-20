@@ -17,7 +17,11 @@
 - **Another channel:** select **Set up a channel**, beside **Add a channel** in **Networks and channels**.
 - **A network:** select **Set up a network** in the same place.
 
+![Set up a channel asking What do you want to set up?, with the choices A channel and A network with its channels outlined, and Continue outlined](../images/tv-station/set-up-a-channel-or-network-2.png)
+
 If something a channel needs is missing, the first step is **Is everything ready?**. It lists Jellyfin added in Starboard, the address Jellyfin reaches the plug-in at, and Jellyfin answering. Each one that is not ready says what to do, some with a link to Starboard's settings. Do it, then select **Check again**.
+
+![Is everything ready?, with Jellyfin is added in Starboard marked To do, with its link to Starboard's settings, outlined, and Check again outlined](../images/tv-station/set-up-a-channel-or-network-1.png)
 
 ## Set up a channel
 
@@ -36,17 +40,39 @@ If something a channel needs is missing, the first step is **Is everything ready
    | **Classic TV day** | Older series in turn, one episode of each, on the half hour |
    | **Choose it myself** | Series, films, collections, playlists, genres and decades you tick in **Choose from your library** |
 
+   ![What does it show?, with the 8 kinds and Choose it myself outlined (step 2)](../images/tv-station/set-up-a-channel-or-network-3.png)
+
 3. Answer its question: the series, genre, decade or network from your library, or search for an actor or director by name. For **Choose it myself**, select **Choose from your library**, tick what you want, then select **Choose the ticked ones**.
+
+   ![Which decade?, with the 5 decades from the library outlined (step 3)](../images/tv-station/set-up-a-channel-or-network-4.png)
+
 4. **How does it play?** The order, the episodes of a series in a row, and when programmes start. The kind you chose fills these in. **Use the recommended settings for the rest** goes straight to the name.
+
+   ![How does it play?, with Order, Episodes of a series in a row and Programmes start outlined (step 4), filled in as Shuffled, 1 in a row and On the half hour](../images/tv-station/set-up-a-channel-or-network-5.png)
+
 5. **Which branding does it use?** The network's branding (recommended) or no pack, where the corner logo goes, and the channel's colour.
+
+   ![Which branding does it use?, with the choices Use the network's branding and No pack outlined (step 5)](../images/tv-station/set-up-a-channel-or-network-6.png)
+
 6. **What plays in its breaks?** **Short breaks** (recommended): a short title clip and Coming up next between programmes. **No breaks**, or **Full breaks**: trailers, coming-up trailers, your own clips and Coming up next, between programmes and inside them.
+
+   ![What plays in its breaks?, with Short breaks, No breaks and Full breaks outlined (step 6)](../images/tv-station/set-up-a-channel-or-network-7.png)
+
 7. **Which sound and subtitles?** The station's language with forced subtitles only (recommended), with no subtitles, or with subtitles whenever a programme has them.
+
+   ![Which sound and subtitles?, with the three choices for the station's language outlined (step 7)](../images/tv-station/set-up-a-channel-or-network-8.png)
+
 8. **What should it be called?** The studio suggests a name from your answers. A number is optional: without one, the channel is numbered by its place in the list.
+
+   ![What should it be called?, with the suggested Channel name, The 1990s, outlined (step 8)](../images/tv-station/set-up-a-channel-or-network-9.png)
+
 9. **Check your answers** lists each answer with **Change**. Select **Make the channel**.
 
 Branding, breaks, and sound and subtitles each have **Show more settings**. It adds the same settings the studio has for that part: the corner logo's size, place, opacity and overlays; the length of breaks between and inside programmes; and the sound track, subtitles and subtitle language of one rule. A setting there counts only while **Show more settings** is on.
 
 When the channel is made, the page says so and offers **Open the channel in the studio**, **Preview its branding** and **Set up another channel**. The channel shows in Jellyfin's Live TV once Jellyfin reads the guide again, usually within a few minutes.
+
+![Your channel is made, with the notice Made The 1990s and the buttons Open the channel in the studio, Preview its branding and Set up another channel outlined](../images/tv-station/set-up-a-channel-or-network-11.png)
 
 ## Set up a network
 
@@ -54,6 +80,9 @@ When the channel is made, the page says so and offers **Open the channel in the 
 2. **Which branding do its channels share?** No pack, the example pack or the station's own pack (when the station has them), and where the corner logo goes. Its channels follow this branding.
 3. **Which channels does it have?** Select **Add a channel** to answer the channel steps for one channel (all but Branding, which comes from the network), then **Add to the network**. The list has **Change** and **Remove** for each.
 4. Or select **Fill it for me**. The studio reads your library once and suggests up to 6 channels from what it has most of, such as Movies, your biggest genres, Kids and Classic TV. Each is one of the kinds, ticked. Untick any you do not want, then select **Add the ticked channels**.
+
+   ![Which channels does it have? after Fill it for me, with 6 suggested channels ticked and Add the ticked channels outlined (step 4)](../images/tv-station/set-up-a-channel-or-network-12.png)
+
 5. **Check your answers**, then **Make the network**.
 
 A network made here has up to 12 channels. Add more in the studio afterwards.

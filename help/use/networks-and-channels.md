@@ -84,6 +84,10 @@ A source Jellyfin no longer has says **Not found in the library**. If Jellyfin d
 3. With two rules or more, choose whether a programme must match **Every rule** or **Any rule**.
 4. Select **Remove** beside a rule to take it out. Focus moves to the next rule.
 
+![Add a rule under What it shows, with About set to Running time, Compare set to under and 120 minutes outlined together (step 1), and Add the rule outlined (step 2)](../images/tv-station/what-it-shows-rules-1.png)
+
+![Two rules in the list in words, Running time under 120 minutes and Actor is Tom Hanks, outlined (step 2), and the Every rule and Any rule choice outlined (step 3)](../images/tv-station/what-it-shows-rules-2.png)
+
 | About | Compare | The value |
 |---|---|---|
 | **Kind** | is | Film or Episode |
