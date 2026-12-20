@@ -1293,6 +1293,82 @@ for (const [mode, opts, prefs] of modes) {
   await page.evaluate(() => sessionStorage.clear());
   await ctx.close();
 }
+// ---- Set up a network (DASH-854): its name with the limits checked on the step, its branding, the Add a channel loop, Fill it for me,
+// Change and Remove on the list, focus after each action, live regions, Check your answers and the Done page
+{
+  const home = (await j("model")).networks[0].name;
+  const { ctx, page } = await open("/");
+  await page.evaluate(() => sessionStorage.clear());
+  await page.click("#setup-net-open");
+  await page.waitForSelector("#su-step-h");
+  await page.waitForTimeout(300);
+  const vt = () => page.getAttribute(".wizard-progress .progress", "aria-valuetext");
+  check("network: Set up a network starts with the network's name", (await page.textContent("#su-step-h")) === "What is the network called?" && /^Step 1 of 4: Network name/.test(await vt()));
+  await axeHere(page, "set up a network: name");
+  await page.fill("#su-net-name", home);
+  await page.click("#su-next");
+  await page.waitForTimeout(300);
+  check("network: a name in use is refused on the step, in the error summary with focus", (await activeId(page)) === "su-errors" && /There is a network called/.test(await page.textContent("#su-errors")) && (await page.getAttribute("#su-net-name", "aria-invalid")) === "true");
+  await page.fill("#su-net-name", "Kestrel");
+  await page.click("#su-next");
+  await page.waitForTimeout(300);
+  check("network: its branding has the packs, the corner logo and no channel colour, focus on the question", (await page.textContent("#su-step-h")) === "Which branding do its channels share?" && (await activeId(page)) === "su-step-h" && (await page.locator("#su-colour").count()) === 0 && (await page.inputValue("#su-corner")) === "top_right");
+  await axeHere(page, "set up a network: branding");
+  await page.click("#su-next");
+  await page.waitForTimeout(300);
+  check("network: the channels step starts with an empty list", (await page.textContent("#su-step-h")) === "Which channels does it have?" && /No channels on the list yet/.test(await page.textContent("#su-list-h")));
+  await page.click("#su-next");
+  await page.waitForTimeout(300);
+  await page.locator("#su-errors a").click();
+  check("network: Continue with no channels is refused, and the error's link goes to Add a channel", (await activeId(page)) === "su-add");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(400);
+  check("network: Add a channel runs the channel steps, said in the progress, with focus on the question", (await page.textContent("#su-step-h")) === "What does it show?" && (await activeId(page)) === "su-step-h" && /^Channel 1, step 1 of 6/.test(await vt()));
+  await page.check("#su-p-5");
+  await page.click("#su-next");
+  await page.waitForSelector("#su-c-0");
+  await page.check("#su-c-0");
+  for (let k = 0; k < 4; k += 1) { await page.click("#su-next"); await page.waitForTimeout(350); }
+  check("network: the channel's last step adds it to the network, with no Branding step (the network has it)", (await page.textContent("#su-step-h")) === "What should it be called?" && (await page.textContent("#su-next")) === "Add to the network");
+  const first = await page.inputValue("#su-name");
+  await page.click("#su-next");
+  await page.waitForTimeout(400);
+  check("network: back on the list, focus on Add another channel, and the live region says so", (await activeId(page)) === "su-add" && /1 channel on the list/.test(await page.textContent("#su-list-h")) && new RegExp(`${first} is on the list`).test(await appSaid(page)));
+  await page.click("#su-fill");
+  await page.waitForSelector("#su-fill-0");
+  await page.waitForTimeout(300);
+  check("network: Fill it for me suggests channels from the library, ticked, counted in a live region, with focus on its heading", (await activeId(page)) === "su-fill-h" && /6 suggested/.test(await page.locator("#su-fill-h ~ [role=status]").textContent()) && (await page.isChecked("#su-fill-0")));
+  await axeHere(page, "set up a network: fill it for me");
+  await page.uncheck("#su-fill-5");
+  await page.click("#su-fill-add");
+  await page.waitForTimeout(400);
+  check("network: the ticked ones go on the list, focus on the list's heading", (await activeId(page)) === "su-list-h" && /6 channels on the list/.test(await page.textContent("#su-list-h")) && /5 channels added/.test(await appSaid(page)));
+  await page.getByRole("button", { name: `Remove ${first}` }).click();
+  await page.waitForTimeout(300);
+  check("network: Remove takes it off the list, focus on Add another channel", (await activeId(page)) === "su-add" && /5 channels on the list/.test(await page.textContent("#su-list-h")));
+  await page.getByRole("link", { name: "Change Drama" }).click();
+  await page.waitForTimeout(300);
+  check("network: Change opens that channel's steps with its answers", (await page.textContent("#su-step-h")) === "What does it show?" && (await page.inputValue("input[name=su-preset]:checked")) === "genre");
+  await page.click("#su-back");
+  await page.waitForTimeout(300);
+  check("network: Back from its first step keeps it on the list", /5 channels on the list/.test(await page.textContent("#su-list-h")));
+  await axeHere(page, "set up a network: channels");
+  await page.click("#su-next");
+  await page.waitForTimeout(300);
+  check("network: Check your answers has the name, the branding and the channels, each with Change", (await page.textContent("#su-step-h")) === "Check your answers" && (await page.getByRole("link", { name: "Change channels" }).count()) === 1 && /Kestrel/.test(await page.textContent(".wizard-summary--check")) && (await page.textContent("#su-next")) === "Make the network");
+  await axeHere(page, "set up a network: check your answers");
+  await page.click("#su-next");
+  await page.waitForTimeout(1000);
+  const m = await j("model");
+  const kn = m.networks.find((x) => x.name === "Kestrel");
+  const mine = m.channels.filter((x) => x.network === kn?.id);
+  check("network: the network and its 5 channels are made in one go, and the Done page has focus on its heading", Boolean(kn) && mine.length === 5 && (await activeId(page)) === "su-done-h" && /Made Kestrel with 5 channels/.test(await page.textContent(".notice[data-tone=success]")));
+  await axeHere(page, "set up a network: done");
+  for (const x of mine) await j("op", { op: "channel_remove", id: x.id });
+  if (kn) await j("op", { op: "remove_network", id: kn.id });
+  await page.evaluate(() => sessionStorage.clear());
+  await ctx.close();
+}
 // ---- Troubleshoot a channel (issue 347): the one button, focus on the result, the live region, the Tab walk and axe on the report
 {
   const { ctx, page } = await open(`/channel/${cid}/troubleshoot`);

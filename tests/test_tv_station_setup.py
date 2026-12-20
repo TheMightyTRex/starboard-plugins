@@ -43,6 +43,17 @@ class Draft(unittest.TestCase):
             wizard.sound({"more": {"subs": "loud"}})
 
 
+class Fill(unittest.TestCase):
+    def test_fill_it_for_me_suggests_presets_from_what_the_library_has_most_of(self):
+        got = wizard.fill(120, [("Drama", 40), ("Comedy", 55), ("Family", 12), ("Horror", 2), ("Western", 0)], [2010, 1980, 1970])
+        self.assertEqual([(x["preset"], x["name"]) for x in got],
+                         [("movie", "Movies"), ("genre", "Comedy"), ("genre", "Drama"), ("genre", "Horror"), ("genre", "Kids"), ("classic", "Classic TV")])
+        for x in got:  # each is an ordinary preset with a choice it accepts
+            self.assertTrue(wizard.presets.build(x["preset"], x["choice"], x["choice_name"]))
+        self.assertEqual(wizard.fill(0, [], []), [])
+        self.assertEqual(len(wizard.fill(0, [("Drama", 3)], [])), 1)  # too little for a network: said so, not padded
+
+
 class Studio(App):
     def setUp(self):
         importlib.reload(library)  # another test may have put a made-up library in its place
@@ -122,6 +133,16 @@ class Studio(App):
                 self.app.studio_op({"op": "setup", **body})
             self.assertEqual((e.exception.step, e.exception.index), (step, index))
             self.assertEqual(self.station(), before)
+
+    def test_fill_it_for_me_reads_the_library_once_when_asked(self):
+        self.answers["/Genres?"] = {"Items": [{"Name": "Comedy", "MovieCount": 3, "SeriesCount": 4}, {"Name": "Drama", "MovieCount": 1, "SeriesCount": 0}]}
+        self.answers["/Years?"] = {"Items": [{"Name": "1975"}, {"Name": "2004"}]}
+        self.answers["/Items?"] = {"Items": [], "TotalRecordCount": 9}
+        got = self.app.studio_get("setup/fill")["items"]
+        self.assertEqual([x["name"] for x in got], ["Movies", "Comedy", "Drama", "Classic TV"])
+        r = self.app.studio_op({"op": "setup", "kind": "network", "network": {"name": "Filled"},
+                                "channels": [{"preset": x["preset"], "choice": x["choice"], "choice_name": x["choice_name"], "name": x["name"]} for x in got]})
+        self.assertEqual(len(r["ids"]), 4)
 
     def test_the_station_holds_up_to_its_most_networks(self):
         for k in range(self.app.model.MOST_NETWORKS - self.station()[1]):

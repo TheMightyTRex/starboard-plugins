@@ -92,12 +92,14 @@ export function ChannelsHome({ model, refresh, say, fail }) {
         <div class="empty"><h3>No channels yet</h3>
           <p>A channel is a stream of programmes that shows in Jellyfin's Live TV. Add your first one, then choose what it shows from your library.</p>
           <p class="studio-tools"><button type="button" class="btn btn--primary" id="add-open" onClick={() => setAdding(true)}>Add a channel</button>
-            <a class="btn" id="setup-open" href="#/setup/channel">Set up a channel</a></p>
+            <a class="btn" id="setup-open" href="#/setup/channel">Set up a channel</a>
+            <a class="btn" id="setup-net-open" href="#/setup/network">Set up a network</a></p>
           <p class="hint">Set up a channel builds a whole channel from your library in a few steps, such as a 24/7 shuffle of one series or a channel of one decade.</p></div>
       ) : (
         <section class="studio-block" aria-labelledby="home-channels"><h2 id="home-channels" class="studio-h2">Channels</h2>
           <p class="studio-tools"><button type="button" class="btn btn--primary" id="add-open" onClick={() => setAdding(true)}>Add a channel</button>
-            <a class="btn" id="setup-open" href="#/setup/channel">Set up a channel</a></p>
+            <a class="btn" id="setup-open" href="#/setup/channel">Set up a channel</a>
+            <a class="btn" id="setup-net-open" href="#/setup/network">Set up a network</a></p>
           {filtering && (
             <div class="studio-row" id="ch-filter">
               <div class="field studio-field"><label for="ch-q">Search channels</label><input class="input" id="ch-q" type="search" autoComplete="off" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></div>

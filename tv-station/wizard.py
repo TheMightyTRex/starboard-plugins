@@ -74,6 +74,27 @@ def view(packs_here, networks, most_networks, colours, timing_choices, branding_
     }
 
 
+def fill(films, genres, decades):
+    """Fill it for me (question 4): up to 6 channels suggested from what the library has most of, each one of the presets, so each
+    can be changed like any other. films: how many films; genres: [(name, how many films and series)]; decades: [1970, ...]."""
+    out = []
+    if films:
+        out.append({"preset": "movie", "choice": presets.ALL_FILMS, "choice_name": "All films", "name": "Movies", "hint": f"Every film in your library, {films} in all, shuffled."})
+    kids = next((g for g, n in genres if g.lower() in ("kids", "children", "family", "animation") and n), "")
+    for g, n in sorted(genres, key=lambda gn: -gn[1]):
+        if len(out) >= (4 if kids else 5):
+            break
+        if n and g != kids:
+            out.append({"preset": "genre", "choice": g, "choice_name": g, "name": g[:40], "hint": f"{g}: {n} films and series, shuffled."})
+    if kids:
+        out.append({"preset": "genre", "choice": kids, "choice_name": kids, "name": "Kids", "hint": f"{kids}: films and series for children, shuffled."})
+    old = [d for d in decades if d < 1990]
+    if old and len(out) < 6:
+        out.append({"preset": "classic", "choice": "1990", "choice_name": presets.BEFORE["1990"], "name": "Classic TV",
+                    "hint": "Older series in turn, one episode of each, on the half hour."})
+    return out[:6] if len(out) >= 2 else out
+
+
 def _what(d, i):
     """What a channel shows: a preset with its choice, or the keys ticked in the library picker. {"preset" or "pick", ...}."""
     if d.get("pick"):
