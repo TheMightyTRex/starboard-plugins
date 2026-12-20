@@ -62,7 +62,9 @@ class TheSetting(unittest.TestCase):
         m = manifest("tv-station")
         self.assertNotIn("promo_audio_description", [x["key"] for x in m["settings"]])
         self.assertIs(inherit.STATION_ONLY["promo_audio_description"], False)
-        self.assertIn("0.7.0", [c["version"] for c in m["changes"]])
+        # The manifest keeps the newest 20 versions (Starboard's limit), so 0.7.0 left it with 1.1.0; the CHANGELOG keeps it.
+        with open(os.path.join(TV, "CHANGELOG.md"), encoding="utf-8") as f:
+            self.assertIn("## 0.7.0", f.read())
 
     def test_the_image_has_the_speech_program_and_the_module(self):
         with open(os.path.join(TV, "Dockerfile"), encoding="utf-8") as f:
