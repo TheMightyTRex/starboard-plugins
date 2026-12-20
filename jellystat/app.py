@@ -11,11 +11,14 @@ Python's standard library, plus psql and pg_restore from the PostgreSQL image it
 the database container).
 """
 import datetime as dt
+import json
 import os
+import secrets
 import re
 import subprocess
 import threading
 import time
+import urllib.parse
 
 import sbplugin as sb
 
@@ -23,6 +26,8 @@ APP = os.environ.get("JELLYSTAT_URL", "http://plugin-jellystat-app:3000").rstrip
 DB = os.environ.get("PGDATABASE", "jfstat")
 RESTORE_DIR = os.path.join(sb.DATA, "restore")
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,120}$")
+BACKUP_DIR = os.path.join(sb.DATA, "backup")  # the history backup made before the move to version 2 (1.1.7)
+KEY_NAME = "Starboard backup"
 _lock = threading.Lock()
 
 
@@ -141,6 +146,84 @@ def restore_in_background():
     return {"said": f"Restoring {name}. The Restore page says when it is done."}
 
 
+# The backup made before the move to version 2 (1.1.7) -------------------------------------------------------------
+# Jellystat 1 is no longer developed. The next version of this plug-in (2.0.0) brings Jellystat 2 with a new database
+# and restores the watch history from the backup made here, with Jellystat 1's own backup feature. Jellystat 1 takes
+# a key in its settings table: one is added for the minute the backup takes and the settings table is put back after.
+
+MOVE_WORDS = ("The next update moves Jellystat to the maintained version 2, with a new database. Your watch history "
+              "comes across from a backup made now, and your old database folder is kept as it is. Jellystat accounts, "
+              "settings and API keys do not come across.")
+
+
+def _keys_json():
+    out = psql('SELECT api_keys FROM app_config WHERE "ID"=1', db=DB)
+    return out or "[]"
+
+
+def _set_keys(text):
+    r = subprocess.run(["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-v", f"k={text}", "-d", DB, "-f", "-"],
+                       input='UPDATE app_config SET api_keys=:\'k\' WHERE "ID"=1;', capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        raise RuntimeError((r.stderr or r.stdout).strip()[-300:] or "psql failed")
+
+
+def make_backup(stamp=None):
+    """Asks Jellystat 1 for its own backup and keeps a copy in BACKUP_DIR. Returns {file, size, at}; raises RuntimeError
+    in words. Jellystat's key list is put back exactly as it was."""
+    if psql('SELECT count(*) FROM app_config WHERE "ID"=1', db=DB) == "0":  # never set up: no history to keep
+        return {"file": None, "size": 0, "at": _now()}
+    before = _keys_json()
+    try:
+        keys = json.loads(before) if before.strip() not in ("", "null") else []
+    except ValueError:
+        raise RuntimeError("Jellystat's key list could not be read, so no backup was made") from None
+    key = secrets.token_hex(16)
+    head = {"x-api-token": key}
+    _set_keys(json.dumps((keys if isinstance(keys, list) else []) + [{"name": KEY_NAME, "key": key}]))
+    try:
+        sb.fetch(APP + "/backup/beginBackup", headers=head, raw=True, timeout=300)
+        files = [f for f in (sb.fetch(APP + "/backup/files", headers=head) or []) if isinstance(f, dict)
+                 and re.match(r"^[\w.\- ]+\.jsonl?$", str(f.get("name", "")))]
+        if not files:
+            raise RuntimeError("Jellystat made no backup file")
+        newest = max(files, key=lambda f: str(f.get("datecreated") or ""))["name"]
+        body = sb.fetch(APP + "/backup/files/" + urllib.parse.quote(newest), headers=head, raw=True, timeout=300, limit=2 ** 31)
+    except RuntimeError:
+        raise
+    except Exception as e:  # noqa: BLE001 - said in words
+        raise RuntimeError(f"Jellystat did not make a backup: {e}"[:300]) from None
+    finally:
+        _set_keys(before if before.strip() not in ("", "null") else "[]")
+    if not body:
+        raise RuntimeError("Jellystat's backup is empty")
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    stamp = stamp or dt.datetime.now().strftime("%Y%m%d_%H%M%S")
+    name = f"jellystat-1-{stamp}.json"
+    path = os.path.join(BACKUP_DIR, name)
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
+        f.write(body)
+    info = {"file": name, "size": len(body), "at": _now()}
+    sb.keep("v1_backup", info)
+    return info
+
+
+def before_update(body=None):
+    """POST /update/before: as every plug-in does, and, for the update to version 2, the backup first. No backup, no update."""
+    ready = sb.before_update(body)
+    if not ready.get("ok") or not str((body or {}).get("to", "")).startswith("2."):
+        return ready
+    try:
+        info = make_backup()
+    except Exception as e:  # noqa: BLE001
+        sb._work["hold"] = 0.0
+        return {"ok": False, "said": f"The update to Jellystat 2 needs a backup of your watch history first, and it could not be made: {e}. "
+                                     "Nothing was changed. Start Jellystat, check it answers, and update again."[:400]}
+    if not info["file"]:
+        return {"ok": True, "said": f"Your Jellystat was never set up, so there is no history to back up. {MOVE_WORDS}"}
+    return {"ok": True, "said": f"Backed up your watch history ({info['size'] / 1e6:,.1f} MB, {info['file']}). {MOVE_WORDS}"}
+
+
 # What Starboard shows -----------------------------------------------------------------------------------------------
 
 def status_card():
@@ -163,6 +246,10 @@ def screen():
     if r:
         items.insert(0, {"id": "last", "title": "Last restore", "detail": f"{r.get('said', '')} ({r.get('at', '')})",
                          "state": {"ok": "ok", "running": "warning", "problem": "problem"}.get(r.get("state"), "unknown"), "actions": []})
+    b = sb.remember("v1_backup", {}) or {}
+    if b:
+        items.insert(0, {"id": "v1-backup", "title": "Backup before the move to version 2",
+                         "detail": f"{b.get('file')} ({b.get('size', 0) / 1e6:,.1f} MB, {b.get('at')}). {MOVE_WORDS}", "state": "ok", "actions": []})
     return {"type": "list", "title": "Restore a Jellystat backup",
             "intro": ("Put a PostgreSQL backup of Jellystat's database (made with pg_dump -Fc) in the plug-in's restore "
                       "folder, data/plugins/jellystat/data/main/restore in Starboard's data folder. Enter its name in "
@@ -175,7 +262,7 @@ def screen():
 def main():
     os.makedirs(RESTORE_DIR, exist_ok=True)
     sb.every(120, connect, first=20)
-    sb.serve({"/status": status_card, "/restore": screen, ("POST", "/restore"): lambda body=None: {**screen(), "said": ""},
+    sb.serve({("POST", "/update/before"): before_update, "/status": status_card, "/restore": screen, ("POST", "/restore"): lambda body=None: {**screen(), "said": ""},
               ("POST", "/restore-now"): restore_in_background})
 
 
