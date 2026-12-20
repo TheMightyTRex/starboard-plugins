@@ -1,6 +1,6 @@
 // Takes the TV channel studio's help pictures (help/images/tv-station/<topic>-<n>.png) from the made-up example server
 // (tools/tv_a11y/serve.py), marked up with Starboard's annotate.js: a red outline round each control (at most three), a curved arrow
-// and a step badge whose number is the step in the topic. Run by tools/tv_help_pictures/shoot.sh. ONLY="media-library,break-grids" takes just those topics.
+// and a step badge whose number is the step in the topic. Run by tools/tv_help_pictures/shoot.sh. ONLY="media-library,break-grids-4" takes just those topics or pictures.
 // A picture whose mark-up check fails is not written, is listed at the end and the run fails. Light by default; a "-dark" picture uses the dark display preference.
 import { chromium } from "playwright";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -72,6 +72,104 @@ S("networks-and-channels-2.png", `${ch}/lineup`, { steps: [1], marks: [{ t: (p) 
 S("networks-and-channels-1.png", `${ch}/branding`, { prep: async (p) => { const el = p.getByLabel("Size", { exact: true }); const tag = await el.evaluate((e) => e.tagName); if (tag === "SELECT") await el.selectOption({ index: 1 }); else { await el.fill("20"); await el.blur(); } await p.waitForTimeout(800); }, marks: [{ t: (p) => [p.getByText("Channel override").first(), R(p, "button", /^Reset size/i)] }] });
 S("broadcast-packs-1.png", "/packs", { prep: async (p) => { await p.getByLabel(/Pack for the channel Comedy/).selectOption({ index: 1 }); await p.waitForTimeout(800); }, steps: [3], marks: [{ t: (p) => [p.getByLabel(/Pack for the channel Comedy/), R(p, "button", /^Reset/).first()], step: 3 }] });
 
+// ---- The new screens since 1.0.1 (1.1.0). These change the example server too, so they come last.
+const cids = (await j("model")).channels.map((c) => c.id);
+const nonConv = await (async () => { for (const id of cids) { const g = await j(`playback/${id}`); if (!g.converts) return id; } return ""; })();
+// Sound and subtitles: the two rules from the help page's example, added once.
+const twoRules = async (p) => {
+  if (await p.locator("#rule-1-audio").count()) return;
+  for (let i = 0; i < 2; i++) { await R(p, "button", "Add a rule").click(); await p.waitForTimeout(400); }
+  await p.selectOption("#rule-0-audio", "ja"); await p.waitForTimeout(300);
+  await p.selectOption("#rule-0-subs", "any"); await p.waitForTimeout(300);
+  await p.selectOption("#rule-0-sub_lang", "en"); await p.waitForTimeout(300);
+  await p.selectOption("#rule-1-subs", "none"); await p.waitForTimeout(500);
+  await p.evaluate(() => document.activeElement?.blur());
+};
+S("sound-and-subtitles-1.png", `${ch}/playback`, { prep: async (p) => { await twoRules(p); await p.reload(); await p.waitForSelector("#rule-0-audio"); await p.waitForTimeout(500); }, steps: [3, 4, 5], marks: [{ t: (p) => p.locator("#rule-0-audio"), step: 3, side: "bottom" }, { t: (p) => p.locator("#rule-0-subs"), step: 4, side: "bottom" }, { t: (p) => p.locator("#rule-0-sub_lang"), step: 5, side: "bottom" }] });
+S("sound-and-subtitles-2.png", `${ch}/playback`, { marks: [{ t: (p) => R(p, "button", "Add a rule") }, { t: (p) => p.locator("#rule-1 td").last(), side: "left" }] });
+// A channel that copies its programmes as they are: the made-up channels all draw a corner logo, so Late night is shown as one that draws nothing.
+const copying = nonConv || cids[2];
+S("sound-and-subtitles-3.png", `/channel/${copying}/playback`, { prep: async (p) => { if (!nonConv) { await p.route(`**/api/playback/${copying}`, async (route) => { const real = await (await route.fetch()).json(); await route.fulfill({ json: { ...real, converts: false } }); }); await p.reload(); await p.waitForSelector("#rule-add"); await p.waitForTimeout(500); } }, marks: [{ t: (p) => p.locator(".notice").filter({ hasText: "Subtitles do not show on this channel yet" }) }] });
+// Troubleshoot: before and after Run the channel once. The run is real: FFmpeg on the made-up server, against a made-up Jellyfin.
+const runOnce = async (p) => { await R(p, "button", "Run the channel once").click(); await p.waitForSelector("#ts-result-h", { timeout: 40000 }); await p.waitForTimeout(500); };
+S("troubleshoot-a-channel-1.png", `${ch}/troubleshoot`, { steps: [2], marks: [{ t: (p) => R(p, "button", "Run the channel once"), step: 2 }] });
+S("troubleshoot-a-channel-2.png", `${ch}/troubleshoot`, { h: 1100, prep: async (p) => { await runOnce(p); await p.locator("#ts-log-h").scrollIntoViewIfNeeded(); }, marks: [{ t: (p) => p.locator("#ts-result-h + .notice") }, { t: (p) => p.locator(".log-view__count"), side: "bottom" }] });
+S("hdr-to-normal-colour-2.png", `${ch}/troubleshoot`, { h: 1100, prep: async (p) => { await runOnce(p); await p.locator("#ts-settings-h").scrollIntoViewIfNeeded(); }, marks: [{ t: (p) => p.locator(".studio-kept > div").filter({ hasText: /^HDR/ }) }, { t: (p) => p.locator(".studio-kept > div").filter({ hasText: /^Converting/ }) }] });
+S("even-loudness-1.png", `${ch}/troubleshoot`, { h: 1400,
+  prep: async (p) => { await runOnce(p); await p.locator("summary", { hasText: "The command FFmpeg ran" }).click(); await p.waitForTimeout(300);
+    await p.locator("pre.code-block code").evaluate((c) => { const t = c.textContent; const m = t.match(/loudnorm=[^,\s]*/); if (!m) return; c.innerHTML = ""; c.append(t.slice(0, m.index)); const s = document.createElement("span"); s.id = "shot-loudnorm"; s.textContent = m[0]; c.append(s, t.slice(m.index + m[0].length)); for (const e of [c, c.parentElement]) { e.style.whiteSpace = "pre-wrap"; e.style.overflowWrap = "anywhere"; } }); await p.locator("#shot-loudnorm").evaluate((e) => e.scrollIntoView({ block: "center" })); },
+  marks: [{ t: (p) => p.locator("#shot-loudnorm") }, { t: (p) => p.locator(".studio-kept > div").filter({ hasText: /^Converting/ }) }] });
+// HDR before and after: two frames of a made-up test pattern (tools/tv_help_pictures/hdr_frames.py), as it is and through the plug-in's tone map.
+S("hdr-to-normal-colour-1.png", "/", { h: 520,
+  prep: async (p) => {
+    const img = (f) => `data:image/png;base64,${readFileSync(`/work/hdr/${f}`).toString("base64")}`;
+    await p.goto("about:blank");  // away from the studio, whose content rules would stop the page's own styles
+    await p.setContent(`<!doctype html><html lang="en"><head><style>body{margin:0;padding:32px;font:16px/1.4 system-ui,sans-serif;background:#fff;color:#1a1a1a}h1{font-size:22px;margin:0 0 20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}figure{margin:0}img{display:block;width:100%;height:auto}figcaption{margin-top:10px;font-weight:600}</style></head><body>
+      <h1>An HDR programme on a normal television</h1><div class="two"><figure id="before"><img alt="" src="${img("hdr-before.png")}"><figcaption>Played as it is: grey and washed out</figcaption></figure>
+      <figure id="after"><img alt="" src="${img("hdr-after.png")}"><figcaption>Turned into normal colour as the channel plays it</figcaption></figure></div></body></html>`);
+    await p.waitForTimeout(300); },
+  marks: [{ t: (p) => p.locator("#after"), side: "bottom" }] });
+// Rules for what a channel shows: the form, then two rules in the list with Every rule or Any rule.
+S("what-it-shows-rules-1.png", `${ch}/shows`, { prep: async (p) => { await p.locator("#rl-h").scrollIntoViewIfNeeded(); await p.selectOption("#rl-field", { label: "Running time" }); await p.waitForTimeout(300); await p.fill("#rl-value", "120"); },
+  steps: [1, 2], marks: [{ t: (p) => [p.locator("#rl-field"), p.locator("#rl-op"), p.locator("#rl-value")], step: 1, side: "bottom" }, { t: (p) => p.locator("#rl-add"), step: 2 }] });
+S("what-it-shows-rules-2.png", `${ch}/shows`, { h: 1000,
+  prep: async (p) => {
+    if (!(await p.locator("[id^=rl-rm-]").count())) {
+      for (const [about, v] of [["Running time", "120"], ["Actor", "Tom Hanks"]]) { await p.selectOption("#rl-field", { label: about }); await p.waitForTimeout(300); await p.fill("#rl-value", v); await p.click("#rl-add"); await p.waitForTimeout(800); }
+    }
+    await p.locator("#rl-h").scrollIntoViewIfNeeded(); },
+  steps: [2, 3], marks: [{ t: (p) => p.getByRole("list", { name: /^Rules for / }), step: 2 }, { t: (p) => p.getByRole("group", { name: "Show programmes that match" }), step: 3 }] });
+// Do not repeat a break item within, at the top of Breaks.
+S("break-grids-4.png", `${ch}/breaks`, { marks: [{ t: (p) => p.getByLabel("Do not repeat a break item within") }] });
+// Schedules by date: the form, the list with Christmas, then Which week on the week grid.
+const christmas = async (p) => {
+  await R(p, "tab", "By date").click(); await p.waitForTimeout(500);
+  if (await p.getByRole("list", { name: /^Schedules by date/ }).count()) return;
+  await p.fill("#dt-name", "Christmas"); await p.check("input[name=dt-kind][value=yearly]");
+  await p.selectOption("#dt-from-d", "20"); await p.selectOption("#dt-from-m", { index: 11 }); await p.selectOption("#dt-to-d", "2"); await p.selectOption("#dt-to-m", { index: 0 });
+  await p.click("#dt-add"); await p.waitForTimeout(800);
+};
+S("schedule-three-views-5.png", `/schedule/dates/${cid}`, { h: 1000, prep: async (p) => { await p.fill("#dt-name", "Christmas"); await p.selectOption("#dt-from-d", "20"); await p.selectOption("#dt-from-m", { index: 11 }); await p.selectOption("#dt-to-d", "2"); await p.selectOption("#dt-to-m", { index: 0 }); },
+  steps: [1, 2, 3], marks: [{ t: (p) => p.locator("#dt-name"), step: 1 }, { t: (p) => p.getByRole("group", { name: "When it plays" }), step: 2 }, { t: (p) => p.locator("#dt-add"), step: 3 }] });
+S("schedule-three-views-6.png", `/schedule/dates/${cid}`, { h: 1000, prep: christmas, steps: [3, 4], marks: [{ t: (p) => p.getByRole("list", { name: /^Schedules by date/ }).locator(".sortable__label").first(), step: 3, side: "bottom" }, { t: (p) => R(p, "button", "Open the week grid of Christmas"), step: 4, side: "bottom" }] });
+S("schedule-three-views-7.png", `/schedule/dates/${cid}`, { prep: async (p) => { await christmas(p); await R(p, "button", "Open the week grid of Christmas").click(); await p.waitForSelector("#wk-which"); await p.waitForTimeout(600); },
+  steps: [4], marks: [{ t: (p) => p.locator("#wk-which"), step: 4 }] });
+// Set up a channel or network: the ready check (Jellyfin shown as missing), each step, Check your answers and Done.
+const Q = { what: "What do you want to set up?", shows: "What does it show?", choose: "Which decade?", how: "How does it play?", branding: "Which branding does it use?", breaks: "What plays in its breaks?",
+  sound: "Which sound and subtitles?", name: "What should it be called?", check: "Check your answers", netname: "What is the network called?", netbranding: "Which branding do its channels share?", channels: "Which channels does it have?" };
+const walk = (start, to) => async (p) => {
+  await p.evaluate(() => sessionStorage.clear());
+  await p.goto(`${BASE}/t/${TOKEN}/studio#/setup/${start}`); await p.reload(); await p.waitForSelector("#su-step-h"); await p.waitForTimeout(500);
+  for (let i = 0; i < 14; i++) {
+    const h = (await p.textContent("#su-step-h")).trim();
+    if (h === Q[to]) break;
+    if (h === Q.shows) await p.check("input[name=su-preset][value=decade]");
+    if (h === Q.choose) await p.check("#su-c-2");
+    if (h === Q.name && !(await p.inputValue("#su-name"))) await p.fill("#su-name", "The 1990s");
+    if (h === Q.netname) await p.fill("#su-net-name", "Evenings");
+    await p.click("#su-next"); await p.waitForTimeout(500);
+  }
+  if ((await p.textContent("#su-step-h")).trim() !== Q[to]) throw new Error(`the wizard did not reach ${to}`);
+  if (to === "channels") { await R(p, "button", "Fill it for me").click(); await p.waitForTimeout(800); }
+  await p.evaluate(() => window.scrollTo(0, 0));
+};
+const choicesOf = (p) => p.locator(".wizard__step fieldset").first();
+const next = (p) => p.locator("#su-next");
+S("set-up-a-channel-or-network-1.png", "/", { prep: async (p) => {
+    await p.route("**/api/setup/ready", async (route) => { const real = await (await route.fetch()).json(); await route.fulfill({ json: { items: real.items.map((x) => (x.id === "jellyfin" ? { ...x, ok: false, fix: "https://starboard.invalid/settings/apps" } : x)) } }); });
+    await p.goto(`${BASE}/t/${TOKEN}/studio#/setup`); await p.reload(); await p.waitForSelector("#su-step-h"); await p.waitForTimeout(500); },
+  marks: [{ t: (p) => p.locator("#su-ready-jellyfin") }, { t: (p) => p.locator("#su-ready-again") }] });
+S("set-up-a-channel-or-network-2.png", "/", { prep: async (p) => { await p.goto(`${BASE}/t/${TOKEN}/studio#/setup`); await p.reload(); await p.waitForSelector("#su-step-h"); await p.waitForTimeout(500); }, marks: [{ t: choicesOf }, { t: next }] });
+const wiz = [["3", "channel", "shows", 2], ["4", "channel", "choose", 3], ["5", "channel", "how", 4], ["6", "channel", "branding", 5], ["7", "channel", "breaks", 6], ["8", "channel", "sound", 7], ["9", "channel", "name", 8]];
+for (const [n, start, to, step] of wiz) {
+  const target = to === "how" ? (p) => [p.locator("#su-how-order"), p.locator("#su-how-run"), p.locator("#su-how-start_on")] : to === "name" ? (p) => p.locator("#su-name") : choicesOf;
+  S(`set-up-a-channel-or-network-${n}.png`, "/", { h: to === "shows" ? 1000 : 800, prep: walk(start, to), steps: [step], marks: [{ t: target, step, side: to === "how" ? "bottom" : "right" }] });
+}
+S("set-up-a-channel-or-network-10.png", "/", { h: 1300, prep: walk("channel", "check"), steps: [9], marks: [{ t: (p) => [R(p, "link", /^Change/).first(), R(p, "button", "Make the channel")], step: 9 }] });
+S("set-up-a-channel-or-network-12.png", "/", { h: 1000, prep: walk("network", "channels"), steps: [4], marks: [{ t: (p) => R(p, "button", "Add the ticked channels"), step: 4 }] });
+S("set-up-a-channel-or-network-11.png", "/", { prep: async (p) => { await walk("channel", "check")(p); await R(p, "button", "Make the channel").click(); await p.waitForSelector("#su-done-h"); await p.waitForTimeout(600); },
+  marks: [{ t: (p) => p.locator(".wizard__step .notice") }, { t: (p) => p.locator(".wizard__step .studio-tools") }] });
+
 const browser = await chromium.launch();
 const problems = [];
 // Youtarr connected and two addresses added, one marked ready, for the YouTube picture.
@@ -84,9 +182,15 @@ if (!ONLY.length || ONLY.includes("media-library")) {
   }
   void r;
 }
-const topicOf = (f) => f.replace(/-\d(-dark)?\.png$/, "");
+// The made-up series as HDR10, for the HDR row of the troubleshoot report.
+if (!ONLY.length || ONLY.some((x) => x.startsWith("hdr-") || x.startsWith("troubleshoot") || x.startsWith("even-"))) {
+  const hdr = (o) => { if (Array.isArray(o)) { let h = false; for (const x of o) if (hdr(x)) h = true; return h; } if (!o || typeof o !== "object") return false; let hit = false; if (o.title === "Harbour lights" && o.kind === "Episode") { o.hdr = "smpte2084"; hit = true; } for (const v of Object.values(o)) if (v && typeof v === "object" && hdr(v)) hit = true; return hit; };
+  const walkDir = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) { const full = `${d}/${f.name}`; if (f.isDirectory()) walkDir(full); else if (f.name.endsWith(".json")) { try { const o = JSON.parse(readFileSync(full, "utf8")); if (hdr(o)) { writeFileSync(full, JSON.stringify(o)); console.log("hdr set in", f.name); } } catch {} } } };
+  walkDir("/work/data/data");
+}
+const topicOf = (f) => f.replace(/-\d+(-dark)?\.png$/, "");
 for (const s of shots) {
-  if (ONLY.length && !ONLY.includes(topicOf(s.file))) continue;
+  if (ONLY.length && !ONLY.includes(topicOf(s.file)) && !ONLY.includes(s.file.replace(/\.png$/, ""))) continue;
   const ctx = await browser.newContext({ viewport: { width: 1280, height: s.h || 800 } });
   await ctx.addInitScript((pr) => { try { if (!localStorage.getItem("tv-studio-display")) localStorage.setItem("tv-studio-display", JSON.stringify(pr)); } catch {} }, s.prefs || {});
   const page = await ctx.newPage();

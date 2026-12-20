@@ -78,8 +78,16 @@ A schedule by date has its own week grid and shows at set times, and plays on th
    - **Every year, between two dates**, with a day and a month for **Start** and **End**. It can run over the new year, such as 20 December to 2 January.
    - **On days of the week**, and tick the days, such as Saturday and Sunday.
    - **Once, between two dates**, with the **First date** and **Last date**, up to a year apart.
+
+   ![By date in Schedule, with the Name Christmas (step 1), When it plays set to Every year, between two dates (step 2), and Add the schedule (step 3) outlined, and 20 December to 2 January chosen](../images/tv-station/schedule-three-views-5.png)
+
 3. Select **Add the schedule**. It starts as a copy of the usual week, and focus moves to its **Week grid** button.
+
+   ![The list of schedules by date, with Christmas outlined (step 3) and its Week grid button outlined (step 4)](../images/tv-station/schedule-three-views-6.png)
+
 4. Select **Week grid** to change it. **Which week**, at the top of **Week grid** and **Shows at set times**, says which week you are changing. Choose **Usual week** to go back.
+
+   ![The Week grid of Christmas, with Which week, set to Christmas: Every year, 20 December to 2 January, outlined (step 4)](../images/tv-station/schedule-three-views-7.png)
 
 When two schedules by date match a day, the first in the list plays. Use **Move up** and **Move down** to change the order. **Remove** takes one out, and its days play the usual week again.
 

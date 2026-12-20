@@ -21,6 +21,10 @@ Each channel can have its own rules for the sound track and the subtitles. The r
 
 Each change is saved at once. Use **Move up** and **Move down** to put the rules in order, and the bin to remove one. A channel has up to 8 rules.
 
+![A channel's Sound and subtitles page with two rules, with the Sound (step 3), Subtitles (step 4) and Subtitle language (step 5) of rule 1, set to Japanese, Any and English, outlined](../images/tv-station/sound-and-subtitles-1.png)
+
+![The same two rules, with Add a rule outlined, and Move up, Move down and the bin of rule 2 outlined](../images/tv-station/sound-and-subtitles-2.png)
+
 ## How a programme is matched
 
 The rules are tried from the first. A rule matches a programme when both of these are true:
@@ -42,6 +46,8 @@ A programme with Japanese sound and English subtitles plays in Japanese with Eng
 ## When subtitles show
 
 Subtitles are drawn into the picture, so they show only on a channel that already converts its programmes: one with a corner logo, the clock, a label or title bars. A channel with nothing drawn on it plays its programmes as they are, with no converting, and that stays the same with subtitles too, so it never costs your server more. The page says so when this is the case. The sound track rules work either way.
+
+![The Sound and subtitles page of a channel with nothing drawn on it, with the notice Subtitles do not show on this channel yet outlined](../images/tv-station/sound-and-subtitles-3.png)
 
 - **Text subtitles** (SubRip, ASS and WebVTT, inside the file or in a file beside it) are read from Jellyfin as the programme starts, and drawn in the channel's font. That font has Latin letters only, so subtitles in other alphabets are best as pictures.
 - **Picture subtitles** (Blu-ray and DVD) are drawn from inside the file. A picture subtitle file beside the video cannot be used, and a rule that would need one passes to the next rule.
@@ -67,6 +73,8 @@ Text subtitles add about 5% of one core, and picture subtitles about 24%, only w
 Trailers, short title clips, music and the waiting screen all play at -23 LUFS, the broadcast loudness. Programmes do not: measured on a real library, as the channel plays them in stereo, a series episode was -29.8 LUFS and a film -25.6 LUFS, so a break came on up to 7 LU louder than the programme around it.
 
 So a channel that converts its programmes (a corner logo, the clock, a label or title bars) also levels their sound to -23 LUFS as they play, with FFmpeg's loudnorm. A programme that is copied as it is keeps its own sound, unchanged. Levelling costs up to about 11% of one core and about 55 MiB more memory for each channel playing, only while someone watches.
+
+To check a channel levels its sound, open it in the studio, then **Troubleshoot**, and select **Run the channel once**. **Converting** says **Yes**, and while a programme plays, the command FFmpeg ran has loudnorm in it.
 
 ## Check it
 
