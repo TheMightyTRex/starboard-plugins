@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.5 (20 December 2026)
+
+### Changed
+- **Clearer words:** its install steps and help now say **Turn on** and **Turn off**, the words Starboard uses. How it works has not changed.
+
 ## 1.1.4 (26 November 2026)
 
 ### Changed

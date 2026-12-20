@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "maintainerr",
  "name": "Maintainerr",
- "version": "1.1.2",
+ "version": "1.1.3",
  "description": "Maintainerr, clean-up rules for Jellyfin, such as films everyone has watched. It changes nothing until you give it keys and a rule that removes.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -42,6 +42,13 @@
   "alt": "Maintainerr logo"
  },
  "changes": [
+  {
+   "version": "1.1.3",
+   "date": "2026-12-20",
+   "changed": [
+    "**Clearer words:** its install steps and help now say **Turn on** and **Turn off**, the words Starboard uses. How it works has not changed."
+   ]
+  },
   {
    "version": "1.1.2",
    "date": "2026-11-26",

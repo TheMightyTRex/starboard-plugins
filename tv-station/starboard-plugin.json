@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "tv-station",
  "name": "Create your own TV channel",
- "version": "1.0.1",
+ "version": "1.1.0",
  "description": "Your own TV channels in Jellyfin's Live TV, made from your films and series. Add your own branding with a corner logo, short title clips, transitions, Coming up next cards and coming-up trailers.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -293,8 +293,8 @@
  },
  "changes": [
   {
-   "version": "1.0.1",
-   "date": "2026-12-16",
+   "version": "1.1.0",
+   "date": "2026-12-20",
    "added": [
     "**Set up a channel or network:** one question at a time, from nothing to a channel in Jellyfin, or a network with its channels. Fill it for me suggests them from your library.",
     "**Two-part episodes stay together:** the parts of one story play back to back, even when a channel shuffles. Turn it off in **Line-up and timing**.",
@@ -309,6 +309,14 @@
     "**Troubleshoot a channel:** in the studio, one button runs a channel once for a few seconds and shows FFmpeg's log, the settings and the programme's media details.",
     "**Even loudness:** on a channel that converts, programmes are levelled to the same loudness as the breaks."
    ],
+   "changed": [
+    "**Matches the design system again:** it uses the latest shared styles.",
+    "**Newer build tools:** the studio is built with Node 25 in place of Node 22."
+   ]
+  },
+  {
+   "version": "1.0.1",
+   "date": "2026-12-16",
    "changed": [
     "**Design system copy updated:** it uses the latest shared styles, including the keyboard stop on tables that scroll sideways."
    ]
@@ -492,13 +500,6 @@
     "**Break grids**: two grids for each channel, In between programmes and Breaks, with up to 7 columns. Choose Random, Sequence, Day of week, or Morning, afternoon and evening, then drag items into the columns, or use the buttons and the keyboard.",
     "**Where breaks go inside a programme**: at silence, at set times or at the end of a scene, and how many in each 30 minutes and in a film. Found once for each programme in the quiet hours, never while a channel streams.",
     "A channel that has not changed its grids plays exactly as before."
-   ]
-  },
-  {
-   "version": "0.7.0",
-   "date": "2026-11-22",
-   "added": [
-    "**Audio description on promos** (not active unless you turn it on): a voice says each promo's words, so a blind viewer hears what is coming, on which channel, and when. It is made on your server, in the station's language. Nothing is sent anywhere."
    ]
   }
  ]

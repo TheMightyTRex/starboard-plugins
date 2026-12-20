@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.7 (20 December 2026)
+
+### Changed
+- Clearer words: it tests at 04:00 unless you choose another hour, and the Test at hint says it does not check for downloads itself.
+
 ## 1.1.6 (9 December 2026)
 
 ### Changed

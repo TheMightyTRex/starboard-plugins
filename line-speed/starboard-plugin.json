@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "line-speed",
  "name": "Line speed",
- "version": "1.1.6",
+ "version": "1.1.7",
  "description": "Tests your internet download speed once a night, at 04:00 unless you choose another hour, and keeps a week of results.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -110,6 +110,13 @@
   "alt": "Line speed logo"
  },
  "changes": [
+  {
+   "version": "1.1.7",
+   "date": "2026-12-20",
+   "changed": [
+    "**Clearer words:** it tests at 04:00 unless you choose another hour, and the **Test at** hint says it does not check for downloads itself."
+   ]
+  },
   {
    "version": "1.1.6",
    "date": "2026-12-09",

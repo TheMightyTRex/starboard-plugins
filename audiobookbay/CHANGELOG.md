@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 (20 December 2026)
+
+### Changed
+- **Clearer help:** under **Audiobooks** in **Search the sites**, Starboard asks the cache first and names its matches "AudioBookBay (cached)". How it works has not changed.
+
 ## 0.1.3 (17 December 2026)
 
 ### Changed

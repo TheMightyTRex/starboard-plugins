@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "most-watched",
  "name": "Most watched",
- "version": "1.1.6",
+ "version": "1.1.7",
  "description": "The films and series most people watched in Jellyfin in the last week.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -81,6 +81,13 @@
   "alt": "Most watched logo"
  },
  "changes": [
+  {
+   "version": "1.1.7",
+   "date": "2026-12-20",
+   "changed": [
+    "**Says what it needs:** it needs Jellyfin added in **Settings**, **Apps**, and the catalogue says so before you add it."
+   ]
+  },
   {
    "version": "1.1.6",
    "date": "2026-12-09",
