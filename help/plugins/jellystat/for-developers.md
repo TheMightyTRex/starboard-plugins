@@ -32,16 +32,14 @@ Each image is pinned by digest in the manifest:
 |---|---|
 | `GET /health` | Health: 200 while it can work |
 | `GET /status` | The Jellystat card (status) |
-| `POST /restore-now` | The Restore the backup button |
-| `GET /restore` | The Restore a Jellystat backup page |
+| `GET /signin` | The Sign in and old watch history page |
 | `POST /update/before` | The update's before step, 60 seconds at most |
 | `POST /update/after` | The update's after step, 10 seconds at most |
 
 ## How it works
 
-- `main` is a small helper beside Jellystat (`app`) and its PostgreSQL (`db`). Every 2 minutes it asks Jellystat whether it has a Jellyfin. While it has none, it gives Jellystat Starboard's Jellyfin address and key through Jellystat's own set-up call, which checks them against Jellyfin before saving.
-- **Restore the backup** (`POST /restore-now`) checks the file is a `pg_dump -Fc` backup and restores it into a new database. Then it renames the current database to `jfstat_before_` and the date, and swaps the new one in. A failed restore is kept as `jfstat_failed_` and the date, and the current database is not touched.
-- A restore runs inside `working()` from `sbplugin.py`, so an update waits for it or is refused.
+- `main` is a small helper beside Jellystat 2 (`app`) and its PostgreSQL 18 (`db`). Every 2 minutes it asks Jellystat for its state (`GET /System/Info`). While Jellystat has no Jellyfin, it gives it Starboard's Jellyfin address and key (`POST /api/UpdateConfig`) and makes the first account (`POST /auth/CreateUser`) with a password Starboard made for this install.
+- It brings in the old watch history once: it uploads the newest backup that 1.1.7 kept (`POST /Tasks/UploadBackup`) and starts its restore (`GET /Tasks/RestoreTask`). It deletes nothing.
 - The card's status comes from `band()`: `working`, `waiting`, `ok` or `warning`.
 - The database password and Jellystat's sign-in secret are made for this install by Starboard (`{secret:...}` in the manifest).
 

@@ -12,14 +12,14 @@ q: What does its page say?
 q2: What does the card say?
   No Jellyfin key -> 3
   Jellystat is not answering yet -> 4
-  Did not accept the address and key -> 5
-  A restore did not work -> 6
+  Not set up yet -> 5
+  My old history is missing -> 6
 1: Start it again #start-it-again
 2: Update it or update Starboard #update-it-or-update-starboard
 3: Add Jellyfin to Starboard #add-jellyfin-to-starboard
 4: Wait for Jellystat to start #wait-for-jellystat-to-start
 5: Check Jellyfin is running #check-jellyfin-is-running
-6: Read how the restore went #read-how-the-restore-went
+6: Bring in your old history #bring-in-your-old-history
 ```
 
 ## Start it again
@@ -61,15 +61,12 @@ The card says "Jellystat did not accept Jellyfin's address and key". Jellystat c
 1. Check Jellyfin is running and its address in **Settings**, then **Apps**, is right.
 2. Wait up to 2 minutes: it tries again by itself.
 
-## Read how the restore went
+## Bring in your old history
 
-1. On Jellystat's page, open **Restore a Jellystat backup**. **Last restore** says what happened.
-2. "It is not a PostgreSQL backup made with pg_dump -Fc": use a backup made with `pg_dump -Fc`. Jellystat's own JSON backups are restored in Jellystat itself.
-3. "There is no" and the file's name: put the file in `data/plugins/jellystat/data/main/restore` and enter its name only in **Backup file to restore**.
-4. "The backup did not restore, so nothing was changed": your figures are as they were. The words after it say why.
-5. "Jellystat kept its database busy": select **Turn off** on its page, then **Turn on**, and select **Restore the backup** again.
-
-When a restore worked but Jellystat's pages still show the old figures, turn off and turn on Jellystat.
+1. On Jellystat's page, open **Sign in and old watch history**. **Your old watch history** says what happened.
+2. "Started bringing in": Jellystat is restoring it. Open Jellystat, **Settings**, **Tasks**, and wait for the restore to end. It runs after the first sync, which takes a while on a large library.
+3. "No backup of the old Jellystat was found": the update from version 1 needs version 1.1.7 first, which makes the backup. Select **Roll back to** and 1.1.7 or 1.1.6, update to 1.1.7, then update again. Or, if you have a backup from the old Jellystat, add the file in Jellystat, **Settings**, **Backups**.
+4. Your old database folder is kept as it was, so nothing is lost.
 
 ## Report a problem
 

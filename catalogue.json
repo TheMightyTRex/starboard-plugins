@@ -412,7 +412,7 @@
   {
    "id": "jellystat",
    "name": "Jellystat",
-   "description": "Jellystat, the full watch statistics app for Jellyfin, with its own PostgreSQL database, kept apart from the main install. Opens on its own web page.",
+   "description": "Jellystat, the maintained version 2 of the watch statistics app for Jellyfin, with its own PostgreSQL 18 database, kept apart from the main install. Opens on its own web page.",
    "kind": "Apps you can add",
    "author": "TheMightyTRexUK",
    "permissions": [
@@ -420,7 +420,7 @@
     "network:lan",
     "network:port"
    ],
-   "version": "1.1.7",
+   "version": "2.0.0",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/jellystat/starboard-plugin.json",
    "published": true,
@@ -430,11 +430,11 @@
    "logo_alt": "Jellystat logo",
    "versions": [
     {
-     "version": "1.1.7",
+     "version": "2.0.0",
      "starboard_api": ">=1.14 <2.0",
      "released": "2026-12-20",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/jellystat/starboard-plugin.json",
-     "changelog": "A backup before the move to Jellystat 2: Jellystat 1 is no longer developed. The next update, 2.0.0, moves Jellystat to the maintained version 2 with a new database. Before that update, Starboard asks Jellystat for its own backup of your watch history and keeps a copy in the plug-in's folder. If the backup cannot be made, the update stops and changes nothing. The update step may now take up to 5 minutes, for a large history."
+     "changelog": "The maintained Jellystat: Jellystat 1 is no longer developed. This plug-in now runs Jellystat 2 with a new PostgreSQL 18 database. Your watch history comes across from the backup that 1.1.7 made. Jellystat accounts, settings and API keys do not: sign in as admin with the password on the plug-in's sign-in page. Your old database folder is kept as it was, in the plug-in's folder (data/db/pgdata), and nothing is deleted. Jellystat now answers on its page inside the container at port 8080; the address on your home network is still port 3000."
     },
     {
      "version": "1.0.0",

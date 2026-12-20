@@ -2,8 +2,8 @@
  "manifest_version": 1,
  "id": "jellystat",
  "name": "Jellystat",
- "version": "1.1.7",
- "description": "Jellystat, the full watch statistics app for Jellyfin, with its own PostgreSQL database, kept apart from the main install. Opens on its own web page.",
+ "version": "2.0.0",
+ "description": "Jellystat, the maintained version 2 of the watch statistics app for Jellyfin, with its own PostgreSQL 18 database, kept apart from the main install. Opens on its own web page.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/jellystat",
@@ -20,44 +20,41 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-jellystat@sha256:5a5992cbfa886640ac619150ca678e0f04b036881b50069115e43ded39903867",
+   "image": "ghcr.io/themightytrex/starboard-plugin-jellystat:2.0.0",
    "port": 8080,
    "user": "70:70",
    "volumes": [
     "data"
    ],
    "env": {
-    "PGHOST": "plugin-jellystat-db",
-    "PGUSER": "jellystat",
-    "PGPASSWORD": "{secret:db_password}",
-    "PGDATABASE": "jfstat",
-    "JELLYSTAT_URL": "http://plugin-jellystat-app:3000"
+    "JELLYSTAT_URL": "http://plugin-jellystat-app:8080",
+    "JELLYSTAT_ADMIN_PASSWORD": "{secret:admin_password}"
    }
   },
   {
    "name": "app",
-   "image": "docker.io/cyfershepard/jellystat@sha256:e61c759ec706da378bc8374e797da1dfd298ab30f804cefd82d192c301a888c7",
-   "port": 3000,
+   "image": "ghcr.io/jellystat/jellystat-api-core@sha256:20fb0c6d4a2cfcb8032846f3979f9f470b067eac3efeb89aa4f7eefd7a79ae57",
+   "port": 8080,
    "network": "lan",
    "publish": true,
    "host_port": 3000,
+   "user": "70:70",
    "volumes": [
-    "data:/app/backend/backup-data"
+    "data:/app/backups"
    ],
    "env": {
-    "POSTGRES_USER": "jellystat",
-    "POSTGRES_PASSWORD": "{secret:db_password}",
-    "POSTGRES_IP": "plugin-jellystat-db",
-    "POSTGRES_PORT": 5432,
-    "POSTGRES_DB": "jfstat",
-    "JWT_SECRET": "{secret:jwt_secret}",
-    "JF_HOST": "{jellyfin:url}",
-    "JF_API_KEY": "{jellyfin:key}"
+    "DB_HOST": "plugin-jellystat-db",
+    "DB_PORT": 5432,
+    "DB_NAME": "jellystat",
+    "DB_USERNAME": "jellystat",
+    "DB_PASSWORD": "{secret:db_password}",
+    "JWT_KEY": "{secret:jwt_secret}",
+    "TZ": "Etc/UTC"
    }
   },
   {
    "name": "db",
-   "image": "docker.io/library/postgres@sha256:fc41cfa8a90c09e84dd723ee764be4b2f59ba6c98b1e5b3fca540adddf68a5ba",
+   "image": "docker.io/library/postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579",
    "port": 5432,
    "user": "70:70",
    "volumes": [
@@ -69,8 +66,8 @@
    "env": {
     "POSTGRES_USER": "jellystat",
     "POSTGRES_PASSWORD": "{secret:db_password}",
-    "POSTGRES_DB": "jfstat",
-    "PGDATA": "/data/pgdata"
+    "POSTGRES_DB": "jellystat",
+    "PGDATA": "/data/pgdata18"
    }
   }
  ],
@@ -80,12 +77,12 @@
    "cpus": 0.25
   },
   "app": {
-   "memory": 320,
-   "cpus": 0.5,
-   "pids": 128
+   "memory": 512,
+   "cpus": 1.0,
+   "pids": 256
   },
   "db": {
-   "memory": 256,
+   "memory": 384,
    "cpus": 0.5,
    "pids": 128
   }
@@ -93,26 +90,11 @@
  "health": "/health",
  "settings": [
   {
-   "key": "restore_file",
-   "label": "Backup file to restore",
-   "type": "text",
-   "group": "Restore a Jellystat backup",
-   "hint": "Only if you have one: the name of a pg_dump file you put in the restore folder, such as jfstat.pgdump."
-  },
-  {
-   "key": "restore",
-   "label": "Restore a Jellystat backup",
+   "key": "signin",
+   "label": "Sign in and old watch history",
    "type": "custom",
-   "choices": "/restore",
-   "hint": "Brings in the figures from a Jellystat you had before. Optional."
-  }
- ],
- "actions": [
-  {
-   "id": "restore",
-   "label": "Restore the backup",
-   "path": "/restore-now",
-   "confirm": "Restore the backup named in 'Backup file to restore'? Jellystat's figures are replaced by the backup's. Your current figures are kept in a database beside it, not deleted."
+   "choices": "/signin",
+   "hint": "The account Starboard made for Jellystat, and what happened to your old watch history."
   }
  ],
  "cards": [
@@ -133,18 +115,38 @@
  "update": {
   "before": {
    "path": "/update/before",
-   "time_limit_seconds": 300
+   "time_limit_seconds": 60
   },
   "after": {
    "path": "/update/after",
    "time_limit_seconds": 10
-  }
+  },
+  "migrations": [
+   {
+    "version": "2.0.0",
+    "remove": [
+     "restore_file",
+     "restore"
+    ]
+   }
+  ]
  },
  "logo": {
   "file": "logo.svg",
   "alt": "Jellystat logo"
  },
  "changes": [
+  {
+   "version": "2.0.0",
+   "date": "2026-12-20",
+   "changed": [
+    "**The maintained Jellystat:** Jellystat 1 is no longer developed. This plug-in now runs Jellystat 2 with a new PostgreSQL 18 database. Your watch history comes across from the backup that 1.1.7 made. Jellystat accounts, settings and API keys do not: sign in as admin with the password on the plug-in's sign-in page. Your old database folder is kept as it was, in the plug-in's folder (data/db/pgdata), and nothing is deleted.",
+    "Jellystat now answers on its page inside the container at port 8080; the address on your home network is still port 3000."
+   ],
+   "removed": [
+    "Restoring a pg_dump backup. Jellystat 2 restores from its own Backups page."
+   ]
+  },
   {
    "version": "1.1.7",
    "date": "2026-12-20",

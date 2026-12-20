@@ -2,30 +2,18 @@
 
 Jellystat's settings are on its page in Settings: go to **Settings**, then **Watch and listen**, then **Jellystat**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
-## Restore a Jellystat backup
-
-| Setting | What it does | Default |
-|---|---|---|
-| **Backup file to restore** | Only if you have one: the name of a pg_dump file you put in the restore folder, such as jfstat.pgdump. Enter the file's name only, not a path. | Empty |
-
 ## Settings
 
 | Setting | What it does | Default |
 |---|---|---|
-| **Restore a Jellystat backup** | A page of its own: where to put a backup, the files in the restore folder with their size and when they were added, and how the last restore went. You can read it, but not change it. | None |
-
-## Buttons
-
-These are on Jellystat's page.
-
-- **Restore the backup** restores the file named in **Backup file to restore**, after you confirm. Jellystat's figures are replaced by the backup's, and your current figures are kept in a database beside it, never deleted. The **Restore a Jellystat backup** page says when it is done.
+| **Sign in and old watch history** | A page of its own: the account Starboard made for Jellystat (admin, and its password), and what happened to your old watch history. You can read it, but not change it. | None |
 
 ## Things to note
 
-- Everything else is set in Jellystat itself: open it from its page with **Open**. Its own account and password are kept by Jellystat, not Starboard.
-- Starboard gives Jellystat your Jellyfin's address and key once, the first time it starts with an empty database, so you never enter them.
-- The backup must be a PostgreSQL backup made with `pg_dump -Fc`, in `data/plugins/jellystat/data/main/restore` in Starboard's data folder. Jellystat's own JSON backups are restored in Jellystat itself.
-- A restore goes into a new database first. Only when that worked is it swapped in. If it fails, nothing is changed.
+- Jellystat is the maintained version 2, with a new PostgreSQL 18 database. Everything else is set in Jellystat itself: open it from its page with **Open**.
+- Starboard gives Jellystat your Jellyfin's address and key once, the first time it starts with an empty database, and makes its first account. Sign in as admin with the password on the **Sign in and old watch history** page, then change it in Jellystat, Settings.
+- Your old watch history comes from the backup that version 1.1.7 made of the old Jellystat. Jellystat accounts, settings and API keys do not come across.
+- Your old database folder is kept as it was (`data/plugins/jellystat/data/db/pgdata`). Nothing is deleted. The backup is kept too.
 - Settings are kept when you update or turn it off, and when you remove it they stay in its folder, with its database.
 
 ## Find out more

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0 (20 December 2026)
+
+### Changed
+- **The maintained Jellystat:** Jellystat 1 is no longer developed. This plug-in now runs Jellystat 2 with a new PostgreSQL 18 database. Your watch history comes across from the backup that 1.1.7 made. Jellystat accounts, settings and API keys do not: sign in as admin with the password on the plug-in's sign-in page. Your old database folder is kept as it was, in the plug-in's folder (data/db/pgdata), and nothing is deleted.
+- Jellystat answers inside the container at port 8080; the address on your home network is still port 3000.
+
+### Removed
+- Restoring a pg_dump backup. Jellystat 2 restores from its own Backups page.
+
 ## 1.1.7 (20 December 2026)
 
 ### Added
