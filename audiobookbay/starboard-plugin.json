@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "audiobookbay",
  "name": "AudioBookBay (cached)",
- "version": "0.1.3",
+ "version": "0.1.4",
  "description": "An optional, searchable copy of AudioBookBay's listings, read gently every few days through your VPN.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -52,10 +52,26 @@
   "add": "/item",
   "search": true,
   "views": [
-   {"id": "newest", "label": "Newest", "kind": "items"},
-   {"id": "categories", "label": "Categories", "kind": "groups"},
-   {"id": "authors", "label": "Authors", "kind": "groups"},
-   {"id": "series", "label": "Series", "kind": "groups"}
+   {
+    "id": "newest",
+    "label": "Newest",
+    "kind": "items"
+   },
+   {
+    "id": "categories",
+    "label": "Categories",
+    "kind": "groups"
+   },
+   {
+    "id": "authors",
+    "label": "Authors",
+    "kind": "groups"
+   },
+   {
+    "id": "series",
+    "label": "Series",
+    "kind": "groups"
+   }
   ],
   "image_hosts": [
    "m.media-amazon.com",
@@ -102,10 +118,22 @@
    "group": "Reading the site",
    "default": "3",
    "choices": [
-    {"value": "1", "label": "Every day"},
-    {"value": "3", "label": "Every 3 days"},
-    {"value": "7", "label": "Every week"},
-    {"value": "14", "label": "Every 2 weeks"}
+    {
+     "value": "1",
+     "label": "Every day"
+    },
+    {
+     "value": "3",
+     "label": "Every 3 days"
+    },
+    {
+     "value": "7",
+     "label": "Every week"
+    },
+    {
+     "value": "14",
+     "label": "Every 2 weeks"
+    }
    ],
    "hint": "Each read newest first, and stops as soon as it reaches audiobooks it already has. It also goes a little further back each time."
   },
@@ -126,9 +154,18 @@
    "group": "Reading the site",
    "default": "newest",
    "choices": [
-    {"value": "newest", "label": "For the newest ones each read"},
-    {"value": "all", "label": "For as many as it can each read"},
-    {"value": "added", "label": "Only when I add one"}
+    {
+     "value": "newest",
+     "label": "For the newest ones each read"
+    },
+    {
+     "value": "all",
+     "label": "For as many as it can each read"
+    },
+    {
+     "value": "added",
+     "label": "Only when I add one"
+    }
    ],
    "hint": "A download link is on each audiobook's own page, so it takes one request each. Only when I add one makes the fewest requests."
   },
@@ -194,6 +231,13 @@
   "alt": "AudioBookBay (cached) logo"
  },
  "changes": [
+  {
+   "version": "0.1.4",
+   "date": "2026-12-20",
+   "changed": [
+    "**Clearer help:** under **Audiobooks** in **Search the sites**, Starboard asks the cache first and names its matches \"AudioBookBay (cached)\". How it works has not changed."
+   ]
+  },
   {
    "version": "0.1.3",
    "date": "2026-12-17",

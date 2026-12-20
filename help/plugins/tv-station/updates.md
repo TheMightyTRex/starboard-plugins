@@ -1,11 +1,13 @@
 # Create your own TV channel: Updates
 
-Create your own TV channel 1.0.0 is the latest version. It needs Starboard 0.41.0 or later, which has plug-in API 1.25. Versions before 0.21.0 need plug-in API 1.15 or later. Before that, choosing from your library, the cards and saving in place needed Starboard 0.24.0.
+Create your own TV channel 1.1.0 is the latest version. It needs Starboard 0.41.0 or later, which has plug-in API 1.25. Versions before 0.21.0 need plug-in API 1.15 or later. Before that, choosing from your library, the cards and saving in place needed Starboard 0.24.0.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.1.0 | 1.25 or later; Starboard 0.41.0 or later | 20 December 2026 |
+| 1.0.1 | 1.25 or later; Starboard 0.41.0 or later | 16 December 2026 |
 | 1.0.0 | 1.25 or later; Starboard 0.41.0 or later | 14 December 2026 |
 | 0.21.1 | 1.25 or later; Starboard 0.41.0 or later | 9 December 2026 |
 | 0.21.0 | 1.25 or later; Starboard 0.41.0 or later | 30 November 2026 |
@@ -44,6 +46,34 @@ Create your own TV channel 1.0.0 is the latest version. It needs Starboard 0.41.
 | 0.1.0 | 1.15 or later | 19 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run.
+
+## What is new in 1.1.0
+
+Added:
+
+- **Set up a channel or network:** one question at a time, from nothing to a channel in Jellyfin, or a network with its channels. Fill it for me suggests them from your library.
+- **Two-part episodes stay together:** the parts of one story play back to back, even when a channel shuffles. Turn it off in **Line-up and timing**.
+- **Episodes in a row for each series:** up to 12 episodes of a series in a row, and each series can have its own number in **Line-up and timing**.
+- **Watch your channels in Kodi or TiviMate:** a help page on adding the channel list and the guide to either app.
+- **Sound and subtitles on air:** each channel's own rules pick a programme's sound track and subtitles. Subtitles show on a channel that already draws a corner logo or title bars.
+- **Break items rest:** a short title clip, bumper, trailer or video of your own shown in the last 3 hours waits while another can play. Change the time in **Breaks**.
+- **By release date:** a channel can play its films and episodes in the order they first came out, across a collection or a film universe.
+- **Rules for what a channel shows:** narrow a channel by content rating, date added, running time, studio, network, actor, director, tag, sound language or picture size, in **What it shows**.
+- **Schedules by date:** a channel can switch to another week grid at Christmas, on other dates or at weekends, in **Schedule**, **By date**.
+- **HDR to normal colour:** on a channel that converts, HDR programmes play in normal colour instead of grey and washed out.
+- **Troubleshoot a channel:** in the studio, one button runs a channel once for a few seconds and shows FFmpeg's log, the settings and the programme's media details.
+- **Even loudness:** on a channel that converts, programmes are levelled to the same loudness as the breaks.
+
+Changed:
+
+- **Matches the design system again:** it uses the latest shared styles.
+- **Newer build tools:** the studio is built with Node 25 in place of Node 22.
+
+## What is new in 1.0.1
+
+Changed:
+
+- **Design system copy updated:** it uses the latest shared styles, including the keyboard stop on tables that scroll sideways.
 
 ## What is new in 1.0.0
 

@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "vpn-check",
  "name": "VPN check",
- "version": "1.1.6",
+ "version": "1.1.7",
  "description": "Shows the address and country your downloads use through the VPN, and warns if it is your home address.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -80,6 +80,13 @@
   "alt": "VPN check logo"
  },
  "changes": [
+  {
+   "version": "1.1.7",
+   "date": "2026-12-20",
+   "changed": [
+    "**Says what it needs:** it needs Gluetun added in **Settings**, **Apps**, and the catalogue says so before you add it."
+   ]
+  },
   {
    "version": "1.1.6",
    "date": "2026-12-09",

@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "remote-access",
  "name": "Remote access",
- "version": "1.1.6",
+ "version": "1.1.7",
  "description": "Starboard, Jellyfin and Audiobookshelf away from home through Tailscale or Cloudflare Tunnel, with no port opened on your router.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -156,6 +156,16 @@
   "alt": "Remote access logo"
  },
  "changes": [
+  {
+   "version": "1.1.7",
+   "date": "2026-12-20",
+   "changed": [
+    "**Clearer help:** the Tailscale name setting says the name ends in `.ts.net`."
+   ],
+   "security": [
+    "**Newer base images:** Tailscale 1.106.5 in place of 1.104.4, and Cloudflare Tunnel (cloudflared) 2026.12.0 in place of 2026.10.1, with their security fixes."
+   ]
+  },
   {
    "version": "1.1.6",
    "date": "2026-12-09",

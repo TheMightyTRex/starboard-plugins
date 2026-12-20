@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3 (20 December 2026)
+
+### Changed
+- **Clearer words:** its install steps and help now say **Turn on** and **Turn off**, the words Starboard uses. How it works has not changed.
+- **Correct steps:** adding it from elsewhere names **Catalogue** and **The plug-in's manifest address**, and removing Tdarr from the main install goes through **Settings**, **Apps**, **Install apps**.
+
 ## 1.1.2 (26 November 2026)
 
 ### Changed

@@ -954,3 +954,17 @@ TEXT_PATCH_3_CHANGE = ("**Safer requests:** it refuses a request that is too lar
 # app.py changes before the next build goes in this set; leaving every example in it after the pin made the Publish workflow's
 # make_examples step write the tag back over the pinned digest.
 NEW_IN_IMAGE = set()
+
+
+# A fourth patch (20 December 2026, the plug-ins release): words and needs from the store fact check (DASH-581, #333).
+# Each takes the next patch version with its own entry; the image digest stays (no app.py change since the last build).
+TEXT_PATCH_4_DATE = "2026-12-20"
+_NEEDS_4 = "**Says what it needs:** it needs {} added in **Settings**, **Apps**, and the catalogue says so before you add it."
+TEXT_PATCH_4 = {
+    "library-health": _NEEDS_4.format("Jellyfin"),
+    "most-watched": _NEEDS_4.format("Jellyfin"),
+    "watching-now": _NEEDS_4.format("Jellyfin"),
+    "vpn-check": _NEEDS_4.format("Gluetun"),
+    "line-speed": ("**Clearer words:** it tests at 04:00 unless you choose another hour, and the **Test at** hint says it "
+                   "does not check for downloads itself."),
+}

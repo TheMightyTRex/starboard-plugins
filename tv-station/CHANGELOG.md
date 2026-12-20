@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.1 (not released yet)
+## 1.1.0 (20 December 2026)
 
 ### Added
 - **Even loudness between programmes and breaks** (issue 346): measured first. As played in stereo, programmes were -25.6 to -29.8 LUFS against the breaks' -23 LUFS (the source tracks themselves -17.7 to -27.3 LUFS across 8 programmes), a jump of up to 7 LU. A converted programme is now made stereo and levelled to -23 LUFS with loudnorm as it plays; a copied programme stays as it is. Cost per channel playing: up to 11% of one core and about 55 MiB.
@@ -15,6 +15,12 @@
 - **By release date** (DASH-847, issue 344): a third **Order** in **Line-up and timing**. Every film and episode on the channel plays in the order it first came out, across all its collections and series, such as a film universe with its series between the films. The same order every time round.
 - **Rules for what a channel shows** (DASH-844, issue 341): in **What it shows**, rules over the fields Jellyfin keeps (kind, content rating, date added, running time, studio, network, actor, director, tag, sound language and picture size), with **Every rule** or **Any rule**. They narrow the ticked series, films, collections, playlists, genres and decades, or choose from the whole library when nothing is ticked. The fields are read once with the line-up and only the usual line-up is kept; there is no search engine. Up to 12 rules a channel.
 - **Schedules by date** (DASH-851, issue 348): **By date** in **Schedule**. A channel switches to another week grid every year between two dates (such as Christmas, even over the new year), once between two dates, or on days of the week (such as weekends). Each starts as a copy of the usual week and has its own week grid, set times, draft and Undo; **Which week** says which is being changed. The usual week stays the default. At midnight between two schedules the programme on air plays to its end, so the channel never jumps. Up to 8 a channel.
+
+### Changed
+- Matches the design system again: it uses the latest shared styles.
+- The studio is built with Node 25 in place of Node 22.
+
+## 1.0.1 (16 December 2026)
 
 ### Changed
 - Matches the design system again: it uses the latest shared styles, including the keyboard stop on tables that scroll sideways.

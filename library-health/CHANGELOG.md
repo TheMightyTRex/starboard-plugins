@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.7 (20 December 2026)
+
+### Changed
+- Says what it needs: it needs Jellyfin added in Settings, Apps, and the catalogue says so before you add it.
+
 ## 1.1.6 (9 December 2026)
 
 ### Changed

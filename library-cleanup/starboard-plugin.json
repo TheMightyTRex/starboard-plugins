@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "library-cleanup",
  "name": "Library clean-up",
- "version": "1.1.0",
+ "version": "1.1.1",
  "description": "Moves films and series to the holding folder when everyone has watched them, or nobody has for a long time. This stops your disks filling up. It never deletes, and each can be put back.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -208,6 +208,16 @@
   "alt": "Library clean-up logo"
  },
  "changes": [
+  {
+   "version": "1.1.1",
+   "date": "2026-12-20",
+   "changed": [
+    "**Clearer needs:** Reelix is optional. With it, something moved to holding is not downloaded again."
+   ],
+   "security": [
+    "**Newer base image:** Alpine 3.25 in place of 3.21, with its security fixes."
+   ]
+  },
   {
    "version": "1.1.0",
    "date": "2026-12-09",

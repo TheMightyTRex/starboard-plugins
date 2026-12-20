@@ -1,6 +1,11 @@
 # Changelog
 
-## 2.1.3 (not released yet)
+## 2.1.4 (20 December 2026)
+
+### Changed
+- **Matches the design system again:** it uses the latest shared styles.
+
+## 2.1.3 (16 December 2026)
 
 ### Changed
 - Matches the design system again: it uses the latest shared styles, including the keyboard stop on tables that scroll sideways.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.7 (20 December 2026)
+
+### Changed
+- **Clearer help:** the Tailscale name setting says the name ends in `.ts.net`.
+
+### Security
+- **Newer base images:** Tailscale 1.106.5 in place of 1.104.4, and Cloudflare Tunnel (cloudflared) 2026.12.0 in place of 2026.10.1, with their security fixes.
+
 ## 1.1.6 (9 December 2026)
 
 ### Changed

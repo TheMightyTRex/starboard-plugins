@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 (20 December 2026)
+
+### Changed
+- **Clearer needs:** Reelix is optional. With it, something moved to holding is not downloaded again.
+
+### Security
+- **Newer base image:** Alpine 3.25 in place of 3.21, with its security fixes.
+
 ## 1.1.0 (9 December 2026)
 
 ### Changed

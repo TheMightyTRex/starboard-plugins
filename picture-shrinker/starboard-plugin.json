@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "picture-shrinker",
  "name": "Picture shrinker",
- "version": "1.2.5",
+ "version": "1.2.6",
  "description": "Shrinks the posters and photos of people Jellyfin keeps, so they take less space. You choose: keep a backup of each original, or shrink without a backup.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -417,6 +417,16 @@
   "alt": "Picture shrinker logo"
  },
  "changes": [
+  {
+   "version": "1.2.6",
+   "date": "2026-12-20",
+   "changed": [
+    "**Newer base image:** Alpine 3.25 in place of 3.21. How it works has not changed."
+   ],
+   "security": [
+    "The Alpine 3.25 base image brings its security fixes."
+   ]
+  },
   {
    "version": "1.2.5",
    "date": "2026-12-09",

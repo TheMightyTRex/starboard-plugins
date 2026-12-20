@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.6 (20 December 2026)
+
+### Changed
+- **Newer base image:** Alpine 3.25 in place of 3.21. How it works has not changed.
+
+### Security
+- The Alpine 3.25 base image brings its security fixes.
+
 ## 1.2.5 (9 December 2026)
 
 ### Added

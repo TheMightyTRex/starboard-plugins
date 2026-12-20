@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "navidrome",
  "name": "Navidrome",
- "version": "1.1.2",
+ "version": "1.1.3",
  "description": "Navidrome, a music server for Subsonic apps on phones and in the car. It reads your music folder and never changes it.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -43,6 +43,13 @@
   "alt": "Navidrome logo"
  },
  "changes": [
+  {
+   "version": "1.1.3",
+   "date": "2026-12-20",
+   "changed": [
+    "**Clearer words:** its install steps and help now say **Turn on** and **Turn off**, the words Starboard uses. How it works has not changed."
+   ]
+  },
   {
    "version": "1.1.2",
    "date": "2026-11-26",
