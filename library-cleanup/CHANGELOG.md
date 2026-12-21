@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 (21 December 2026)
+
+### Fixed
+- **Needs Jellyfin only:** the Catalogue and the plug-in's page no longer say it needs Reelix. Reelix stays optional: with it, something moved to holding is not downloaded again.
+
 ## 1.1.1 (20 December 2026)
 
 ### Changed
