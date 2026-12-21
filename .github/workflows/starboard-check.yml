@@ -21,6 +21,8 @@ jobs:
           repository: TheMightyTRex/starboard
           ref: main
           path: starboard-src
+      - name: Install ffmpeg for the Direct play tests
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Run the tests that use Starboard's check
         env:
           STARBOARD_SRC: ${{ github.workspace }}/starboard-src
