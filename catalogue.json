@@ -699,7 +699,7 @@
     "network:port",
     "alerts:send"
    ],
-   "version": "2.1.4",
+   "version": "2.1.5",
    "starboard_api": ">=1.17 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/outside-services/starboard-plugin.json",
    "published": true,
@@ -709,11 +709,11 @@
    "logo_alt": "Uptime and status logo",
    "versions": [
     {
-     "version": "2.1.4",
+     "version": "2.1.5",
      "starboard_api": ">=1.17 <2.0",
-     "released": "2026-12-20",
+     "released": "2026-12-21",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/outside-services/starboard-plugin.json",
-     "changelog": "Matches the design system again: it uses the latest shared styles."
+     "changelog": "One copy of the design system: the status page uses the plug-ins' shared copy of the design system, so the plug-ins carry one copy instead of two. Nothing changes on screen."
     },
     {
      "version": "1.1.4",
@@ -1004,7 +1004,7 @@
     "network:port",
     "handoff:receive"
    ],
-   "version": "1.1.0",
+   "version": "1.1.1",
    "starboard_api": ">=1.25 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/tv-station/starboard-plugin.json",
    "published": true,

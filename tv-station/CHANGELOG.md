@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (21 December 2026)
+
+### Changed
+- **One copy of the design system:** the studio uses the plug-ins' shared copy of the design system, so the plug-ins carry one copy instead of two. Nothing changes on screen.
+
 ## 1.1.0 (20 December 2026)
 
 ### Added

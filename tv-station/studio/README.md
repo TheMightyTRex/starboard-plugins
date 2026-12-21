@@ -1,7 +1,7 @@
 # The TV channel studio (front end)
 
 A small Preact front end for the studio at `/t/<token>/studio` (DASH-699, phase 2). It is plain JSX, the design system's classes
-(`ds-components.css`, `ds-tokens.css`, served by `app.py`) and about 40 KB of script. No Tailwind, no router, no state library.
+(`_shared/ds-components.css`, `_shared/ds-tokens.css`, the plug-ins' one copy, served by `app.py`) and about 40 KB of script. No Tailwind, no router, no state library.
 
 - `src/logic.js` plain functions (origin words, routes, preview, display preferences). `src/parts.jsx` the parts (tree, field row,
   preview stage, display menu). `src/main.jsx` the app and its views. `src/studio.css` the layout only. `src/api.js` the JSON API.

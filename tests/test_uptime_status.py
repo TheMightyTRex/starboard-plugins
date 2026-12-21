@@ -678,7 +678,7 @@ class Server(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
         self.assertIn(b"<h1>Home services</h1>", body)
-        for path in ("/ds.css", "/status.css", "/theme.js", "/fonts/atkinson-hyperlegible-next.woff2"):
+        for path in ("/ds-tokens.css", "/ds-components.css", "/status.css", "/theme.js", "/font.woff2"):
             self.assertEqual(self.get(path)[0], 200, path)
         self.assertEqual(self.get("/push/nothing")[0], 404)
         self.app.checks_action({"action": "add", "value": "Backup: push"})
@@ -709,7 +709,7 @@ class Manifest(unittest.TestCase):
 
     def test_it_keeps_its_id_and_settings_and_needs_api_117(self):
         m = json.load(open(os.path.join(HERE, "starboard-plugin.json"), encoding="utf-8"))
-        self.assertEqual((m["id"], m["version"], m["starboard_api"]), ("outside-services", "2.1.4", ">=1.17 <2.0"))
+        self.assertEqual((m["id"], m["version"], m["starboard_api"]), ("outside-services", "2.1.5", ">=1.17 <2.0"))
         keys = {s["key"]: s for s in m["settings"]}
         self.assertEqual(keys["addresses"]["type"], "list")  # Outside services' settings, unchanged
         self.assertEqual((keys["minutes"]["type"], keys["minutes"]["default"]), ("number", 5))

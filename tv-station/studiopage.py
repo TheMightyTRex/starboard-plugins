@@ -122,7 +122,12 @@ def programmes(ch, flags):
 
 
 def _read(name):
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f:
+    """A file next to this one; the design system's copy (ds-*.css) is there in the image and in _shared/ in the repository."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(here, name)
+    if not os.path.isfile(path):
+        path = os.path.join(here, "..", "_shared", name)
+    with open(path, "rb") as f:
         return f.read()
 
 

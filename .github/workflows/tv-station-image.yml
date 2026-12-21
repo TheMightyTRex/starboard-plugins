@@ -5,7 +5,7 @@ name: TV station image
 on:
   push:
     branches: [main]
-    paths: ["tv-station/Dockerfile", "tv-station/studio/**", "tv-station/*.py", "tv-station/pack.schema.json", "tv-station/ds-tokens.css", "tv-station/ds-components.css", "tv-station/*.woff2", ".github/workflows/tv-station-image.yml"]
+    paths: ["tv-station/Dockerfile", "tv-station/studio/**", "tv-station/*.py", "tv-station/pack.schema.json", "_shared/ds-tokens.css", "_shared/ds-components.css", "tv-station/*.woff2", ".github/workflows/tv-station-image.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,6 +39,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: tv-station
+          build-contexts: shared=_shared
           platforms: linux/amd64,linux/arm64,linux/arm/v7
           push: true
           tags: |
