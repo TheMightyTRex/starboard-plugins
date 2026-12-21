@@ -285,7 +285,7 @@ NOTES = {
     "soulseek": "Adds to Reelix: music, books and audiobooks from Soulseek, through your VPN. Needs your own free Soulseek account.",
     "jellystat": "Adds to Jellyfin: a separate watch statistics app with its own database. Replaces nothing.",
     "kavita": "Stands alone: a separate reader for comics, manga and books. It never changes your folders.",
-    "library-cleanup": "Adds to Jellyfin and Reelix: moves watched or unwatched films and series to the holding folder. It never deletes.",
+    "library-cleanup": "Adds to Jellyfin: moves watched or unwatched films and series to the holding folder. It never deletes. Reelix is optional.",
     "library-health": "Adds to Jellyfin: lists films and series with no poster, description or year.",
     "line-speed": "Adds to Starboard: a nightly internet speed test, at 04:00 unless you choose another hour.",
     "maintainerr": "Adds to Jellyfin: a separate app with clean-up rules. It changes nothing until you give it a rule.",

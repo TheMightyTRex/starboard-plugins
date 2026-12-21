@@ -16,6 +16,14 @@ Your channels play in Jellyfin's Live TV, and they can play in other apps too. A
 - The app must be on your home network. The addresses use your server's address on your home network, so they do not work away from home.
 - Each channel someone watches uses your server, in any app. People watching the same channel share one stream, and **Channels playing at once** in Station settings still sets the most at once.
 
+The pictures on this page show this plug-in's own pages. Kodi and TiviMate have their own screens, so the steps for them are in words.
+
+![The Kept in Starboard list in Station settings, with Channels playing at once outlined (step 1)](../images/tv-station/watch-in-kodi-and-tivimate-1.png)
+
+![The Kept in Starboard list in Station settings, with Days in Jellyfin's guide outlined (step 2)](../images/tv-station/watch-in-kodi-and-tivimate-2.png)
+
+![Networks and channels, with the channel order and its Move up and Move down buttons outlined (step 3)](../images/tv-station/watch-in-kodi-and-tivimate-3.png)
+
 ## Find the two addresses
 
 The plug-in gives Jellyfin its two addresses when the channels are added, so Jellyfin is the easiest place to find them.

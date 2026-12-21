@@ -98,7 +98,9 @@ S("hdr-to-normal-colour-2.png", `${ch}/troubleshoot`, { h: 1100, prep: async (p)
 S("even-loudness-1.png", `${ch}/troubleshoot`, { h: 1400,
   prep: async (p) => { await runOnce(p); await p.locator("summary", { hasText: "The command FFmpeg ran" }).click(); await p.waitForTimeout(300);
     await p.locator("pre.code-block code").evaluate((c) => { const t = c.textContent; const m = t.match(/loudnorm=[^,\s]*/); if (!m) return; c.innerHTML = ""; c.append(t.slice(0, m.index)); const s = document.createElement("span"); s.id = "shot-loudnorm"; s.textContent = m[0]; c.append(s, t.slice(m.index + m[0].length)); for (const e of [c, c.parentElement]) { e.style.whiteSpace = "pre-wrap"; e.style.overflowWrap = "anywhere"; } }); await p.locator("#shot-loudnorm").evaluate((e) => e.scrollIntoView({ block: "center" })); },
-  marks: [{ t: (p) => p.locator("#shot-loudnorm") }, { t: (p) => p.locator(".studio-kept > div").filter({ hasText: /^Converting/ }) }] });
+  steps: [1], marks: [{ t: (p) => p.locator("pre.code-block").first(), step: 1 }] });
+S("even-loudness-2.png", `${ch}/troubleshoot`, { h: 1100, prep: async (p) => { await runOnce(p); }, steps: [2], marks: [{ t: (p) => p.locator(".studio-kept > div").filter({ hasText: /^Converting/ }), step: 2 }] });
+S("even-loudness-3.png", `${ch}/troubleshoot`, { steps: [1], marks: [{ t: (p) => R(p, "button", "Run the channel once"), step: 1 }] });
 // HDR before and after: two frames of a made-up test pattern (tools/tv_help_pictures/hdr_frames.py), as it is and through the plug-in's tone map.
 S("hdr-to-normal-colour-1.png", "/", { h: 520,
   prep: async (p) => {
@@ -155,6 +157,10 @@ const walk = (start, to) => async (p) => {
 };
 const choicesOf = (p) => p.locator(".wizard__step fieldset").first();
 const next = (p) => p.locator("#su-next");
+// Watch in Kodi and TiviMate: only this plug-in's own pages (no other app is shown). The apps' own screens are described in words.
+S("watch-in-kodi-and-tivimate-1.png", "/settings", { h: 1100, prep: (p) => p.getByRole("heading", { name: "Kept in Starboard" }).scrollIntoViewIfNeeded(), steps: [1], marks: [{ t: (p) => p.getByText("Channels playing at once", { exact: true }), step: 1 }] });
+S("watch-in-kodi-and-tivimate-2.png", "/settings", { h: 1100, prep: (p) => p.getByRole("heading", { name: "Kept in Starboard" }).scrollIntoViewIfNeeded(), steps: [2], marks: [{ t: (p) => p.getByText("Days in Jellyfin's guide", { exact: true }), step: 2 }] });
+S("watch-in-kodi-and-tivimate-3.png", "/", { steps: [3], marks: [{ t: (p) => [p.getByLabel("Films: On air"), R(p, "button", "Move Films up"), R(p, "button", "Move Films down")], side: "bottom", step: 3 }] });
 S("set-up-a-channel-or-network-1.png", "/", { prep: async (p) => {
     await p.route("**/api/setup/ready", async (route) => { const real = await (await route.fetch()).json(); await route.fulfill({ json: { items: real.items.map((x) => (x.id === "jellyfin" ? { ...x, ok: false, fix: "https://starboard.invalid/settings/apps" } : x)) } }); });
     await p.goto(`${BASE}/t/${TOKEN}/studio#/setup`); await p.reload(); await p.waitForSelector("#su-step-h"); await p.waitForTimeout(500); },
@@ -165,7 +171,9 @@ for (const [n, start, to, step] of wiz) {
   const target = to === "how" ? (p) => [p.locator("#su-how-order"), p.locator("#su-how-run"), p.locator("#su-how-start_on")] : to === "name" ? (p) => p.locator("#su-name") : choicesOf;
   S(`set-up-a-channel-or-network-${n}.png`, "/", { h: to === "shows" ? 1000 : 800, prep: walk(start, to), steps: [step], marks: [{ t: target, step, side: to === "how" ? "bottom" : "right" }] });
 }
-S("set-up-a-channel-or-network-10.png", "/", { h: 1300, prep: walk("channel", "check"), steps: [9], marks: [{ t: (p) => [R(p, "link", /^Change/).first(), R(p, "button", "Make the channel")], step: 9 }] });
+S("check-your-answers-1.png", "/", { h: 1300, prep: walk("channel", "check"), steps: [1], marks: [{ t: (p) => R(p, "link", /^Change/).first(), step: 1 }] });
+S("check-your-answers-2.png", "/", { h: 1300, prep: walk("channel", "check"), steps: [2], marks: [{ t: (p) => R(p, "button", "Make the channel"), step: 2 }] });
+S("check-your-answers-3.png", "/", { h: 1300, prefs: DARK, prep: walk("channel", "check"), steps: [3], marks: [{ t: (p) => R(p, "link", /^Change/).last(), step: 3 }] });
 S("set-up-a-channel-or-network-12.png", "/", { h: 1000, prep: walk("network", "channels"), steps: [4], marks: [{ t: (p) => R(p, "button", "Add the ticked channels"), step: 4 }] });
 S("set-up-a-channel-or-network-11.png", "/", { prep: async (p) => { await walk("channel", "check")(p); await R(p, "button", "Make the channel").click(); await p.waitForSelector("#su-done-h"); await p.waitForTimeout(600); },
   marks: [{ t: (p) => p.locator(".wizard__step .notice") }, { t: (p) => p.locator(".wizard__step .studio-tools") }] });
@@ -225,7 +233,7 @@ for (const s of shots) {
       return v;
     }, { marks: s.marks.map((m) => ({ step: m.step, side: m.side })), sels, steps: s.steps });
     await page.waitForTimeout(300);
-    if (!result.pass) { problems.push(`${s.file}: ${result.problems.join("; ")}`); console.log(s.file, "NOT TAKEN"); }
+    if (!result.pass) { if (process.env.DEBUG_FAIL) await page.screenshot({ path: `${OUT}/_fail-${s.file}` }).catch(() => {}); problems.push(`${s.file}: ${result.problems.join("; ")}`); console.log(s.file, "NOT TAKEN"); }
     else { await page.screenshot({ path: `${OUT}/${s.file}` }); console.log(s.file, "ok"); }
   } catch (e) { if (process.env.DEBUG_FAIL) await page.screenshot({ path: `${OUT}/_fail-${s.file}` }).catch(() => {}); problems.push(`${s.file}: ${String(e.message).split("\n")[0]}`); console.log(s.file, "NOT TAKEN"); }
   await ctx.close();
