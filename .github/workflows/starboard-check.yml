@@ -21,8 +21,8 @@ jobs:
           repository: TheMightyTRex/starboard
           ref: main
           path: starboard-src
-      - name: Install ffmpeg for the Direct play tests
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install ffmpeg, Pillow and openssl for the media and picture tests
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-pil openssl
       - name: Run the tests that use Starboard's check
         env:
           STARBOARD_SRC: ${{ github.workspace }}/starboard-src
@@ -30,4 +30,5 @@ jobs:
           test -f "$STARBOARD_SRC/starboard/plugins.py"
           mods=$(grep -l "STARBOARD_SRC\|starboard_cleaners\|starboard_check" tests/test_*.py | sed 's#tests/\(.*\)\.py#tests.\1#')
           echo "Running: $mods"
-          python3 -m unittest $mods
+          set -o pipefail
+          python3 -m unittest -v $mods 2>&1 | tee test.log | grep -E "skipped|^(FAIL|ERROR):|^Ran |^OK|^FAILED"
