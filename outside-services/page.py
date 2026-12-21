@@ -1,9 +1,9 @@
 """The status page (Uptime and status 2.0.0): one read-only page on the home network, written as plain HTML after each
 round of checks into the container's memory (/tmp), so it costs no disk writes and nothing runs when someone opens it.
 
-It uses the TRex Design System: its tokens and the parts of its components the page needs (ds-tokens.css and
-ds-components.css, the plug-ins' one copy in _shared/, written by the design system's tools/sync.py), the status chip with words, shape and colour together, and tables with
-a caption and row headers. It shows names, never addresses or heartbeat links, because anyone on the home network can
+It uses the TRex Design System (ds-tokens.css and ds-components.css, the plug-ins' one copy in _shared/, written by the
+design system's tools/sync.py): its status page part (status-page, status-head, status-group), the status chip with words,
+shape and colour together, and tables with a caption and row headers. It shows names, never addresses or heartbeat links, because anyone on the home network can
 open it. It does not refresh by itself, which would move a screen reader's place; it says when it was written.
 """
 import html
@@ -57,23 +57,23 @@ def build(title, groups, now=None):
 <title>{e(title)}</title>
 <link rel="stylesheet" href="ds-tokens.css">
 <link rel="stylesheet" href="ds-components.css">
-<link rel="stylesheet" href="status.css">
 <script src="theme.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the checks</a>
+<div class="status-page">
 <header class="status-head">
 <h1>{e(title)}</h1>
 <p class="status-summary">{e(summary)}</p>
 <p class="status-when">Written {e(when(now))}. Reload the page for the latest.</p>
 </header>
-<main id="main" class="status-main" tabindex="-1">"""]
+<main id="main" class="stack-4" tabindex="-1">"""]
     if not groups:
         out.append("<p>No checks have been added yet.</p>")
     for i, g in enumerate(groups):
         gid = f"g{i}"
         note = f'<p class="status-note">Maintenance: {e(g["maintenance"])}. Alerts are paused.</p>' if g["maintenance"] else ""
-        out.append(f"""<section class="card status-group" aria-labelledby="{gid}">
+        out.append(f"""<section class="status-group" aria-labelledby="{gid}">
 <div class="status-group__head"><h2 id="{gid}">{e(g['name'])}</h2>{chip(g['state'])}<p class="status-count">{g['up']} of {g['total']} up</p></div>
 {note}<div class="table-wrap" role="region" aria-labelledby="{gid}-cap" tabindex="0">
 <table class="table">
@@ -87,7 +87,8 @@ def build(title, groups, now=None):
                        f"<td>{percent(c['quarter'])}</td><td>{e(c['cert'] or 'None')}</td></tr>")
         out.append("</tbody></table></div></section>")
     out.append("""</main>
-<footer class="status-foot"><p>Made by Starboard's Uptime and status plug-in. This page only shows: nothing on it can change anything.</p></footer>
+<footer class="small muted"><p>Made by Starboard's Uptime and status plug-in. This page only shows: nothing on it can change anything.</p></footer>
+</div>
 </body>
 </html>
 """)

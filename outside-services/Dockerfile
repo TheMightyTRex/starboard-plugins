@@ -5,9 +5,9 @@ FROM python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b87
 # zlib's CVE-2026-4738 or krb5's 1.22.3 reaches the next build with no change here.
 RUN apk upgrade --no-cache
 WORKDIR /app
-COPY sbplugin.py app.py checks.py history.py windows.py page.py status.css theme.js font.woff2 /app/
+COPY sbplugin.py app.py checks.py history.py windows.py page.py font.woff2 /app/
 # The design system's one copy for the plug-ins (DASH-866), from _shared/: docker build --build-context shared=_shared outside-services
-COPY --from=shared ds-tokens.css ds-components.css /app/
+COPY --from=shared ds-tokens.css ds-components.css theme.js /app/
 # The Python modules the app imports, compiled once here: the container's file system is read only, so otherwise
 # every start compiles them again (measured 16 November 2026: start 0.71 to 0.15 processor seconds, first answer
 # 0.9 to 0.4 seconds, 0.6 MB less memory at rest, for about 3 MB more image).
