@@ -2,7 +2,13 @@
  "manifest_version": 1,
  "id": "tv-station",
  "name": "Create your own TV channel",
+<<<<<<< HEAD
  "version": "1.1.2",
+||||||| 81cf2f8
+ "version": "1.1.0",
+=======
+ "version": "1.1.1",
+>>>>>>> origin/main
  "description": "Your own TV channels in Jellyfin's Live TV, made from your films and series. Add your own branding with a corner logo, short title clips, transitions, Coming up next cards and coming-up trailers.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -293,6 +299,7 @@
  },
  "changes": [
   {
+<<<<<<< HEAD
    "version": "1.1.2",
    "date": "2026-12-21",
    "changed": [
@@ -309,6 +316,16 @@
    ]
   },
   {
+||||||| 81cf2f8
+=======
+   "version": "1.1.1",
+   "date": "2026-12-21",
+   "changed": [
+    "**One copy of the design system:** the studio uses the plug-ins' shared copy of the design system, so the plug-ins carry one copy instead of two. Nothing changes on screen."
+   ]
+  },
+  {
+>>>>>>> origin/main
    "version": "1.1.0",
    "date": "2026-12-20",
    "added": [
@@ -495,6 +512,45 @@
     "Plainer wording in the text and help pages. How it works has not changed.",
     "The copy of the design system's styles is current, with every theme and the latest components."
    ]
+<<<<<<< HEAD
+||||||| 81cf2f8
+  },
+  {
+   "version": "0.9.0",
+   "date": "2026-11-25",
+   "added": [
+    "**Fit for Adverts**: in a break grid, Adverts can be set to Fit, which adds as many whole adverts as the break has room for. Nothing is cut short, and the holding countdown makes up the rest of the time.",
+    "**Break length for each column**: Automatic, or 2 to 30 minutes. A column whose items need more time says so in words, and the programme still starts on time.",
+    "**File lists**: one page for every ident, promo clip, advert and PSA, with search, sorting, filters, paging, and several files added to a channel or taken off it together.",
+    "**PSA**: a new kind of item for the break grids, with its own files, checked when added."
+   ],
+   "fixed": [
+    "**The holding countdown and Back soon count what comes after them**: a bumper, promo or ident after them no longer makes the clock reach 0:00 early."
+   ]
+  },
+  {
+   "version": "0.8.0",
+   "date": "2026-11-23",
+   "added": [
+    "**Break grids**: two grids for each channel, In between programmes and Breaks, with up to 7 columns. Choose Random, Sequence, Day of week, or Morning, afternoon and evening, then drag items into the columns, or use the buttons and the keyboard.",
+    "**Where breaks go inside a programme**: at silence, at set times or at the end of a scene, and how many in each 30 minutes and in a film. Found once for each programme in the quiet hours, never while a channel streams.",
+    "A channel that has not changed its grids plays exactly as before."
+   ]
+=======
+  },
+  {
+   "version": "0.9.0",
+   "date": "2026-11-25",
+   "added": [
+    "**Fit for Adverts**: in a break grid, Adverts can be set to Fit, which adds as many whole adverts as the break has room for. Nothing is cut short, and the holding countdown makes up the rest of the time.",
+    "**Break length for each column**: Automatic, or 2 to 30 minutes. A column whose items need more time says so in words, and the programme still starts on time.",
+    "**File lists**: one page for every ident, promo clip, advert and PSA, with search, sorting, filters, paging, and several files added to a channel or taken off it together.",
+    "**PSA**: a new kind of item for the break grids, with its own files, checked when added."
+   ],
+   "fixed": [
+    "**The holding countdown and Back soon count what comes after them**: a bumper, promo or ident after them no longer makes the clock reach 0:00 early."
+   ]
+>>>>>>> origin/main
   }
  ]
 }

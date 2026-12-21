@@ -114,7 +114,7 @@ function Gallery({ model, say, fail }) {
             <div class="filter-chips" role="group" aria-labelledby="pk-kind-l">{PACK_FILTERS.map((f) => <button type="button" key={f.id} id={`pk-kind-${f.id}`} class="filter-chip" aria-pressed={kind === f.id ? "true" : "false"} onClick={() => setKind(f.id)}>{f.label}</button>)}</div></div>
         </div>
         <p class="studio-pick" role="status">{shown.length === 0 ? "No packs match." : `${shown.length} pack${shown.length === 1 ? "" : "s"} shown.`}</p>
-        <ul class="cards pack-gallery" style={{ "--card-rows": 8 }}>{shown.map((p) => <PackCard key={p.id} p={p} run={run} />)}</ul>
+        <ul class="cards pack-gallery" style={{ "--card-rows": 7 }}>{shown.map((p) => <PackCard key={p.id} p={p} run={run} />)}</ul>
         {data.packs.length === 0 && data.handoff.length === 0 && <p>No packs yet. Start a new pack in Make a pack, or make the example pack.</p>}
       </section>
       <section class="studio-block" aria-labelledby="pk-new-h">
@@ -244,7 +244,7 @@ function PackCard({ p, run }) {
       )}
       {!hand && <p class="hint">{usedWords(p.used_by)}</p>}
       {p.guard && !p.guard.ok && <ul class="hint">{[...p.guard.flash, ...p.guard.loudness].map((g) => <li key={g.file}>{g.file}: {g.words}</li>)}</ul>}
-      <p class="studio-tools">
+      <p class="card__actions actions">
         {!hand && <button type="button" class="btn" onClick={() => run({ op: "guard", pack: p.id }, "", `#pc-${p.id.replace(/[^a-z0-9-]/gi, "_")}`)}>Check for flashing and loudness<span class="visually-hidden"> in {p.name}</span></button>}
         {hand && <button type="button" class="btn btn--primary" onClick={() => run({ op: "handoff_use", name: p.id.slice(8) }, "", "#pk-q")}>Use this pack<span class="visually-hidden">: {p.name}</span></button>}
         {hand && !gone && <button type="button" class="btn" onClick={() => setGone(true)}>Take it out of the folder<span class="visually-hidden">: {p.name}</span></button>}

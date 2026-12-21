@@ -5,7 +5,13 @@ name: TV station image
 on:
   push:
     branches: [main]
+<<<<<<< HEAD
     paths: ["tv-station/Dockerfile", "tv-station/studio/**", "tv-station/*.py", "tv-station/pack.schema.json", "_shared/ds-tokens.css", "_shared/ds-components.css", "_shared/theme.js", "tv-station/*.woff2", ".github/workflows/tv-station-image.yml"]
+||||||| 81cf2f8
+    paths: ["tv-station/Dockerfile", "tv-station/studio/**", "tv-station/*.py", "tv-station/pack.schema.json", "tv-station/ds-tokens.css", "tv-station/ds-components.css", "tv-station/*.woff2", ".github/workflows/tv-station-image.yml"]
+=======
+    paths: ["tv-station/Dockerfile", "tv-station/studio/**", "tv-station/*.py", "tv-station/pack.schema.json", "_shared/ds-tokens.css", "_shared/ds-components.css", "tv-station/*.woff2", ".github/workflows/tv-station-image.yml"]
+>>>>>>> origin/main
   workflow_dispatch:
 permissions:
   contents: read
