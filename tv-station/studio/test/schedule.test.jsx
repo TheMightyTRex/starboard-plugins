@@ -62,7 +62,7 @@ for (const c of fixtures) {
     const col = { key: "b-0", name: "Column 1", preview: c.expect };
     const html = keep(render(<Timeline col={col} />));
     assert.match(html, /<div class="break-timeline" aria-hidden="true">/);
-    const segs = [...html.matchAll(/class="break-seg[^>]*style="width:\s*(\d+)%/g)].map((m) => Number(m[1]));
+    const segs = [...html.matchAll(/class="break-timeline__segment"[^>]*style="width:\s*(\d+)%/g)].map((m) => Number(m[1]));
     assert.equal(segs.length, c.expect.pieces.length);
     if (segs.length) assert.equal(segs.reduce((a, b) => a + b, 0), 100, "the bar adds up to the whole break");
     assert.equal((html.match(/<li>/g) || []).length, c.expect.pieces.length, "the list has a line for each piece");

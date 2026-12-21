@@ -1,4 +1,4 @@
-import { render } from "preact";
+import { Fragment, render } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import * as api from "./api.js";
 import { BreaksEditor } from "./breaks.jsx";
@@ -173,7 +173,7 @@ function App() {
         {route.area === "networks" && ready && <aside class="studio-side"><Tree model={model} route={route} open={open} onToggle={(k) => setOpen((o) => ({ ...o, [k]: !o[k] }))} /></aside>}
         <main class="studio-main" id="main">
           <p class="visually-hidden" role="status">{said}</p>
-          {error && <div class="notice notice--danger" role="alert"><p>{error}</p></div>}
+          {error && <div class="notice" data-tone="danger" role="alert"><p>{error}</p></div>}
           {!ready && !error && <p>Loading the studio.</p>}
           {ready && <View route={route} model={model} spec={spec} detail={detail} extra={extra} tier={model.network_tier_shown} onParts={setParts} onTry={onTry} still={still}
             onSet={onSet} onReset={onReset} onFlag={onFlag} say={setSaid} fail={setError} problems={problems} onProblem={(v) => setProblems({})} run={run} loadModel={loadModel} refresh={refresh} />}
@@ -321,7 +321,7 @@ function StationSettings(props) {
       <section aria-labelledby="ss-kept" class="studio-block"><h2 id="ss-kept" class="studio-h2">Kept in Starboard</h2>
         <p>These {extra.kept.length} stay in Starboard because it shows them in its own Settings.{" "}
           {extra.starboard_url ? <a href={`${extra.starboard_url}/settings`}>Open Starboard's settings</a> : "Open Starboard, then Settings, Plug-ins, TV channel, to change them."}</p>
-        <dl class="studio-kept">{extra.kept.map((k) => <div key={k.key}><dt>{k.label}</dt><dd>{k.value === "" ? "Not set" : k.value}</dd></div>)}</dl>
+        <dl class="facts studio-kept">{extra.kept.map((k) => <Fragment key={k.key}><dt>{k.label}</dt><dd>{k.value === "" ? "Not set" : k.value}</dd></Fragment>)}</dl>
       </section>
     </div>
   );

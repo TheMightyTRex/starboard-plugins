@@ -1,5 +1,6 @@
 // Troubleshoot a channel (DASH-850, issue 347): one button runs the channel's FFmpeg once for a few seconds, on demand only, and shows how
 // it went: a summary, the settings that made the command, what the programme's file holds, FFmpeg's log and the command itself.
+import { Fragment } from "preact";
 import { useState } from "preact/hooks";
 import * as api from "./api.js";
 import { focusSoon } from "./common.jsx";
@@ -41,7 +42,7 @@ export function TroubleshootReport({ report }) {
       <h3 id="ts-result-h" tabIndex={-1}>What the check found</h3>
       <div class="notice" data-tone={report.tone}><div class="notice__body"><span class="notice__title">{report.tone === "success" ? "It played" : "It did not play cleanly"}</span><p>{report.summary}</p></div></div>
       <h3 id="ts-settings-h">Settings</h3>
-      <dl class="studio-kept">{report.settings.map((r) => <div key={r.what}><dt>{r.what}</dt><dd>{r.value}</dd></div>)}</dl>
+      <dl class="facts studio-kept">{report.settings.map((r) => <Fragment key={r.what}><dt>{r.what}</dt><dd>{r.value}</dd></Fragment>)}</dl>
       <h3 id="ts-media-h">Media details</h3>
       <table class="table table--list"><caption class="visually-hidden">What the programme's file holds</caption>
         <thead><tr><th scope="col">Part</th><th scope="col">Details</th></tr></thead>

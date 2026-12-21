@@ -16,7 +16,8 @@ DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "studio-dist")
 ASSETS = {"studio.js": "text/javascript; charset=utf-8", "studio.css": "text/css; charset=utf-8",
           "font.woff2": "font/woff2"}
 # The design system's copies are served beside them under their own names.
-SHARED = {"tokens.css": ("ds-tokens.css", "text/css; charset=utf-8"), "components.css": ("ds-components.css", "text/css; charset=utf-8")}
+SHARED = {"tokens.css": ("ds-tokens.css", "text/css; charset=utf-8"), "components.css": ("ds-components.css", "text/css; charset=utf-8"),
+          "theme.js": ("theme.js", "text/javascript; charset=utf-8")}
 ASSET_NAME = re.compile(r"^[a-z0-9.-]{1,40}$")
 
 

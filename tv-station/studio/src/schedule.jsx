@@ -55,7 +55,7 @@ export function ScheduleArea({ route, model }) {
         ))}
       </div>
       <p class="visually-hidden" role="status" id="sch-status">{said}</p>
-      {error && <div class="notice notice--danger" role="alert"><p>{error}</p></div>}
+      {error && <div class="notice" data-tone="danger" role="alert"><p>{error}</p></div>}
     </div>
   );
 }
@@ -217,7 +217,7 @@ function WeekGrid({ cid, variant, onWeek, setSaid, setError }) {
       <div class="studio-tools">
         <button type="button" class="btn" disabled={!data.can_undo} onClick={() => act({ op: "undo" })}>Undo the last change</button>
         <button type="button" class="btn" id="sug-open" aria-expanded={suggest ? "true" : "false"} aria-controls="sug-panel" onClick={() => setSuggest(!suggest)}>Suggest a week</button>
-        <label class="studio-check"><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.currentTarget.checked)} /> Show the whole day</label>
+        <label class="check"><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.currentTarget.checked)} /> Show the whole day</label>
         {pick && <button type="button" class="btn" onClick={cancel}>Cancel placing</button>}
       </div>
       {suggest && <SuggestPanel data={data} onClose={() => { setSuggest(false); focusSoon("#sug-open"); }} onGo={(from, hours) => act({ op: "suggest", from, hours }, "A week is suggested. Check it, then save it or discard it", () => { setSuggest(false); focusSoon("#sug-draft"); })} />}
@@ -315,7 +315,7 @@ function WeekGrid({ cid, variant, onWeek, setSaid, setError }) {
           <select class="select" id="copy-from" value={copy.from} onChange={(e) => setCopy({ ...copy, from: e.currentTarget.value })}>{DAYS.map((d, i) => <option key={d} value={String(i)}>{d}</option>)}</select></div>
         <fieldset class="field-group"><legend>Copy to</legend>
           {DAYS.map((d, i) => String(i) !== copy.from && (
-            <label key={d} class="studio-check"><input type="checkbox" checked={copy.to.includes(i)} onChange={(e) => setCopy({ ...copy, to: e.currentTarget.checked ? [...copy.to, i] : copy.to.filter((x) => x !== i) })} /> {d}</label>))}
+            <label key={d} class="check"><input type="checkbox" checked={copy.to.includes(i)} onChange={(e) => setCopy({ ...copy, to: e.currentTarget.checked ? [...copy.to, i] : copy.to.filter((x) => x !== i) })} /> {d}</label>))}
         </fieldset>
         <p><button type="button" class="btn" disabled={!copy.to.length} onClick={() => act({ op: "copy_day", from: Number(copy.from), to: copy.to }, undefined, () => focusSoon("#copy-from"))}>Copy the day</button>
           <span class="hint"> The days copied to are replaced.</span></p>
@@ -495,7 +495,7 @@ function DatedSchedules({ cid, onWeek, setSaid, setError }) {
             {kind === "yearly" && <div class="studio-row">{dayField("dt-from", "Start", from, setFrom)}{dayField("dt-to", "End", to, setTo)}</div>}
             {kind === "days" && (
               <fieldset class="field-group"><legend>Days</legend>
-                {DAYS.map((d, k) => <label class="studio-check" key={d}><input type="checkbox" id={`dt-day-${k}`} checked={days.includes(k)} onChange={(e) => { setDays(e.currentTarget.checked ? [...days, k].sort() : days.filter((x) => x !== k)); setProblem(null); }} /> {d}</label>)}
+                {DAYS.map((d, k) => <label class="check" key={d}><input type="checkbox" id={`dt-day-${k}`} checked={days.includes(k)} onChange={(e) => { setDays(e.currentTarget.checked ? [...days, k].sort() : days.filter((x) => x !== k)); setProblem(null); }} /> {d}</label>)}
               </fieldset>)}
             {kind === "once" && (
               <div class="studio-row">
@@ -551,7 +551,7 @@ function SuggestPanel({ data, onClose, onGo }) {
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const part = (name, v, setV, id) => (
-    <div class="studio-row"><label class="studio-check"><input type="checkbox" id={`${id}-on`} checked={v.on} onChange={(e) => setV({ ...v, on: e.currentTarget.checked })} /> {name}</label>
+    <div class="studio-row"><label class="check"><input type="checkbox" id={`${id}-on`} checked={v.on} onChange={(e) => setV({ ...v, on: e.currentTarget.checked })} /> {name}</label>
       <div class="field studio-field"><label for={`${id}-from`}>From, {name.toLowerCase()}</label><select class="select" id={`${id}-from`} disabled={!v.on} value={v.a} onChange={(e) => setV({ ...v, a: e.currentTarget.value })}>{HALF_HOURS.slice(0, 48).map((t) => <option key={t}>{t}</option>)}</select></div>
       <div class="field studio-field"><label for={`${id}-to`}>To, {name.toLowerCase()}</label><select class="select" id={`${id}-to`} disabled={!v.on} value={v.b} onChange={(e) => setV({ ...v, b: e.currentTarget.value })}>{HALF_HOURS.slice(1).map((t) => <option key={t}>{t}</option>)}</select></div></div>
   );
