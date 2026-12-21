@@ -3,7 +3,7 @@
 ## 1.1.2 (21 December 2026)
 
 ### Changed
-- **The studio uses more of the design system:** cards, check boxes, the Display preferences panel, field labels, lists of settings and error notices are the design system's own, so they look and behave as they do in Starboard.
+- **The studio uses more of the design system:** cards, check boxes, the Display preferences panel, field labels, lists of settings and error notices are the design system's own, so they match Starboard.
 - **Numbered break timeline from the design system:** each piece of a break keeps its number and an edge for its kind, now in the design system's colours.
 - **Home page on the design system:** the plug-in's home page uses the design system's font, colours and layout, and follows your device's light or dark setting.
 
