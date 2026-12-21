@@ -14,7 +14,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from examples_src import (COMMON, EXAMPLES, IMAGE_VERSION, NEW_IN_IMAGE, TEXT_PATCH, TEXT_PATCH_CHANGE, TEXT_PATCH_DATE, TEXT_PATCH_2, TEXT_PATCH_2_CHANGE, TEXT_PATCH_2_DATE,
                           TEXT_PATCH_3, TEXT_PATCH_3_CHANGE, TEXT_PATCH_3_DATE, HAND_MAINTAINED, TEXT_PATCH_4, TEXT_PATCH_4_DATE,  # noqa: E402
-                          UPDATE_STEPS, VERSION, changes_for)
+                          UPDATE_STEPS, VERSION, FEATURE_5, FEATURE_5_DATE, changes_for)
 import make_logos  # noqa: E402
 
 DIGEST_FILE = os.path.join(ROOT, "tools", "examples-digest.txt")
@@ -131,10 +131,14 @@ def main():
             major, minor, patch = (int(x) for x in m["version"].split("."))
             m["version"] = f"{major}.{minor}.{patch + 1}"
             m["changes"] = [{"version": m["version"], "date": TEXT_PATCH_4_DATE, "changed": [TEXT_PATCH_4[pid]]}] + m["changes"]
+        if pid in FEATURE_5:  # 21 December 2026 (DASH-858): the next minor version, with its own entry
+            major, minor, _ = (int(x) for x in m["version"].split("."))
+            m["version"] = f"{major}.{minor + 1}.0"
+            m["changes"] = [{"version": m["version"], "date": FEATURE_5_DATE, "added": FEATURE_5[pid]}] + m["changes"]
         if pid in UPDATE_STEPS:
             m["update"] = UPDATE_STEPS[pid]
         order = ["manifest_version", "id", "name", "version", "description", "author", "licence", "homepage", "support_url",
-                 "starboard_api", "permissions", "needs", "requires", "containers", "resources", "health", "settings", "setup_required",
+                 "starboard_api", "capabilities", "permissions", "needs", "requires", "containers", "resources", "health", "settings", "setup_required",
                  "actions", "cards", "events", "jobs", "styles", "notices", "update", "switch", "logo", "changes"]
         m = {k: m[k] for k in order if k in m}
         if pid in HAND_MAINTAINED:
