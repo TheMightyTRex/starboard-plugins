@@ -456,12 +456,15 @@
     "library:holding",
     "network:lan"
    ],
-   "version": "1.1.1",
-   "starboard_api": ">=1.15 <2.0",
+   "version": "1.1.2",
+   "starboard_api": ">=1.19 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/library-cleanup/starboard-plugin.json",
    "published": true,
    "recommended": false,
    "replaces_or_adds": "Adds to Jellyfin: moves watched or unwatched films and series to the holding folder. It never deletes. Reelix is optional.",
+   "requires": [
+    "jellyfin"
+   ],
    "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5MaWJyYXJ5IGNsZWFuLXVwIGxvZ288L3RpdGxlPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjExIiBmaWxsPSIjNGQ1YjE2Ii8+PHJlY3QgeD0iOC41IiB5PSIxMSIgd2lkdGg9IjMxIiBoZWlnaHQ9IjcuNSIgcng9IjIiIGZpbGw9IiNmZmZmZmYiLz48cGF0aCBkPSJNMTEuNSAxOC41djE3YTIuNSAyLjUgMCAwIDAgMi41IDIuNWgyMGEyLjUgMi41IDAgMCAwIDIuNS0yLjV2LTE3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjQgMjN2OS41TTE5LjUgMjguNWw0LjUgNC41IDQuNS00LjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPgo=",
    "logo_alt": "Library clean-up logo"
   },

@@ -134,7 +134,7 @@ def main():
         if pid in UPDATE_STEPS:
             m["update"] = UPDATE_STEPS[pid]
         order = ["manifest_version", "id", "name", "version", "description", "author", "licence", "homepage", "support_url",
-                 "starboard_api", "permissions", "needs", "containers", "resources", "health", "settings", "setup_required",
+                 "starboard_api", "permissions", "needs", "requires", "containers", "resources", "health", "settings", "setup_required",
                  "actions", "cards", "events", "jobs", "styles", "notices", "update", "switch", "logo", "changes"]
         m = {k: m[k] for k in order if k in m}
         if pid in HAND_MAINTAINED:
@@ -335,6 +335,8 @@ def write_catalogue():
         if not note:
             raise ValueError(f"{pid}: add a line to NOTES in tools/make_examples.py saying what it replaces or adds to")
         rows[-1]["replaces_or_adds"] = note
+        if isinstance(m.get("requires"), list):  # API 1.19: an explicit need wins over one worked out from permissions
+            rows[-1]["requires"] = m["requires"]
         rows[-1].update(logo_fields(pid, m))
         rows[-1].update(versions(pid, m))
         if pid in REST:

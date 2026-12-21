@@ -2,13 +2,13 @@
  "manifest_version": 1,
  "id": "library-cleanup",
  "name": "Library clean-up",
- "version": "1.1.1",
+ "version": "1.1.2",
  "description": "Moves films and series to the holding folder when everyone has watched them, or nobody has for a long time. This stops your disks filling up. It never deletes, and each can be put back.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/library-cleanup",
  "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
- "starboard_api": ">=1.15 <2.0",
+ "starboard_api": ">=1.19 <2.0",
  "permissions": [
   "jellyfin:key",
   "reelix:key",
@@ -16,6 +16,9 @@
   "network:lan"
  ],
  "needs": [
+  "jellyfin"
+ ],
+ "requires": [
   "jellyfin"
  ],
  "containers": [
@@ -208,6 +211,13 @@
   "alt": "Library clean-up logo"
  },
  "changes": [
+  {
+   "version": "1.1.2",
+   "date": "2026-12-21",
+   "fixed": [
+    "**Needs Jellyfin only:** the Catalogue and the plug-in's page no longer say it needs Reelix. Reelix stays optional: with it, something moved to holding is not downloaded again."
+   ]
+  },
   {
    "version": "1.1.1",
    "date": "2026-12-20",

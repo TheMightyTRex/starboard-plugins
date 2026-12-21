@@ -456,7 +456,8 @@ class Safety(unittest.TestCase):
 
     def test_manifest(self):
         m = manifest("library-cleanup")
-        self.assertEqual(m["starboard_api"], ">=1.15 <2.0")
+        self.assertEqual(m["starboard_api"], ">=1.19 <2.0")  # 1.1.2: requires (API 1.19) says Jellyfin only
+        self.assertEqual(m["requires"], ["jellyfin"])
         self.assertEqual(m["permissions"], ["jellyfin:key", "reelix:key", "library:holding", "network:lan"])
         self.assertEqual(m["containers"][0]["volumes"], ["data", "media:holding"])
         self.assertEqual(m["containers"][0]["user"], "media")
