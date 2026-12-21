@@ -699,7 +699,7 @@
     "network:port",
     "alerts:send"
    ],
-   "version": "2.1.5",
+   "version": "2.1.6",
    "starboard_api": ">=1.17 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/outside-services/starboard-plugin.json",
    "published": true,
@@ -709,11 +709,11 @@
    "logo_alt": "Uptime and status logo",
    "versions": [
     {
-     "version": "2.1.5",
+     "version": "2.1.6",
      "starboard_api": ">=1.17 <2.0",
      "released": "2026-12-21",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/outside-services/starboard-plugin.json",
-     "changelog": "One copy of the design system: the status page uses the plug-ins' shared copy of the design system, so the plug-ins carry one copy instead of two. Nothing changes on screen."
+     "changelog": "Status page on the design system's status page part: the page header, the group cards and the footer are the design system's own, so its own style sheet is gone. It looks as before, with the groups as the design system draws them."
     },
     {
      "version": "1.1.4",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.6 (21 December 2026)
+
+### Changed
+- **Status page on the design system's status page part:** the page header, the group cards and the footer are the design system's own, so its own style sheet is gone. It looks as before, with the groups as the design system draws them.
+
 ## 2.1.5 (21 December 2026)
 
 ### Changed

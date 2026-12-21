@@ -47,7 +47,7 @@ OTHER = "Other checks"
 QUICK_GROUP = "Outside services"  # the addresses from Outside services 1.x keep a group of their own
 # The design system's one copy for the plug-ins (DASH-866): ds-*.css are next to app.py in the image, in _shared/ in the repository.
 STATIC = {"/ds-tokens.css": ("ds-tokens.css", "text/css; charset=utf-8"), "/ds-components.css": ("ds-components.css", "text/css; charset=utf-8"),
-          "/status.css": ("status.css", "text/css; charset=utf-8"), "/theme.js": ("theme.js", "text/javascript; charset=utf-8"),
+          "/theme.js": ("theme.js", "text/javascript; charset=utf-8"),
           "/font.woff2": ("font.woff2", "font/woff2")}
 WORDS = {"up": "Up", "down": "Down", "retry": "Trying again", "waiting": "Not checked yet", "off": "Paused"}
 CUSTOM_STATE = {"up": "ok", "down": "problem", "retry": "warning", "waiting": "unknown", "off": "off"}
