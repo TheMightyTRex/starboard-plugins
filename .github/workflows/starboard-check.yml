@@ -1,0 +1,33 @@
+# Runs every plug-in test that uses Starboard's own manifest and card checks, against Starboard's main branch.
+# Without Starboard's source these tests skip themselves, so a manifest Starboard refuses could still pass CI.
+name: Starboard's own check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  starboard-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: TheMightyTRex/starboard
+          ref: main
+          path: starboard-src
+      - name: Install ffmpeg for the Direct play tests
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Run the tests that use Starboard's check
+        env:
+          STARBOARD_SRC: ${{ github.workspace }}/starboard-src
+        run: |
+          test -f "$STARBOARD_SRC/starboard/plugins.py"
+          mods=$(grep -l "STARBOARD_SRC\|starboard_cleaners\|starboard_check" tests/test_*.py | sed 's#tests/\(.*\)\.py#tests.\1#')
+          echo "Running: $mods"
+          python3 -m unittest $mods

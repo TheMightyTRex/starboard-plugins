@@ -11,6 +11,7 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from helpers import ROOT, STARBOARD_SRC, load, manifest  # noqa: E402
@@ -37,7 +38,10 @@ def updated_settings(pid, values, old=None):
         pa._write(os.path.join(where, "manifest.json"), old or published(pid))
         pa._write(os.path.join(where, "settings.json"), values)
         pa._write(os.path.join(where, "state.json"), {"state": "disabled"})
-        plugin_life.update(data, pid, new, data)
+        meta = os.path.join(data, "jellyfin-metadata")  # a stand-in, so the test does not need Jellyfin installed here
+        os.makedirs(meta, exist_ok=True)
+        with mock.patch.object(pa, "jellyfin_metadata_dir", lambda _d: meta):
+            plugin_life.update(data, pid, new, data)
         return pa._read(os.path.join(where, "settings.json"))
 
 
