@@ -68,6 +68,12 @@ If something a channel needs is missing, the first step is **Is everything ready
 
 9. **Check your answers** lists each answer with **Change**. Select **Make the channel**.
 
+   ![Check your answers, with the first answer's Change link outlined (step 1)](../images/tv-station/check-your-answers-1.png)
+
+   ![Check your answers, with Make the channel outlined (step 2)](../images/tv-station/check-your-answers-2.png)
+
+   ![Check your answers in the dark display preference, with the last answer's Change link outlined (step 3)](../images/tv-station/check-your-answers-3.png)
+
 Branding, breaks, and sound and subtitles each have **Show more settings**. It adds the same settings the studio has for that part: the corner logo's size, place, opacity and overlays; the length of breaks between and inside programmes; and the sound track, subtitles and subtitle language of one rule. A setting there counts only while **Show more settings** is on.
 
 When the channel is made, the page says so and offers **Open the channel in the studio**, **Preview its branding** and **Set up another channel**. The channel shows in Jellyfin's Live TV once Jellyfin reads the guide again, usually within a few minutes.

@@ -76,6 +76,12 @@ So a channel that converts its programmes (a corner logo, the clock, a label or 
 
 To check a channel levels its sound, open it in the studio, then **Troubleshoot**, and select **Run the channel once**. **Converting** says **Yes**, and while a programme plays, the command FFmpeg ran has loudnorm in it.
 
+![A channel's Troubleshoot page with Run the channel once outlined (step 1)](../images/tv-station/even-loudness-3.png)
+
+![The Settings list with Converting, Yes, outlined (step 2)](../images/tv-station/even-loudness-2.png)
+
+![The command FFmpeg ran, with the whole command, including loudnorm, outlined (step 1)](../images/tv-station/even-loudness-1.png)
+
 ## Check it
 
 Open the channel in Jellyfin's Live TV. A programme that matches a rule with subtitles shows them along the foot of the picture, under the corner logo and title bars.
