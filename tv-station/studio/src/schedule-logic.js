@@ -110,3 +110,5 @@ export function previewSummary(col, grid) {
   return p.left_out.length ? `${out}. Left out so the programme starts on time: ${p.left_out.join(", ")}.` : `${out}.`;
 }
 export const KIND_TONE = { bumper: 1, ident: 2, promo: 3, other_promo: 3, coming_promo: 3, adverts: 4, psa: 5, holding: 6, back_soon: 6, fill: 6 };
+// Each tone's kind in the design system's break timeline (its colour and its edge).
+export const TIMELINE_KIND = ["promo", "bumper", "ident", "promo", "advert", "announcement", "filler"];

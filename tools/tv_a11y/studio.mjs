@@ -237,7 +237,7 @@ for (const [n, h] of [["packs", "/packs"], ["kit theme", `/packs/kit/${kid}/them
 {
   const { ctx, page } = await open("/settings");
   check("station settings: 26 moved settings are on the page", (await page.locator(".studio-block .studio-field").count()) === 26, await page.locator(".studio-block .studio-field").count());
-  check("station settings: the 8 that stay in Starboard are listed", (await page.locator(".studio-kept > div").count()) === 8);
+  check("station settings: the 8 that stay in Starboard are listed", (await page.locator(".studio-kept > dt").count()) === 8);
   await page.locator("#f-promo_keep").fill("4");
   await page.keyboard.press("Tab");
   await page.waitForTimeout(500);
@@ -397,7 +397,7 @@ const statusOf = (page) => page.locator("#sch-status").textContent();
 }
 {
   const { ctx, page } = await open(`/channel/${cid}/breaks`);
-  check("breaks: both grids, each with a preview bar that is aria-hidden and a numbered list", (await page.locator(".break-grid").count()) === 2 && (await page.locator(".break-timeline[aria-hidden=true]").count()) >= 2 && (await page.locator("ol.break-legend").count()) >= 2);
+  check("breaks: both grids, each with a preview bar that is aria-hidden and a numbered list", (await page.locator(".break-grid").count()) === 2 && (await page.locator(".break-timeline[aria-hidden=true]").count()) >= 2 && (await page.locator("ol.break-timeline__legend").count()) >= 2);
   check("breaks: the over-length warning is an alert", (await page.locator(".break-col__warning[role=alert]").count()) >= 0);
   // Do not repeat a break item within (DASH-845): named by its label, kept, announced, and focus stays on it
   check("breaks: the cooldown is named by its label and comes first", (await page.locator("label[for=t-cooldown]").textContent()) === "Do not repeat a break item within"

@@ -113,20 +113,20 @@ function AreaCard({ area, part, ids, real, scope, tier, videos, rowsFor, run, st
   const plain = rowsFor(area.items);
   const recipes = useRecipes(area.id, real.includes(value));
   return (
-    <li class="area-card" aria-labelledby={`ar-${area.id}`}>
+    <li class="card area-card" aria-labelledby={`ar-${area.id}`}>
       <div class="area-card__head">
-        <h3 id={`ar-${area.id}`}>{area.name}</h3>
+        <h3 class="card__title" id={`ar-${area.id}`}>{area.name}</h3>
         <div class="inherit-controls">
           <Chip id={`ar-${area.id}-origin`}>{originWords(scope, part.design.origin, tier)}</Chip>
           {own && <button type="button" class="btn btn--quiet" id={`reset-${area.id}`} aria-label={`Reset the design ${LOOK_PHRASE[area.id]}`} onClick={() => run({ op: "design_reset", area: area.id }, `#choose-${area.id}`)}>Reset</button>}
         </div>
       </div>
-      <p class="area-card__what">{area.about}</p>
+      <p class="card__meta area-card__what">{area.about}</p>
       <div class="area-card__choice">
         <Pic recipes={recipes} id={value} move={moveOf(value, ids)} video={video} play={false} look={part.look.value} />
         <div><p class="area-card__name" id={`ar-${area.id}-now`}>{choiceName(value, ids)}</p><Tags tags={tagsOf(value, ids, area, real)} /></div>
       </div>
-      <div class="area-card__actions">
+      <div class="actions area-card__actions">
         <button type="button" class="btn" id={`choose-${area.id}`} aria-haspopup="dialog" aria-describedby={`ar-${area.id}-now`} onClick={onChoose}>Choose a design<span class="visually-hidden"> {LOOK_PHRASE[area.id]}</span></button>
         <button type="button" class="btn btn--quiet" onClick={onPlay}>Play in the preview<span class="visually-hidden">: {area.name.toLowerCase()}</span></button>
       </div>

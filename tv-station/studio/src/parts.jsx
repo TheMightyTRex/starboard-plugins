@@ -261,9 +261,10 @@ export function DisplayMenu({ prefs, open, onToggle, onChange, onReset, buttonRe
     <label class="radio"><input type="radio" name={`pref-${name}`} value={value} checked={checked} onChange={() => onChange({ [name]: value })} /><span>{label}</span></label>
   );
   return (
-    <div class="studio-display">
+    <div class="popover-wrap studio-display">
       <button type="button" class="btn" ref={buttonRef} aria-expanded={open ? "true" : "false"} aria-controls="display-panel" onClick={onToggle}>Display preferences</button>
-      <div id="display-panel" class="panel studio-display__panel" hidden={!open} role="group" aria-label="Display preferences" onKeyDown={(e) => e.key === "Escape" && onToggle(true)}>
+      <div id="display-panel" class="popover" hidden={!open} role="group" aria-label="Display preferences" onKeyDown={(e) => e.key === "Escape" && onToggle(true)}>
+        <div class="popover__body stack-3">
         <fieldset class="field"><legend>Theme</legend>
           {radio("theme", "light", "Light", prefs.theme === "light")}
           {radio("theme", "dark", "Dark", prefs.theme === "dark")}
@@ -280,7 +281,8 @@ export function DisplayMenu({ prefs, open, onToggle, onChange, onReset, buttonRe
           {radio("motion", "off", "Allow movement", prefs.motion === "off")}
         </fieldset>
         <label class="switch"><span class="check__text"><strong>Drop shadows</strong></span><input type="checkbox" role="switch" checked={prefs.shadows} onChange={(e) => onChange({ shadows: e.currentTarget.checked })} /></label>
-        <p><button type="button" class="btn btn--quiet" onClick={onReset}>Reset display preferences</button></p>
+        </div>
+        <div class="popover__foot"><button type="button" class="btn btn--quiet" onClick={onReset}>Reset display preferences</button></div>
       </div>
     </div>
   );

@@ -88,8 +88,8 @@ export function BreakMarks({ cid, item, label, onClose, say }) {
       <p class="hint">The programme is {markClock(info.length)} long. Select a place on the bar to add a break there, or drag a break to move it. The table does the same from the keyboard.</p>
       <div class="break-timeline mk-bar" ref={bar} aria-hidden="true" onClick={barClick} onPointerMove={pinMove} onPointerUp={pinUp} data-auto={info.manual.length ? undefined : ""}>
         {parts.map((p, i) => (p.kind === "part"
-          ? <span key={i} class="break-seg break-seg--6" style={{ width: `${p.share}%` }}>{p.n}</span>
-          : <span key={i} class={`break-seg mk-pin${info.manual.length ? "" : " break-seg--3"}`} onPointerDown={info.manual.length ? (ev) => pinDown(ev, info.manual[p.n - 1]) : undefined} title={markClock(p.at)} />))}
+          ? <span key={i} class="break-timeline__segment" style={{ width: `${p.share}%` }}><span class="break-timeline__num">{p.n}</span></span>
+          : <span key={i} class="break-timeline__segment mk-pin" data-kind={info.manual.length ? "bumper" : "promo"} onPointerDown={info.manual.length ? (ev) => pinDown(ev, info.manual[p.n - 1]) : undefined} title={markClock(p.at)} />))}
       </div>
       {drag && <p class="hint" aria-hidden="true">Moving to {markClock(drag.to)}</p>}
       <form class="mk-add" onSubmit={add} noValidate>

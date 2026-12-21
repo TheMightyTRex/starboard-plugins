@@ -3593,12 +3593,14 @@ def studio_entry():
     return out
 
 
-HOME = """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{name}</title><style>body{{font:1.125rem/1.5 system-ui,sans-serif;margin:0;padding:24px 16px;background:#fff;color:#1a1a1a}}
-@media (prefers-color-scheme:dark){{body{{background:#121417;color:#f2f2f2}}}}main{{max-width:40rem;margin:auto}}</style></head>
-<body><main><h1>{name}</h1><p>{count}. They are in Jellyfin's Live TV, at the top of the channel list.</p>
+# The plain home page, on the design system (DASH-866): its tokens, components and font from /assets/, and the device's light or dark.
+HOME = """<!doctype html><html lang="en-GB" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{name}</title><link rel="stylesheet" href="/assets/tokens.css"><link rel="stylesheet" href="/assets/components.css">
+<script src="/assets/theme.js"></script></head>
+<body><main class="page"><div class="prose"><h1>{name}</h1><p>{count}. They are in Jellyfin's Live TV, at the top of the channel list.</p>
 <p>Change the channels in the studio. Open it from Starboard: Settings, Plug-ins, Create your own TV channel, then <strong>Open the studio</strong>,
-in a desktop browser.</p></main></body></html>"""
+in a desktop browser.</p></div></main></body></html>"""
+HOME_ASSETS = ("tokens.css", "components.css", "font.woff2", "theme.js")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -3644,7 +3646,7 @@ class Handler(BaseHTTPRequestHandler):
         if cache:
             self.send_header("Cache-Control", cache)
         if kind.startswith("text/html"):  # the plain home page: no scripts, no framing (a scanner's CSP and clickjacking warnings)
-            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'")
             self.send_header("X-Frame-Options", "DENY")
         self.end_headers()
         self.wfile.write(data)
@@ -3682,6 +3684,9 @@ class Handler(BaseHTTPRequestHandler):
                 s = state()
                 page = HOME.format(name=html.escape(station_name()), count=html.escape(sbplugin.plural(len(s["channels"]), "channel").capitalize()))
                 return self._bytes(200, page.encode(), "text/html; charset=utf-8")
+            if p.startswith("/assets/") and p[len("/assets/"):] in HOME_ASSETS:  # the home page's design system files
+                data, kind = studiopage.asset(p[len("/assets/"):])
+                return self._bytes(200, data, kind, "max-age=86400")
             m = re.match(r"^/t/([A-Za-z0-9_-]+)/(.+)$", p)
             if m:
                 return self._tv(m.group(1), m.group(2), urllib.parse.parse_qs(url.query))

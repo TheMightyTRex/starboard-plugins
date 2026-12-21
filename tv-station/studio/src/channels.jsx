@@ -102,7 +102,7 @@ export function ChannelsHome({ model, refresh, say, fail }) {
           {filtering && (
             <div class="studio-row" id="ch-filter">
               <div class="field studio-field"><label for="ch-q">Search channels</label><input class="input" id="ch-q" type="search" autoComplete="off" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></div>
-              <div class="field studio-field"><span class="studio-label" id="ch-show-l">Show</span>
+              <div class="field studio-field"><span class="field__label" id="ch-show-l">Show</span>
                 <div class="filter-chips" role="group" aria-labelledby="ch-show-l">
                   {[["all", "All"], ["on", "On air"], ["off", "Off air"]].map(([k, l]) => (
                     <button type="button" key={k} class="filter-chip" aria-pressed={kind === k ? "true" : "false"} onClick={() => setKind(k)}>{l}</button>
@@ -516,7 +516,7 @@ export function LibraryPicker({ detail, data, onClose, onAdded, onPick, picked, 
       foot={<><button type="button" class="btn btn--primary" id="pk-add" disabled={!n || busy} onClick={add}>{onPick ? (n ? `Choose the ${n} ticked` : "Choose the ticked ones") : n ? `Add the ${n} ticked` : "Add the ticked ones"}</button><button type="button" class="btn btn--quiet" onClick={onClose}>Cancel</button></>}>
       <p class="hint">Everything in your library, by kind. Tick as many as you like, then add them at once.</p>
       <div class="field"><label for="pk-q">Search by name</label><input class="input" id="pk-q" type="search" autoComplete="off" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></div>
-      <div class="field"><span class="studio-label" id="pk-k-l">Kind</span>
+      <div class="field"><span class="field__label" id="pk-k-l">Kind</span>
         <div class="filter-chips" role="group" aria-labelledby="pk-k-l">
           {data.kinds.map((k) => <button type="button" key={k.value} class="filter-chip" aria-pressed={kind === k.value ? "true" : "false"} onClick={() => setKind(k.value)}>{k.label}</button>)}
         </div></div>

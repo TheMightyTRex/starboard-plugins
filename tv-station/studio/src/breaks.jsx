@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "preact/hooks";
 import * as api from "./api.js";
 import { Confirm } from "./common.jsx";
 import { PlainRow } from "./parts.jsx";
-import { KIND_TONE, legend, previewSummary, secondsWords, shares } from "./schedule-logic.js";
+import { KIND_TONE, TIMELINE_KIND, legend, previewSummary, secondsWords, shares } from "./schedule-logic.js";
 
 const focusSoon = (sel) => requestAnimationFrame(() => document.querySelector(sel)?.focus());
 const choices = (map) => Object.entries(map).map(([value, label]) => ({ value, label }));
@@ -19,9 +19,9 @@ export function Timeline({ col }) {
     <div class="break-preview">
       <p id={`pv-${col.key}`}>{previewSummary(col)}</p>
       <div class="break-timeline" aria-hidden="true">
-        {p.pieces.map((x, i) => <span key={i} class={`break-seg break-seg--${KIND_TONE[x.kind] || 3}${x.elastic ? " break-seg--elastic" : ""}`} style={{ width: `${w[i]}%` }}>{i + 1}</span>)}
+        {p.pieces.map((x, i) => <span key={i} class="break-timeline__segment" data-kind={TIMELINE_KIND[x.elastic ? 6 : KIND_TONE[x.kind] || 3]} style={{ width: `${w[i]}%` }}><span class="break-timeline__num">{i + 1}</span></span>)}
       </div>
-      {p.pieces.length ? <ol class="break-legend" aria-labelledby={`pv-${col.key}`}>{legend(p.pieces).map((t) => <li key={t}>{t.replace(/^\d+\.\s/, "")}</li>)}</ol> : <p>Nothing plays in this break.</p>}
+      {p.pieces.length ? <ol class="break-timeline__legend" aria-labelledby={`pv-${col.key}`}>{legend(p.pieces).map((t) => <li key={t}>{t.replace(/^\d+\.\s/, "")}</li>)}</ol> : <p>Nothing plays in this break.</p>}
     </div>
   );
 }
