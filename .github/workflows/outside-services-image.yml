@@ -5,7 +5,7 @@ name: Uptime and status image
 on:
   push:
     branches: [main]
-    paths: ["outside-services/Dockerfile", "outside-services/app.py", "outside-services/sbplugin.py", "outside-services/checks.py", "outside-services/history.py", "outside-services/windows.py", "outside-services/page.py", "outside-services/ds.css", "outside-services/status.css", "outside-services/theme.js", "outside-services/font.woff2", ".github/workflows/outside-services-image.yml"]
+    paths: ["outside-services/Dockerfile", "outside-services/app.py", "outside-services/sbplugin.py", "outside-services/checks.py", "outside-services/history.py", "outside-services/windows.py", "outside-services/page.py", "_shared/ds-tokens.css", "_shared/ds-components.css", "outside-services/status.css", "outside-services/theme.js", "outside-services/font.woff2", ".github/workflows/outside-services-image.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,6 +30,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: outside-services
+          build-contexts: shared=_shared
           platforms: linux/amd64,linux/arm64,linux/arm/v7
           push: true
           tags: |

@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "tv-station",
  "name": "Create your own TV channel",
- "version": "1.1.0",
+ "version": "1.1.1",
  "description": "Your own TV channels in Jellyfin's Live TV, made from your films and series. Add your own branding with a corner logo, short title clips, transitions, Coming up next cards and coming-up trailers.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -293,6 +293,13 @@
  },
  "changes": [
   {
+   "version": "1.1.1",
+   "date": "2026-12-21",
+   "changed": [
+    "**One copy of the design system:** the studio uses the plug-ins' shared copy of the design system, so the plug-ins carry one copy instead of two. Nothing changes on screen."
+   ]
+  },
+  {
    "version": "1.1.0",
    "date": "2026-12-20",
    "added": [
@@ -491,15 +498,6 @@
    ],
    "fixed": [
     "**The holding countdown and Back soon count what comes after them**: a bumper, promo or ident after them no longer makes the clock reach 0:00 early."
-   ]
-  },
-  {
-   "version": "0.8.0",
-   "date": "2026-11-23",
-   "added": [
-    "**Break grids**: two grids for each channel, In between programmes and Breaks, with up to 7 columns. Choose Random, Sequence, Day of week, or Morning, afternoon and evening, then drag items into the columns, or use the buttons and the keyboard.",
-    "**Where breaks go inside a programme**: at silence, at set times or at the end of a scene, and how many in each 30 minutes and in a film. Found once for each programme in the quiet hours, never while a channel streams.",
-    "A channel that has not changed its grids plays exactly as before."
    ]
   }
  ]

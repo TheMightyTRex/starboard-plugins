@@ -1,8 +1,8 @@
 """The status page (Uptime and status 2.0.0): one read-only page on the home network, written as plain HTML after each
 round of checks into the container's memory (/tmp), so it costs no disk writes and nothing runs when someone opens it.
 
-It uses the TRex Design System: its tokens and the parts of its components the page needs (ds.css, made by
-make_css.py from the design system's own files), the status chip with words, shape and colour together, and tables with
+It uses the TRex Design System: its tokens and the parts of its components the page needs (ds-tokens.css and
+ds-components.css, the plug-ins' one copy in _shared/, written by the design system's tools/sync.py), the status chip with words, shape and colour together, and tables with
 a caption and row headers. It shows names, never addresses or heartbeat links, because anyone on the home network can
 open it. It does not refresh by itself, which would move a screen reader's place; it says when it was written.
 """
@@ -55,7 +55,8 @@ def build(title, groups, now=None):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>{e(title)}</title>
-<link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="ds-tokens.css">
+<link rel="stylesheet" href="ds-components.css">
 <link rel="stylesheet" href="status.css">
 <script src="theme.js"></script>
 </head>

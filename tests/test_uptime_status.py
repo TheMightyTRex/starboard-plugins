@@ -678,7 +678,7 @@ class Server(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
         self.assertIn(b"<h1>Home services</h1>", body)
-        for path in ("/ds.css", "/status.css", "/theme.js", "/fonts/atkinson-hyperlegible-next.woff2"):
+        for path in ("/ds-tokens.css", "/ds-components.css", "/status.css", "/theme.js", "/font.woff2"):
             self.assertEqual(self.get(path)[0], 200, path)
         self.assertEqual(self.get("/push/nothing")[0], 404)
         self.app.checks_action({"action": "add", "value": "Backup: push"})
