@@ -5,11 +5,15 @@ this helper does that part. Both containers run inside the VPN's network, so it 
 
 What it does, about once a minute and when you press Apply settings now:
 - makes the downloads folder (media/music/slskd), which slskd needs to exist;
-- builds slskd's settings (YAML) from your settings: your Soulseek account, what you share (nothing unless you chose one
-  folder), where it saves, and the port it listens on;
+- builds slskd's settings (YAML) from your settings: your Soulseek account, what you share (nothing unless you chose
+  up to three folders), where it saves, its speed limits and upload slots (0.2.0), and the port it listens on;
 - when they differ from the last ones it applied, signs in to slskd's web API as the user Starboard made for it
   (the password is a secret Starboard made for this install) and sends them with PUT /api/v0/options/yaml;
-- reads slskd's state (GET /api/v0/application and the transfers) for the card.
+- reads slskd's state (GET /api/v0/application and the transfers) for the card;
+- asks slskd to scan the shared folders again when you press Scan shared folders again (PUT /api/v0/shares).
+
+slskd 0.26 keeps speed limits under transfers (transfers.upload.slots and speed_limit, transfers.download.speed_limit,
+in KiB a second; checked on a slskd 0.26.2 test container). A limit of 0 is left out, so slskd has none.
 
 Your Soulseek password is read from the settings each time. It goes only to slskd's own settings file in this plug-in's
 data folder (slskd keeps it there) and is never written to /data here, to a card, to a screen, to the log or to an error
@@ -26,7 +30,7 @@ from sbplugin import band, serve, setting
 
 SLSKD = os.environ.get("SLSKD_URL", "http://127.0.0.1:5030").rstrip("/")
 WEB_USER = os.environ.get("SLSKD_WEB_USER", "starboard")
-DOWNLOADS = os.environ.get("DOWNLOADS_DIR", "/media/music/slskd")
+DEFAULT_DOWNLOADS = os.environ.get("DOWNLOADS_DIR", "/media/music/slskd")
 MEDIA_TOP = "media/music"
 LISTEN_PORT = 50300
 TOKEN = {"value": ""}
@@ -50,15 +54,41 @@ def yaml_text(value):
     return json.dumps(str(value), ensure_ascii=False)
 
 
+def inside_music(folder):
+    """A folder setting inside media/music, as slskd sees it (/media/music/...), or "" when it is anywhere else."""
+    folder = str(folder or "").strip().rstrip("/")
+    if not (folder == MEDIA_TOP or folder.startswith(MEDIA_TOP + "/")) or ".." in folder.split("/") or "\n" in folder:
+        return ""
+    return "/" + folder
+
+
+def downloads():
+    """Where slskd saves: the chosen folder inside media/music (0.2.0), or media/music/slskd. Never media/music itself,
+    so what is downloaded stays apart from the library."""
+    chosen = inside_music(setting("download_folder", ""))
+    if not chosen or chosen in ("/" + MEDIA_TOP, "/" + MEDIA_TOP + "/slskd"):
+        return DEFAULT_DOWNLOADS  # the plug-in's own (DOWNLOADS_DIR), which is media/music/slskd
+    return chosen
+
+
 def share_directories():
-    """Absolute paths slskd shares: none unless the person chose one folder inside media/music. The downloads folder is
-    always left out."""
+    """Absolute paths slskd shares: none unless the person chose folders inside media/music (up to three). The downloads
+    folder is always left out."""
     if setting("share_mode", "none") != "folder":
         return []
-    folder = str(setting("share_folder", "") or "").rstrip("/")
-    if not (folder == MEDIA_TOP or folder.startswith(MEDIA_TOP + "/")) or ".." in folder.split("/"):
-        return []
-    return ["/" + folder, "!" + DOWNLOADS]
+    chosen = [inside_music(setting(k, "")) for k in ("share_folder", "share_folder_2", "share_folder_3")]
+    chosen = [c for n, c in enumerate(chosen) if c and c not in chosen[:n]]
+    return chosen + ["!" + downloads()] if chosen else []
+
+
+def whole(key, low, high, default=None):
+    """A whole number setting kept inside its limits; not set is the manifest's default, anything else the lowest."""
+    default = low if default is None else default
+    try:
+        n = int(setting(key, default))
+    except (TypeError, ValueError):
+        return low
+    return min(max(n, low), high)
 
 
 def wanted_yaml():
@@ -73,7 +103,11 @@ def wanted_yaml():
         lines += ["  directories:"] + [f"    - {yaml_text(s)}" for s in shares]
     else:
         lines += ["  directories: []"]
-    lines += ["directories:", f"  downloads: {yaml_text(DOWNLOADS)}", '  incomplete: "/app/incomplete"']
+    lines += ["directories:", f"  downloads: {yaml_text(downloads())}", '  incomplete: "/app/incomplete"']
+    up, down = whole("upload_limit", 0, 1_000_000), whole("download_limit", 0, 1_000_000)
+    lines += ["transfers:", "  upload:", f"    slots: {whole('upload_slots', 1, 100, 10)}"] + ([f"    speed_limit: {up}"] if up else [])
+    if down:
+        lines += ["  download:", f"    speed_limit: {down}"]
     return "\n".join(lines) + "\n"
 
 
@@ -110,7 +144,7 @@ def sync(force=False):
     text = wanted_yaml()
     if not text:
         return "Not applied: add your Soulseek name and password and tick that you understand"
-    os.makedirs(DOWNLOADS, exist_ok=True)
+    os.makedirs(downloads(), exist_ok=True)
     now = digest(text)
     if not force and sb.remember("applied", {}).get("digest") == now:
         return "Already applied"
@@ -193,8 +227,8 @@ def reelix_screen():
         ("address", "Address", "this server's address, as you open Starboard"),
         ("port", "Port", "5030"),
         ("key", "API key", key or "not made yet: turn the plug-in on first"),
-        ("folder", "Downloads folder as slskd names it", DOWNLOADS),
-        ("map", "Remote path mapping", f"remote {DOWNLOADS}, local the folder Reelix uses for media/music/slskd"),
+        ("folder", "Downloads folder as slskd names it", downloads()),
+        ("map", "Remote path mapping", f"remote {downloads()}, local the folder Reelix uses for {downloads().lstrip('/')}"),
     ]
     return {"type": "list", "title": "Use it in Reelix",
             "intro": "In Reelix, go to Settings, Download clients, Add, then choose slskd (Soulseek). Give it these values and leave Also add the slskd indexer on. "
@@ -202,7 +236,20 @@ def reelix_screen():
             "items": [{"id": k, "title": f"{t}: {v}", "on": True, "actions": []} for k, t, v in rows]}
 
 
-ROUTES = {"/health": health, "/status": status, "/screen/reelix": reelix_screen, ("POST", "/apply"): apply}
+def rescan(body=None):
+    """Scan shared folders again: slskd reads the shared folders anew, so files added since show to other people."""
+    if not share_directories():
+        return {"said": "Nothing is shared, so there is nothing to scan. Choose folders under Sharing first"}
+    try:
+        call("/api/v0/shares", method="PUT")
+    except urllib.error.HTTPError as e:
+        raise ValueError(f"slskd refused the scan (error {e.code})") from None
+    except (OSError, urllib.error.URLError):
+        raise ValueError("slskd is not answering yet. Try again in a minute") from None
+    return {"said": "slskd is scanning the shared folders. New files show to other people when it finishes"}
+
+
+ROUTES = {"/health": health, "/status": status, "/screen/reelix": reelix_screen, ("POST", "/apply"): apply, ("POST", "/rescan"): rescan}
 
 if __name__ == "__main__":
     sb.every(60, job)

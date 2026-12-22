@@ -116,12 +116,12 @@ class Yaml(unittest.TestCase):
         y = app.wanted_yaml()
         self.assertIn(f'username: "{NAME}"', y)
         self.assertIn("directories: []", y)
-        self.assertIn(f'downloads: "{app.DOWNLOADS}"', y)
+        self.assertIn(f'downloads: "{app.downloads()}"', y)
         self.assertIn("listen_port: 50300", y)
 
     def test_one_chosen_folder_is_shared_and_the_downloads_folder_never(self):
         app = helper({**GOOD, "share_mode": "folder", "share_folder": "media/music/Shared"})
-        self.assertEqual(app.share_directories(), ["/media/music/Shared", "!" + app.DOWNLOADS])
+        self.assertEqual(app.share_directories(), ["/media/music/Shared", "!" + app.downloads()])
         self.assertIn('- "/media/music/Shared"', app.wanted_yaml())
 
     def test_a_folder_outside_media_music_or_with_dots_is_not_shared(self):
@@ -130,6 +130,31 @@ class Yaml(unittest.TestCase):
             self.assertEqual(app.share_directories(), [], bad)
         app = helper({**GOOD, "share_mode": "none", "share_folder": "media/music/Shared"})
         self.assertEqual(app.share_directories(), [])
+
+    def test_up_to_three_folders_are_shared_once_each(self):
+        app = helper({**GOOD, "share_mode": "folder", "share_folder": "media/music/A", "share_folder_2": "media/music/B",
+                      "share_folder_3": "media/music/A"})
+        self.assertEqual(app.share_directories(), ["/media/music/A", "/media/music/B", "!" + app.downloads()])
+        app = helper({**GOOD, "share_mode": "folder", "share_folder_2": "/etc", "share_folder_3": "media/music/C"})
+        self.assertEqual(app.share_directories(), ["/media/music/C", "!" + app.downloads()])
+
+    def test_speed_limits_and_slots_go_under_transfers_and_no_limit_is_left_out(self):
+        y = helper(GOOD).wanted_yaml()
+        self.assertIn("transfers:\n  upload:\n    slots: 10\n", y)
+        self.assertNotIn("speed_limit", y)
+        y = helper({**GOOD, "upload_limit": 500, "download_limit": 2000, "upload_slots": 3}).wanted_yaml()
+        self.assertIn("transfers:\n  upload:\n    slots: 3\n    speed_limit: 500\n  download:\n    speed_limit: 2000\n", y)
+        y = helper({**GOOD, "upload_limit": "lots", "upload_slots": 5000}).wanted_yaml()
+        self.assertIn("slots: 100", y)
+        self.assertIn("slots: 1\n", helper({**GOOD, "upload_slots": "many"}).wanted_yaml())
+        self.assertNotIn("speed_limit", y)
+
+    def test_the_downloads_folder_may_be_chosen_inside_media_music_only(self):
+        app = helper({**GOOD, "download_folder": "media/music/Soulseek"})
+        self.assertEqual(app.downloads(), "/media/music/Soulseek")
+        for other in ("media/music", "media/films", "media/music/../x", ""):
+            app = helper({**GOOD, "download_folder": other})
+            self.assertEqual(app.downloads(), app.DEFAULT_DOWNLOADS, other)
 
     def test_odd_passwords_stay_one_value(self):
         for pw in ('a"b\\c', "it's: {x} # y\n", "ünï-çödé"):
@@ -162,7 +187,7 @@ class Sending(unittest.TestCase):
         self.assertTrue(puts[0][0].endswith("/api/v0/options/yaml"))
         self.assertIn(f'username: "{NAME}"', json.loads(puts[0][2]))
         self.assertEqual(puts[0][3]["Authorization"], "Bearer tok")
-        self.assertTrue(os.path.isdir(self.app.DOWNLOADS))
+        self.assertTrue(os.path.isdir(self.app.downloads()))
 
     def test_the_password_is_not_kept_here(self):
         with mock.patch.object(self.app.sb, "fetch", self.fetch):
@@ -190,6 +215,20 @@ class Sending(unittest.TestCase):
         out = self.app.clean(e)
         for secret in (PASSWORD, os.environ["SLSKD_WEB_PASSWORD"], os.environ["SLSKD_API_KEY_VALUE"]):
             self.assertNotIn(secret, out)
+
+    def test_scan_again_asks_slskd_only_when_something_is_shared(self):
+        seen = []
+
+        def fetch(url, headers=None, data=None, method=None, **kw):
+            seen.append((method, url.rsplit("/api/v0", 1)[-1]))
+            return {"token": "t"} if url.endswith("/session") else {}
+        with mock.patch.object(self.app.sb, "fetch", fetch):
+            self.assertIn("Nothing is shared", self.app.rescan()["said"])
+            self.assertEqual(seen, [])
+        shared = helper({**GOOD, "share_mode": "folder", "share_folder": "media/music/A"})
+        with mock.patch.object(shared.sb, "fetch", fetch):
+            self.assertIn("scanning", shared.rescan()["said"])
+        self.assertIn(("PUT", "/shares"), seen)
 
     def test_apply_says_plainly_when_slskd_is_not_there(self):
         def fetch(url, **kw):
