@@ -71,7 +71,9 @@ class Collection(unittest.TestCase):
                  "calibre-web": ">=1.20 <2.0",  # Calibre-Web 1.2.0: first_sign_in, the password Starboard shows once, API 1.20
                  "soulseek": ">=1.15 <2.0",
                  "audiobookbay": ">=1.29 <2.0",
-                 "line-speed": ">=1.32 <2.0"}  # Line speed 1.2.0: settings-schema and task-progress, API 1.32 (DASH-858)  # Soulseek 0.1.0: user media, tmpfs and the VPN publish, API 1.15
+                 "line-speed": ">=1.32 <2.0",  # Line speed 1.2.0: settings-schema and task-progress, API 1.32 (DASH-858)
+                 # 1.2.0 of these: buttons that run in their own app, through Starboard (own-app-operations, API 1.34, DASH-865)
+                 "kavita": ">=1.34 <2.0", "seerr": ">=1.34 <2.0", "maintainerr": ">=1.34 <2.0"}  # Line speed 1.2.0: settings-schema and task-progress, API 1.32 (DASH-858)  # Soulseek 0.1.0: user media, tmpfs and the VPN publish, API 1.15
         for pid in IDS:
             m = manifest(pid)
             self.assertEqual(m["starboard_api"], newer.get(pid, ">=1.14 <2.0"), pid)

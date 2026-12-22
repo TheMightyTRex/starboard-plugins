@@ -1,17 +1,30 @@
 [Help centre](../README.md) · Developers · reference
 <!-- help: dev / build -->
-<!-- plugin-api: 1.29 -->
+<!-- plugin-api: 1.34 -->
 
 # Plug-in API for the collection
 
-Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.29
-(each plug-in's Install page says which), and Starboard 0.46.3 has plug-in API 1.29. This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
+Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.34
+(each plug-in's Install page says which). Starboard 0.46.3 has plug-in API 1.29; the next Starboard has 1.34. This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
 Starboard's help has the full references.
 
 ## When would you use it
 
 - You want to change a plug-in here, or add one, and need to know what it must do.
 - You are bringing a plug-in of your own up to a newer plug-in API.
+
+## What plug-in API 1.34 added
+
+- `own-app-operations` and the permission `app:own`: an app plug-in's buttons can run named operations in its own app, such as a Kavita scan. Starboard reads the app's key itself and never hands it to the plug-in. An action names an `operation` and its `args` instead of a `path`. Kavita, Seerr, Maintainerr, Tdarr and Wizarr use it. Read [Operations in its own app](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#operations-in-its-own-app-api-134).
+- `{setting:<key>}` in a container's `env`, for a choice, number, switch or time setting. Navidrome uses it. Added 22 December 2026.
+
+## What plug-in API 1.33 added
+
+- `app-operations`: named operations in Jellyfin or Reelix, run by Starboard with the key it keeps. A plug-in with `starboard_api` from 1.33 cannot ask for `jellyfin:key` or `reelix:key`. Added 22 December 2026.
+
+## What plug-in API 1.32 added
+
+- `settings-schema`: settings on Starboard's shared settings form. `task-progress`: a button marked `task` reports its steps and progress. Line speed uses both. Added 21 December 2026.
 
 ## What plug-in API 1.29 added
 

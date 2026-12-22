@@ -164,6 +164,33 @@
     "sha256": "666a54f41858b40135f88f1c62b889124c9123e77ea6e0385dd9b31114dcb4b1",
     "note": "The last Line speed for plug-in API 1.14 to 1.31, kept when 1.2.0 needs 1.32 for its settings form and Test now's progress (DASH-858)"
    }
+  ],
+  "kavita": [
+   {
+    "version": "1.1.5",
+    "starboard_api": ">=1.14 <2.0",
+    "commit": "b5a1a1cc8ee667e37a5f7debbb9740c74362b63e",
+    "sha256": "1162c36592269406049b2f65a54860b062a3b7016eb8b09c6a11161b6b410f5a",
+    "note": "The last Kavita for plug-in API 1.14 to 1.33, kept when 1.2.0 needs 1.34 for its buttons and settings in Starboard (DASH-865)."
+   }
+  ],
+  "seerr": [
+   {
+    "version": "1.1.3",
+    "starboard_api": ">=1.14 <2.0",
+    "commit": "b5a1a1cc8ee667e37a5f7debbb9740c74362b63e",
+    "sha256": "0d4ad1f83032b0907bb793ecff1dc369f300962e53baf38c5bd3b1b78f09af8b",
+    "note": "The last Seerr for plug-in API 1.14 to 1.33, kept when 1.2.0 needs 1.34 for its buttons and settings in Starboard (DASH-865)."
+   }
+  ],
+  "maintainerr": [
+   {
+    "version": "1.1.3",
+    "starboard_api": ">=1.14 <2.0",
+    "commit": "b5a1a1cc8ee667e37a5f7debbb9740c74362b63e",
+    "sha256": "ea61f27180d33a28d9953d3aed402925fd2aa29f8d04fce7785dfbf3ffced182",
+    "note": "The last Maintainerr for plug-in API 1.14 to 1.33, kept when 1.2.0 needs 1.34 for its buttons and settings in Starboard (DASH-865)."
+   }
   ]
  }
 }

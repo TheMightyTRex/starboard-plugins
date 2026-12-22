@@ -13,7 +13,9 @@ REQUIRED = ("manifest_version", "id", "name", "version", "description", "author"
             "starboard_api", "permissions", "containers", "logo", "changes")
 PERMISSIONS = {"alerts:send", "appearance:styles", "apps:read", "downloads:read", "handoff:receive", "jellyfin:key",
                "jellyfin:metadata", "library:holding", "media:read", "network:lan", "network:port", "network:vpn",
-               "power:hold", "reelix:key", "system:read", "fetch"}
+               "power:hold", "reelix:key", "system:read", "fetch",
+               # API 1.33 and 1.34 (DASH-859, DASH-865): operations Starboard runs with the key it keeps
+               "jellyfin:refresh", "jellyfin:read", "jellyfin:people", "jellyfin:manage", "reelix:read", "reelix:search", "app:own"}
 SETTING_TYPES = {"folder", "switch", "custom", "number", "choice", "text", "secret", "list", "address", "schedule", "time"}  # time: API 1.24, first used by Convert
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 CONTRACTION = re.compile(r"\b(?:can't|won't|don't|doesn't|isn't|aren't|wasn't|weren't|hasn't|haven't|didn't|couldn't|shouldn't|"

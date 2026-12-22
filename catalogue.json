@@ -455,10 +455,11 @@
    "author": "TheMightyTRexUK",
    "permissions": [
     "network:lan",
-    "network:port"
+    "network:port",
+    "app:own"
    ],
-   "version": "1.1.5",
-   "starboard_api": ">=1.14 <2.0",
+   "version": "1.2.0",
+   "starboard_api": ">=1.34 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/kavita/starboard-plugin.json",
    "published": true,
    "recommended": false,
@@ -467,11 +468,17 @@
    "logo_alt": "Kavita logo",
    "versions": [
     {
+     "version": "1.2.0",
+     "starboard_api": ">=1.34 <2.0",
+     "released": "2026-12-22",
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/kavita/starboard-plugin.json",
+     "changelog": "Scan the libraries now and Clean up covers and the cache on its tab in Starboard. Starboard runs them in Kavita with Kavita's own key, which it reads from Kavita's folder and never hands to anyone. They work once you have made the first account in Kavita. Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.5."
+    },
+    {
      "version": "1.1.5",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-12-20",
-     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/kavita/starboard-plugin.json",
-     "changelog": "Clearer words: its install steps and help now say Turn on and Turn off, the words Starboard uses. How it works has not changed."
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/b5a1a1cc8ee667e37a5f7debbb9740c74362b63e/kavita/starboard-plugin.json",
+     "manifest_sha256": "1162c36592269406049b2f65a54860b062a3b7016eb8b09c6a11161b6b410f5a"
     },
     {
      "version": "1.0.0",
@@ -613,10 +620,11 @@
    "author": "TheMightyTRexUK",
    "permissions": [
     "network:lan",
-    "network:port"
+    "network:port",
+    "app:own"
    ],
-   "version": "1.1.3",
-   "starboard_api": ">=1.14 <2.0",
+   "version": "1.2.0",
+   "starboard_api": ">=1.34 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/maintainerr/starboard-plugin.json",
    "published": true,
    "recommended": false,
@@ -625,11 +633,17 @@
    "logo_alt": "Maintainerr logo",
    "versions": [
     {
+     "version": "1.2.0",
+     "starboard_api": ">=1.34 <2.0",
+     "released": "2026-12-22",
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/maintainerr/starboard-plugin.json",
+     "changelog": "Run the rules now on its tab in Starboard fills Maintainerr's collections from its rules. Act on the collections now does what the rules say, which can remove films and series, so it waits for you to review it on the same tab with your Starboard password. Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.3."
+    },
+    {
      "version": "1.1.3",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-12-20",
-     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/maintainerr/starboard-plugin.json",
-     "changelog": "Clearer words: its install steps and help now say Turn on and Turn off, the words Starboard uses. How it works has not changed."
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/b5a1a1cc8ee667e37a5f7debbb9740c74362b63e/maintainerr/starboard-plugin.json",
+     "manifest_sha256": "ea61f27180d33a28d9953d3aed402925fd2aa29f8d04fce7785dfbf3ffced182"
     },
     {
      "version": "1.0.0",
@@ -904,10 +918,11 @@
    "author": "TheMightyTRexUK",
    "permissions": [
     "network:lan",
-    "network:port"
+    "network:port",
+    "app:own"
    ],
-   "version": "1.1.3",
-   "starboard_api": ">=1.14 <2.0",
+   "version": "1.2.0",
+   "starboard_api": ">=1.34 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/seerr/starboard-plugin.json",
    "published": true,
    "recommended": false,
@@ -916,11 +931,17 @@
    "logo_alt": "Seerr logo",
    "versions": [
     {
+     "version": "1.2.0",
+     "starboard_api": ">=1.34 <2.0",
+     "released": "2026-12-22",
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/seerr/starboard-plugin.json",
+     "changelog": "Scan the Jellyfin libraries now, Check what was added recently and Check what is available now on its tab in Starboard. Starboard runs these Seerr jobs with Seerr's own key, which it reads from Seerr's folder and never hands to anyone. They work once Seerr is set up. Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.3."
+    },
+    {
      "version": "1.1.3",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-12-20",
-     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/seerr/starboard-plugin.json",
-     "changelog": "Clearer words: its install steps and help now say Turn on and Turn off, the words Starboard uses. How it works has not changed."
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/b5a1a1cc8ee667e37a5f7debbb9740c74362b63e/seerr/starboard-plugin.json",
+     "manifest_sha256": "0d4ad1f83032b0907bb793ecff1dc369f300962e53baf38c5bd3b1b78f09af8b"
     },
     {
      "version": "1.0.0",

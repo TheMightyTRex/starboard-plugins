@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (22 December 2026)
+
+### Added
+- **Scan the libraries now** and **Clean up covers and the cache** on its tab in Starboard. Starboard runs them in Kavita with Kavita's own key, which it reads from Kavita's folder and never hands to anyone. They work once you have made the first account in Kavita.
+
+### Changed
+- Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.5.
+
 ## 1.1.5 (20 December 2026)
 
 ### Changed
