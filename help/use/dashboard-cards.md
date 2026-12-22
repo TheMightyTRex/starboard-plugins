@@ -52,8 +52,10 @@ the plug-in's logo and name, its status in words, and when it last changed.
 | [Jellystat](../plugins/jellystat/dashboard-card.md) | Jellystat | Status | Every 10 minutes |
 | [Checkrr](../plugins/checkrr/dashboard-card.md) | Damaged files | Stat | Every 10 minutes |
 | [Themearr](../plugins/themearr/dashboard-card.md) | Film theme tunes | Stat | Every 10 minutes |
+| [Lingarr](../plugins/lingarr/dashboard-card.md) | Subtitle translation | Stat | Every 10 minutes |
+| [Posterizarr](../plugins/posterizarr/dashboard-card.md) | Posters | Stat | Every 10 minutes |
 
-Styles and the apps you can add, apart from Jellystat, Checkrr and Themearr, have no card. Response times is a sparkline card, which needs Starboard with plug-in API 1.17.
+Styles and the apps you can add, apart from Jellystat, Checkrr, Themearr, Lingarr and Posterizarr, have no card. Response times is a sparkline card, which needs Starboard with plug-in API 1.17.
 
 ## How a card is asked
 

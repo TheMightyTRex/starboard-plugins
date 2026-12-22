@@ -73,6 +73,8 @@ plug-ins, so check the figures before you add one to a small server.
 | [Seerr](../../seerr/README.md) | A requests page | 512 MB |
 | [Tdarr](../../tdarr/README.md) | Converts films and series to save space | 2048 MB |
 | [Themearr](../../themearr/README.md) | A theme tune on each film's page in Jellyfin | 576 MB, in two containers |
+| [Lingarr](../../lingarr/README.md) | Translated subtitles, made on this server | 960 MB, in three containers |
+| [Posterizarr](../../posterizarr/README.md) | Posters and title cards for every Jellyfin library, off until turned on | 1088 MB, in two containers |
 | [Checkrr](../../checkrr/README.md) | Finds damaged films and episodes, and only reports them | 576 MB, in two containers |
 | [Calibre library maker](../../calibre-library/README.md) | Makes a Calibre library from the books in your books folder, so Calibre-Web has something to open | 320 MB, and it rests until you use it |
 

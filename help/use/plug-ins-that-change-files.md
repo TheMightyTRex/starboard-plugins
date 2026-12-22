@@ -5,8 +5,8 @@
 
 Four plug-ins change files on your server: Direct play, Audio description tracks and Picture shrinker change them,
 and Library clean-up moves them. Each checks its work before it replaces anything, and leaves a file as it was when
-the check fails. Two apps you can add change files too: Tdarr converts them by its own rules, and Themearr adds a
-theme tune to each film's folder.
+the check fails. Three apps you can add change files too: Tdarr converts them by its own rules, Themearr adds a
+theme tune to each film's folder, and Lingarr adds a translated subtitle beside each English one.
 
 ## When would you use it
 
@@ -23,6 +23,7 @@ theme tune to each film's folder.
 | [Library clean-up](../plugins/library-cleanup/install.md) | Moves whole films and series to the holding folder, `media/.holding/library-cleanup`, by the rules you set | **Preview** lists what would move first. Nothing moves until you turn on **Move items each day**, then only once a day in quiet hours. Its code has no call that deletes | Yes: **Put back** in **Holding folder** returns each one where it was |
 | [Tdarr](../plugins/tdarr/install.md) | Films and series, by the rules you choose in Tdarr | Tdarr's own checks | Read [Tdarr's settings](../plugins/tdarr/settings.md) |
 | [Themearr](../plugins/themearr/install.md) | Adds `theme.mp3` to each film's folder | Themearr's own checks | Your films are never changed: it only adds a file |
+| [Lingarr](../plugins/lingarr/install.md) | Adds a translated subtitle, such as `.fr.srt`, beside each English one | Lingarr's own checks | Your films and English subtitles are never changed: it only adds a file |
 
 ## Things to note
 

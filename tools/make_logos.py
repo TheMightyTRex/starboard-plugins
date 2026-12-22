@@ -112,6 +112,13 @@ LOGOS = {
                f'<path d="M24 10a14 14 0 1 0 0 28c2.3 0 3.2-1.7 2.3-3.4-.9-1.8.3-3.9 2.4-3.9H32a6 6 0 0 0 6-6c0-8.2-6.3-14.7-14-14.7z" fill="{W}"/>'
                '<circle cx="16.5" cy="23" r="2.6" fill="#0b5cad"/><circle cx="21.5" cy="16.5" r="2.6" fill="#0b5cad"/>'
                '<circle cx="29.5" cy="17" r="2.6" fill="#0b5cad"/>'),
+    "lingarr": ("#1f6466", "Two speech bubbles, one behind the other",
+                f'<path d="M8 10h21a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H17l-5 4.5V25H10a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2z" {S}/>'
+                f'<path d="M35 19.5h3a2 2 0 0 1 2 2V32a2 2 0 0 1-2 2h-2v4.5L31 34H21.5a2 2 0 0 1-2-2v-3" {S}/>'
+                f'<path d="M14 16.5h11M14 20.5h7" {s(3)}/>'),
+    "posterizarr": ("#7a3a60", "A poster with mountains and a sun",
+                    f'<rect x="12" y="7" width="24" height="34" rx="2.5" {S}/>'
+                    f'<path d="M16 34l6-9 4 5 3-3.5 3.5 7.5z" fill="{W}"/><circle cx="29" cy="16" r="3" fill="{W}"/>'),
     "tdarr": ("#2a6585", "Two arrows in a circle",
               f'<path d="M13.5 21a11 11 0 0 1 19.5-4.5M34.5 27A11 11 0 0 1 15 31.5" {S}/>'
               f'<path d="M34.5 10.5v7h-7M13.5 37.5v-7h7" {S}/>'),
