@@ -120,11 +120,11 @@ Released on 25 November 2026.
 
 Added:
 
-- **Fit for Adverts:** in either grid, **Times shown** for **Adverts** can be **Fit**, which adds as many whole adverts as the break has room for. It never cuts an advert or another item short, and the holding countdown makes up the rest. [Fit, and a break length for each column](settings.md#fit-and-a-break-length-for-each-column) says how.
+- **Fit for Adverts:** in either grid, **Times shown** for **Adverts** can be **Fit**, which adds as many whole adverts as the break has room for. It never cuts an advert or another item short, and the holding countdown makes up the rest. [Fit, and a break length for each column](settings.md#studio) says how.
 - **Break length for each column:** **Automatic**, or 2 to 30 minutes. A column whose items need more than that says so in words, and the programme still starts on time.
 
-- **File lists:** one page for every ident, promo clip, advert and PSA. It has a search, sorting, filters and paging. You can add several files to a channel, or take them off it, together. [File lists](settings.md#file-lists) says how.
-- **PSA:** a new kind of item for the grids, with its own files. [File lists](settings.md#file-lists) says where its files go.
+- **File lists:** one page for every ident, promo clip, advert and PSA. It has a search, sorting, filters and paging. You can add several files to a channel, or take them off it, together. [File lists](settings.md#studio) says how.
+- **PSA:** a new kind of item for the grids, with its own files. [File lists](settings.md#studio) says where its files go.
 
 Fixed:
 
@@ -136,8 +136,8 @@ Released on 23 November 2026.
 
 Added:
 
-- **Break grids:** two grids for each channel, **In between programmes** and **Breaks**, with up to 7 columns each. Choose **Random**, **Sequence**, **Day of week**, or **Morning, afternoon and evening**. Then drag **Bumper**, **Promo**, **Adverts**, **Ident**, **Other channel promo**, **Coming soon promo**, **Holding countdown** and **Back soon** into the columns. Say how many times each is shown. Everything also works from the keyboard and with buttons. [Break grids](settings.md#break-layouts) says how.
-- **Where breaks go inside a programme:** at silence, at set times or at the end of a scene. You choose how many in each 30 minutes and in a film. The plug-in finds them once for each programme in the quiet hours. [Where breaks go inside a programme](settings.md#where-breaks-go-inside-a-programme) says what each does.
+- **Break grids:** two grids for each channel, **In between programmes** and **Breaks**, with up to 7 columns each. Choose **Random**, **Sequence**, **Day of week**, or **Morning, afternoon and evening**. Then drag **Bumper**, **Promo**, **Adverts**, **Ident**, **Other channel promo**, **Coming soon promo**, **Holding countdown** and **Back soon** into the columns. Say how many times each is shown. Everything also works from the keyboard and with buttons. [Break grids](settings.md#studio) says how.
+- **Where breaks go inside a programme:** at silence, at set times or at the end of a scene. You choose how many in each 30 minutes and in a film. The plug-in finds them once for each programme in the quiet hours. [Where breaks go inside a programme](settings.md#studio) says what each does.
 
 Nothing you have set changes. A channel that has not changed its grids plays what it always has, and the grids start from that order.
 
@@ -150,7 +150,7 @@ Added:
 - **Audio description on promos:** a setting in **Promos** that is not active unless you turn it on. A voice says
   each promo's words, so a blind viewer hears what is coming, on which channel, and when. The voice is made on your
   server, in the station's language, and nothing is sent anywhere. A programme that has a described sound track plays
-  that track in its clips. [Audio description on promos](settings.md#audio-description-on-coming-up-trailers) says what is said
+  that track in its clips. [Audio description on promos](settings.md#studio) says what is said
   and what it costs.
 
 ## What is new in 0.6.0
