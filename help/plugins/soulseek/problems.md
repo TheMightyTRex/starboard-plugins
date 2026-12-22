@@ -40,7 +40,7 @@ Open the plug-in's tab, turn on **I understand how Soulseek works**, enter your 
 
 ## Check Reelix
 
-1. In Reelix, **Settings**, **Download clients**, check the slskd client passes **Test**: connection, API key and signed in.
+1. Check that Reelix's download app for slskd passes its test: connection, API key and signed in.
 2. The address is this server's address with port 5030. The API key is on Soulseek's **Use it in Reelix** line.
 3. If Reelix cannot find finished files, check the remote path mapping: remote `/media/music/slskd`, local the folder where Reelix has `media/music/slskd`.
 
