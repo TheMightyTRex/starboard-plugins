@@ -18,7 +18,10 @@ RUN apk upgrade --no-cache && apk add --no-cache ffmpeg
 COPY --from=vmaf /src/build/tools/vmaf /usr/local/bin/vmaf
 WORKDIR /app
 COPY sbplugin.py app.py /app/
-RUN python3 -m py_compile /app/sbplugin.py /app/app.py && vmaf --version
+# The Python modules the app imports, compiled once here: the container's file system is read only, so otherwise
+# every start compiles them again.
+RUN python3 -c "import modulefinder, py_compile, sys; f = modulefinder.ModuleFinder(path=['/app'] + sys.path); [f.run_script(p) for p in sys.argv[1:]]; [py_compile.compile(m.__file__, doraise=True) for m in f.modules.values() if (m.__file__ or '').endswith('.py')]" /app/app.py \
+ && vmaf --version
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER 10001:10001
 CMD ["python3", "/app/app.py"]

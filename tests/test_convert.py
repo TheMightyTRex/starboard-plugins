@@ -79,11 +79,15 @@ def load(values=None):
                        "FFMPEG": tool(bin_, "ffmpeg", FAKE_FFMPEG), "FFPROBE": tool(bin_, "ffprobe", FAKE_FFPROBE),
                        "VMAF": tool(bin_, "vmaf", FAKE_VMAF)})
     sys.path.insert(0, os.path.join(ROOT, "convert"))
-    for name in ("sbplugin", "convert_app"):
-        sys.modules.pop(name, None)
-    spec = importlib.util.spec_from_file_location("convert_app", os.path.join(ROOT, "convert", "app.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    try:  # its own sbplugin, then out of the way, so other tests' "import app" and "import sbplugin" find their own
+        for name in ("sbplugin", "convert_app"):
+            sys.modules.pop(name, None)
+        spec = importlib.util.spec_from_file_location("convert_app", os.path.join(ROOT, "convert", "app.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path.remove(os.path.join(ROOT, "convert"))
+        sys.modules.pop("sbplugin", None)
     mod._tmp, mod._media, mod._run_dir = tmp, media, run
     return mod
 
