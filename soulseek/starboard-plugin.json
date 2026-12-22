@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "soulseek",
  "name": "Soulseek",
- "version": "0.1.0",
+ "version": "0.2.0",
  "description": "Soulseek through slskd, inside your VPN. Reelix gets music, books and audiobooks from it. Your own Soulseek account, nothing shared unless you choose, saves to media/music/slskd.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -19,7 +19,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-soulseek@sha256:d6c0b9c67902504df3724e229bc91a612eef61c1ffa84a5426b61b8151430841",
+   "image": "ghcr.io/themightytrex/starboard-plugin-soulseek:0.2.0",
    "port": 5039,
    "network": "vpn",
    "user": "media",
@@ -115,17 +115,71 @@
     },
     {
      "value": "folder",
-     "label": "One folder I choose"
+     "label": "Folders I choose"
     }
    ],
    "hint": "Soulseek expects people to share, and some users refuse people who share nothing. Sharing is where most legal risk is, so it is off until you choose."
   },
   {
    "key": "share_folder",
-   "label": "Folder to share",
+   "label": "First folder to share",
    "type": "folder",
    "group": "Sharing",
-   "hint": "Used only when you share one folder. It is shared read only. The slskd downloads folder is never shared."
+   "hint": "Used only when you share folders I choose. It is shared read only. The slskd downloads folder is never shared."
+  },
+  {
+   "key": "share_folder_2",
+   "label": "Second folder to share",
+   "type": "folder",
+   "group": "Sharing",
+   "hint": "Optional, read only, inside media/music."
+  },
+  {
+   "key": "share_folder_3",
+   "label": "Third folder to share",
+   "type": "folder",
+   "group": "Sharing",
+   "hint": "Optional, read only, inside media/music."
+  },
+  {
+   "key": "download_folder",
+   "label": "Downloads folder",
+   "type": "folder",
+   "group": "Folders",
+   "default": "media/music/slskd",
+   "hint": "Where slskd saves what you download, inside media/music. Downloads in progress stay in the plug-in's own folder until they finish. If you change it, change the remote path mapping in Reelix too."
+  },
+  {
+   "key": "upload_limit",
+   "label": "Upload limit",
+   "type": "number",
+   "group": "Speed limits",
+   "default": 0,
+   "min": 0,
+   "max": 1000000,
+   "unit": "KiB a second",
+   "hint": "How fast slskd may share with other people. 0 means no limit. 1,000 is about 1 megabyte a second."
+  },
+  {
+   "key": "download_limit",
+   "label": "Download limit",
+   "type": "number",
+   "group": "Speed limits",
+   "default": 0,
+   "min": 0,
+   "max": 1000000,
+   "unit": "KiB a second",
+   "hint": "How fast slskd may download. 0 means no limit."
+  },
+  {
+   "key": "upload_slots",
+   "label": "People who can download from you at once",
+   "type": "number",
+   "group": "Speed limits",
+   "default": 10,
+   "min": 1,
+   "max": 100,
+   "hint": "Upload slots. Fewer slots leave more of your line for streaming."
   },
   {
    "key": "reelix",
@@ -141,6 +195,11 @@
    "id": "apply",
    "label": "Apply settings now",
    "path": "/apply"
+  },
+  {
+   "id": "rescan",
+   "label": "Scan shared folders again",
+   "path": "/rescan"
   }
  ],
  "cards": [
@@ -164,6 +223,15 @@
   "alt": "Soulseek logo"
  },
  "changes": [
+  {
+   "version": "0.2.0",
+   "date": "2026-12-22",
+   "added": [
+    "Speed limits: how fast slskd uploads and downloads, and how many people can download from you at once.",
+    "Up to three shared folders, and Scan shared folders again.",
+    "Choose the downloads folder inside media/music."
+   ]
+  },
   {
    "version": "0.1.0",
    "date": "2026-12-15",
