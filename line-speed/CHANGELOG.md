@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (21 December 2026)
+
+### Added
+- Test now shows its progress: a slide-out shows how much of the test file has come, and the result when it ends. It needs Starboard with plug-in API 1.32.
+- Settings on Starboard's shared form: Test size is under Show more settings, and says what each test costs.
+
 ## 1.1.7 (20 December 2026)
 
 ### Changed

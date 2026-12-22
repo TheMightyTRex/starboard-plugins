@@ -155,6 +155,15 @@
     "sha256": "138355f3653a14dccfa006b191e770fde6703485f79b985e2bf555de37115758",
     "note": "The last Calibre-Web for plug-in API 1.14 to 1.19, kept when 1.2.0 needs 1.20, which shows its generated password (26 November 2026)."
    }
+  ],
+  "line-speed": [
+   {
+    "version": "1.1.7",
+    "starboard_api": ">=1.14 <2.0",
+    "commit": "81cf2f819c91fecfeadf7d9fa4b3446d5e396688",
+    "sha256": "666a54f41858b40135f88f1c62b889124c9123e77ea6e0385dd9b31114dcb4b1",
+    "note": "The last Line speed for plug-in API 1.14 to 1.31, kept when 1.2.0 needs 1.32 for its settings form and Test now's progress (DASH-858)"
+   }
   ]
  }
 }

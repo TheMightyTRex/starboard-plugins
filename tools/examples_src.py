@@ -153,35 +153,111 @@ serve({"/card": card, ("POST", "/check"): check}, port=int(os.environ.get("PORT"
 # 2. Line speed -----------------------------------------------------------------------------------------------------
 EXAMPLES["line-speed"] = ({
     "name": "Line speed", "description": "Tests your internet download speed once a night, at 04:00 unless you choose another hour, and keeps a week of results.",
+    # Plug-in API 1.32 (DASH-858): its settings on Starboard's shared settings form, and Test now as a task with progress.
+    "starboard_api": ">=1.32 <2.0", "capabilities": {"uses": ["settings-schema", "task-progress"]},
     "permissions": ["network:lan"],
     "containers": [{"name": "main", "image": image("line-speed"), "port": 8080, "network": "lan", "volumes": ["data"]}],
     "resources": {"main": {"memory": 64, "cpus": 0.25}}, "health": "/health",
     "settings": [{"key": "hour", "label": "Test at", "type": "number", "unit": "o'clock", "default": 4, "min": 0, "max": 23,
                   "hint": "Choose an hour when nothing is downloading. It does not check for downloads itself."},
                  {"key": "megabytes", "label": "Test size", "type": "number", "unit": "MB", "default": 25, "min": 5, "max": 200,
-                  "hint": "Larger is more accurate on fast lines, and uses more of any data allowance."}],
-    "actions": [{"id": "test", "label": "Test now", "path": "/test", "confirm": "Download a test file now? It uses some of any data allowance."}],
+                  "hint": "Larger is more accurate on fast lines.", "advanced": True,
+                  "cost": "Each test downloads this much, which counts towards any data allowance."}],
+    "actions": [{"id": "test", "label": "Test now", "path": "/test", "confirm": "Download a test file now? It uses some of any data allowance.",
+                 "task": True, "time_limit_minutes": 5}],
     "cards": [{"id": "speed", "title": "Line speed", "type": "stat", "path": "/card", "format": "number", "example": {"value": 72, "label": "Mbps", "note": "04:00 today", "status": "ok", "updated": 1794694110}},
               {"id": "week", "title": "Line speed this week", "type": "list", "path": "/week", "example": {"items": [{"title": "72 Mbps", "detail": "Wednesday 04:00"}], "status": "ok", "updated": 1794694110}}],
-}, '''import time
-from sbplugin import band, every, fetch, keep, last_error, remember, serve, setting
+}, '''import json
+import os
+import threading
+import time
+import urllib.parse
+import urllib.request
+from sbplugin import AGENT, API, API_SOCKET, _SocketConnection, _key, band, every, fetch, keep, last_error, remember, serve, setting
+
+TEST_FILE = "https://speed.cloudflare.com/__down?bytes={}"
+CHUNK = 256 * 1024
 
 
-def test():
-    size = int(setting("megabytes", 25)) * 1_000_000
-    started = time.monotonic()
-    got = len(fetch(f"https://speed.cloudflare.com/__down?bytes={size}", timeout=120, raw=True, limit=size + 1))
+def report(task, body):
+    """One report on a task to Starboard (plug-in API 1.32), through its socket when there is one. Progress is a courtesy:
+    a report that does not reach Starboard never stops the test."""
+    path = urllib.parse.urlsplit(urllib.parse.urljoin(API, f"plugin/tasks/{task}")).path
+    headers = {"Authorization": f"Bearer {_key()}", "Content-Type": "application/json", "User-Agent": AGENT}
+    try:
+        if API_SOCKET and os.path.exists(API_SOCKET):
+            c = _SocketConnection(API_SOCKET, 15)
+            try:
+                c.request("POST", path, body=json.dumps(body), headers=headers)
+                c.getresponse().read()
+            finally:
+                c.close()
+        else:
+            fetch(urllib.parse.urljoin(API, f"plugin/tasks/{task}"), headers, data=body, method="POST")
+    except Exception:  # noqa: BLE001 - see above
+        pass
+
+
+def steps(download, keep_it):
+    return [{"id": "download", "label": "Download the test file", "state": download},
+            {"id": "keep", "label": "Keep the result", "state": keep_it}]
+
+
+def run(task=None):
+    """Downloads the test file in pieces, reporting how much has come every 2 seconds when it is a task."""
+    megabytes = int(setting("megabytes", 25))
+    size = megabytes * 1_000_000
+    started = last = time.monotonic()
+    got = 0
+    try:
+        req = urllib.request.Request(TEST_FILE.format(size), headers={"User-Agent": AGENT})
+        with urllib.request.urlopen(req, timeout=120) as r:  # one fixed https address  # nosec B310
+            while got <= size:
+                piece = r.read(CHUNK)
+                if not piece:
+                    break
+                got += len(piece)
+                if task and time.monotonic() - last >= 2:
+                    last = time.monotonic()
+                    report(task, {"steps": steps("running", "waiting"), "now": f"Downloaded {got // 1_000_000} of {megabytes} MB",
+                                  "done": min(got // 1_000_000, megabytes), "total": megabytes})
+    except Exception as e:  # noqa: BLE001 - said on the task and the card
+        if task:
+            report(task, {"steps": steps("failed", "skipped"), "log": [f"The test file did not download: {e}"[:300]],
+                          "finished": True, "ok": False, "said": "The test did not finish. The line may be down"})
+        raise
     mbps = round(got * 8 / (time.monotonic() - started) / 1_000_000, 1)
     runs = (remember("runs", []) + [{"at": time.time(), "mbps": mbps}])[-14:]
     keep("runs", runs)
-    return {"said": f"{mbps} Mbps"}
+    if task:
+        report(task, {"steps": steps("done", "done"), "done": megabytes, "total": megabytes,
+                      "log": [f"{got // 1_000_000} MB in {time.monotonic() - started:.1f} seconds"],
+                      "finished": True, "ok": True, "said": f"{mbps} Mbps"})
+    return mbps
+
+
+def test(body=None):
+    """Test now. From Starboard with plug-in API 1.32 the body holds a task id: the test runs on its own and reports its
+    progress, and the answer names the task at once. An older Starboard sends no id and waits for the result."""
+    task = (body or {}).get("task") if isinstance(body, dict) else None
+    if isinstance(task, str) and task.isalnum() and len(task) <= 64:
+        threading.Thread(target=lambda: _quiet(run, task), daemon=True).start()
+        return {"task": task, "said": "Testing the line speed"}
+    return {"said": f"{run()} Mbps"}
+
+
+def _quiet(fn, *a):
+    try:
+        fn(*a)
+    except Exception:  # noqa: BLE001 - the task already said so
+        pass
 
 
 def nightly():
     runs = remember("runs", [])
     today = time.strftime("%Y-%m-%d")
     if time.localtime().tm_hour == int(setting("hour", 4)) and not any(time.strftime("%Y-%m-%d", time.localtime(r["at"])) == today for r in runs):
-        test()
+        run()
 
 
 def next_test():
@@ -533,7 +609,7 @@ serve({"/card": card})
 # 1.2.3 (17 November 2026, design system audit): the examples whose app.py changed name this tag until it is built and
 # pinned; the others run unchanged code, so they keep the pinned 1.2.2 image. Audio description names it in its own
 # manifest.
-IMAGE_VERSION = "1.2.11"  # 1.2.11 (9 December 2026): every example takes the hardened shared helper (sbplugin.py, #234) and the pinned base image (#237); each has its next patch version and names this tag until it is built and pinned. 1.2.10 (27 November 2026, DASH-578): 1.2.10 (27 November 2026, DASH-578): Immich has a job queues page. 1.2.9 (27 November 2026, DASH-572): UPS and power holds Starboard's heavy jobs on battery. 1.2.8 (27 November 2026, DASH-589): Single sign-on is in the Dockerfile and names this tag until it is built and pinned. 1.2.7 (26 November 2026, DASH-517, DASH-518): UPS and power and Immich are in the Dockerfile; their manifests name this tag until it is built and pinned
+IMAGE_VERSION = "1.2.12"  # 1.2.12 (21 December 2026, DASH-858): Line speed 1.2.0 reports Test now as a task. 1.2.11 (9 December 2026): every example takes the hardened shared helper (sbplugin.py, #234) and the pinned base image (#237); each has its next patch version and names this tag until it is built and pinned. 1.2.10 (27 November 2026, DASH-578): 1.2.10 (27 November 2026, DASH-578): Immich has a job queues page. 1.2.9 (27 November 2026, DASH-572): UPS and power holds Starboard's heavy jobs on battery. 1.2.8 (27 November 2026, DASH-589): Single sign-on is in the Dockerfile and names this tag until it is built and pinned. 1.2.7 (26 November 2026, DASH-517, DASH-518): UPS and power and Immich are in the Dockerfile; their manifests name this tag until it is built and pinned
 # 1.2.3 built and pinned on 17 November 2026 (sha256:c4e1d651a52c...): every example runs from the pinned image again.
 # Built again under the same tag for Audio description 1.3.0 (pull request 9) and pinned on 17 November 2026
 # (sha256:26c490dec620...).
@@ -953,6 +1029,9 @@ TEXT_PATCH_3_CHANGE = ("**Safer requests:** it refuses a request that is too lar
 # 1.2.11 was built and pinned on 9 December 2026 (tools/examples-digest.txt), so no example names the image's next tag any more. A plug-in whose
 # app.py changes before the next build goes in this set; leaving every example in it after the pin made the Publish workflow's
 # make_examples step write the tag back over the pinned digest.
+# Line speed 1.2.0 (DASH-858): its app.py changed, and it keeps the pinned image until image 1.2.12 is built and pinned by the
+# Publish workflow, so it stays published. Until then its old app.py answers Test now without a task, which Starboard
+# shows as before; its settings are on the shared form at once.
 NEW_IN_IMAGE = set()
 
 
@@ -967,4 +1046,13 @@ TEXT_PATCH_4 = {
     "vpn-check": _NEEDS_4.format("Gluetun"),
     "line-speed": ("**Clearer words:** it tests at 04:00 unless you choose another hour, and the **Test at** hint says it "
                    "does not check for downloads itself."),
+}
+
+
+# A feature version (21 December 2026, DASH-858, plug-in API 1.32): the next minor version, with its own entry.
+FEATURE_5_DATE = "2026-12-21"
+FEATURE_5 = {
+    "line-speed": ["**Test now shows its progress:** a slide-out shows how much of the test file has come, and the result when it ends. "
+                   "It needs Starboard with plug-in API 1.32.",
+                   "**Settings on Starboard's shared form:** Test size is under **Show more settings**, and says what each test costs."],
 }
