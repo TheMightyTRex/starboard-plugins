@@ -48,7 +48,8 @@ class AppPlugins(unittest.TestCase):
         for pid in APPS:
             m = manifest(pid)
             perms = set(m["permissions"])
-            self.assertEqual(perms - {"network:lan", "network:port", "jellyfin:key", "reelix:key"}, set(), pid)
+            # app:own (API 1.34, DASH-865): Starboard runs named tasks in the plug-in's own app with the key it keeps
+            self.assertEqual(perms - {"network:lan", "network:port", "jellyfin:key", "reelix:key", "app:own"}, set(), pid)
             self.assertEqual("jellyfin:key" in perms, pid in JELLYFIN_KEY, pid)
             self.assertEqual("reelix:key" in perms, pid in REELIX_KEY, pid)
             vols = {v for c in m["containers"] for v in c.get("volumes") or []}

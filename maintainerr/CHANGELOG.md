@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (22 December 2026)
+
+### Added
+- **Run the rules now** on its tab in Starboard fills Maintainerr's collections from its rules.
+- **Act on the collections now** does what the rules say, which can remove films and series, so it waits for you to review it on the same tab with your Starboard password.
+
+### Changed
+- Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.3.
+
 ## 1.1.3 (20 December 2026)
 
 ### Changed

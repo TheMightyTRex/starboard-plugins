@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (22 December 2026)
+
+### Added
+- **Scan the Jellyfin libraries now**, **Check what was added recently** and **Check what is available now** on its tab in Starboard. Starboard runs these Seerr jobs with Seerr's own key, which it reads from Seerr's folder and never hands to anyone. They work once Seerr is set up.
+
+### Changed
+- Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.3.
+
 ## 1.1.3 (20 December 2026)
 
 ### Changed
