@@ -187,6 +187,7 @@ KINDS = {"vpn-check": "Downloads", "line-speed": "Network", "watching-now": "Jel
 KINDS["audio-description"] = "Accessibility"  # hand-made, not from examples_src (DASH-399)
 KINDS["audio-description-tracks"] = "Accessibility"  # hand-made, its own image with ffmpeg (DASH-410)
 KINDS["direct-play"] = "Jellyfin"  # hand-made, its own image with ffmpeg (DASH-425)
+KINDS["convert"] = "Jellyfin"  # hand-made, its own image with FFmpeg and VMAF (#286, 22 December 2026); off until turned on, never added by itself
 KINDS["picture-shrinker"] = "Jellyfin"  # hand-made, its own image with Pillow (DASH-432); not recommended, never added by itself
 KINDS["library-cleanup"] = "Jellyfin"  # hand-made, its own image (DASH-406, plug-in API 1.15); not recommended, never added by itself
 KINDS["philips-hue"] = "Home"  # hand-made, its own image (20 November 2026, plug-in API 1.16); not recommended, never added by itself
@@ -302,6 +303,7 @@ NOTES = {
     "notifications": "Adds to Starboard: sends its events to email, Telegram, Discord and more. Starboard's own alerts stay.",
     "outside-services": "Adds to Starboard: checks things outside this server. Starboard's own app checks stay.",
     "philips-hue": "Adds to Starboard: controls your Hue lights through the Hue bridge on your home network. Nothing goes to the Hue cloud.",
+    "convert": "Adds to Jellyfin: smaller films and series in HEVC or AV1, kept only when they pass a picture check. Originals go to the holding folder.",
     "audiobook-server": "Stands alone: an OPDS catalogue of your audiobooks folder for listening apps at home. It never changes your folders.",
     "posterizarr": "Adds to Jellyfin: posters, backgrounds and title cards for every library. Off until you turn it on.",
     "picture-shrinker": "Adds to Jellyfin: shrinks the posters and photos of people it keeps, with or without a backup of each original.",

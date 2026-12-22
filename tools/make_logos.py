@@ -120,6 +120,10 @@ LOGOS = {
                          f'<path d="M13 24v-3a11 11 0 0 1 22 0v3" {S}/>'
                          f'<rect x="10" y="23" width="6" height="9" rx="2" fill="{W}"/><rect x="32" y="23" width="6" height="9" rx="2" fill="{W}"/>'
                          f'<path d="M12 37c4-2 8-2 12 0c4-2 8-2 12 0" {S}/>'),
+    "convert": ("#2f6b3a", "A large film frame becoming a smaller one",
+                f'<rect x="7" y="12" width="16" height="22" rx="2" {S}/>'
+                f'<rect x="31" y="17" width="10" height="13" rx="1.5" {S}/>'
+                f'<path d="M24.5 23.5h5M27 20.5l3 3-3 3" {S}/>'),
     "posterizarr": ("#7a3a60", "A poster with mountains and a sun",
                     f'<rect x="12" y="7" width="24" height="34" rx="2.5" {S}/>'
                     f'<path d="M16 34l6-9 4 5 3-3.5 3.5 7.5z" fill="{W}"/><circle cx="29" cy="16" r="3" fill="{W}"/>'),

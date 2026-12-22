@@ -21,6 +21,7 @@ can do only what is listed here, and only after you agree.
 | [Library health](../plugins/library-health/install.md) | Jellyfin's key, Home network and internet | Only its own folder |
 | [Audio description](../plugins/audio-description/install.md) | Jellyfin's key, Reelix's key, Home network and internet | Only its own folder |
 | [Audio description tracks](../plugins/audio-description-tracks/install.md) | Jellyfin's key, Home network and internet | `media/movies`, `media/tv`, `media/audio-description` |
+| [Convert](../plugins/convert/install.md) | Your media folder, to move originals to its holding folder | `media/movies`, `media/tv`: replaces a file only when the new copy passes; the original goes to `media/.holding/convert` |
 | [Direct play](../plugins/direct-play/install.md) | Jellyfin's key, Reelix's key, Home network and internet | `media/movies`, `media/tv` |
 | [Picture shrinker](../plugins/picture-shrinker/install.md) | Jellyfin's pictures and details, Jellyfin's key, Home network and internet | Jellyfin's metadata folder |
 | [Library clean-up](../plugins/library-cleanup/install.md) | Jellyfin's key, Reelix's key, Home network and internet | Your media folder: moves films and series to `media/.holding/library-cleanup` and back, never deletes |

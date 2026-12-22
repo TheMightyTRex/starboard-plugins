@@ -199,6 +199,7 @@
           "audio-description",
           "audio-description-tracks",
           "direct-play",
+          "convert",
           "picture-shrinker",
           "tv-station"
         ]
@@ -317,6 +318,9 @@
       },
       "direct-play": {
         "icon": "play"
+      },
+      "convert": {
+        "icon": "film"
       },
       "picture-shrinker": {
         "icon": "image"
