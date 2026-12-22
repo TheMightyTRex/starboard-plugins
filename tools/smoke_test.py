@@ -424,6 +424,14 @@ def lc_check(run, base):
     return f"film and series moved keeping their folders, Reelix and Jellyfin told; Put back said: {out.get('said')}"
 
 
+def image_missing(image):
+    """True when the image is neither on this machine nor in its registry, such as a plug-in whose image is built by
+    hand at release (Convert). Such a plug-in is not run, and says why, rather than failing every Starboard check."""
+    if subprocess.run(["docker", "image", "inspect", image], capture_output=True).returncode == 0:
+        return False
+    return subprocess.run(["docker", "pull", "-q", image], capture_output=True).returncode != 0
+
+
 def image_for(pid, m):
     """The image to run: a local build named in SMOKE_IMAGE_<ID>, or SMOKE_IMAGE for the shared image, else the manifest's."""
     image = m["containers"][0]["image"]
@@ -642,6 +650,10 @@ def main():
             print(f"{pid}: an app plug-in, checked by tools/app_check.py")
             continue
         m["containers"][0]["image"] = image_for(pid, m)  # a local build before it is published
+        if image_missing(m["containers"][0]["image"]):
+            print(f"{pid}: not run, its image {m['containers'][0]['image']} is not published yet; build it and name it in "
+                  f"SMOKE_IMAGE_{pid.upper().replace('-', '_')} to run it")
+            continue
         port = next_port()
         run = tempfile.mkdtemp(prefix=f"sb-{pid}-")
         os.makedirs(f"{run}/data")
