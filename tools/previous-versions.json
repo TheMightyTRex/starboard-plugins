@@ -191,6 +191,33 @@
     "sha256": "ea61f27180d33a28d9953d3aed402925fd2aa29f8d04fce7785dfbf3ffced182",
     "note": "The last Maintainerr for plug-in API 1.14 to 1.33, kept when 1.2.0 needs 1.34 for its buttons and settings in Starboard (DASH-865)."
    }
+  ],
+  "tdarr": [
+   {
+    "version": "1.1.3",
+    "starboard_api": ">=1.14 <2.0",
+    "commit": "b5a1a1cc8ee667e37a5f7debbb9740c74362b63e",
+    "sha256": "f179613e0b003827e7d00eaf39c12d0dd6f38593ff27f016698a80e6fbe4f302",
+    "note": "The last Tdarr for plug-in API 1.14 to 1.33, kept when 1.2.0 needs 1.34 for its buttons and settings in Starboard (DASH-865)."
+   }
+  ],
+  "wizarr": [
+   {
+    "version": "1.1.3",
+    "starboard_api": ">=1.14 <2.0",
+    "commit": "b5a1a1cc8ee667e37a5f7debbb9740c74362b63e",
+    "sha256": "f19644f7777a2be185e252c9381388e289b9089b8e6b331917b56c4746e4654c",
+    "note": "The last Wizarr for plug-in API 1.14 to 1.33, kept when 1.2.0 needs 1.34 for its buttons and settings in Starboard (DASH-865)."
+   }
+  ],
+  "navidrome": [
+   {
+    "version": "1.1.3",
+    "starboard_api": ">=1.14 <2.0",
+    "commit": "b5a1a1cc8ee667e37a5f7debbb9740c74362b63e",
+    "sha256": "3f0e4d78cc64e1796567e31505a6ed5d59af1e8f53fc5cb10a051222d749467e",
+    "note": "The last Navidrome for plug-in API 1.14 to 1.33, kept when 1.2.0 needs 1.34 for its buttons and settings in Starboard (DASH-865)."
+   }
   ]
  }
 }

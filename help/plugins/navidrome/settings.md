@@ -1,8 +1,17 @@
 # Navidrome: Settings
 
-Navidrome has no settings of its own. Everything is set in the app itself, on its own page.
+From version 1.2.0, Navidrome has three settings in Starboard. Everything else is set in the app itself, on its own page.
 
-Navidrome has no buttons on its tab. Its tab shows its state, its versions, **Its web page** with **Open Navidrome**, and what it may do.
+- **Scan the music folder**: only when files change (the default), every hour, every 6 hours or once a day. Navidrome
+  notices new files as they arrive either way; a timed scan also finds what it missed.
+- **Let people download music**: on by default.
+- **Let people share links to music**: off by default. A shared link plays for anyone who has it.
+
+Starboard gives these to Navidrome when it starts, so a change takes effect after you turn Navidrome off and on again.
+
+Navidrome has no buttons on its tab. A **Scan now** button would need Starboard to keep Navidrome's admin password,
+because Navidrome has no API key, so it is left out. Its tab shows its state, its versions, **Its web page** with
+**Open Navidrome**, and what it may do.
 
 ## Things to note
 

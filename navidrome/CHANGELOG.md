@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (22 December 2026)
+
+### Added
+- **Settings in Starboard:** how often it scans the music folder, and whether people may download music or share links to it. Each takes effect when Navidrome next starts.
+
+### Changed
+- Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.3.
+
 ## 1.1.3 (20 December 2026)
 
 ### Changed
