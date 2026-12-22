@@ -536,6 +536,29 @@
    ]
   },
   {
+   "id": "lingarr",
+   "name": "Lingarr",
+   "description": "Lingarr translates the English subtitles of your films and series into the language you choose, with a translation engine on this server. No subtitle text leaves your server.",
+   "kind": "Apps you can add",
+   "author": "TheMightyTRexUK",
+   "permissions": [
+    "reelix:key",
+    "network:lan"
+   ],
+   "version": "0.1.0",
+   "starboard_api": ">=1.21 <2.0",
+   "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/lingarr/starboard-plugin.json",
+   "published": true,
+   "recommended": false,
+   "replaces_or_adds": "Adds to Jellyfin: a translated subtitle beside each English one, made on this server. No subtitle text leaves it.",
+   "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5MaW5nYXJyIGxvZ288L3RpdGxlPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjExIiBmaWxsPSIjMWY2NDY2Ii8+PHBhdGggZD0iTTggMTBoMjFhMiAyIDAgMCAxIDIgMnYxMWEyIDIgMCAwIDEtMiAySDE3bC01IDQuNVYyNUgxMGEyIDIgMCAwIDEtMi0yVjEyYTIgMiAwIDAgMSAyLTJ6IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzUgMTkuNWgzYTIgMiAwIDAgMSAyIDJWMzJhMiAyIDAgMCAxLTIgMmgtMnY0LjVMMzEgMzRIMjEuNWEyIDIgMCAwIDEtMi0ydi0zIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTQgMTYuNWgxMU0xNCAyMC41aDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
+   "logo_alt": "Lingarr logo",
+   "rest": {
+    "memory_mb": 267,
+    "cpu_percent": 0.1
+   }
+  },
+  {
    "id": "maintainerr",
    "name": "Maintainerr",
    "description": "Maintainerr, clean-up rules for Jellyfin, such as films everyone has watched. It changes nothing until you give it keys and a rule that removes.",
@@ -767,6 +790,30 @@
    "replaces_or_adds": "Adds to Jellyfin: shrinks the posters and photos of people it keeps, with or without a backup of each original.",
    "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5QaWN0dXJlIHNocmlua2VyIGxvZ288L3RpdGxlPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjExIiBmaWxsPSIjOGE0YTBiIi8+PHJlY3QgeD0iOCIgeT0iMTYiIHdpZHRoPSIyNCIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNmZmZmZmYiLz48cGF0aCBkPSJNMTEuNSAzNC41bDYuNS04IDQuNSA1IDIuNS0zIDQgNnoiIGZpbGw9IiM4YTRhMGIiLz48Y2lyY2xlIGN4PSIyNSIgY3k9IjIyIiByPSIyLjUiIGZpbGw9IiM4YTRhMGIiLz48cGF0aCBkPSJNNDAgOGwtOCA4TTMyIDEwLjVWMTZoNS41IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
    "logo_alt": "Picture shrinker logo"
+  },
+  {
+   "id": "posterizarr",
+   "name": "Posterizarr",
+   "description": "Posterizarr makes posters, backgrounds and title cards for every Jellyfin library, with the style you choose. It is off until you turn on Make posters.",
+   "kind": "Apps you can add",
+   "author": "TheMightyTRexUK",
+   "permissions": [
+    "jellyfin:key",
+    "network:lan",
+    "network:port"
+   ],
+   "version": "0.1.0",
+   "starboard_api": ">=1.21 <2.0",
+   "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/posterizarr/starboard-plugin.json",
+   "published": true,
+   "recommended": false,
+   "replaces_or_adds": "Adds to Jellyfin: posters, backgrounds and title cards for every library. Off until you turn it on.",
+   "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5Qb3N0ZXJpemFyciBsb2dvPC90aXRsZT48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMSIgZmlsbD0iIzdhM2E2MCIvPjxyZWN0IHg9IjEyIiB5PSI3IiB3aWR0aD0iMjQiIGhlaWdodD0iMzQiIHJ4PSIyLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNiAzNGw2LTkgNCA1IDMtMy41IDMuNSA3LjV6IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMjkiIGN5PSIxNiIgcj0iMyIgZmlsbD0iI2ZmZmZmZiIvPjwvc3ZnPgo=",
+   "logo_alt": "Posterizarr logo",
+   "rest": {
+    "memory_mb": 186,
+    "cpu_percent": 0.4
+   }
   },
   {
    "id": "remote-access",

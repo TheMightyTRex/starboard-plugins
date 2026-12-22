@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copies the app plug-ins' helper files into their manifests (17 November 2026: Themearr and checkrr).
+"""Copies the app plug-ins' helper files into their manifests (17 November 2026: Themearr and checkrr; 22 December 2026: Lingarr and Posterizarr).
 
 An app plug-in that needs a small helper beside the app, for its card or to set the app up, can run it in the
 official Python image instead of an image of ours: the helper's code goes in the manifest's `files` (plug-in API
@@ -21,6 +21,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 # plug-in id: {container: {file name in the container's folder (with {version}): source file in the plug-in's folder}}
 HELPERS = {
     "themearr": {"main": {"app-{version}.py": "helper.py"}},
+    "lingarr": {"main": {"app-{version}.py": "helper.py"}, "engine": {"start-{version}.sh": "engine-start.sh"}},
+    "posterizarr": {"main": {"app-{version}.py": "helper.py"}, "app": {"config.json": "config.json"}},
     "checkrr": {"main": {"app-{version}.py": "helper.py"}, "app": {"checkrr.yaml": "checkrr.yaml"}},
 }
 LIMIT = 16384  # Starboard's limit for each file's text
@@ -44,6 +46,9 @@ def wanted(pid):
             if name.endswith(".py"):
                 folder = next(v.split(":", 1)[1] for v in c["volumes"] if v.startswith("data:"))
                 c["command"] = ["python3", f"{folder}/{name.format(version=m['version'])}"]
+            if name.endswith(".sh"):  # a start script, run by the image's own shell (Lingarr's engine)
+                folder = next(v.split(":", 1)[1] for v in c["volumes"] if v.startswith("data:"))
+                c["entrypoint"] = ["bash", f"{folder}/{name.format(version=m['version'])}"]
         c["files"] = files
     return path, m
 

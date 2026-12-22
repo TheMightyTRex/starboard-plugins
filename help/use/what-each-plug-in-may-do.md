@@ -50,6 +50,8 @@ can do only what is listed here, and only after you agree.
 | [Seerr](../plugins/seerr/install.md) | Home network and internet, Its own web page | Only its own folder |
 | [Tdarr](../plugins/tdarr/install.md) | Home network and internet, Its own web page | `media/tdarr-cache`, `media/movies`, `media/tv` |
 | [Themearr](../plugins/themearr/install.md) | Reelix's key, Home network and internet, Its own web page | `media/movies`: adds `theme.mp3` to each film's folder |
+| [Lingarr](../plugins/lingarr/install.md) | Reelix's key, Home network and internet | `media/movies` and `media/tv`: adds a translated subtitle beside each English one |
+| [Posterizarr](../plugins/posterizarr/install.md) | Jellyfin's key, Home network and internet, Its own web page | Only its own folder; changes artwork in Jellyfin through its API |
 | [Checkrr](../plugins/checkrr/install.md) | Home network and internet, Its own web page | Only its own folder; reads `media/movies` and `media/tv` |
 | [Calibre library maker](../plugins/calibre-library/install.md) | Your books folder, to read it. No network | Only its own folder, and the `books-library` folder in your media folder |
 

@@ -1,0 +1,180 @@
+{
+ "manifest_version": 1,
+ "id": "posterizarr",
+ "name": "Posterizarr",
+ "version": "0.1.0",
+ "description": "Posterizarr makes posters, backgrounds and title cards for every Jellyfin library, with the style you choose. It is off until you turn on Make posters.",
+ "author": "TheMightyTRexUK",
+ "licence": "MIT",
+ "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/posterizarr",
+ "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
+ "starboard_api": ">=1.21 <2.0",
+ "permissions": [
+  "jellyfin:key",
+  "network:lan",
+  "network:port"
+ ],
+ "needs": [
+  "jellyfin"
+ ],
+ "switch": "enabled",
+ "containers": [
+  {
+   "name": "main",
+   "image": "docker.io/library/python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89",
+   "port": 8080,
+   "volumes": [
+    "data:/helper"
+   ],
+   "env": {
+    "POSTERIZARR_URL": "http://plugin-posterizarr-app:8000",
+    "WEB_PASSWORD": "{secret:web_password}",
+    "JELLYFIN_URL": "{jellyfin:url}",
+    "JELLYFIN_KEY": "{jellyfin:key}",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONUNBUFFERED": "1"
+   },
+   "command": [
+    "python3",
+    "/helper/app-0.1.0.py"
+   ],
+   "files": {
+    "app-0.1.0.py": "\"\"\"Posterizarr plug-in helper: the small part Starboard talks to, beside Posterizarr.\n\n- Off until you turn on Make posters: while off, Posterizarr's own timer stays off and nothing runs.\n- Gives Posterizarr Jellyfin's address and key (from Starboard, permission jellyfin:key), your artwork keys\n  (TMDB, Fanart.tv and TheTVDB) and the style you chose, each time they change. Every Jellyfin library is included.\n- Once on, runs Posterizarr once a night at the hour you chose, and when you select Run now.\n- Tells Starboard how it is: a card with the posters made, the last run and the items still without artwork, and a\n  page with the user name and password for Posterizarr's own page.\n\nPython's standard library only. tools/make_app_helpers.py copies this file into the manifest's files, so Starboard\nwrites it into the helper's own folder and runs it in the official Python image; no image of ours is built.\n\"\"\"\nimport base64\nimport hashlib\nimport json\nimport os\nimport threading\nimport time\nimport urllib.error\nimport urllib.request\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nAPP = os.environ.get(\"POSTERIZARR_URL\", \"http://plugin-posterizarr-app:8000\").rstrip(\"/\")\nUSER = \"starboard\"\nPASSWORD = os.environ.get(\"WEB_PASSWORD\", \"\")\nJELLYFIN_URL = os.environ.get(\"JELLYFIN_URL\", \"\").rstrip(\"/\")\nJELLYFIN_KEY = os.environ.get(\"JELLYFIN_KEY\", \"\")\nRUN = os.environ.get(\"STARBOARD_RUN\", \"/run/starboard\")\nHERE = os.environ.get(\"HELPER_DATA\") or os.path.dirname(os.path.abspath(__file__))\nPORT = int(os.environ.get(\"PORT\", \"8080\"))\nEVERY = int(os.environ.get(\"EVERY_SECONDS\", \"300\"))\n# The style: which parts Posterizarr adds on top of the artwork, for posters, season posters, backgrounds and title cards.\nSTYLES = {\"text\": {\"AddText\": \"true\", \"AddBorder\": \"true\", \"AddOverlay\": \"true\"},\n          \"border\": {\"AddText\": \"false\", \"AddBorder\": \"true\", \"AddOverlay\": \"true\"},\n          \"clean\": {\"AddText\": \"false\", \"AddBorder\": \"false\", \"AddOverlay\": \"false\"}}\nPARTS = (\"Poster\", \"SeasonPoster\", \"Background\", \"TitleCard\")\nSTATE = {\"state\": \"waiting\", \"label\": \"Starting\", \"said\": \"Starting\", \"at\": 0, \"made\": 0, \"missing\": 0, \"last\": \"\"}\n_lock = threading.Lock()\n\n\ndef _read(name, default=None):\n    try:\n        with open(os.path.join(RUN, name), encoding=\"utf-8\") as f:\n            return json.load(f) if name.endswith(\".json\") else f.read().strip()\n    except (OSError, ValueError):\n        return default\n\n\ndef _given():\n    \"\"\"What this helper last gave Posterizarr, as fingerprints, so it sends each thing once and not every round.\"\"\"\n    try:\n        with open(os.path.join(HERE, \"given.json\"), encoding=\"utf-8\") as f:\n            return json.load(f)\n    except (OSError, ValueError):\n        return {}\n\n\ndef _give(**kw):\n    g = {**_given(), **kw}\n    tmp = os.path.join(HERE, \".given.json.new\")\n    with open(tmp, \"w\", encoding=\"utf-8\") as f:\n        json.dump(g, f)\n    os.replace(tmp, os.path.join(HERE, \"given.json\"))\n\n\ndef _print(*parts):\n    return hashlib.sha256(\"\\n\".join(str(p) for p in parts).encode()).hexdigest()[:16]\n\n\ndef call(path, data=None, method=None, timeout=20):\n    \"\"\"Posterizarr's API with the user Starboard made for it; the answer as JSON, or raises.\"\"\"\n    body = json.dumps(data).encode() if data is not None else None\n    auth = base64.b64encode(f\"{USER}:{PASSWORD}\".encode()).decode()\n    req = urllib.request.Request(APP + path, data=body, method=method or (\"POST\" if body is not None else \"GET\"),\n                                 headers={\"Authorization\": f\"Basic {auth}\", \"Accept\": \"application/json\",\n                                          \"Content-Type\": \"application/json\", \"User-Agent\": \"Starboard\"})\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n        raw = r.read(8_000_000)\n    return json.loads(raw) if raw else {}\n\n\ndef _why(e):\n    if isinstance(e, urllib.error.HTTPError):\n        return f\"HTTP {e.code}\"\n    return str(getattr(e, \"reason\", e))[:120]\n\n\ndef _settings():\n    return _read(\"settings.json\", {}) or {}\n\n\ndef is_on():\n    return _settings().get(\"enabled\") is True\n\n\ndef keys():\n    s = _settings()\n    return {k: str(s.get(k) or \"\").strip() for k in (\"tmdb_token\", \"fanart_key\", \"tvdb_key\")}\n\n\ndef wanted():\n    \"\"\"The values Posterizarr is given, in its own flat names.\"\"\"\n    k, style = keys(), _settings().get(\"style\") or \"text\"\n    out = {\"UseJellyfin\": \"true\", \"UsePlex\": \"false\", \"UseEmby\": \"false\", \"telemetry\": \"false\", \"AutoUpdatePosterizarr\": \"false\"}\n    if JELLYFIN_URL:\n        out.update(JellyfinUrl=JELLYFIN_URL, JellyfinAPIKey=JELLYFIN_KEY)\n    for name, value in ((\"tmdbtoken\", k[\"tmdb_token\"]), (\"FanartTvAPIKey\", k[\"fanart_key\"]), (\"tvdbapi\", k[\"tvdb_key\"])):\n        if value:\n            out[name] = value\n    for part in PARTS:\n        for key, value in STYLES.get(style, STYLES[\"text\"]).items():\n            out[part + key] = value\n    return out\n\n\ndef give_settings():\n    \"\"\"Sends the values when they changed, and keeps Posterizarr's own timer off: this helper starts each run.\"\"\"\n    want = wanted()\n    if _given().get(\"config\") != _print(want):\n        now = (call(\"/api/config\") or {}).get(\"config\") or {}\n        now.update(want)\n        call(\"/api/config\", {\"config\": now})\n        _give(config=_print(want))\n    sched = (call(\"/api/scheduler/config\") or {}).get(\"config\") or {}\n    if sched.get(\"enabled\"):\n        call(\"/api/scheduler/disable\", {})\n\n\ndef busy():\n    return bool((call(\"/api/status\") or {}).get(\"any_running\"))\n\n\ndef run(why=\"Run now\"):\n    \"\"\"Starts one normal run. Raises ValueError with a plain reason when it cannot.\"\"\"\n    if not is_on():\n        raise ValueError(\"Turn on Make posters in its settings first\")\n    if not keys()[\"tmdb_token\"]:\n        raise ValueError(\"Add your TMDB read access token in its settings first\")\n    if not JELLYFIN_URL:\n        raise ValueError(\"Starboard has no Jellyfin to give yet: add Jellyfin in Settings, Apps\")\n    give_settings()\n    if busy():\n        return {\"said\": \"Posterizarr is already making posters\"}\n    call(\"/api/run/normal\", {})\n    _give(last_start=int(time.time()), last_why=why)\n    return {\"said\": \"Posterizarr is making posters for every Jellyfin library\"}\n\n\ndef nightly():\n    \"\"\"The night's run, once a day at the chosen hour, only when on.\"\"\"\n    hour = int(_settings().get(\"hour\", 3) or 0) % 24\n    t = time.localtime()\n    today = time.strftime(\"%Y-%m-%d\", t)\n    if is_on() and t.tm_hour == hour and _given().get(\"night\") != today:\n        _give(night=today)\n        try:\n            run(\"Nightly\")\n        except ValueError:\n            pass\n\n\ndef figures():\n    stats = (call(\"/api/assets/stats\") or {}).get(\"stats\") or {}\n    made = sum(int(stats.get(k) or 0) for k in (\"posters\", \"backgrounds\", \"seasons\", \"titlecards\"))\n    cats = (call(\"/api/assets/overview\") or {}).get(\"categories\") or {}\n    missing = int((cats.get(\"missing_assets\") or {}).get(\"count\") or 0)\n    hist = (call(\"/api/runtime-history?limit=1\") or {}).get(\"history\") or []\n    return made, missing, (hist[0] if hist else {})\n\n\ndef connect():\n    \"\"\"One round: settings, the timer, the night's run, then the figures for the card.\"\"\"\n    try:\n        give_settings()\n        nightly()\n        made, missing, last = figures()\n        running = busy()\n    except Exception as e:  # noqa: BLE001 - Posterizarr still starting\n        return _keep(\"waiting\", \"Starting\", f\"Posterizarr is not answering yet: {_why(e)}\")\n    STATE.update(made=made, missing=missing, last=str(last.get(\"start_time\") or last.get(\"timestamp\") or \"\")[:16].replace(\"T\", \" \"))\n    if not is_on():\n        return _keep(\"inactive\", \"Off\", \"Off. Turn on Make posters in its settings to start.\")\n    if not keys()[\"tmdb_token\"]:\n        return _keep(\"needs_setup\", \"Needs a TMDB token\", \"Add your TMDB read access token in its settings.\")\n    if not JELLYFIN_URL:\n        return _keep(\"warning\", \"No Jellyfin\", \"Starboard has no Jellyfin to give yet: add Jellyfin in Settings, Apps.\")\n    if running:\n        return _keep(\"working\", \"Making posters\", \"Making posters for every Jellyfin library.\")\n    return _keep(\"ok\", None, f\"Last run {STATE['last']}.\" if STATE[\"last\"] else \"Ready. The first run is tonight, or select Run now.\")\n\n\ndef _keep(state, label, said):\n    with _lock:\n        if (STATE[\"state\"], STATE[\"said\"]) != (state, said):\n            STATE[\"at\"] = int(time.time())\n        STATE.update(state=state, label=label, said=said)\n    return STATE\n\n\ndef card():\n    if STATE[\"state\"] in (\"ok\", \"working\"):\n        n = STATE[\"missing\"]\n        note = \"Every item has artwork\" if not n else f\"{n:,} {'item' if n == 1 else 'items'} still without artwork\"\n    else:\n        note = STATE[\"said\"]\n    out = {\"value\": STATE[\"made\"], \"label\": \"pictures made\", \"note\": note[:80], \"status\": STATE[\"state\"], \"updated\": STATE[\"at\"] or None}\n    if STATE[\"label\"]:\n        out[\"status_label\"] = STATE[\"label\"]\n    return {k: v for k, v in out.items() if v is not None}\n\n\ndef sign_in():\n    \"\"\"The user name and password for Posterizarr's own page, on the plug-in's tab in Starboard only.\"\"\"\n    return {\"type\": \"list\", \"title\": \"Sign in to Posterizarr\",\n            \"intro\": (\"Posterizarr's own page asks for this user name and password. Anyone with them can change \"\n                      \"Posterizarr, so keep them private.\"),\n            \"items\": [{\"id\": \"user\", \"title\": \"User name\", \"address\": USER, \"state\": \"ok\", \"state_label\": \"Private\", \"actions\": []},\n                      {\"id\": \"password\", \"title\": \"Password\", \"address\": PASSWORD, \"state\": \"ok\", \"state_label\": \"Private\", \"actions\": []}]}\n\n\ndef loop():\n    time.sleep(int(os.environ.get(\"FIRST_SECONDS\", \"20\")))\n    while True:\n        try:\n            connect()\n        except Exception as e:  # noqa: BLE001 - keep going; the card says what went wrong\n            _keep(\"warning\", \"Problem\", f\"Something went wrong: {e}\"[:200])\n        time.sleep(EVERY)\n\n\nclass Handler(BaseHTTPRequestHandler):\n    def log_message(self, *a):  # quiet: Starboard asks often\n        pass\n\n    def _send(self, code, obj):\n        body = json.dumps(obj).encode()\n        self.send_response(code)\n        self.send_header(\"Content-Type\", \"application/json\")\n        self.send_header(\"Content-Length\", str(len(body)))\n        self.end_headers()\n        self.wfile.write(body)\n\n    def _starboard(self):\n        key = _read(\"key\", \"\")\n        return bool(key) and self.headers.get(\"X-Api-Key\", \"\") == key\n\n    def do_GET(self):\n        path = self.path.split(\"?\")[0]\n        if path == \"/health\":\n            return self._send(200, {\"ok\": True, \"state\": STATE[\"state\"]})\n        if path == \"/card\":\n            return self._send(200, card())\n        if path == \"/sign-in\":\n            return self._send(200, sign_in()) if self._starboard() else self._send(403, {\"error\": \"Only Starboard may ask for this\"})\n        return self._send(404, {\"error\": \"Not found\"})\n\n    def do_POST(self):\n        path = self.path.split(\"?\")[0]\n        raw = (self.headers.get(\"Content-Length\") or \"0\").strip()\n        if not (raw.isascii() and raw.isdigit()):  # rfile.read(-1) would wait for the sender to close\n            return self._send(400, {\"error\": \"The request's Content-Length is not a whole number\"})\n        self.rfile.read(min(int(raw), 65536))\n        if path == \"/sign-in\":\n            return self._send(400, {\"error\": \"Nothing here changes: copy them into Posterizarr's own page\"})\n        if path != \"/run\":  # only Starboard reaches it: the helper is on the plug-in's own network\n            return self._send(404, {\"error\": \"Not found\"})\n        try:\n            return self._send(200, run())\n        except ValueError as e:\n            return self._send(400, {\"error\": str(e)})\n        except Exception as e:  # noqa: BLE001\n            return self._send(502, {\"error\": f\"Posterizarr did not answer: {_why(e)}\"})\n\n\ndef main():\n    threading.Thread(target=loop, daemon=True).start()\n    ThreadingHTTPServer((\"\", PORT), Handler).serve_forever(poll_interval=60)  # wakes once a minute, not twice a second\n\n\nif __name__ == \"__main__\":\n    main()\n"
+   }
+  },
+  {
+   "name": "app",
+   "image": "ghcr.io/fscorrupt/posterizarr@sha256:31e5b387c96a2c4baa9aca03db0df193fe650dc9e248e77e6d14ac856f347efb",
+   "port": 8000,
+   "network": "lan",
+   "publish": true,
+   "host_port": 8000,
+   "volumes": [
+    "data:/config",
+    "data/assets:/assets"
+   ],
+   "files": {
+    "config.json": "{\n \"WebUI\": {\"basicAuthEnabled\": \"true\", \"basicAuthUsername\": \"starboard\", \"basicAuthPassword\": \"{secret:web_password}\"},\n \"ApiPart\": {\"tvdbapi\": \"\", \"tmdbtoken\": \"\", \"FanartTvAPIKey\": \"\", \"JellyfinAPIKey\": \"\", \"FavProvider\": \"tmdb\"},\n \"PrerequisitePart\": {\"telemetry\": \"false\", \"AutoUpdatePosterizarr\": \"false\", \"AssetPath\": \"/assets\"},\n \"PlexPart\": {\"UsePlex\": \"false\", \"LibstoExclude\": []},\n \"JellyfinPart\": {\"UseJellyfin\": \"true\", \"LibstoExclude\": [], \"JellyfinUrl\": \"\"},\n \"EmbyPart\": {\"UseEmby\": \"false\", \"LibstoExclude\": []},\n \"Notification\": {\"SendNotification\": \"false\"}\n}\n"
+   }
+  }
+ ],
+ "resources": {
+  "main": {
+   "memory": 64,
+   "cpus": 0.25
+  },
+  "app": {
+   "memory": 1024,
+   "cpus": 1.0,
+   "pids": 256
+  }
+ },
+ "health": "/health",
+ "settings": [
+  {
+   "key": "enabled",
+   "label": "Make posters",
+   "type": "switch",
+   "default": false,
+   "group": "Posters",
+   "hint": "Off, Posterizarr does nothing. On, it makes artwork for every Jellyfin library each night and when you select Run now."
+  },
+  {
+   "key": "style",
+   "label": "Style",
+   "type": "choice",
+   "default": "text",
+   "group": "Posters",
+   "choices": [
+    {
+     "value": "text",
+     "label": "Title, border and shading"
+    },
+    {
+     "value": "border",
+     "label": "Border and shading, no title"
+    },
+    {
+     "value": "clean",
+     "label": "The artwork alone"
+    }
+   ],
+   "hint": "What Posterizarr adds on top of each picture it fetches. Posterizarr's own page has many more choices."
+  },
+  {
+   "key": "hour",
+   "label": "Run each night at",
+   "type": "number",
+   "unit": "o'clock",
+   "default": 3,
+   "min": 0,
+   "max": 23,
+   "group": "Posters",
+   "hint": "A run reads every library and can take an hour or more the first time."
+  },
+  {
+   "key": "tmdb_token",
+   "label": "TMDB read access token",
+   "type": "secret",
+   "group": "Artwork sources",
+   "hint": "Needed. Make a free account at themoviedb.org, then copy the API Read Access Token from Settings, API."
+  },
+  {
+   "key": "fanart_key",
+   "label": "Fanart.tv API key",
+   "type": "secret",
+   "group": "Artwork sources",
+   "hint": "Optional. A free personal key from fanart.tv gives more choice of artwork."
+  },
+  {
+   "key": "tvdb_key",
+   "label": "TheTVDB API key",
+   "type": "secret",
+   "group": "Artwork sources",
+   "hint": "Optional. A key from thetvdb.com helps with series artwork."
+  },
+  {
+   "key": "sign_in",
+   "label": "Sign in to Posterizarr",
+   "type": "custom",
+   "choices": "/sign-in",
+   "hint": "The user name and password Posterizarr's own page asks for."
+  }
+ ],
+ "actions": [
+  {
+   "id": "run",
+   "label": "Run now",
+   "path": "/run"
+  }
+ ],
+ "cards": [
+  {
+   "id": "posters",
+   "title": "Posters",
+   "type": "stat",
+   "path": "/card",
+   "refresh_minutes": 10,
+   "example": {
+    "value": 1240,
+    "label": "pictures made",
+    "note": "12 items still without artwork",
+    "status": "ok",
+    "updated": 1797897753
+   }
+  }
+ ],
+ "logo": {
+  "file": "logo.svg",
+  "alt": "Posterizarr logo"
+ },
+ "changes": [
+  {
+   "version": "0.1.0",
+   "date": "2026-12-22",
+   "added": [
+    "Posterizarr as a plug-in for every Jellyfin library, off until you turn on Make posters, with three styles to choose from and a Run now button."
+   ]
+  }
+ ]
+}

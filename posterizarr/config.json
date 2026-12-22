@@ -1,0 +1,9 @@
+{
+ "WebUI": {"basicAuthEnabled": "true", "basicAuthUsername": "starboard", "basicAuthPassword": "{secret:web_password}"},
+ "ApiPart": {"tvdbapi": "", "tmdbtoken": "", "FanartTvAPIKey": "", "JellyfinAPIKey": "", "FavProvider": "tmdb"},
+ "PrerequisitePart": {"telemetry": "false", "AutoUpdatePosterizarr": "false", "AssetPath": "/assets"},
+ "PlexPart": {"UsePlex": "false", "LibstoExclude": []},
+ "JellyfinPart": {"UseJellyfin": "true", "LibstoExclude": [], "JellyfinUrl": ""},
+ "EmbyPart": {"UseEmby": "false", "LibstoExclude": []},
+ "Notification": {"SendNotification": "false"}
+}

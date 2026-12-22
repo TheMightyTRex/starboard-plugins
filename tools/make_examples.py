@@ -197,7 +197,8 @@ REST = {"calibre-web": (172, 0.01), "jellystat": (117, 0.22), "kavita": (337, 0.
         "navidrome": (16, 0.01), "seerr": (127, 0.0), "tdarr": (59, 0.11), "uptime-kuma": (116, 0.0), "wizarr": (124, 0.02),
         "themearr": (48, 0.64), "checkrr": (19, 0.01),
         "soulseek": (99, 0.93),
-        "audiobookbay": (26, 0.0)}  # audiobookbay: Python at rest with an empty cache, 16 December 2026 (the container is a little smaller)  #  # soulseek: slskd 85.8 MiB and its helper 13.6 MiB, not signed in, 15 December 2026  # 17 November 2026, tools/app_check.py, as Starboard runs them
+        "audiobookbay": (26, 0.0),
+        "lingarr": (267, 0.1), "posterizarr": (186, 0.4)}  # lingarr and posterizarr: as Starboard runs them, at rest, 22 December 2026  # audiobookbay: Python at rest with an empty cache, 16 December 2026 (the container is a little smaller)  #  # soulseek: slskd 85.8 MiB and its helper 13.6 MiB, not signed in, 15 December 2026  # 17 November 2026, tools/app_check.py, as Starboard runs them
 KINDS.update({pid: "Apps you can add" for pid in REST})
 KINDS["audiobookbay"] = "Downloads"  # a small search of AudioBookBay for Reelix, listed with the download tools
 KINDS["soulseek"] = "Downloads"  # an app, but listed with the download tools
@@ -287,6 +288,7 @@ NOTES = {
     "kavita": "Stands alone: a separate reader for comics, manga and books. It never changes your folders.",
     "library-cleanup": "Adds to Jellyfin: moves watched or unwatched films and series to the holding folder. It never deletes. Reelix is optional.",
     "library-health": "Adds to Jellyfin: lists films and series with no poster, description or year.",
+    "lingarr": "Adds to Jellyfin: a translated subtitle beside each English one, made on this server. No subtitle text leaves it.",
     "line-speed": "Adds to Starboard: a nightly internet speed test, at 04:00 unless you choose another hour.",
     "maintainerr": "Adds to Jellyfin: a separate app with clean-up rules. It changes nothing until you give it a rule.",
     "most-watched": "Adds to Jellyfin: a dashboard card with what most people watched this week.",
@@ -294,6 +296,7 @@ NOTES = {
     "notifications": "Adds to Starboard: sends its events to email, Telegram, Discord and more. Starboard's own alerts stay.",
     "outside-services": "Adds to Starboard: checks things outside this server. Starboard's own app checks stay.",
     "philips-hue": "Adds to Starboard: controls your Hue lights through the Hue bridge on your home network. Nothing goes to the Hue cloud.",
+    "posterizarr": "Adds to Jellyfin: posters, backgrounds and title cards for every library. Off until you turn it on.",
     "picture-shrinker": "Adds to Jellyfin: shrinks the posters and photos of people it keeps, with or without a backup of each original.",
     "remote-access": "Adds to Starboard, Jellyfin and Audiobookshelf: reach them away from home through Tailscale or Cloudflare Tunnel.",
     "seerr": "Adds to Jellyfin: a requests page. Reelix already has requests, so most people do not need it.",
