@@ -1,17 +1,25 @@
 [Help centre](../README.md) · Developers · reference
 <!-- help: dev / build -->
-<!-- plugin-api: 1.34 -->
+<!-- plugin-api: 1.36 -->
 
 # Plug-in API for the collection
 
-Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.34
-(each plug-in's Install page says which). Starboard 0.46.3 has plug-in API 1.29; the next Starboard has 1.34. This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
+Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.36
+(each plug-in's Install page says which). Starboard 0.46.3 has plug-in API 1.29; the next Starboard has 1.36. This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
 Starboard's help has the full references.
 
 ## When would you use it
 
 - You want to change a plug-in here, or add one, and need to know what it must do.
 - You are bringing a plug-in of your own up to a newer plug-in API.
+
+## What plug-in API 1.36 added
+
+- `own-app-password`: an own app with no API key, such as Navidrome, signs in with an admin's user name and password. The password is a secret setting on the shared settings form, saved with Starboard's password and kept encrypted; Starboard sends a salted Subsonic token, never the password. Navidrome 1.3.0 uses it for **Scan now** (`navidrome.library.scan`). Added 22 December 2026.
+
+## What plug-in API 1.35 added
+
+- `more-resources` and the permission `resources:more`: a plug-in without its own page may ask for the app ceiling of 2048 MB and 4 processor cores. Convert 0.2.0 uses it. Added 22 December 2026.
 
 ## What plug-in API 1.34 added
 

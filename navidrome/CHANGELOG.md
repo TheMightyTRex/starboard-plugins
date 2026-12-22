@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 (22 December 2026)
+
+### Added
+- **Scan now:** Starboard asks Navidrome to scan the music folder. Give a Navidrome admin's user name and password in its settings first. Starboard keeps the password encrypted and asks for your Starboard password to save it.
+
+### Changed
+- Needs Starboard with plug-in API 1.36 or later.
+
 ## 1.2.0 (22 December 2026)
 
 ### Added
