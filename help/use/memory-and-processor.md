@@ -55,6 +55,7 @@ nobody has measured that plug-in: the limit is the most it may use.
 | [Themearr](../plugins/themearr/install.md) | 576 MB, 1.25 cores, in two containers | Always | 47.6 MiB (17 November 2026) |
 | [Lingarr](../plugins/lingarr/install.md) | 960 MB, 2.25 cores, in three containers | Always | 267 MiB at rest, about 520 MiB while translating (22 December 2026) |
 | [Posterizarr](../plugins/posterizarr/install.md) | 1088 MB, 1.25 cores, in two containers | Always | 186 MiB at rest with Make posters off (22 December 2026) |
+| [Audiobook server](../plugins/audiobook-server/install.md) | 64 MB, 0.25 core | Always | 16 MiB at rest with 446 books (22 December 2026) |
 | [Checkrr](../plugins/checkrr/install.md) | 576 MB, 1.25 cores, in two containers | Always | 19.0 MiB at rest, up to a processor core while it checks (17 November 2026) |
 | [Calibre library maker](../plugins/calibre-library/install.md) | 320 MB, 1 core | Rests when idle | 14 MiB while it waits, up to 73 MiB while Calibre adds books (26 November 2026) |
 

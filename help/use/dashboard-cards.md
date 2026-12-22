@@ -54,6 +54,7 @@ the plug-in's logo and name, its status in words, and when it last changed.
 | [Themearr](../plugins/themearr/dashboard-card.md) | Film theme tunes | Stat | Every 10 minutes |
 | [Lingarr](../plugins/lingarr/dashboard-card.md) | Subtitle translation | Stat | Every 10 minutes |
 | [Posterizarr](../plugins/posterizarr/dashboard-card.md) | Posters | Stat | Every 10 minutes |
+| [Audiobook server](../plugins/audiobook-server/dashboard-card.md) | Audiobooks | Stat | Every 30 minutes |
 
 Styles and the apps you can add, apart from Jellystat, Checkrr, Themearr, Lingarr and Posterizarr, have no card. Response times is a sparkline card, which needs Starboard with plug-in API 1.17.
 

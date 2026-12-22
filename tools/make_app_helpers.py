@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copies the app plug-ins' helper files into their manifests (17 November 2026: Themearr and checkrr; 22 December 2026: Lingarr and Posterizarr).
+"""Copies the app plug-ins' helper files into their manifests (17 November 2026: Themearr and checkrr; 22 December 2026: Lingarr, Posterizarr and Audiobook server).
 
 An app plug-in that needs a small helper beside the app, for its card or to set the app up, can run it in the
 official Python image instead of an image of ours: the helper's code goes in the manifest's `files` (plug-in API
@@ -24,6 +24,7 @@ HELPERS = {
     "lingarr": {"main": {"app-{version}.py": "helper.py"}, "engine": {"start-{version}.sh": "engine-start.sh"}},
     "posterizarr": {"main": {"app-{version}.py": "helper.py"}, "app": {"config.json": "config.json"}},
     "checkrr": {"main": {"app-{version}.py": "helper.py"}, "app": {"checkrr.yaml": "checkrr.yaml"}},
+    "audiobook-server": {"main": {"app-{version}.py": "helper.py"}},
 }
 LIMIT = 16384  # Starboard's limit for each file's text
 

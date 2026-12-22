@@ -116,6 +116,10 @@ LOGOS = {
                 f'<path d="M8 10h21a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H17l-5 4.5V25H10a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2z" {S}/>'
                 f'<path d="M35 19.5h3a2 2 0 0 1 2 2V32a2 2 0 0 1-2 2h-2v4.5L31 34H21.5a2 2 0 0 1-2-2v-3" {S}/>'
                 f'<path d="M14 16.5h11M14 20.5h7" {s(3)}/>'),
+    "audiobook-server": ("#5a4a8a", "Headphones over an open book",
+                         f'<path d="M13 24v-3a11 11 0 0 1 22 0v3" {S}/>'
+                         f'<rect x="10" y="23" width="6" height="9" rx="2" fill="{W}"/><rect x="32" y="23" width="6" height="9" rx="2" fill="{W}"/>'
+                         f'<path d="M12 37c4-2 8-2 12 0c4-2 8-2 12 0" {S}/>'),
     "posterizarr": ("#7a3a60", "A poster with mountains and a sun",
                     f'<rect x="12" y="7" width="24" height="34" rx="2.5" {S}/>'
                     f'<path d="M16 34l6-9 4 5 3-3.5 3.5 7.5z" fill="{W}"/><circle cx="29" cy="16" r="3" fill="{W}"/>'),
