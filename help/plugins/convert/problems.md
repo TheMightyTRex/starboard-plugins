@@ -41,7 +41,7 @@ Your Starboard's plug-in API is outside what this version works with, so Starboa
 
 1. Check **Convert files** is on, and **Films** or **Series**.
 2. Check the time now is between **Start from** and **Start nothing after**. The card says "Waits for" and the start time when it is not.
-3. Open **Last files tried**: files already HEVC or AV1, under 200 MB, over 1080p or changed in the last hour are skipped.
+3. Open **Last files tried**: files already HEVC or AV1, under 200 MB, over 1080p (unless **4K files** is on) or changed in the last hour are skipped.
 
 ## Read why it was kept
 

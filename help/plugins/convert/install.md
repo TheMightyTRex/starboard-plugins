@@ -27,9 +27,9 @@ Like every plug-in, it runs read only, as a user that is not root, with no extra
 
 ## Memory and processor
 
-- **main:** 512 MB of memory and 1 processor core at most, at the lowest priority.
+- **main:** 2048 MB of memory and 4 processor cores at most, at the lowest priority. It uses the number of cores you choose in **Processor cores** (2 by default). It asks for the permission **Use more of this computer**, which needs Starboard with plug-in API 1.35.
 
-Measured, as Starboard runs it (22 December 2026): about 14 MiB at rest. While converting it uses its whole core: a 20-second 720p test film took 76 seconds to convert to HEVC and check with VMAF, using up to 266 MiB. At that pace a two-hour 1080p film takes about 17 hours, at the lowest priority, so it can run on well past its hours. This is why it is off by default.
+Measured, as Starboard runs it (22 December 2026): about 14 MiB at rest. On 1 core, a 20-second 720p test film took 76 seconds to convert to HEVC and check with VMAF, using up to 266 MiB, so a two-hour 1080p film took about 17 hours. With 2 to 4 cores it is about two to four times faster. It is off by default.
 
 ## Add it
 

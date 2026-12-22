@@ -8,6 +8,7 @@ Convert's settings are on its own tab: go to **Settings**, then **Plug-ins**, th
 |---|---|---|
 | **Convert files** | Off, nothing is converted. On, it converts one file at a time in the hours you choose. | Off |
 | **Convert to** | **HEVC (H.265)** plays on most devices. **AV1** makes smaller files that play on newer devices. Files already HEVC or AV1 are left as they are. | HEVC |
+| **Processor cores** | 2, 3 or 4 cores. More cores convert faster but leave less for your other apps. It always runs at the lowest priority. | 2 cores |
 
 ## What it converts
 
@@ -15,6 +16,7 @@ Convert's settings are on its own tab: go to **Settings**, then **Plug-ins**, th
 |---|---|---|
 | **Films** | Files in `media/movies`. | On |
 | **Series** | Files in `media/tv`. | On |
+| **4K files** | Off, files larger than 1080p are skipped. On, 4K files are converted too. Each takes about four times as long as a 1080p file and uses up to 2 GB of memory. | Off |
 
 ## When
 

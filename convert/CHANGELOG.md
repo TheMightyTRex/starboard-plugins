@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (22 December 2026)
+
+### Added
+- Processor cores: it may use 2, 3 or 4 cores, so a film converts in a few hours instead of most of a day. Needs Starboard with plug-in API 1.35.
+- 4K files: off by default. On, files larger than 1080p are converted too.
+
 ## 0.1.0 (22 December 2026)
 
 ### Added

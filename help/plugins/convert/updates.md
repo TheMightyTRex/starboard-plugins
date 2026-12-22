@@ -1,14 +1,22 @@
 # Convert: Updates
 
-Convert 0.1.0 is the latest version. It needs Starboard with plug-in API 1.24 or later.
+Convert 0.2.0 is the latest version. It needs Starboard with plug-in API 1.35 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 0.1.0 | 1.24 or later | Coming soon |
+| 0.2.0 | 1.35 or later | Coming soon |
+| 0.1.0 | 1.24 or later | Not released |
 
 The catalogue offers each Starboard the newest version it can run.
+
+## What is new in 0.2.0
+
+Added:
+
+- **Processor cores:** it may use 2, 3 or 4 cores, so a film converts in a few hours instead of most of a day.
+- **4K files:** off by default. On, files larger than 1080p are converted too.
 
 ## What is new in 0.1.0
 

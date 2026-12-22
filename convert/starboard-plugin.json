@@ -2,21 +2,22 @@
  "manifest_version": 1,
  "id": "convert",
  "name": "Convert",
- "version": "0.1.0",
+ "version": "0.2.0",
  "description": "Convert re-encodes films and series to HEVC or AV1 at night. It keeps a new file only when it saves at least 20% and passes a VMAF check; originals go to the holding folder. Off until turned on.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/convert",
  "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
- "starboard_api": ">=1.24 <2.0",
+ "starboard_api": ">=1.35 <2.0",
  "permissions": [
-  "library:holding"
+  "library:holding",
+  "resources:more"
  ],
  "switch": "enabled",
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-convert:0.1.0",
+   "image": "ghcr.io/themightytrex/starboard-plugin-convert:0.2.0",
    "port": 8080,
    "user": "media",
    "volumes": [
@@ -27,8 +28,9 @@
  ],
  "resources": {
   "main": {
-   "memory": 512,
-   "cpus": 1.0
+   "memory": 2048,
+   "cpus": 4.0,
+   "pids": 256
   }
  },
  "health": "/health",
@@ -60,6 +62,28 @@
    "hint": "Files that are already HEVC or AV1 are left as they are."
   },
   {
+   "key": "cores",
+   "label": "Processor cores",
+   "type": "choice",
+   "default": "2",
+   "group": "Converting",
+   "choices": [
+    {
+     "value": "2",
+     "label": "2 cores"
+    },
+    {
+     "value": "3",
+     "label": "3 cores"
+    },
+    {
+     "value": "4",
+     "label": "4 cores"
+    }
+   ],
+   "hint": "More cores convert faster but leave less for your other apps. It always runs at the lowest priority."
+  },
+  {
    "key": "films",
    "label": "Films",
    "type": "switch",
@@ -74,6 +98,14 @@
    "default": true,
    "group": "What it converts",
    "hint": "Files in media/tv."
+  },
+  {
+   "key": "four_k",
+   "label": "4K files",
+   "type": "switch",
+   "default": false,
+   "group": "What it converts",
+   "hint": "Off, files larger than 1080p are skipped. On, 4K files are converted too: each takes about four times as long and uses up to 2 GB of memory."
   },
   {
    "key": "start",
@@ -157,6 +189,14 @@
   "alt": "Convert logo"
  },
  "changes": [
+  {
+   "version": "0.2.0",
+   "date": "2026-12-22",
+   "added": [
+    "Processor cores: it may use 2, 3 or 4 cores, so a film converts in a few hours instead of most of a day. Needs Starboard with plug-in API 1.35.",
+    "4K files: off by default. On, files larger than 1080p are converted too."
+   ]
+  },
   {
    "version": "0.1.0",
    "date": "2026-12-22",
