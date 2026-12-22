@@ -24,6 +24,7 @@ nobody has measured that plug-in: the limit is the most it may use.
 | [Library health](../plugins/library-health/install.md) | 96 MB, 0.25 core | Always | Not measured yet |
 | [Audio description](../plugins/audio-description/install.md) | 64 MB, 0.25 core | Rests when idle | Not measured yet |
 | [Audio description tracks](../plugins/audio-description-tracks/install.md) | 96 MB, 0.5 core | Rests when idle | Not measured yet |
+| [Convert](../plugins/convert/install.md) | 512 MB, 1 core | Always, off until turned on | 14 MiB at rest; its whole core and up to about 270 MiB while converting (22 December 2026) |
 | [Direct play](../plugins/direct-play/install.md) | 512 MB, 1 core | Always | Not measured yet |
 | [Picture shrinker](../plugins/picture-shrinker/install.md) | 128 MB, 0.5 core | Always | 12.1 MiB at rest, 28.0 MiB at its busiest (14 November 2026) |
 | [Library clean-up](../plugins/library-cleanup/install.md) | 128 MB, 0.5 core | Rests when idle | About 14 MB at rest and 31 MB at its busiest, with 3,000 made-up films (15 November 2026) |

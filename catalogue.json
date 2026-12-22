@@ -221,6 +221,24 @@
    }
   },
   {
+   "id": "convert",
+   "name": "Convert",
+   "description": "Convert re-encodes films and series to HEVC or AV1 at night. It keeps a new file only when it saves at least 20% and passes a VMAF check; originals go to the holding folder. Off until turned on.",
+   "kind": "Jellyfin",
+   "author": "TheMightyTRexUK",
+   "permissions": [
+    "library:holding"
+   ],
+   "version": "0.1.0",
+   "starboard_api": ">=1.24 <2.0",
+   "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/convert/starboard-plugin.json",
+   "published": false,
+   "recommended": false,
+   "replaces_or_adds": "Adds to Jellyfin: smaller films and series in HEVC or AV1, kept only when they pass a picture check. Originals go to the holding folder.",
+   "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5Db252ZXJ0IGxvZ288L3RpdGxlPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjExIiBmaWxsPSIjMmY2YjNhIi8+PHJlY3QgeD0iNyIgeT0iMTIiIHdpZHRoPSIxNiIgaGVpZ2h0PSIyMiIgcng9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxyZWN0IHg9IjMxIiB5PSIxNyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEzIiByeD0iMS41IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjQuNSAyMy41aDVNMjcgMjAuNWwzIDMtMyAzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
+   "logo_alt": "Convert logo"
+  },
+  {
    "id": "direct-play",
    "name": "Direct play",
    "description": "Makes your films and series play directly on the devices you choose, so Jellyfin does not convert them as they play. It works on one file at a time, in the hours you choose.",

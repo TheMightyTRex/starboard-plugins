@@ -21,6 +21,7 @@ Starboard adds none by itself, and each one you add uses a little memory and pro
 | [Library health](../../library-health/README.md) | Films and series with no poster, description or year | 96 MB |
 | [Audio description](../../audio-description/README.md) | Finds titles with a described sound track, and prefers them in Reelix | 64 MB, resting when idle |
 | [Audio description tracks](../../audio-description-tracks/README.md) | Adds a description track you already have to its film or episode | 96 MB, resting when idle |
+| [Convert](../../convert/README.md) | Smaller films and series in HEVC or AV1, kept only when they save 20% and pass a picture check; off until turned on | 512 MB |
 | [Direct play](../../direct-play/README.md) | Makes files play directly on your devices, so Jellyfin does not convert them as they play | 512 MB |
 | [Picture shrinker](../../picture-shrinker/README.md) | Shrinks the posters, backdrops, logos and other pictures Jellyfin keeps | 128 MB |
 | [Library clean-up](../../library-cleanup/README.md) | Moves films and series everyone has watched, or nobody watches, to the holding folder; never deletes | 128 MB, resting when idle |

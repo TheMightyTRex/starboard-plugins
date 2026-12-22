@@ -26,6 +26,7 @@ the plug-in's logo and name, its status in words, and when it last changed.
 | [Audio description](../plugins/audio-description/dashboard-card.md) | Audio description | Stat | Every 60 minutes |
 | [Audio description](../plugins/audio-description/dashboard-card.md) | Recently found with audio description | List | Every 60 minutes |
 | [Audio description tracks](../plugins/audio-description-tracks/dashboard-card.md) | Description tracks to check | Stat | Every 60 minutes |
+| [Convert](../plugins/convert/dashboard-card.md) | Convert | Stat | Every 10 minutes |
 | [Direct play](../plugins/direct-play/dashboard-card.md) | Direct play | List | Every 30 seconds |
 | [Direct play](../plugins/direct-play/dashboard-card.md) | Space saved by Direct play | Stat | Every 10 minutes |
 | [Picture shrinker](../plugins/picture-shrinker/dashboard-card.md) | Space saved | Stat | Every minute while it shrinks, every 10 minutes the rest of the time |

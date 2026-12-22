@@ -14,7 +14,7 @@ REQUIRED = ("manifest_version", "id", "name", "version", "description", "author"
 PERMISSIONS = {"alerts:send", "appearance:styles", "apps:read", "downloads:read", "handoff:receive", "jellyfin:key",
                "jellyfin:metadata", "library:holding", "media:read", "network:lan", "network:port", "network:vpn",
                "power:hold", "reelix:key", "system:read", "fetch"}
-SETTING_TYPES = {"folder", "switch", "custom", "number", "choice", "text", "secret", "list", "address", "schedule"}
+SETTING_TYPES = {"folder", "switch", "custom", "number", "choice", "text", "secret", "list", "address", "schedule", "time"}  # time: API 1.24, first used by Convert
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 CONTRACTION = re.compile(r"\b(?:can't|won't|don't|doesn't|isn't|aren't|wasn't|weren't|hasn't|haven't|didn't|couldn't|shouldn't|"
                          r"wouldn't|it's|that's|there's|you're|you've|you'll|we're|they're|let's|i'm|i've)\b", re.I)
@@ -39,7 +39,7 @@ def words(m):
 
 class Contract(unittest.TestCase):
     def each(self):
-        self.assertEqual(len(IDS), 43)  # 43 with Audiobook server (22 December 2026)
+        self.assertEqual(len(IDS), 44)  # 44 with Convert (22 December 2026)
         for pid in IDS:
             yield pid, load(pid)
 
