@@ -202,10 +202,12 @@ REST = {"calibre-web": (172, 0.01), "jellystat": (117, 0.22), "kavita": (337, 0.
         "themearr": (48, 0.64), "checkrr": (19, 0.01),
         "soulseek": (99, 0.93),
         "audiobookbay": (26, 0.0),
-        "lingarr": (267, 0.1), "posterizarr": (186, 0.4)}  # lingarr and posterizarr: as Starboard runs them, at rest, 22 December 2026  # audiobookbay: Python at rest with an empty cache, 16 December 2026 (the container is a little smaller)  #  # soulseek: slskd 85.8 MiB and its helper 13.6 MiB, not signed in, 15 December 2026  # 17 November 2026, tools/app_check.py, as Starboard runs them
+        "lingarr": (267, 0.1), "posterizarr": (186, 0.4),
+        "audiobook-server": (16, 0.0)}  # lingarr and posterizarr: as Starboard runs them, at rest, 22 December 2026  # audiobookbay: Python at rest with an empty cache, 16 December 2026 (the container is a little smaller)  #  # soulseek: slskd 85.8 MiB and its helper 13.6 MiB, not signed in, 15 December 2026  # 17 November 2026, tools/app_check.py, as Starboard runs them
 KINDS.update({pid: "Apps you can add" for pid in REST})
 KINDS["audiobookbay"] = "Downloads"  # a small search of AudioBookBay for Reelix, listed with the download tools
 KINDS["soulseek"] = "Downloads"  # an app, but listed with the download tools
+KINDS["audiobook-server"] = "Books"  # an OPDS catalogue of the audiobooks folder, with the other book plug-ins (22 December 2026)
 PINNED = re.compile(r"@sha256:[0-9a-f]{64}$")
 
 
@@ -300,6 +302,7 @@ NOTES = {
     "notifications": "Adds to Starboard: sends its events to email, Telegram, Discord and more. Starboard's own alerts stay.",
     "outside-services": "Adds to Starboard: checks things outside this server. Starboard's own app checks stay.",
     "philips-hue": "Adds to Starboard: controls your Hue lights through the Hue bridge on your home network. Nothing goes to the Hue cloud.",
+    "audiobook-server": "Stands alone: an OPDS catalogue of your audiobooks folder for listening apps at home. It never changes your folders.",
     "posterizarr": "Adds to Jellyfin: posters, backgrounds and title cards for every library. Off until you turn it on.",
     "picture-shrinker": "Adds to Jellyfin: shrinks the posters and photos of people it keeps, with or without a backup of each original.",
     "remote-access": "Adds to Starboard, Jellyfin and Audiobookshelf: reach them away from home through Tailscale or Cloudflare Tunnel.",

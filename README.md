@@ -102,6 +102,7 @@ their own folders. Removing one keeps its data.
 
 | App | What it does | Memory at rest | Folders it reads or changes |
 |---|---|---|---|
+| [Audiobook server](https://themightytrex.github.io/starboard-plugins/help/plugins/audiobook-server/index.html) | Audiobook server shares your audiobooks folder as an OPDS catalogue, so a listening app on your home network can browse, search and play them. It only reads the folder. | about 16 MB | `media/audiobooks`, read only |
 | [Calibre-Web](https://themightytrex.github.io/starboard-plugins/help/plugins/calibre-web/index.html) | Calibre-Web, a browser page for a Calibre library: read, search and send books to an e-reader. It reads your books and never changes them, and Starboard sets it up for you. | about 172 MB | `media/books` and `media/books-library`, read only |
 | [Calibre library maker](https://themightytrex.github.io/starboard-plugins/help/plugins/calibre-library/index.html) | Makes a Calibre library from the books in your books folder, in a new folder beside it, so Calibre-Web has something to open. Your own books are never changed. Rests when not used. | nothing at rest | `media/books` read only, `media/books-library` read and write |
 | [Checkrr](https://themightytrex.github.io/starboard-plugins/help/plugins/checkrr/index.html) | Checkrr checks your films and series for damaged files each Sunday night and lists them. It only reports: it never deletes, moves or replaces a file, and reads your media read only. | about 19 MB | `media/movies` and `media/tv`, read only |

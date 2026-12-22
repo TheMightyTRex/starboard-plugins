@@ -1,0 +1,28 @@
+# Audiobook server: Settings
+
+Audiobook server's tab is in **Settings**, then **Plug-ins**, then **Audiobook server**. It has one page and one button.
+
+## Address for your listening app
+
+The OPDS address to add in a listening app on your home network, such as `http://192.0.2.10:8097/opds`. It shows **Home network only**: the catalogue asks for no password yet, so only use it at home.
+
+## Scan now
+
+Reads the audiobooks folder again straight away, so books you just added are listed. It also reads the folder when it starts and every hour. A scan reads folder names only and changes nothing. It runs at most once a minute.
+
+## How books are found
+
+| In the folder | Is listed as |
+|---|---|
+| `Author/Title/` with sound files | One book by Author, its files in order as its parts |
+| `Author/Series/Title/` with sound files | One book by Author, in that series |
+| `Author/Title.m4b` | One book by Author |
+| A picture in the book's folder | Its cover, one called `cover` or `folder` first |
+| Audiobookshelf's `metadata.json` in the book's folder | Its title, authors, narrators, series and description |
+
+Shop numbers in square brackets, such as `[B0CMXTZZN2]`, and a leading year, such as `2019 - `, are taken out of titles.
+
+## Find out more
+
+- [Install](install.md)
+- [Problems](problems.md)
