@@ -8,7 +8,7 @@ The OPDS address to add in a listening app on your home network, such as `http:/
 
 ## Scan now
 
-Reads the audiobooks folder again straight away, so books you just added are listed. It also reads the folder when it starts and every hour. A scan reads folder names only and changes nothing. It runs at most once a minute.
+Reads the audiobooks folder again straight away, so newly added books are listed. It also reads the folder when it starts and every hour. A scan reads folder names only and changes nothing. It runs at most once a minute.
 
 ## How books are found
 
