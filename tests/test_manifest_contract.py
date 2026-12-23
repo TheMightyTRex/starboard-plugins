@@ -11,7 +11,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 IDS = sorted(d for d in os.listdir(ROOT) if os.path.isfile(os.path.join(ROOT, d, "starboard-plugin.json")))
 REQUIRED = ("manifest_version", "id", "name", "version", "description", "author", "licence", "homepage", "support_url",
             "starboard_api", "permissions", "containers", "logo", "changes")
-PERMISSIONS = {"alerts:send", "appearance:styles", "apps:read", "downloads:read", "handoff:receive", "jellyfin:key",
+PERMISSIONS = {"alerts:send", "resources:more", "appearance:styles", "apps:read", "downloads:read", "handoff:receive", "jellyfin:key",
                "jellyfin:metadata", "library:holding", "media:read", "network:lan", "network:port", "network:vpn",
                "power:hold", "reelix:key", "system:read", "fetch",
                # API 1.33 and 1.34 (DASH-859, DASH-865): operations Starboard runs with the key it keeps

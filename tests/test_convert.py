@@ -99,15 +99,19 @@ def every_file(top):
 class InTheManifest(unittest.TestCase):
     def test_its_own_container_off_by_default_with_the_holding_folder(self):
         m = manifest("convert")
-        self.assertEqual(m["permissions"], ["library:holding"])
+        self.assertEqual(m["permissions"], ["library:holding", "resources:more"])
+        self.assertEqual(m["starboard_api"], ">=1.35 <2.0", "resources:more came in plug-in API 1.35")
         self.assertEqual(m["switch"], "enabled")
         self.assertIs(next(s for s in m["settings"] if s["key"] == "enabled")["default"], False)
         (main,) = m["containers"]
         self.assertRegex(main["image"], NEXT_TAG, "its own image, built by hand at release and then pinned")
         self.assertEqual((main["user"], main["volumes"]), ("media", ["data", "media:holding"]))
         self.assertEqual(main.get("network", "default"), "default", "it reaches nothing but Starboard")
-        self.assertLessEqual(m["resources"]["main"]["memory"], 512)
-        self.assertLessEqual(m["resources"]["main"]["cpus"], 1.0)
+        self.assertLessEqual(m["resources"]["main"]["memory"], 2048, "the app ceiling, with resources:more")
+        self.assertLessEqual(m["resources"]["main"]["cpus"], 4.0)
+        cores = next(s for s in m["settings"] if s["key"] == "cores")
+        self.assertEqual(([c["value"] for c in cores["choices"]], cores["default"]), (["2", "3", "4"], "2"), "David chose 2 to 4 cores")
+        self.assertIs(next(s for s in m["settings"] if s["key"] == "four_k")["default"], False)
 
     def test_the_twenty_percent_floor_cannot_be_lowered(self):
         saving = next(s for s in manifest("convert")["settings"] if s["key"] == "saving")
@@ -181,6 +185,19 @@ class Converting(unittest.TestCase):
         film(self.media, "movies/E/E.4k.mkv")
         self.assertEqual(self.app.convert("movies/D/D.hevc.mkv")["why"], "Already HEVC")
         self.assertIn("1080p", self.app.convert("movies/E/E.4k.mkv")["why"])
+
+    def test_cores_set_the_threads(self):
+        self.assertEqual(self.app.cores(), 2)
+        for value, n in (("4", 4), ("3", 3), ("16", 2), ("x", 2)):
+            self.app = load({"cores": value})
+            self.assertEqual(self.app.cores(), n, value)
+        self.assertIn("pools=4:frame-threads=2", " ".join(self.app.encoder("hevc", 4)))
+        self.assertIn("lp=3", " ".join(self.app.encoder("av1", 3)))
+
+    def test_four_k_files_only_when_turned_on(self):
+        self.app = load({"four_k": True})
+        self.assertEqual(self.app.largest(), (3840, 2160))
+        self.assertEqual(load().largest(), (1920, 1080))
 
     def test_series_can_be_left_out(self):
         self.app = load({"series": False})

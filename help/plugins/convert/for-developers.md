@@ -15,7 +15,7 @@ How Convert is built, for anyone who wants to change it or make one like it. It 
 
 | Container | Network | Folders | Runs as | Starts | Limits |
 |---|---|---|---|---|---|
-| `main` | `default` | `data`, `media:holding` | `media` | `always` | 512 MB, 1 core |
+| `main` | `default` | `data`, `media:holding` | `media` | `always` | 2048 MB, 4 cores, 256 processes (with `resources:more`, plug-in API 1.35) |
 
 Its image is `ghcr.io/themightytrex/starboard-plugin-convert`, built by `.github/workflows/convert-image.yml` only when started by hand, at release, and then pinned by digest.
 

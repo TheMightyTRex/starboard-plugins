@@ -4,7 +4,7 @@ it is at least 20% smaller and passes a VMAF check against the original (David, 
 - Off until you turn on Convert files. Then it starts a file only in the hours you choose, one at a time, at the
   lowest priority. A file it started is finished, so a long film can run past the end of the hours.
 - It reads films (media/movies) and series (media/tv). It skips a file that is already HEVC or AV1, one smaller than
-  200 MB, one larger than 1080p (more memory than this plug-in may use), one changed in the last hour (still arriving)
+  200 MB, one larger than 1080p unless 4K files is on, one changed in the last hour (still arriving)
   and one that is not .mkv, .mp4 or .m4v. Each file is tried once.
 - The new file is made in the plug-in's holding folder, media/.holding/convert/.work, then checked: at least the
   saving you set (20% or more) and a VMAF score of at least the one you set (Netflix's VMAF tool, built into the image).
@@ -36,9 +36,29 @@ QUIET_SECONDS = 3600
 FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
 FFPROBE = os.environ.get("FFPROBE", "ffprobe")
 VMAF = os.environ.get("VMAF", "vmaf")
-# Few threads: Starboard limits a plug-in to 64 processes and threads, and one core is all it may use anyway.
-ENCODERS = {"hevc": ["-c:v", "libx265", "-crf", "24", "-preset", "medium", "-x265-params", "log-level=error:pools=1:frame-threads=1", "-threads", "2"],
-            "av1": ["-c:v", "libsvtav1", "-crf", "32", "-preset", "8", "-svtav1-params", "lp=1", "-threads", "2"]}
+# 0.2.0 (DASH-885): with resources:more (plug-in API 1.35) Starboard lets it use up to 4 cores and 2048 MB. The
+# Processor cores setting (2, 3 or 4, David chose 2 to 4) sets the threads; Docker holds it to 4 cores whatever it says.
+CORES = (2, 3, 4)
+
+
+def cores():
+    try:
+        n = int(setting("cores", 2))
+    except (TypeError, ValueError):
+        n = 2
+    return n if n in CORES else 2
+
+
+def encoder(codec, n):
+    if codec == "av1":
+        return ["-c:v", "libsvtav1", "-crf", "32", "-preset", "8", "-svtav1-params", f"lp={n}", "-threads", str(n)]
+    return ["-c:v", "libx265", "-crf", "24", "-preset", "medium",
+            "-x265-params", f"log-level=error:pools={n}:frame-threads={max(1, n // 2)}", "-threads", str(n)]
+
+
+def largest():
+    """1080p, or 4K (3840 by 2160) when 4K files is on."""
+    return (3840, 2160) if setting("four_k", False) is True else (1920, 1080)
 _job = {"proc": None, "file": "", "step": "", "percent": 0, "stop": False, "paused": False, "thread": None}
 _lock = threading.Lock()
 
@@ -158,8 +178,9 @@ def _run(cmd, seconds=None):
 
 def encode(src, dst, codec, seconds):
     mp4 = not src.lower().endswith(".mkv")
-    cmd = [FFMPEG, "-nostdin", "-v", "error", "-y", "-threads", "2", "-i", src, "-map", "0:V", "-map", "0:a?", "-map", "0:s?"]
-    cmd += ([] if mp4 else ["-map", "0:t?"]) + ["-c", "copy", *ENCODERS[codec]]
+    n = cores()
+    cmd = [FFMPEG, "-nostdin", "-v", "error", "-y", "-threads", str(n), "-i", src, "-map", "0:V", "-map", "0:a?", "-map", "0:s?"]
+    cmd += ([] if mp4 else ["-map", "0:t?"]) + ["-c", "copy", *encoder(codec, n)]
     if mp4:
         cmd += (["-tag:v", "hvc1"] if codec == "hevc" else []) + ["-movflags", "+faststart", "-f", "mp4"]
     else:
@@ -177,7 +198,7 @@ def vmaf_score(original, converted):
                                    "-pix_fmt", "yuv420p", "-f", "yuv4mpegpipe", "-y", f], stdout=subprocess.DEVNULL,
                                   stderr=subprocess.DEVNULL, start_new_session=True) for p, f in ((original, ref), (converted, dis))]
         try:
-            code, why = _run([VMAF, "-r", ref, "-d", dis, "--json", "-o", out, "--subsample", "5", "--threads", "1", "-q"])
+            code, why = _run([VMAF, "-r", ref, "-d", dis, "--json", "-o", out, "--subsample", "5", "--threads", str(cores()), "-q"])
         finally:
             for f in feeds:
                 if f.poll() is None:
@@ -211,8 +232,9 @@ def convert(rel):
         return {**rec, "result": "skipped", "why": f"Already {info['codec'].upper()}"}
     if not info["codec"]:
         return {**rec, "result": "skipped", "why": "It has no picture"}
-    if info["width"] > 1920 or info["height"] > 1080:
-        return {**rec, "result": "skipped", "why": "Larger than 1080p, which needs more memory than this plug-in may use"}
+    w, h = largest()
+    if info["width"] > w or info["height"] > h:
+        return {**rec, "result": "skipped", "why": "Larger than 4K" if w > 1920 else "Larger than 1080p. To include it, turn on 4K files"}
     os.makedirs(work_dir(), exist_ok=True)
     tmp = os.path.join(work_dir(), f"{int(time.time())}-{os.path.basename(src)}")
     try:
