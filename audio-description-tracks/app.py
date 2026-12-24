@@ -42,7 +42,25 @@ from sbplugin import band, fetch, keep, plural, remember, serve, setting
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules.json"), encoding="utf-8") as _f:
     RULES = json.load(_f)
 TR = RULES["tracks"]
-INBOX = os.environ.get("TRACKS_INBOX", "/media/audio-description")
+TOP_INBOX = os.environ.get("TRACKS_INBOX", "/media/audio-description")
+
+
+def inbox_dir():
+    """The folder for description tracks (1.3.0, DASH-893): the one chosen with the folder picker in its settings, when
+    it is the audio-description folder or a folder inside it, or else the audio-description folder itself. Never a
+    films or series folder, so Confirmed, Taken off and Unzipped never appear in Jellyfin's libraries."""
+    chosen = str(setting("inbox_folder", "") or "").strip().rstrip("/")
+    if chosen and ".." not in chosen.split("/") and "\n" not in chosen and (chosen == TOP_INBOX or chosen.startswith(TOP_INBOX + "/")):
+        return chosen
+    return TOP_INBOX
+
+
+def inbox_refused():
+    """The chosen folder, when it is one this plug-in does not use; "" when it is fine or none was chosen."""
+    chosen = str(setting("inbox_folder", "") or "").strip().rstrip("/")
+    return chosen if chosen and inbox_dir() != chosen else ""
+
+
 MOUNTS = {"movies": os.environ.get("TRACKS_MOVIES", "/media/movies"), "tv": os.environ.get("TRACKS_TV", "/media/tv")}
 CONFIRMED, TAKEN_OFF, UNZIPPED = TR["folders"]["confirmed"], TR["folders"]["taken_off"], TR["folders"]["unzipped"]
 AUDIO = tuple(TR["extensions"])
@@ -268,7 +286,7 @@ def _free_name(folder, name):
 
 def move_aside(path, sub):
     """Moves a file into a folder in the inbox (Confirmed, Taken off, Unzipped). Never deletes."""
-    where = os.path.join(INBOX, sub)
+    where = os.path.join(inbox_dir(), sub)
     os.makedirs(where, exist_ok=True)
     to = os.path.join(where, _free_name(where, os.path.basename(path)))
     shutil.move(path, to)
@@ -284,10 +302,10 @@ def unzip(path):
         if sum(m.file_size for m in members) > ZIP_MAX or len(members) > ZIP_FILES:
             raise ValueError("This zip is too large to unpack here. Unzip it yourself into the folder")
         for m in members:
-            name = _free_name(INBOX, os.path.basename(m.filename.replace("\\", "/")))
+            name = _free_name(inbox_dir(), os.path.basename(m.filename.replace("\\", "/")))
             if not name or name.startswith("."):
                 continue
-            with z.open(m) as src, open(os.path.join(INBOX, name), "xb") as dst:
+            with z.open(m) as src, open(os.path.join(inbox_dir(), name), "xb") as dst:
                 shutil.copyfileobj(src, dst, 1 << 20)
             out += 1
     move_aside(path, UNZIPPED)
@@ -297,11 +315,11 @@ def unzip(path):
 def inbox_files():
     """The sound files and zips at the top of the folder: no hidden files, no links, nothing in its sub folders."""
     try:
-        names = sorted(os.listdir(INBOX))
+        names = sorted(os.listdir(inbox_dir()))
     except OSError:
         return []
     return [n for n in names if not n.startswith(".") and n.lower().endswith(AUDIO + (".zip",))
-            and os.path.isfile(os.path.join(INBOX, n)) and not os.path.islink(os.path.join(INBOX, n))]
+            and os.path.isfile(os.path.join(inbox_dir(), n)) and not os.path.islink(os.path.join(inbox_dir(), n))]
 
 
 # Checking and adding ---------------------------------------------------------------------------------------------
@@ -312,7 +330,7 @@ def _records():
 
 def check(name, rec, item):
     """Checks one track against one title, and adds it when the lengths agree. Returns the record."""
-    src = os.path.join(INBOX, name)
+    src = os.path.join(inbox_dir(), name)
     rec = {**rec, "item": item, "said": ""}
     if item["described"]:
         return {**rec, "status": "described"}
@@ -330,7 +348,7 @@ def check(name, rec, item):
         return {**rec, "status": "unreadable_film"}
     # The track is copied into Matroska in the folder first: mkvmerge counts every frame, so its length is exact even
     # for an MP3 with no length in its header. Only a copy that fits goes next to the film.
-    part = os.path.join(INBOX, "." + os.path.splitext(name)[0][:150] + ".check.mka")
+    part = os.path.join(inbox_dir(), "." + os.path.splitext(name)[0][:150] + ".check.mka")
     try:
         mux(src, track_id, lang(), part)
         track = identify(part)[0]
@@ -391,10 +409,10 @@ def look():
             return {"said": "Already checking the folder"}
         _pass.update(running=True, done=0, total=0)
     try:
-        os.makedirs(INBOX, exist_ok=True)
+        os.makedirs(inbox_dir(), exist_ok=True)
         for z in [n for n in inbox_files() if n.lower().endswith(".zip")]:
             try:
-                unzip(os.path.join(INBOX, z))
+                unzip(os.path.join(inbox_dir(), z))
             except (OSError, ValueError, zipfile.BadZipFile) as e:
                 recs = _records()
                 recs[z] = {"status": "problem", "said": str(e)[:150], "size": 0}
@@ -407,7 +425,7 @@ def look():
         recs = {n: r for n, r in recs.items() if n in present or n in done}
         todo = []
         for n in names:
-            st = os.stat(os.path.join(INBOX, n))
+            st = os.stat(os.path.join(inbox_dir(), n))
             sig = f"{st.st_size}:{int(st.st_mtime)}"
             if n not in recs or (recs[n].get("sig") != sig and recs[n].get("status") not in ("added",)):
                 recs[n] = {"sig": sig, "status": "new"}
@@ -523,9 +541,17 @@ def _notices():
     err = remember("_error")
     if isinstance(err, dict) and err.get("text"):
         out.append({"id": "error", "tone": "danger", "title": "The last check did not finish", "text": err["text"][:300], "dismiss": True})
-    if not os.path.isdir(INBOX):
-        out.append({"id": "nofolder", "tone": "warning", "title": "No audio-description folder yet",
-                    "text": "Starboard makes it when the plug-in is on. Turn it on again in State if it is missing."})
+    if inbox_refused():
+        out.append({"id": "refused", "tone": "warning", "title": "Using the audio-description folder",
+                    "text": (f"{inbox_refused()} is not inside the audio-description folder, so it is not used. Choose the folder "
+                             "for description tracks again in Settings.")[:300]})
+    if not os.path.isdir(inbox_dir()):
+        if inbox_dir() == TOP_INBOX:
+            out.append({"id": "nofolder", "tone": "warning", "title": "No audio-description folder yet",
+                        "text": "Starboard makes it when the plug-in is on. Turn it on again in State if it is missing."})
+        else:
+            out.append({"id": "nofolder", "tone": "warning", "title": "The folder for description tracks is missing",
+                        "text": (f"{inbox_dir()} is not there. Choose the folder for description tracks again in Settings.")[:300]})
     return out
 
 
@@ -541,7 +567,7 @@ def inbox_screen(said=""):
     order = list(GROUPS.values())
     rows.sort(key=lambda r: order.index(r["group"]))
     out = {"type": "list", "title": "Description tracks to add",
-           "intro": ("Put a description track you already have, such as one from AudioVault, in the audio-description folder in your media "
+           "intro": (f"Put a description track you already have, such as one from AudioVault, in the {inbox_dir().removeprefix('/media/')} folder in your media "
                      f"folder, or upload one here. It is matched by its name, its length is checked against the film (within {plural(tolerance(), 'second')}), "
                      f"and it is added next to the film as {track_title()}. Nothing is ever deleted.")[:400],
            "add": {"label": "Upload a description track", "file_only": True,
@@ -572,7 +598,7 @@ def inbox(body=None):
         raise ValueError("This track is confirmed already")
     if not value:
         raise ValueError("Choose a film or episode")
-    if not os.path.isfile(os.path.join(INBOX, name)):
+    if not os.path.isfile(os.path.join(inbox_dir(), name)):
         raise ValueError("The file is not in the folder any more. Reload the page")
     recs[name] = check(name, rec, by_id(value))
     keep("files", recs)
@@ -586,8 +612,8 @@ def inbox(body=None):
 def _outcome(name, rec, value, recs):
     t = (rec.get("item") or {}).get("title", "the title")
     if value == "right":
-        if os.path.isfile(os.path.join(INBOX, name)):
-            move_aside(os.path.join(INBOX, name), CONFIRMED)
+        if os.path.isfile(os.path.join(inbox_dir(), name)):
+            move_aside(os.path.join(inbox_dir(), name), CONFIRMED)
         recs[name] = {**rec, "status": "confirmed"}
         keep("files", recs)
         return f"Confirmed for {t}. The original is in the {CONFIRMED} folder"
@@ -614,9 +640,9 @@ def upload(name, item, length, stream):
         raise ValueError("Choose a sound file, such as an MP3 or M4A, or a zip of them")
     if not 0 < length <= UPLOAD_MAX:
         raise ValueError("Choose a file up to 60 MB, or put it in the audio-description folder")
-    os.makedirs(INBOX, exist_ok=True)
-    final = os.path.join(INBOX, _free_name(INBOX, base))
-    part = os.path.join(INBOX, "." + os.path.basename(final) + ".part")
+    os.makedirs(inbox_dir(), exist_ok=True)
+    final = os.path.join(inbox_dir(), _free_name(inbox_dir(), base))
+    part = os.path.join(inbox_dir(), "." + os.path.basename(final) + ".part")
     left = length
     try:
         with open(part, "xb") as f:
