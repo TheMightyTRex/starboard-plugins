@@ -617,7 +617,15 @@ def app_helpers(port, only):
                 ans = plugin_custom.clean(json.loads(fetch(req, timeout=20).read()))
                 words.append(f"{st['key']}: {len(ans['items'])} rows")
             for a in m.get("actions") or []:
-                said = post(base, a["path"])
+                try:
+                    said = post(base, a["path"])
+                except urllib.error.HTTPError as e:
+                    # DASH-881: a button that cannot run yet (Posterizarr while Make posters is off) answers 4xx with a
+                    # plain "error", which Starboard shows in words; that is a pass. Anything else still fails.
+                    why = (json.loads(e.read() or b"{}") or {}).get("error") if 400 <= e.code < 500 else None
+                    if not isinstance(why, str) or not why.strip():
+                        raise
+                    said = {"said": f"refused in words, HTTP {e.code}: {why}"}
                 words.append(f"{a['id']}: {said.get('said') or said}")
             print(f"{pid} (app plug-in helper): " + "; ".join(words))
         except Exception as e:  # noqa: BLE001
@@ -687,6 +695,20 @@ def main():
             if pid == "direct-play":
                 dp_done()
             continue
+        if pid == "library-cleanup":
+            # DASH-881: since 1.0.5 nothing moves until Preview has been opened, fresh, for the rules as they are, as a
+            # person would. Open it until the film and the series are listed, then the move below may run.
+            for _ in range(60):
+                try:
+                    if len(json.loads(fetch(base + "/preview", timeout=20).read()).get("items") or []) >= 2:
+                        print(f"  {pid} /preview: read, as a person would before anything moves")
+                        break
+                except Exception:  # noqa: BLE001
+                    pass
+                time.sleep(1)
+            else:
+                print(f"  {pid} /preview: FAILED the film and the series were not listed within 60 seconds")
+                failed += 1
         for post in ([POSTS[pid]] if isinstance(POSTS.get(pid), str) else POSTS.get(pid) or []):
             path, body = (post, None) if isinstance(post, str) else post
             try:
