@@ -48,21 +48,21 @@
     "jellyfin:key",
     "network:lan"
    ],
-   "version": "1.2.3",
+   "version": "1.3.0",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/audio-description-tracks/starboard-plugin.json",
-   "published": true,
+   "published": false,
    "recommended": false,
    "replaces_or_adds": "Adds to Jellyfin: attaches a description track you already have to its film or episode.",
    "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5BdWRpbyBkZXNjcmlwdGlvbiB0cmFja3MgbG9nbzwvdGl0bGU+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTEiIGZpbGw9IiMyZDVhODciLz48cGF0aCBkPSJNOCAyMGg2bDgtN3YyMmwtOC03SDh6IiBmaWxsPSIjZmZmZmZmIi8+PHBhdGggZD0iTTMzIDE4djEyTTI3IDI0aDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
    "logo_alt": "Audio description tracks logo",
    "versions": [
     {
-     "version": "1.2.3",
+     "version": "1.3.0",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-12-09",
+     "released": "2026-12-24",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/audio-description-tracks/starboard-plugin.json",
-     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version."
+     "changelog": "Choose the folder: the folder for description tracks is chosen with a folder picker in its settings: the audio-description folder, or a folder inside it."
     },
     {
      "version": "1.0.0",
@@ -227,10 +227,11 @@
    "kind": "Jellyfin",
    "author": "TheMightyTRexUK",
    "permissions": [
-    "library:holding"
+    "library:holding",
+    "resources:more"
    ],
-   "version": "0.1.0",
-   "starboard_api": ">=1.24 <2.0",
+   "version": "0.2.0",
+   "starboard_api": ">=1.35 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/convert/starboard-plugin.json",
    "published": false,
    "recommended": false,
