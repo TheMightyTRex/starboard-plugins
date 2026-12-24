@@ -207,6 +207,28 @@ class Adding(unittest.TestCase):
         drop(app, "Dune (2021).mp3")
         self.assertIn("added 1 track", app.look()["said"])
 
+    def test_the_chosen_folder_is_used_only_inside_the_audio_description_folder(self):
+        """1.3.0 (DASH-893): the folder picker's choice is used when it is inside the audio-description folder."""
+        app = load()
+        top = app._media["audio-description"]
+
+        def choose(folder):
+            with open(os.path.join(app._tmp, "run", "settings.json"), "w") as f:
+                json.dump({"inbox_folder": folder}, f)
+
+        inside = os.path.join(top, "AudioVault")
+        os.makedirs(inside)
+        choose(inside + "/")
+        self.assertEqual((app.inbox_dir(), app.inbox_refused()), (inside, ""))
+        open(os.path.join(inside, "Dune (2021).mp3"), "wb").close()
+        self.assertEqual(app.inbox_files(), ["Dune (2021).mp3"])
+        for elsewhere in (app._media["movies"], top + "/../movies", top + "-other"):
+            choose(elsewhere)
+            self.assertEqual((app.inbox_dir(), app.inbox_refused()), (top, elsewhere))
+            self.assertIn("refused", [n["id"] for n in app._notices()])
+        folder = next(x for x in manifest()["settings"] if x["key"] == "inbox_folder")
+        self.assertEqual((folder["type"], folder["default"]), ("folder", "/media/audio-description"))
+
     def test_a_film_in_a_collection_is_still_found(self):
         """Jellyfin 12 answers a search with the collection in place of the film in it unless CollapseBoxSetItems=false
         (DASH-478)."""

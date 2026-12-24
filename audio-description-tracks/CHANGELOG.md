@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (coming soon)
+
+### Added
+- Choose the folder: the folder for description tracks is chosen with a folder picker in its settings: the audio-description folder, or a folder inside it.
+
 ## 1.2.3 (9 December 2026)
 
 ### Changed
