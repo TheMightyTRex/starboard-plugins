@@ -155,6 +155,20 @@ Each plug-in is a folder with a `starboard-plugin.json`. Start with the
 **Settings**, **Plug-ins**, **Test a plug-in**, then run `python3 tools/make_zips.py`. The tests run with
 `python3 -m unittest discover -s tests`.
 
+### Where a plug-in's settings go
+
+Starboard puts a plug-in's settings in the Settings group of the job they do, named in the manifest's `settings_group`
+(plug-in API 1.39). The rule for a new plug-in setting:
+
+1. Put it in the group of the job it does for the person. With no `settings_group`, it goes in Apps and plug-ins.
+2. If Starboard already has that setting, such as download hours, alerts, people or sign-in, use Starboard's.
+3. It shows once, with a **Plug-in** tag, and the Settings search finds it.
+4. It is never a new tab or menu item.
+5. A setting people rarely change has `"advanced": true`.
+
+Each plug-in's group is in `tools/settings_groups.json`. `tools/apply_settings_groups.py --write` puts it in the
+manifests at the first release after a Starboard with plug-in API 1.39 is out.
+
 ## Licence
 
 Each plug-in has its own licence file. All are MIT, by TheMightyTRexUK.
