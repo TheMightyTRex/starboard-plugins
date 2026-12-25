@@ -295,7 +295,7 @@ Added:
 
 ## How it updates
 
-Before an update, Create your own TV channel stops any channel playing, so the update never cuts a conversion short. Anyone watching can choose the channel again afterwards. Your channels, idents, clips, logos, broadcast packs and promos stay in its folder. Select **Roll back to** on its tab to go back to the version before.
+Before an update, Create your own TV channel stops any channel playing, so the update never cuts a conversion short. Anyone watching can choose the channel again afterwards. Your channels, idents, clips, logos, broadcast packs and promos stay in its folder. Select **Roll back to** on its page to go back to the version before.
 
 ## Find out more
 

@@ -355,7 +355,7 @@
         {
           "label": "A plug-in I added is not working",
           "next": {
-            "question": "What does its tab say?",
+            "question": "What does its page say?",
             "answers": [
               {
                 "label": "Needs setting up, Did not start, Failed or Needs an update",

@@ -1,6 +1,6 @@
 # Philips Hue: Settings
 
-Philips Hue's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Philips Hue**. It has seven sections: **Bridge**, **Rooms**, **Zones**, **Device types**, **Scenes**, **Schedules** and **When something plays**. Every change goes straight to the bridge on your home network, and each says what it did, such as "Ceiling is at 40%".
+Philips Hue's settings are on its page in Settings: go to **Settings**, then **Apps and plug-ins**, then **Philips Hue**. It has seven sections: **Bridge**, **Rooms**, **Zones**, **Device types**, **Scenes**, **Schedules** and **When something plays**. Every change goes straight to the bridge on your home network, and each says what it did, such as "Ceiling is at 40%".
 
 ## Bridge
 

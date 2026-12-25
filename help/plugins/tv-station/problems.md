@@ -6,7 +6,7 @@ Find what is wrong with Create your own TV channel, then follow the numbered ans
 title: Find your answer
 start: Create your own TV channel is not working as it should
 q: Where is the problem?
-  Its tab says Failed or Not answering -> 1
+  Its page says Failed or Not answering -> 1
   The channels are not in Jellyfin -> 2
   A channel will not play -> q2
   A channel has nothing on -> 4
@@ -36,7 +36,7 @@ q2: What happens?
 
 ## Start it again
 
-1. On Create your own TV channel's tab, read the message under its state: it says why it stopped.
+1. On Create your own TV channel's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -45,7 +45,7 @@ q2: What happens?
 
 Jellyfin reads the channel list and the guide from Create your own TV channel's own web page. So Create your own TV channel needs the address that Jellyfin can reach it at.
 
-1. Check Starboard is 0.23.0 or later, in **Settings**, **Updates**: it gives Create your own TV channel its address on your home network by itself. With an older Starboard, go to Create your own TV channel's tab and select **Open**, next to its web page's address. A page with the station's name opens.
+1. Check Starboard is 0.23.0 or later, in **Settings**, **Updates**: it gives Create your own TV channel its address on your home network by itself. With an older Starboard, go to Create your own TV channel's page and select **Open**, next to its web page's address. A page with the station's name opens.
 2. Within a minute, Create your own TV channel adds its tuner and guide to Jellyfin and starts Jellyfin's guide refresh.
 3. If Jellyfin runs on another computer, go to **Station**. In **Address Jellyfin uses to reach this plug-in**, enter the address it reaches this server at. Then select **Read the channels from Jellyfin again**.
 4. In Jellyfin, go to **Dashboard**, then **Live TV**: the tuner has the station's name. Select **Refresh guide data** if the channels have no programmes.
@@ -98,15 +98,15 @@ The pack is checked before anything in it is used, and the pack in use stays whe
 
    To add music, add some in the studio's **Media library**, or choose a pack that has a coming-up trailer. The channel then gets plain coming-up trailers on its colour.
 2. Check **Make coming-up trailers in quiet hours** is on, in the studio's **Station settings**, under **Coming-up trailers**.
-3. Coming-up trailers are made in Starboard's quiet hours while nobody is watching anything in Jellyfin. To make them now, select **Make coming-up trailers now** on the plug-in's tab, with nothing playing.
+3. Coming-up trailers are made in Starboard's quiet hours while nobody is watching anything in Jellyfin. To make them now, select **Make coming-up trailers now** on the plug-in's page, with nothing playing.
 4. A channel needs programmes in the next 6 days that start at least 2 hours from now.
 
 ## Open the studio
 
 The studio is on the plug-in's own page on your home network, not inside Starboard, so it opens in a new tab.
 
-1. Under **Settings**, **Plug-ins**, **Create your own TV channel**, **Studio**, select **Open the studio**. Use a desktop browser: on a phone or tablet the studio says to use a computer.
-2. If there is no link, the plug-in does not know its address yet. On the plug-in's tab, under **Its web page**, select **Open** once, then try again.
+1. Under **Settings**, **Watch and listen**, **Create your own TV channel**, **Studio**, select **Open the studio**. Use a desktop browser: on a phone or tablet the studio says to use a computer.
+2. If there is no link, the plug-in does not know its address yet. On the plug-in's page, under **Its web page**, select **Open** once, then try again.
 3. A browser that reaches Starboard another way, such as by a name or from outside your home, may not reach the plug-in's port. Open Starboard from a computer on your home network.
 4. If the studio says to add a channel first, add one under **Networks and channels**.
 

@@ -43,7 +43,7 @@ It never uploads, changes or deletes a photo, album or setting. The cards only r
 
 ![The foot of the install slide-out, with Your Starboard password filled in and Install Immich (step 4) outlined](../../images/immich/install-3-password.png)
 
-5. Immich's own tab opens under **Settings**, then **Plug-ins**. Enter Immich's address and the API key, then save and select **Turn on**. Read [Settings](settings.md).
+5. Immich's own page opens under **Settings**, then **Apps and plug-ins**. Enter Immich's address and the API key, then save and select **Turn on**. Read [Settings](settings.md).
 
 ### Add it by its address
 
@@ -57,7 +57,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Immich**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Immich**.
 2. Under **Remove**, select **Remove Immich**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.

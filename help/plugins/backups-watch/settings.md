@@ -1,6 +1,6 @@
 # Backups watch: Settings
 
-Backups watch's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Backups watch**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Backups watch's settings are on its page in Settings: go to **Settings**, then **Keep it healthy**, then **Backups watch**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## The backup tool
 

@@ -1,6 +1,6 @@
 # Notifications: Settings
 
-Notifications' settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Notifications**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Notifications' settings are on its page in Settings: go to **Settings**, then **Display and alerts**, then **Notifications**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 The ways to send are optional and are listed from the quickest to set up to the longest. A way stays off, and its details are ignored, until you turn on its **Send by** switch.
 
@@ -105,7 +105,7 @@ The ways to send are optional and are listed from the quickest to set up to the 
 
 ## Buttons
 
-These are on Notifications' tab.
+These are on Notifications' page.
 
 - There is one test button for each channel. They are **Send a test email**, **Send a test to Telegram**, **Send a test to Discord** and **Send a test by Signal**. The others are **Send a test by Pushover**, **Send a test by ntfy** and **Send a test to the webhooks**. Each one sends "A test from Starboard" by that one channel.
 

@@ -1,6 +1,6 @@
 # Kavita: Dashboard card
 
-Kavita has no dashboard card. To open Kavita, go to **Settings**, then **Plug-ins**, then **Kavita**, and in **Its web page** select **Open Kavita**.
+Kavita has no dashboard card. To open Kavita, go to **Settings**, then **Watch and listen**, then **Kavita**, and in **Its web page** select **Open Kavita**.
 
 ## Find out more
 

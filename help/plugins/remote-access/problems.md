@@ -1,11 +1,11 @@
 # Remote access: Problems
 
-Find what is wrong with Remote access from what its tab or its card says, then follow the numbered answer. **Addresses away from home**, on its tab, says the same with more detail.
+Find what is wrong with Remote access from what its page or its card says, then follow the numbered answer. **Addresses away from home**, on its page, says the same with more detail.
 
 ```flow
 title: Find your answer
 start: Remote access is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but the card is wrong -> q2
@@ -26,7 +26,7 @@ q2: What does the card say?
 
 ## Start it again
 
-1. On Remote access's tab, read the message under its state: it says why it stopped.
+1. On Remote access's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -35,14 +35,14 @@ q2: What does the card say?
 
 Your Starboard's plug-in API is outside what this version of Remote access works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](https://themightytrex.github.io/starboard/help/topics/update-starboard.html).
 
 ## Choose a way to connect
 
 The card says "Not set up: choose Tailscale or Cloudflare Tunnel in its settings": **Connect with** is **Nothing yet**, so nothing runs.
 
-1. Go to **Settings**, then **Plug-ins**, then **Remote access**.
+1. Go to **Settings**, then **People and access**, then **Remote access**.
 2. In **Connect with**, choose **Tailscale (recommended)** or **Cloudflare Tunnel**.
 3. Follow the steps in [Install](install.md) for the way you chose.
 
@@ -75,7 +75,7 @@ The card says "Stopped the tunnel to keep your apps safe" and names a route. Rem
 
 ## Test each address
 
-1. Go to **Settings**, then **Plug-ins**, then **Remote access**.
+1. Go to **Settings**, then **People and access**, then **Remote access**.
 2. In **Addresses away from home**, select **Test all**.
 3. Read what it says for each app:
    - **"Remote access cannot reach Starboard on the server"**: update Starboard in **Settings**, **Updates**, then select **Start again** on Remote access's page. Starboard 0.21.1 and later give plug-ins on the home network an address that reaches it.
@@ -88,7 +88,7 @@ The card says "Stopped the tunnel to keep your apps safe" and names a route. Rem
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab, the card and **Addresses away from home** say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page, the card and **Addresses away from home** say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

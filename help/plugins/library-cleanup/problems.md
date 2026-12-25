@@ -5,7 +5,7 @@ Find what is wrong with Library clean-up, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Library clean-up is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but something is wrong -> q2
@@ -26,7 +26,7 @@ q2: What is wrong?
 
 ## Start it again
 
-1. On Library clean-up's tab, read the message under its state: it says why it stopped.
+1. On Library clean-up's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -37,7 +37,7 @@ It stops answering when it cannot read and change the media folder, or cannot wr
 
 Your Starboard's plug-in API is outside what this version of Library clean-up works with, so Starboard stopped it. Library clean-up needs plug-in API 1.15, in Starboard 0.19.0 or later.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](https://themightytrex.github.io/starboard/help/topics/update-starboard.html).
 
 ## Check Move items each day
@@ -60,12 +60,12 @@ Your Starboard's plug-in API is outside what this version of Library clean-up wo
 
 ## Read what the card says
 
-- **No answer from** and its name: it did not answer in 3 seconds. Check that it is **Active** on its tab, then wait a minute.
+- **No answer from** and its name: it did not answer in 3 seconds. Check that it is **Active** on its page, then wait a minute.
 - **Last run failed** in the band: the card says "The last run did not finish" and why. Fix that, then select **Run now** in **System**, then **Jobs**, or wait for the next run.
 
 ## Check the Holding folder page
 
-1. On Library clean-up's tab, open **Holding folder**.
+1. On Library clean-up's page, open **Holding folder**.
 2. Find the item. If something else is in its place now, it stays in the holding folder and the page says so. Move or rename what is in its place, then select **Put back** again.
 3. Jellyfin is told when an item is put back, so it is back in your library within a minute. Reelix follows it again exactly as before.
 
@@ -77,7 +77,7 @@ Library clean-up never deletes, so the space is still used while an item is in t
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

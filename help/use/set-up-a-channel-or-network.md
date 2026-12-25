@@ -13,7 +13,7 @@
 
 ## Where to start
 
-- **Your first channel:** with no channels yet, **Networks and channels** has **Set up your first channel** as its main button. The plug-in's page in Starboard (**Settings**, **Plug-ins**, **Create your own TV channel**) has the same link, which opens the studio at the wizard. It first asks whether you want a channel or a network.
+- **Your first channel:** with no channels yet, **Networks and channels** has **Set up your first channel** as its main button. The plug-in's page in Starboard (**Settings**, **Watch and listen**, **Create your own TV channel**) has the same link, which opens the studio at the wizard. It first asks whether you want a channel or a network.
 - **Another channel:** select **Set up a channel**, beside **Add a channel** in **Networks and channels**.
 - **A network:** select **Set up a network** in the same place.
 

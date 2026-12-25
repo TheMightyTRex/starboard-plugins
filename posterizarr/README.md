@@ -13,7 +13,7 @@ People who want every film and series in Jellyfin to have artwork in one style. 
 1. Make a free account at themoviedb.org and copy its API Read Access Token.
 2. In the plug-in's settings, under **Artwork sources**, enter the **TMDB read access token**. Fanart.tv and TheTVDB keys are optional.
 3. Choose the **Style**, then turn on **Make posters** and select **Save**.
-4. It runs each night at the hour you chose. To start now, select **Run now** on its card or tab.
+4. It runs each night at the hour you chose. To start now, select **Run now** on its card or page.
 
 Every Jellyfin library is included. Starboard gives Posterizarr Jellyfin's address and key, so you do not enter them.
 

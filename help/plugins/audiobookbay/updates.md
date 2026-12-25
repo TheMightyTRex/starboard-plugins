@@ -57,7 +57,7 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, it has an **Update** chip in **Manage**.
-2. Select **AudioBookBay (cached)** to open its tab.
+2. Select **AudioBookBay (cached)** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version, enter your Starboard password, and select **Update AudioBookBay (cached)**.
 5. When the dialog says it is updated, select **Done**.

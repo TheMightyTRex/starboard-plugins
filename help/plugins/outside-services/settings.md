@@ -1,6 +1,6 @@
 # Uptime and status: Settings
 
-Uptime and status' settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Uptime and status**. It has five sections: **Checks**, **Groups and maintenance**, **Settings**, **Alerts** and **Status page**.
+Uptime and status' settings are on its page in Settings: go to **Settings**, then **Keep it healthy**, then **Uptime and status**. It has five sections: **Checks**, **Groups and maintenance**, **Settings**, **Alerts** and **Status page**.
 
 ## Checks
 

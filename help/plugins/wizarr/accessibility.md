@@ -1,6 +1,6 @@
 # Wizarr: Accessibility
 
-Starboard draws everything Wizarr shows in Starboard: its tab, its buttons and its messages, with the same parts as the rest of Starboard. They follow your **Display** choices: text size, spacing, theme, **High contrast**, underlined links and reduced motion.
+Starboard draws everything Wizarr shows in Starboard: its page, its buttons and its messages, with the same parts as the rest of Starboard. They follow your **Display** choices: text size, spacing, theme, **High contrast**, underlined links and reduced motion.
 
 ## What was checked
 

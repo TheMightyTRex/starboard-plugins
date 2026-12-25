@@ -5,7 +5,7 @@ Find what is wrong with Audio description tracks, then follow the numbered answe
 ```flow
 title: Find your answer
 start: Audio description tracks is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but a file is not added -> q2
@@ -26,7 +26,7 @@ q2: What does the file say?
 
 ## Start it again
 
-1. On Audio description tracks' tab, read the message under its state: it says why it stopped.
+1. On Audio description tracks' page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -37,7 +37,7 @@ It rests after 10 minutes with nothing to do, and Starboard wakes it when it is 
 
 Your Starboard's plug-in API is outside what this version of Audio description tracks works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](https://themightytrex.github.io/starboard/help/topics/update-starboard.html).
 
 ## Find a track for your cut
@@ -83,7 +83,7 @@ Put your tracks in the folder it names, or upload them there. To use this one ag
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the file say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the file say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

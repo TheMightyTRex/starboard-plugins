@@ -45,7 +45,7 @@ The `fetch` permission is used only if you choose **Directly from your home conn
 
 ![The foot of the install slide-out, with Your Starboard password filled in and Install AudioBookBay (cached) (step 4) outlined](../../images/audiobookbay/install-3-password.png)
 
-5. Its tab opens under **Settings**, then **Plug-ins**. The first read starts within 6 hours, or select **Read the site now**.
+5. Its page opens under **Settings**, then **Find and download**. The first read starts within 6 hours, or select **Read the site now**.
 6. When it has read some of the site, **Discover** has a new page named **AudioBookBay**.
 
 ### Add it by its address
@@ -60,7 +60,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **AudioBookBay (cached)**.
+1. Go to **Settings**, then **Find and download**, then **AudioBookBay (cached)**.
 2. Under **Remove**, select **Remove AudioBookBay (cached)**.
 3. Choose where its folder goes: **Keep it with Starboard's data** or **Move it to the holding folder**. The folder holds the cache.
 4. Enter your Starboard password and select **Remove**.

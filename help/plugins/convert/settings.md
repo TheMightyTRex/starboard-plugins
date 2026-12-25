@@ -1,6 +1,6 @@
 # Convert: Settings
 
-Convert's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Convert**. Starboard draws them and keeps them.
+Convert's settings are on its page in Settings: go to **Settings**, then **Watch and listen**, then **Convert**. Starboard draws them and keeps them.
 
 ## Converting
 
@@ -40,7 +40,7 @@ Convert's settings are on its own tab: go to **Settings**, then **Plug-ins**, th
 
 ## Stop converting
 
-**Stop converting**, on its tab, stops the file being converted. The original is unchanged, and nothing more starts until the next hours.
+**Stop converting**, on its page, stops the file being converted. The original is unchanged, and nothing more starts until the next hours.
 
 ## Find out more
 

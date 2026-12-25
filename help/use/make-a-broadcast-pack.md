@@ -15,7 +15,7 @@ It is one folder of files with set names and a `pack.json`. You upload it as a z
 
 ## Start from the template or the example
 
-Open the studio from Starboard (**Settings**, **Plug-ins**, **Create your own TV channel**, **Open the studio**), then **Broadcast packs**. Under **Add a pack from a zip**, step 1, **Start from the files**:
+Open the studio from Starboard (**Settings**, **Watch and listen**, **Create your own TV channel**, **Open the studio**), then **Broadcast packs**. Under **Add a pack from a zip**, step 1, **Start from the files**:
 
 - **The template** has every folder, a `pack.json` to fill in, `pack.schema.json` (the machine-checked rules for `pack.json`) and a README with this specification in short.
 - **Placement guides** for the Coming up next card, the coming-up trailer and the corner logo are 1920 by 1080 pictures. They mark the clip area, each text field with its size and place, and the safe areas. With a pack in use, the plug-in draws the guides on the pack's own backgrounds.

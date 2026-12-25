@@ -1,11 +1,11 @@
 # Line speed: Problems
 
-Find what is wrong with Line speed from what its tab or its cards say, then follow the numbered answer.
+Find what is wrong with Line speed from what its page or its cards say, then follow the numbered answer.
 
 ```flow
 title: Find your answer
 start: Line speed is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active -> q2
@@ -24,7 +24,7 @@ q2: What does the card say?
 
 ## Start it again
 
-1. On Line speed's tab, read the message under its state: it says why it stopped.
+1. On Line speed's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -33,7 +33,7 @@ q2: What does the card say?
 
 Your Starboard's plug-in API is outside what this version of Line speed works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](https://themightytrex.github.io/starboard/help/topics/update-starboard.html).
 
 ## Wait for the first test
@@ -42,7 +42,7 @@ The cards say "Not tested yet" and "Next test at" with the hour from **Test at**
 
 To get a result now:
 
-1. Go to **Settings**, then **Plug-ins**, then **Line speed**.
+1. Go to **Settings**, then **Keep it healthy**, then **Line speed**.
 2. In **Actions**, select **Test now**, then **Test now** in the box that asks first.
 
 ## Check the internet connection
@@ -71,7 +71,7 @@ Line speed times one download of **Test size**, so anything else using the line 
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the cards say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the cards say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

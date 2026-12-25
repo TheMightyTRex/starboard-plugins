@@ -8,13 +8,13 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence. Needs Starboard with plug-i
 
 ## Set it up
 
-1. Add it from **Settings**, **Plug-ins**, **Catalogue**, under **Home**.
+1. Add it from **Settings**, **Apps and plug-ins**, **Catalogue**, under **Home**.
 2. On its **Bridge** tab, give the bridge's address, such as `192.168.1.20`, and select **Pair with a bridge**. The
    address is in the Hue app: **Settings**, **My Hue system**, your bridge, **IP address**. A bridge found on your
    network is listed too: select **Turn on** beside it.
 3. Press the round link button on top of the bridge. The page waits 90 seconds and says when it is paired.
 
-## Its tabs
+## Its pages
 
 | Tab | What it does |
 |---|---|

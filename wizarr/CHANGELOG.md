@@ -3,7 +3,7 @@
 ## 1.2.0 (22 December 2026)
 
 ### Added
-- **Make an invitation** on its tab in Starboard makes an invitation for one person to every media server Wizarr knows, and says its code. Give Starboard a Wizarr API key in its settings first.
+- **Make an invitation** on its page in Starboard makes an invitation for one person to every media server Wizarr knows, and says its code. Give Starboard a Wizarr API key in its settings first.
 - **Days an invitation lasts**: 1, 7 or 30 days.
 
 ### Changed

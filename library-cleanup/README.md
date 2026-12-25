@@ -65,7 +65,7 @@ Needs Starboard with plug-in API 1.15 or later, and Jellyfin. Reelix is optional
 is not downloaded again.
 
 In Starboard, open
-**Settings**, **Plug-ins**, **Catalogue**: it is under **Jellyfin**. Starboard never adds it by itself. Or give this
+**Settings**, **Apps and plug-ins**, **Catalogue**: it is under **Jellyfin**. Starboard never adds it by itself. Or give this
 address under **Add a plug-in**:
 
 `https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/library-cleanup/starboard-plugin.json`

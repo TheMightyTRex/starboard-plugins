@@ -1,6 +1,6 @@
 # Create your own TV channel: Settings
 
-Create your own TV channel's page is under **Settings**, then **Plug-ins**. Choices save as soon as you make them. It has two parts: **Station**, with the few settings that belong to Starboard, and **Studio**, a page with the link that opens the studio. Everything else about your channels is in the studio.
+Create your own TV channel's page is under **Settings**, then **Watch and listen**. Choices save as soon as you make them. It has two parts: **Station**, with the few settings that belong to Starboard, and **Studio**, a page with the link that opens the studio. Everything else about your channels is in the studio.
 
 The studio is for a computer screen. It is not made for phones, and it says so on a narrow screen.
 

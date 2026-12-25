@@ -46,7 +46,7 @@ Themearr's image is about 1 GB to download, as it brings its own copy of FFmpeg.
 2. Under **Apps you can add**, find **Themearr** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Themearr**. To stop, select **Cancel**: nothing is installed.
-5. Themearr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Themearr's own page opens under **Settings**, then **Watch and listen**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
@@ -60,23 +60,23 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Set it up
 
-1. Wait up to 2 minutes for its **Film theme tunes** card or tab to say it reads your films from Reelix.
-2. On Themearr's tab, under **Fetching theme tunes**, enter your **RapidAPI key** and **RapidAPI user name**, and select **Save**. Starboard passes them to Themearr.
-3. To open Themearr's own page, open **Sign in to Themearr** on its tab and copy the access token.
+1. Wait up to 2 minutes for its **Film theme tunes** card or page to say it reads your films from Reelix.
+2. On Themearr's page, under **Fetching theme tunes**, enter your **RapidAPI key** and **RapidAPI user name**, and select **Save**. Starboard passes them to Themearr.
+3. To open Themearr's own page, open **Sign in to Themearr** on its page and copy the access token.
 4. Under **Its web page**, select **Open Themearr**. Paste the token into Themearr's **Access token** box. Each web browser asks once.
 
 Themearr reads Reelix's films every 15 minutes. It fetches a tune for each new one by itself, unless you turn off **Fetch tunes for new films by itself**.
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Themearr**.
+1. Go to **Settings**, then **Watch and listen**, then **Themearr**.
 2. Under **Remove**, select **Remove Themearr**.
 3. Choose where its folder goes. **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted: the `theme.mp3` files stay in your film folders, and Jellyfin carries on playing them.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

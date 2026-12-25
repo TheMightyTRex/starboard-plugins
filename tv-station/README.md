@@ -6,7 +6,7 @@ Each channel runs to a schedule, like broadcast television. When you choose a ch
 
 Branding gives the channels your own style. It covers the corner logo, the logo with its music, short title clips, transitions and the card and coming-up trailer backgrounds. Try the example pack, Example TV, to find out how it works.
 
-Its id and folder stay `tv-station`, so nothing that already uses it changes. Everything about the channels is done in the **studio**. It opens in its own tab from the plug-in's page in Starboard (**Settings**, **Plug-ins**, **Create your own TV channel**, **Studio**, **Open the studio**).
+Its id and folder stay `tv-station`, so nothing that already uses it changes. Everything about the channels is done in the **studio**. It opens in its own tab from the plug-in's page in Starboard (**Settings**, **Watch and listen**, **Create your own TV channel**, **Studio**, **Open the studio**).
 
 **Works in a desktop browser.** Use a computer to set up channels, the schedule grid and the branding. The studio is not made for phones, and it says so on a narrow screen. The dashboard card works anywhere.
 

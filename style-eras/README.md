@@ -67,7 +67,7 @@ The **full fidelity** pages (`python3 tools/make_style_eras_fidelity.py <folder>
 
 Sources are in `tools/style_eras_fidelity/` in the repository (a tool, not part of the plug-in, so it is not in the zip). The **API tier** shows the 32 manifest styles as Starboard draws them today.
 
-`python3 tools/make_style_eras_gallery.py <starboard checkout> <folder>` builds a page with a live sample page for every style in light and dark, the era notes and the motion table. In Starboard, **Settings**, **Plug-ins**, **Style eras** shows the same styles with pictures.
+`python3 tools/make_style_eras_gallery.py <starboard checkout> <folder>` builds a page with a live sample page for every style in light and dark, the era notes and the motion table. In Starboard, **Settings**, **Display and alerts**, **Style eras** shows the same styles with pictures.
 
 ## Licences and credits
 

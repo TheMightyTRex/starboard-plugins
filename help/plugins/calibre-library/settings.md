@@ -1,6 +1,6 @@
 # Calibre library maker: Settings
 
-Calibre library maker has one page, **Make a Calibre library from your books**, in **Settings**, then **Plug-ins**, then **Calibre library maker**.
+Calibre library maker has one page, **Make a Calibre library from your books**, in **Settings**, then **Watch and listen**, then **Calibre library maker**.
 
 ## What the page shows
 

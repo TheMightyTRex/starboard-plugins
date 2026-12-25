@@ -3,13 +3,13 @@
 
 # A plug-in is not working
 
-Find out why a plug-in from the collection has stopped or will not start, from what its tab in Starboard says. Each
+Find out why a plug-in from the collection has stopped or will not start, from what its page in Starboard says. Each
 plug-in also has its own Problems page, with the messages only it shows.
 
 ```flow
 title: Find your answer
 start: A plug-in is not working
-step: Open its tab | Settings, then Plug-ins, then its name
+step: Open its page | Settings by plug-in, on the Plug-ins page, then its name
 q: What does its state say?
   Needs setting up -> 1
   Did not start or Failed -> q2
@@ -28,7 +28,7 @@ q2: Did it stop soon after an update?
 
 A setting it needs is empty, or it has never been set up.
 
-1. On its tab, select **Finish setting up**. The first setting it needs has the focus.
+1. On its page, select **Finish setting up**. The first setting it needs has the focus.
 2. Fill it in and save.
 3. Select **Turn on**.
 
@@ -43,13 +43,13 @@ A setting it needs is empty, or it has never been set up.
 
 Your Starboard's plug-in API is outside what this version works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Most plug-ins here need plug-in API 1.14, in Starboard 0.18.0 or later. Some need a newer
    one, and the plug-in's Install page says which.
 
 ## 4. Roll it back
 
-1. On its tab, in **Versions**, select **Roll back to** and the version you had.
+1. On its page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. Tell its maker what happened, at the [plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
