@@ -27,7 +27,7 @@ Added:
 
 ## How an update is kept safe
 
-- Before an update, Starboard asks Convert to finish. If a file is being converted, the update waits up to 50 seconds and then says it is busy, so a long conversion is never cut short by surprise. Select **Stop converting** first to update straight away.
+- Before an update, Starboard asks Convert to finish. If a file is being converted, the update waits up to 50 seconds, then says it is busy. A long conversion is never cut short by surprise. Select **Stop converting** first to update straight away.
 - A half-made copy left when it stopped is removed when it starts again. Originals are never touched by an update.
 - Starboard waits for it to answer its health check. If it does not, Starboard goes back to the version you had by itself.
 - **Roll back** brings back the older version and your settings. The list of files tried and the holding folder are kept.

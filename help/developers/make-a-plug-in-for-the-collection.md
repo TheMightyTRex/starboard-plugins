@@ -17,8 +17,7 @@ it is tested, listed and ready to publish.
 
 1. Make a folder named after its id, such as `disk-forecast`, with `starboard-plugin.json`, `README.md`,
    `LICENSE` and `install.py` (copy `LICENSE` and `install.py` from Styles).
-2. For a small card plug-in, add it to `tools/examples_src.py` instead, and run `tools/make_examples.py`: it
-   writes the folder, the README and the changelog from one place, on the shared image.
+2. For a small card plug-in, add it to `tools/examples_src.py` instead, and run `tools/make_examples.py`. It writes the folder, the README and the changelog from one place, on the shared image.
 3. Draw its logo: add it to `tools/make_logos.py` and run it. Every logo is a rounded tile in one colour, with a
    white symbol and at least 4.5 to 1 contrast.
 4. Test it with Starboard's plug-in tester, from your Starboard copy:

@@ -37,7 +37,7 @@ Measured:
 2. Under **Apps you can add**, find **Uptime Kuma** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Uptime Kuma**. To stop, select **Cancel**: nothing is installed.
-5. Uptime Kuma's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Uptime Kuma's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 

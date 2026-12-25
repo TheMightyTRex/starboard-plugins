@@ -9,7 +9,7 @@ Starboard adds none by itself, and each one you add uses a little memory and pro
 ## When would you use it
 
 - You want to know what the collection offers before you add anything.
-- You need to know which plug-ins suit a small server, such as a Raspberry Pi with 1 or 2 GB of memory.
+- You want to know which plug-ins suit a small server, such as a Raspberry Pi with 1 or 2 GB of memory.
 
 ## Watching and library
 

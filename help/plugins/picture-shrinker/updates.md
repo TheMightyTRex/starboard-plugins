@@ -66,9 +66,11 @@ Changed:
 
 Added:
 
-- **Choose the backup:** Original pictures asks whether to keep a backup copy of each original or just shrink. It asks once when you add the plug-in and again after this update. It shrinks nothing until you choose, and it keeps any backup you already have.
+- **Choose the backup:** Original pictures asks whether to keep a backup copy of each original, or shrink with no backup. It asks once when you add the plug-in and again after this update. It shrinks nothing until you choose, and it keeps any backup you already have.
 - **Start again** in its actions, for the pictures it shrinks or for every picture. It deletes the backup and the records, and has Jellyfin download the pictures again at full size. If Jellyfin cannot download a picture again, the plug-in puts it back after a day.
-- **Every picture type:** posters, photos of people, backdrops, thumbnails, logos, banners, disc art and clear art. Each has its own size. The plug-in turns them on all when you add it. Shrink all picture types shrinks them all in one setting. Lentzeris asked for backdrops in the Jellyfin version's issue #2.
+- **Every picture type:** posters, photos of people, backdrops, thumbnails, logos, banners, disc art and clear art. Each has its own size. The plug-in turns them on all when you add it.
+
+  Shrink all picture types shrinks them all in one setting. Lentzeris asked for backdrops in the Jellyfin version's issue #2.
 
 Changed:
 

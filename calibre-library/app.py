@@ -135,7 +135,7 @@ def can_write():
             pass
         os.remove(test)
     except OSError:
-        return ("It cannot write in the books-library folder in your media folder. Starboard makes that folder for it, so check "
+        return ("It cannot write in the books-library folder in your media folder. Starboard makes that folder for it. So check "
                 "that the folder was not made by something else, and that the disk is not full or read only")
     return True
 

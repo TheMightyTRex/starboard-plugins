@@ -77,7 +77,9 @@ An upload must be up to 60 MB. For a larger file, put it in the audio-descriptio
 
 ## Add tracks in Jellyfin
 
-**Idle** means Jellyfin's own Audio description plug-in is installed. It adds tracks in the same way, so this one adds nothing and the two never add the same track. In Jellyfin, open **Dashboard**, **Plugins**, **Audio description**, then **Add a track you have**. Put your tracks in the folder it names, or upload them there. To use this one again, uninstall the Jellyfin plug-in; this one notices within 10 minutes.
+**Idle** means Jellyfin's own Audio description plug-in is installed. That plug-in adds tracks the same way, so this one adds nothing and the two never add the same track. In Jellyfin, open **Dashboard**, **Plugins**, **Audio description**, then **Add a track you have**.
+
+Put your tracks in the folder it names, or upload them there. To use this one again, uninstall the Jellyfin plug-in; this one notices within 10 minutes.
 
 ## Report a problem
 

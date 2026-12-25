@@ -49,7 +49,7 @@ Added:
 
 ## How an update is kept safe
 
-- **Before the update** Starboard asks it to get ready: it starts no new read and lets one that is running stop between two requests, for up to 60 seconds. If it is not ready, nothing changes and Starboard says why.
+- **Before the update** Starboard asks it to get ready. It starts no new read, and lets a running read stop between two requests, for up to 60 seconds. If it is not ready, nothing changes and Starboard says why.
 - **After the update,** or after a Roll back, it carries on with its work.
 - Starboard waits for the new version to answer. If it does not, Starboard goes back to the version you had by itself, with your settings as they were.
 - Your settings and the cache are kept.

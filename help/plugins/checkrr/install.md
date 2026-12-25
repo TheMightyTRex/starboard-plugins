@@ -28,7 +28,7 @@ Starboard lists these before you add it, each with its risk.
 What it runs:
 
 - **main:** a small helper. It reaches only Starboard and Checkrr, on its own network: it cannot reach your home network or the internet. It can use its own folder in Starboard's data (`data/plugins/checkrr`).
-- **app:** Checkrr. It reaches your home network and the internet, and this computer as `host.docker.internal`. It can use three folders. One is its own folder in Starboard's data (`data/plugins/checkrr`). It reads the `movies` and `tv` folders in your media folder, and cannot change them. Its web page is on your home network at port 8585 when that port is free, or the next free one.
+- **app:** Checkrr, which reaches your home network and the internet, and this computer as `host.docker.internal`. It can use its own folder in Starboard's data (`data/plugins/checkrr`). It can read, but not change, the `movies` and `tv` folders in your media folder. Its web page is on your home network at port 8585 when that port is free, or the next free one.
 
 Like every plug-in, it runs read only, as a user that is not root, with no extra rights. Its images are pinned by digest, so what you approved is what runs.
 
@@ -49,7 +49,7 @@ A check reads every file and runs FFprobe on each film and episode, so it uses a
 2. Under **Apps you can add**, find **Checkrr** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Checkrr**. To stop, select **Cancel**: nothing is installed.
-5. Checkrr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Checkrr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 

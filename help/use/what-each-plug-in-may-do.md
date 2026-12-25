@@ -9,7 +9,7 @@ can do only what is listed here, and only after you agree.
 ## When would you use it
 
 - You want to know which plug-ins can change files on your server before you add them.
-- You need to check which plug-ins use Jellyfin's or Reelix's key.
+- You want to check which plug-ins use Jellyfin's or Reelix's key.
 
 ## Every plug-in
 
@@ -61,9 +61,7 @@ Every plug-in may also change its own folder in Starboard's data, `data/plugins/
 
 ## What no plug-in can do
 
-Whatever it asks for, no plug-in gets the Docker socket, administrator rights, the computer's own network, other apps'
-settings or passwords, Starboard's own data, or any folder but its own and the ones listed. Each runs read only, as a
-user that is not root, with no extra rights, and its image is pinned by digest, so what you approved is what runs.
+Whatever it asks for, no plug-in gets the Docker socket, administrator rights or the computer's own network. It never gets other apps' settings or passwords, Starboard's own data, or any folder but its own and the ones listed. Each runs read only, as a user that is not root, with no extra rights. Its image is pinned by digest, so what you approved is what runs.
 
 ## Things to note
 

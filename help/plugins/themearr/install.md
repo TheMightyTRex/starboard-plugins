@@ -23,7 +23,7 @@ Starboard lists these before you add it, each with its risk.
 What it runs:
 
 - **main:** a small helper. It reaches only Starboard and Themearr, on its own network: it cannot reach your home network or the internet. It can use its own folder in Starboard's data (`data/plugins/themearr`).
-- **app:** Themearr. It reaches your home network and the internet, and this computer as `host.docker.internal`. It can use its own folder in Starboard's data (`data/plugins/themearr`) and the `movies` folder in your media folder. It can read and change that folder, as the media folder's owner. Its web page is on your home network at port 8080 when that port is free, or the next free one.
+- **app:** Themearr, which reaches your home network and the internet, and this computer as `host.docker.internal`. It can use its own folder in Starboard's data (`data/plugins/themearr`) and the `movies` folder in your media folder. It can read and change that folder, as the media folder's owner. Its web page is on your home network at port 8080 when that port is free, or the next free one.
 
 What it changes in your films folder: it adds one file, `theme.mp3`, to each film's folder. It changes no film and deletes nothing there. Removing the plug-in leaves the tunes where they are.
 
@@ -46,7 +46,7 @@ Themearr's image is about 1 GB to download, as it brings its own copy of FFmpeg.
 2. Under **Apps you can add**, find **Themearr** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Themearr**. To stop, select **Cancel**: nothing is installed.
-5. Themearr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Themearr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 

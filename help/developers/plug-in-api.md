@@ -5,7 +5,9 @@
 # Plug-in API for the collection
 
 Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.36
-(each plug-in's Install page says which). Starboard 0.46.3 has plug-in API 1.29; the next Starboard has 1.36. This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
+(each plug-in's Install page says which). Starboard 0.46.3 has plug-in API 1.29; the next Starboard has 1.36.
+
+This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
 Starboard's help has the full references.
 
 ## When would you use it
@@ -15,7 +17,9 @@ Starboard's help has the full references.
 
 ## What plug-in API 1.36 added
 
-- `own-app-password`: an own app with no API key, such as Navidrome, signs in with an admin's user name and password. The password is a secret setting on the shared settings form, saved with Starboard's password and kept encrypted; Starboard sends a salted Subsonic token, never the password. Navidrome 1.3.0 uses it for **Scan now** (`navidrome.library.scan`). Added 22 December 2026.
+- `own-app-password`: an own app with no API key, such as Navidrome, signs in with an admin's user name and password. The password is a secret setting on the shared settings form, saved with Starboard's password and kept encrypted. Starboard sends a salted Subsonic token, never the password.
+
+  Navidrome 1.3.0 uses it for **Scan now** (`navidrome.library.scan`). Added 22 December 2026.
 
 ## What plug-in API 1.35 added
 
@@ -23,7 +27,9 @@ Starboard's help has the full references.
 
 ## What plug-in API 1.34 added
 
-- `own-app-operations` and the permission `app:own`: an app plug-in's buttons can run named operations in its own app, such as a Kavita scan. Starboard reads the app's key itself and never hands it to the plug-in. An action names an `operation` and its `args` instead of a `path`. Kavita, Seerr, Maintainerr, Tdarr and Wizarr use it. Read [Operations in its own app](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#operations-in-its-own-app-api-134).
+- `own-app-operations` and the permission `app:own`: an app plug-in's buttons can run named operations in its own app, such as a Kavita scan. Starboard reads the app's key itself and never hands it to the plug-in. An action names an `operation` and its `args` instead of a `path`.
+
+  Kavita, Seerr, Maintainerr, Tdarr and Wizarr use it. Read [Operations in its own app](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#operations-in-its-own-app-api-134).
 - `{setting:<key>}` in a container's `env`, for a choice, number, switch or time setting. Navidrome uses it. Added 22 December 2026.
 
 ## What plug-in API 1.33 added
@@ -36,7 +42,9 @@ Starboard's help has the full references.
 
 ## What plug-in API 1.29 added
 
-- `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers: views (rows of covers, or lists such as categories), search, covers from up to eight named hosts, and Add, which Starboard sends to Reelix as a raw grab so the plug-in never has Reelix's key. AudioBookBay (cached) uses it. Read [A Discover page](https://themightytrex.github.io/starboard/help/developers/plugin-manifest-reference.html#a-discover-page-discover).
+- `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers. It has views (rows of covers, or lists such as categories), search and covers from up to eight named hosts. Starboard sends Add to Reelix as a raw grab, so the plug-in never has Reelix's key.
+
+  AudioBookBay (cached) uses it. Read [A Discover page](https://themightytrex.github.io/starboard/help/developers/plugin-manifest-reference.html#a-discover-page-discover).
 
 ## What plug-in API 1.28 added
 
@@ -48,16 +56,18 @@ Starboard's help has the full references.
 
 ## What plug-in API 1.26 added
 
-- The one shared wizard, a sentence with selects, media cards whose preview plays only when pressed, rows shown by Show more settings, a preview pane, and the desktop notice on a plug-in page. A plug-in names these in its answers, and Starboard says which it can draw in `X-Starboard-Can`. Added 28 November 2026, with the TV channel settings redesign.
+- The one shared wizard, a sentence with selects and media cards whose preview plays only when pressed. Also rows shown by Show more settings, a preview pane, and the desktop notice on a plug-in page. A plug-in names these in its answers, and Starboard says which it can draw in `X-Starboard-Can`. Added 28 November 2026, with the TV channel settings redesign.
 
 ## What plug-in API 1.25 added
 
-- `fetch`: a manifest list of up to 12 named sites and `POST /api/v1/plugin/fetch`. The plug-in keeps a network with no way out, and Starboard fetches from those sites only. It refuses home network addresses and redirects to other sites, limits size and time, and runs one fetch at a time. The plug-in's page lists each fetch under What it fetched. Online sources uses it. Read [Fetching from named sites](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#fetching-from-named-sites-api-125).
+- `fetch`: a manifest list of up to 12 named sites and `POST /api/v1/plugin/fetch`. The plug-in keeps a network with no way out, and Starboard fetches from those sites only. It refuses home network addresses and redirects to other sites, limits size and time, and runs one fetch at a time.
+
+  The plug-in's page lists each fetch under What it fetched. Online sources uses it. Read [Fetching from named sites](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#fetching-from-named-sites-api-125).
 - `handoff:send` and `handoff:receive`: one shared folder for one kind of thing, such as `tv-pack`. One plug-in puts files in it and another uses them. Read [Handing files to another plug-in](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#handing-files-to-another-plug-in-api-125).
 
 ## What plug-in API 1.24 added
 
-- `power:hold` and `POST /api/v1/plugin/hold`: a plug-in may ask Starboard to hold its heavy automatic jobs, scheduled backups and downloads, for example while the computer runs on battery. The hold ends by itself after 10 minutes unless the plug-in asks again, and what was held starts afterwards. UPS and power 0.2.0 uses it. Read [Holding heavy jobs](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#holding-heavy-jobs-api-124).
+- `power:hold` and `POST /api/v1/plugin/hold`: a plug-in may ask Starboard to hold its heavy automatic jobs, scheduled backups and downloads, such as on battery power. The hold ends by itself after 10 minutes unless the plug-in asks again, and what was held starts afterwards. UPS and power 0.2.0 uses it. Read [Holding heavy jobs](https://themightytrex.github.io/starboard/help/developers/plugin-api-reference.html#holding-heavy-jobs-api-124).
 - The `time` setting type: one time of day, such as `22:00`, in a time box.
 
 ## What plug-in API 1.22 added
@@ -66,11 +76,13 @@ Starboard's help has the full references.
 
 ## What plug-in API 1.21 added
 
-- `needs_plugins` and `switch`: a plug-in may list the plug-ins it needs, and name its own main switch. Turning off a plug-in, or saving its switch as inactive, asks first when other active plug-ins need it, names them in plain words, and turns them off too on a yes. Single sign-on 0.1.0 uses `switch`. Read the [manifest reference](https://themightytrex.github.io/starboard/help/developers/plugin-manifest-reference.html#plug-ins-that-need-another-plug-in-needs_plugins-and-switch).
+- `needs_plugins` and `switch`: a plug-in may list the plug-ins it needs, and name its own main switch. Turning off a plug-in, or saving its switch as inactive, asks first when other active plug-ins need it. It names them in plain words, and turns them off too on a yes.
+
+  Single sign-on 0.1.0 uses `switch`. Read the [manifest reference](https://themightytrex.github.io/starboard/help/developers/plugin-manifest-reference.html#plug-ins-that-need-another-plug-in-needs_plugins-and-switch).
 
 ## What plug-in API 1.20 added
 
-- `first_sign_in`: Starboard makes a password for an app plug-in, the app sets it before it first starts, and the plug-in's page shows it once, after the Starboard password. Calibre-Web 1.2.0 uses it, so it does not start with the default sign-in everyone knows. A plug-in that needs it names `>=1.20` in `starboard_api`, so an older Starboard is offered the earlier version.
+- `first_sign_in`: Starboard makes a password for an app plug-in, and the app sets it before it first starts. The plug-in's page shows it once, after the Starboard password. Calibre-Web 1.2.0 uses it, so it does not start with the default sign-in everyone knows. A plug-in that needs it names `>=1.20` in `starboard_api`, so an older Starboard is offered the earlier version.
 
 ## What plug-in API 1.17 added
 
@@ -119,11 +131,9 @@ Plug-in API 1.15 came with Starboard 0.19.0. Nothing was taken away: a plug-in m
 ## The rules every plug-in here follows
 
 - **Fewest permissions.** Ask only for what it uses, and say why in its README.
-- **Never delete media.** A plug-in with `library:holding` moves items into its holding folder and back, and has no
-  call that deletes a file or a folder; its tests check that.
+- **Never delete media.** A plug-in with `library:holding` moves items into its holding folder and back. It has no call that deletes a file or a folder, and its tests check that.
 - **Pinned images.** Every image is pinned by digest (`@sha256:`) before it is published.
-- **Small and quiet.** The smallest memory limit that works (48 to 128 MB for a card plug-in), `when_needed` when
-  Starboard is the only way it is reached, and cards that read a small file rather than doing work when asked.
+- **Small and quiet.** The smallest memory limit that works (48 to 128 MB for a card plug-in). `when_needed` when Starboard is the only way it is reached. Cards that read a small file rather than doing work when asked.
 - **Starboard's API through `starboard()`.** The helper `_shared/sbplugin.py` sends each call to the socket
   `STARBOARD_API_SOCKET` when Starboard gives one, and to `STARBOARD_API` otherwise. A plug-in on its own network,
   such as Disk forecast, can reach Starboard only through that socket, because Starboard runs on the server's own
@@ -137,8 +147,7 @@ Plug-in API 1.15 came with Starboard 0.19.0. Nothing was taken away: a plug-in m
 
 ## Older Starboards
 
-The catalogue keeps each plug-in's version before 1.14, at the commit it was published from, so a Starboard with an
-older plug-in API is still offered one it can run. Library clean-up has no version before 1.15, so a Starboard with
+The catalogue keeps each plug-in's version before 1.14, at the commit it was published from. So a Starboard with an older plug-in API is still offered one it can run. Library clean-up has no version before 1.15, so a Starboard with
 plug-in API 1.14 or earlier is not offered it. When a newer plug-in API comes, `tools/check_help.py` fails until
 these pages are brought up to it.
 

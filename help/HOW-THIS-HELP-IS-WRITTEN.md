@@ -9,10 +9,9 @@ The plug-ins help follows the design system's guides, as Starboard's help does:
 
 ## Only in the plug-ins help
 
-- **Eight pages for every plug-in,** in the same order. Keep each page to its subject: Install says how to add it,
-  Settings lists every setting, Dashboard card says what the card shows and how often it refreshes, Updates says
-  what to know before updating, Accessibility says what was checked, Problems starts with a flow chart, and For
-  developers says how it is built.
+- **Eight pages for every plug-in,** in the same order. Keep each page to its subject.
+
+  Install says how to add it, and Settings lists every setting. Dashboard card says what the card shows and how often it refreshes. Updates says what to know before updating, and Accessibility says what was checked. Problems starts with a flow chart, and For developers says how it is built.
 - **Problems pages start with a flow chart** in a `flow` block, with numbered answers as sections.
 - **Build it to check it** from this folder's parent:
 

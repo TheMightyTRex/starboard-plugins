@@ -45,7 +45,7 @@ Like every plug-in, both run read only, as a user that is not root, with no extr
 
 ![The foot of the install slide-out, with Your Starboard password filled in and Install Soulseek (step 4) outlined](../../images/soulseek/install-3-password.png)
 
-5. Soulseek's own tab opens under **Settings**, then **Plug-ins**. Work through it in order: read the notice and turn on **I understand how Soulseek works**, enter your Soulseek name and password, choose what you share (nothing is the default), save, then select **Turn on**. Read [Settings](settings.md).
+5. Soulseek's own tab opens under **Settings**, then **Plug-ins**. Work through it in order: read the notice and turn on **I understand how Soulseek works**. Enter your Soulseek name and password, choose what you share (nothing is the default), save, then select **Turn on**. Read [Settings](settings.md).
 6. Starboard adds Soulseek's page to the VPN's ports, which restarts the VPN apps once. Give it a minute, then the card says **Signed in**.
 
 ### Add it by its address
@@ -62,7 +62,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 1. Go to **Settings**, then **Plug-ins**, then **Soulseek**.
 2. Under **Remove**, select **Remove Soulseek**.
-3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. Its folder holds slskd's settings file, which has your Soulseek password in it, so choose the holding folder if you want to delete it for good yourself.
+3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. Its folder holds slskd's settings file, which has your Soulseek password in it. To delete it for good yourself, choose the holding folder.
 4. Enter your Starboard password and select **Remove**.
 
 Your downloads in `media/music/slskd` stay where they are. Nothing in Reelix is changed.

@@ -1,6 +1,8 @@
 # Philips Hue: Dashboard card
 
-Philips Hue adds 2 cards you can put on your dashboard: **Rooms** and **Lights on**. Each starts with a band: its logo and name and a status in words. A footer says when it last changed. Starboard asks each card once a minute while the dashboard is open, never while the browser tab is hidden. To answer, the plug-in reads the bridge on your home network.
+Philips Hue adds 2 cards you can put on your dashboard: **Rooms** and **Lights on**. Each starts with a band: its logo and name and a status in words. A footer says when it last changed.
+
+Starboard asks each card once a minute while the dashboard is open, never while the browser tab is hidden. To answer, the plug-in reads the bridge on your home network.
 
 ![The Rooms and Lights on cards side by side on the dashboard, both outlined](../../images/philips-hue/dashboard-card-1-both.png)
 

@@ -3,15 +3,15 @@
 
 # Plug-ins that change your files
 
-Four plug-ins change files on your server: Direct play, Audio description tracks and Picture shrinker change them,
-and Library clean-up moves them. Each checks its work before it replaces anything, and leaves a file as it was when
-the check fails. Three apps you can add change files too: Tdarr converts them by its own rules, Themearr adds a
-theme tune to each film's folder, and Lingarr adds a translated subtitle beside each English one.
+Four plug-ins change files on your server. Direct play, Audio description tracks and Picture shrinker change them, and Library clean-up moves them. Each checks its work before it replaces anything, and leaves a file as it was when
+the check fails.
+
+Three apps you can add change files too. Tdarr converts them by its own rules and Themearr adds a theme tune to each film's folder. Lingarr adds a translated subtitle beside each English one.
 
 ## When would you use it
 
 - You want to know what can change your films, series and pictures before you add a plug-in.
-- You need to know whether you can get an original back.
+- You want to know whether you can get an original back.
 
 ## Each one
 

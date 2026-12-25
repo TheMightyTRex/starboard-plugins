@@ -16,7 +16,7 @@ chose cannot play directly, it does one of these:
   an MKV file, without converting them.
 - **Add a playable sound track:** none of the file's sound tracks plays on all your devices. An example is a film with DTS
   sound and a Roku. It adds a Dolby Digital or AAC track and keeps the original track beside it.
-- **Shrink:** the file is H.264 at a very high bitrate. It converts the file again at the same picture quality, so it
+- **Shrink:** the file is H.264 at an unusually high bitrate. It converts the file again at the same picture quality, so it
   takes less space. It keeps the file as it was when the new file would not be at least a tenth smaller.
 - **Convert to H.264:** the picture is in an old format, such as DivX, Xvid, MPEG-2 or WMV, or it is larger than
   your devices show. It converts the file to H.264, which every device plays.
@@ -68,8 +68,7 @@ The file being converted always finishes, so work can run past the end of the ho
 
 ### More
 
-- **Convert HEVC to H.264:** turned off when you add it. It leaves HEVC files alone unless you turn it on, and then
-  only when none of your devices plays HEVC. H.264 files are larger, so this uses more space.
+- **Convert HEVC to H.264:** turned off when you add it. It leaves HEVC files alone unless you turn it on. Even then, it works only when none of your devices plays HEVC. H.264 files are larger, so this uses more space.
 - **Keep the originals:** turned off when you add it. When turned on, each original moves to a
   `.direct-play-originals` folder in your movies or tv folder instead of being replaced. Delete them there yourself
   when you are happy with the new files. No space is saved until you do.

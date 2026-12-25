@@ -11,7 +11,7 @@
 ## 1.1.6 (9 December 2026)
 
 ### Changed
-- **Safe to update:** an update waits for a connection test or a restart that is running, and the card builds its status the same way as the other plug-ins. Reaches Starboard through its socket when Starboard gives one.
+- **Safe to update:** an update waits for a connection test or a restart that is running. The card builds its status the same way as the other plug-ins. Reaches Starboard through its socket when Starboard gives one.
 - **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up.
 
 ## 1.1.5 (26 November 2026)

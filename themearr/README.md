@@ -45,6 +45,7 @@ Themearr's image is about 1 GB to download. The tunes are full length unless you
 **Settings**, **Plug-ins**, Themearr, **Remove**. Its containers stop and go and its key stops working. You choose
 where its folder goes, with everything it kept (settings and its list of films). It is either
 kept in `data/plugins/.removed` or moved to the holding folder in **System**, **Clean up**.
+
 From there you can put it back or delete it permanently. Starboard never deletes it. The `theme.mp3` files stay in your film folders.
 
 ## Licence

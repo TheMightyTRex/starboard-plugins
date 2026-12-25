@@ -22,7 +22,9 @@ The catalogue offers each Starboard the newest version it can run, so an older S
 
 Added:
 
-- **A backup before the move to Jellystat 2:** Jellystat 1 is no longer developed. The next update, 2.0.0, moves Jellystat to the maintained version 2 with a new database. Before that update, Starboard asks Jellystat for its own backup of your watch history and keeps a copy in the plug-in's folder. If the backup cannot be made, the update stops and changes nothing. Your old database folder is kept as it is. Jellystat accounts, settings and API keys do not come across.
+- **A backup before the move to Jellystat 2:** Jellystat 1 is no longer developed. The next update, 2.0.0, moves Jellystat to the maintained version 2 with a new database. Before that update, Starboard asks Jellystat for its own backup of your watch history and keeps a copy in the plug-in's folder.
+
+  If the backup cannot be made, the update stops and changes nothing. Your old database folder is kept as it is. Jellystat accounts, settings and API keys do not come across.
 
 Changed:
 
@@ -58,7 +60,7 @@ Changed:
 
 Fixed:
 
-- **Its card's example** in the Catalogue and on Edit dashboard now shows what the card really says: "Jellystat has your Jellyfin."
+- **Its card's example** in the Catalogue and on Edit dashboard now shows what the card says: "Jellystat has your Jellyfin."
 
 ## What is new in 1.1.0
 
@@ -78,7 +80,7 @@ Added:
 
 - Jellystat and its PostgreSQL 15 database as one plug-in, outside the main install, on its own page on your home network.
 - Jellyfin's address and key handed over by Starboard, and a database password made for this install.
-- Restore a Jellystat backup: a pg_dump file, restored beside your figures and then swapped in.
+- Restore a Jellystat backup: a pg_dump file, restored beside your figures, then swapped in.
 
 ## How an update is kept safe
 

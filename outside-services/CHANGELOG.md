@@ -3,12 +3,12 @@
 ## 2.1.6 (21 December 2026)
 
 ### Changed
-- **Status page on the design system's status page part:** the page header, the group cards and the footer are the design system's own, so its own style sheet is gone. The page is otherwise the same.
+- **Status page on the design system's status page part:** the page header, the group cards and the footer are the design system's own. So its own style sheet is gone. The page is otherwise the same.
 
 ## 2.1.5 (21 December 2026)
 
 ### Changed
-- **One copy of the design system:** the status page uses the plug-ins' shared copy of the design system, so the plug-ins carry one copy instead of two. Nothing changes on screen.
+- **One copy of the design system:** the status page uses the plug-ins' shared copy of the design system. So the plug-ins carry one copy instead of two. Nothing changes on screen.
 
 ## 2.1.4 (20 December 2026)
 

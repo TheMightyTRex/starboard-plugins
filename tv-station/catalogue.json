@@ -726,7 +726,7 @@
 "area": "up_next",
 "n": 30,
 "name": "Slow dissolve",
-"about": "The bar dissolves in and out very slowly, holding steady over the credits.",
+"about": "The bar dissolves in and out at its slowest, holding steady over the credits.",
 "move": "fade"
 },
 {

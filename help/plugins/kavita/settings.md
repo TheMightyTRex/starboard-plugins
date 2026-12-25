@@ -9,7 +9,7 @@ From version 1.2.0, Kavita's tab, in **Settings**, then **Plug-ins**, then **Kav
 - **Scan the libraries now** asks Kavita to scan every library for new and changed files. Starboard says when Kavita has started.
 - **Clean up covers and the cache** runs Kavita's own clean-up of old covers, its cache and old backups.
 
-They work once you have made the first account in Kavita. Starboard reads Kavita's key from Kavita's folder each time,
+They work after you make the first account in Kavita. Starboard reads Kavita's key from Kavita's folder each time,
 uses it only for these buttons, and never shows it or hands it to the plug-in. Each button can run 6 times an hour.
 What they did is listed under **What it asked other apps to do** on the same tab.
 

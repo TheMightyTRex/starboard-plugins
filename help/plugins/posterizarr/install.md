@@ -47,7 +47,7 @@ Its image is about 0.9 GB to download, as it brings PowerShell and ImageMagick.
 2. Under **Apps you can add**, find **Posterizarr** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Posterizarr**. To stop, select **Cancel**: nothing is installed.
-5. Posterizarr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. **Make posters** is off, so it makes nothing yet.
+5. Posterizarr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. **Make posters** is off, so it makes nothing yet.
 
 ### Add it by its address
 
@@ -65,7 +65,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 2. Under **Posters**, choose the **Style** and the hour it runs each night.
 3. Turn on **Make posters** and select **Save**.
 4. To start now, select **Run now**. The first run reads every library and can take an hour or more.
-5. To open Posterizarr's own page, open **Sign in to Posterizarr** on its tab for the user name and password, then select **Open Posterizarr** under **Its web page**.
+5. To open Posterizarr's own page, open **Sign in to Posterizarr** on its tab for the user name and password. Then select **Open Posterizarr** under **Its web page**.
 
 ## Remove it
 

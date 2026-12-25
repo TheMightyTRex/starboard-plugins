@@ -24,7 +24,7 @@ The catalogue offers each Starboard the newest version it can run, so an older S
 
 Changed:
 
-- **Clearer about what it changes:** the collection setting says it is the only change made in Jellyfin, that files are never touched, and how long the daily check can take.
+- **Clearer about what it changes:** the collection setting says it is the only change made in Jellyfin, and that files are never touched. It also says how long the daily check can take.
 - **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
 
 ## What is new in 1.5.0

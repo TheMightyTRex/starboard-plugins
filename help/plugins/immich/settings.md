@@ -17,7 +17,9 @@ Immich's settings are on its own tab: go to **Settings**, then **Plug-ins**, the
 
 On the same page, **Job queues** lists each Immich queue with how many jobs are working, waiting and failed. Each row has a switch:
 select it to pause the queue, or to resume a paused one. A queue with failed jobs also has a choice, **Failed jobs**: choose
-**Clear failed jobs** to remove them. Starboard says what it did, such as "Paused Thumbnails". This saves you opening Immich's own pages.
+**Clear failed jobs** to remove them. Starboard says what it did, such as "Paused Thumbnails".
+
+This saves you opening Immich's own pages.
 
 Starboard asks Immich for the queues only while this page is open. Changing a queue needs the permission queue.update on the API key
 (job.create on an older Immich). Without it, Starboard says Immich refused and nothing changes.

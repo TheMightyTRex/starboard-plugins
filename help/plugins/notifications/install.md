@@ -47,11 +47,11 @@ Measured:
 2. Under **System**, find **Notifications** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Notifications**. To stop, select **Cancel**: nothing is installed.
-5. Notifications' own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Notifications' own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 6. On its tab, fill in the details for one way to send, such as **Email**, and select **Save**.
 7. Select that channel's test button, such as **Send a test email**, and check the test arrives.
 8. Turn on **Send by** that channel, such as **Send by email**.
-9. Optional: under **What to send**, choose **Only what needs you now**, **Everything** or **Custom** (then turn off what you do not want), and give **Starboard's address, for links**.
+9. Optional: under **What to send**, choose **Only what needs you now**, **Everything** or **Custom** (then turn off what you do not want). Then give **Starboard's address, for links**.
 10. Optional: under **People**, give one line for each person who should hear when their request is ready.
 11. Add its cards to your dashboard. Read [Dashboard card](dashboard-card.md).
 

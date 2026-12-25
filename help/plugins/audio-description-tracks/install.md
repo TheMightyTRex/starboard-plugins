@@ -21,7 +21,9 @@ Starboard lists these before you add it, each with its risk.
 
 What it runs:
 
-- **main:** reaches your home network and the internet, and this computer as `host.docker.internal`. It can read and change its own folder in Starboard's data (`data/plugins/audio-description-tracks`). It can also read and change the `movies`, `tv` and `audio-description` folders in your media folder. It runs as the owner of your media folder, so the files it adds are yours. It never downloads from or reads any website. It rests after 10 minutes with nothing to do, and Starboard wakes it when it is needed.
+- **main:** reaches your home network and the internet, and this computer as `host.docker.internal`. It can read and change its own folder in Starboard's data (`data/plugins/audio-description-tracks`). It can also read and change the `movies`, `tv` and `audio-description` folders in your media folder. It runs as the owner of your media folder, so the files it adds are yours.
+
+  It never downloads from or reads any website. It rests after 10 minutes with nothing to do, and Starboard wakes it when it is needed.
 
 Like every plug-in, it runs read only, as a user that is not root, with no extra rights. Its image is pinned by digest, so what you approved is what runs.
 
@@ -37,7 +39,7 @@ These figures are the most it may use.
 2. Under **Accessibility**, find **Audio description tracks** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Audio description tracks**. To stop, select **Cancel**: nothing is installed.
-5. Audio description tracks' own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on and makes the audio-description folder in your media folder. Its **State**, in **General**, says **Active**.
+5. Audio description tracks' own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on and makes the audio-description folder in your media folder. Under **General**, its **State** says **Active**.
 6. Put a description track in the audio-description folder, named as the film and its year, such as `Dune (2021).mp3`. Or open **Description tracks to add** on its tab and select **Upload a description track**.
 7. Select **Check the folder now**.
 8. When the file shows **Added**, play the film in Jellyfin and choose the **English (Audio Description)** sound track.

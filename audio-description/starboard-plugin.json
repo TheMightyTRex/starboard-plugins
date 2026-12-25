@@ -70,7 +70,7 @@
    "type": "switch",
    "default": true,
    "group": "Your library",
-   "hint": "This is the only change the plug-in makes in Jellyfin: it creates and updates one collection of the films and series with a described track, which every Jellyfin app shows. It never changes your files. Off, the collection stays as it is. The daily check runs in quiet hours, reads your library and can take up to 20 minutes on a large one."
+   "hint": "This is the only change the plug-in makes in Jellyfin. It creates and updates one collection of the films and series with a described track, which every Jellyfin app shows. It never changes your files. Off, the collection stays as it is. The daily check runs in quiet hours, reads your library and can take up to 20 minutes on a large one."
   },
   {
    "key": "titles",

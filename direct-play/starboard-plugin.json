@@ -55,7 +55,7 @@
    "type": "switch",
    "default": true,
    "group": "Streaming boxes and sticks",
-   "hint": "Turn on every device you watch on. What you choose decides which files need work. Repackaging into MKV and adding a sound track copy the picture and lose nothing; re-encoding (in Re-encode large files) makes a new picture and takes much longer. H.264 up to 1080p; Dolby Digital, AAC and MP3 sound. No HEVC, DTS or TrueHD."
+   "hint": "Turn on every device you watch on. What you choose decides which files need work. Repackaging into MKV and adding a sound track copy the picture and lose nothing. Re-encoding (in Re-encode large files) makes a new picture and takes much longer. H.264 up to 1080p; Dolby Digital, AAC and MP3 sound. No HEVC, DTS or TrueHD."
   },
   {
    "key": "device_roku_4k",

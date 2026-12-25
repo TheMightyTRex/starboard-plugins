@@ -53,7 +53,7 @@ Measured:
 
    ![The foot of the install slide-out, with Your Starboard password filled in and Install Library clean-up (step 4) outlined](../../images/library-cleanup/install-3-password.png)
 
-5. Library clean-up's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Library clean-up's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
    ![Library clean-up's own tab, General, with its State, Active, (step 5) outlined](../../images/library-cleanup/install-4-active.png)
 
@@ -66,7 +66,7 @@ To move items straight away, first turn on **Move items each day**. Then go to *
 
 ### Add it by its address
 
-On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**, then select **What it does** and carry on from step 3:
+On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**. Then select **What it does** and carry on from step 3:
 
 ```text
 https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/library-cleanup/starboard-plugin.json
@@ -82,7 +82,9 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 4. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 5. Enter your Starboard password and select **Remove**.
 
-Its containers stop and go, and its API key stops working. Nothing is deleted. What it moved stays in `media/.holding/library-cleanup`. To return a folder after you remove the plug-in, move it back to where it was yourself. Then choose **Follow** for it in Starboard's **Library** so Reelix follows it again.
+Its containers stop and go, and its API key stops working. Nothing is deleted. What it moved stays in `media/.holding/library-cleanup`.
+
+To return a folder after you remove the plug-in, move it back to where it was yourself. Then choose **Follow** for it in Starboard's **Library** so Reelix follows it again.
 
 To stop it for a while instead, turn off **Move items each day**, or select **Turn off** on its tab. Starboard keeps its settings, its folder and what is in the holding folder.
 

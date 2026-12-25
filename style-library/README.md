@@ -1,7 +1,6 @@
 # Style library
 
-A list of styles (broadcast packs for Create your own TV channel) that other people made, for the Online sources plug-in's page
-**Styles from the library**. **It is empty, and it stays a private draft until the owner of Starboard's plug-ins has read each style and
+A list of styles (broadcast packs for Create your own TV channel) that other people made. It is for the Online sources plug-in's page **Styles from the library**. **It is empty, and it stays a private draft until the owner of Starboard's plug-ins has read each style and
 chosen to list it.**
 
 ## What may be listed (rules of 28 November 2026)
@@ -15,15 +14,19 @@ A style may be listed when its licence allows reuse, with changes, when credit i
 | CC-BY-3.0, CC-BY-4.0 | Pictures, music, video: credit is required |
 | OFL-1.1 | Fonts |
 
-**Not allowed as a pack:** any NonCommercial or NoDerivatives licence, GPL, AGPL, LGPL, CC-BY-SA and other share-alike licences, and any
-licence that is not on the list above. **Link only until the owner decides:** CC-BY-SA-3.0, CC-BY-SA-4.0, GPL-2.0, GPL-3.0,
-AGPL-3.0, LGPL-2.1 and LGPL-3.0 may appear as a link entry (a name, the maker and a link to the maker's page), which is never downloaded.
+**Not allowed as a pack:** any NonCommercial or NoDerivatives licence, GPL, AGPL, LGPL, CC-BY-SA and other share-alike licences. Any licence that is not on the list above is not allowed either.
+
+**Link only until the owner decides:** CC-BY-SA-3.0, CC-BY-SA-4.0, GPL-2.0, GPL-3.0,
+AGPL-3.0, LGPL-2.1 and LGPL-3.0 may appear as a link entry, which is never downloaded. A link entry is a name, the maker and a link to the maker's page.
 NonCommercial and NoDerivatives licences are not listed at all.
 
-**Unknown or no licence (owner, 28 November 2026):** allowed, because the work may be personal and for personal use. It is a link entry
-only, with the licence `"Unknown"` (or left out). The maker and the credit line are optional for it. The page labels it **Licence not
-known. For your own use only.** This repository is public, so a style with an unknown licence is **never hosted or redistributed here**: no
-zip in `packs/`, no preview of its pictures. A person who wants one imports it on their own server (Import a kit in Create your own TV channel). Share only what you made or
+**Unknown or no licence (owner, 28 November 2026):** allowed, as the work may be personal and for personal use. It is a link entry
+only, with the licence `"Unknown"` (or left out). The maker and the credit line are optional for it.
+
+The page labels it **Licence not
+known. For your own use only.** 
+
+This repository is public, so a style with an unknown licence is **never hosted or redistributed here**. It has no zip in `packs/` and no preview of its pictures. A person who wants one imports it on their own server (Import a kit in Create your own TV channel). Share only what you made or
 have the right to share.
 
 Every pack entry also needs:
@@ -72,8 +75,9 @@ A link entry has no file, size or sha256 and is never downloaded. An unknown-lic
 
 ## Checks
 
-`python3 tools/check_style_library.py` checks the file: every licence id is on the allowed list (link only ones only on link entries),
-every credit line and the maker are given (not for an unknown licence, which must be a link entry), a pack has an https source, the zip exists and its size and sha256 match, the zip is a pack
-(a `pack.json`, a `LICENCE.txt`, no path outside it), the `LICENCE.txt` carries each part's licence (its id or link) and each credit line
-word for word, the preview exists, and nothing is bigger than 25 MB. The Online sources plug-in repeats the licence and credit checks
+`python3 tools/check_style_library.py` checks the file. Every licence id must be on the allowed list (link only ones only on link entries). Every credit line and the maker must be given (not for an unknown licence, which must be a link entry). A pack must have an https source.
+
+The zip must exist, and its size and sha256 must match.
+
+The zip must be a pack (a `pack.json`, a `LICENCE.txt`, no path outside it). The `LICENCE.txt` must carry each part's licence (its id or link) and each credit line word for word. The preview must exist, and nothing may be bigger than 25 MB. The Online sources plug-in repeats the licence and credit checks
 before it uses a style.

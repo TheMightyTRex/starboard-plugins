@@ -3,8 +3,7 @@
 
 # A card says No answer
 
-When a plug-in's card on the dashboard says **No answer from** and the plug-in's name, Starboard asked the plug-in
-and did not get a good answer in time. Find out why.
+A plug-in's card on the dashboard may say **No answer from** and the plug-in's name. Then Starboard asked the plug-in and did not get a good answer in time. Find out why.
 
 ```flow
 title: Find your answer
@@ -26,7 +25,7 @@ q3: Does the card's band say Problem?
 
 ## 1. Turn it on
 
-A plug-in that is off cannot answer. Go to **Settings**, then **Plug-ins**, then its name, and select **Turn on** in **General**, **State**.
+A plug-in that is off cannot answer. Go to **Settings**, then **Plug-ins**, then its name, and select **Turn on** under **General**, **State**.
 
 ## 2. Let it wake up
 

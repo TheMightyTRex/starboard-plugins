@@ -3,7 +3,7 @@
 
 # Trim music for a short title clip
 
-In the Media library, the **Music pool** lets you choose a part of a track to play under a short title clip, and shows the licence and credit that go with it. It works on the same music and the same settings as the older Music page.
+In the Media library, use the **Music pool** to choose a part of a track to play under a short title clip. It shows the licence and credit that go with it. It works on the same music and the same settings as the older Music page.
 
 ## When would you use it
 
@@ -12,7 +12,9 @@ In the Media library, the **Music pool** lets you choose a part of a track to pl
 
 ## Choose a track
 
-Open **Media library**, then **Music pool**. Choose the channel. The list shows each track with its length and licence. Select **Listen** to hear it in your browser. Select **Use** to use a track for the coming-up trailers.
+Open **Media library**, then **Music pool**. Choose the channel. The list shows each track with its length and licence. 
+
+Select **Listen** to hear it in your browser. Select **Use** to use a track for the coming-up trailers.
 
 ![The track list of the Music pool, with Listen, Trim and Use on the Morning track outlined](../images/tv-station/trim-music-in-the-studio-1.png)
 

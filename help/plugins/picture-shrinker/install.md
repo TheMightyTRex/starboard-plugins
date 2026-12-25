@@ -41,7 +41,7 @@ Measured:
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Picture shrinker**. To stop, select **Cancel**: nothing is installed.
 5. Picture shrinker's own tab opens under **Settings**, then **Plug-ins**. In **Original pictures**, choose **Keep a backup copy of each original** or **Shrink without a backup**. Until you choose, it says it needs setting up.
-6. Select **Turn on** in **General**, **State**. Its state changes to **Active**.
+6. Under **General**, **State**, select **Turn on**. Its state changes to **Active**.
 7. Check **When to shrink**. It runs every Sunday at 03:30 unless you change it. Read [Settings](settings.md).
 8. If you want new pictures shrunk each night, turn on **Shrink new pictures in quiet hours**.
 9. Add its card to your dashboard. Read [Dashboard card](dashboard-card.md).

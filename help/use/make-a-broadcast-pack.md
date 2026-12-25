@@ -3,7 +3,9 @@
 
 # Make branding
 
-Branding is your own branding for the channels in [Create your own TV channel](../../tv-station/README.md). It covers the corner logo, the logo with its music, short title clips and the Coming up next card. It also covers coming-up trailers and their music, and transitions. It is one folder of files with set names and a `pack.json`. You upload it as a zip. This page is its specification.
+Branding is your own branding for the channels in [Create your own TV channel](../../tv-station/README.md). It covers the corner logo, the logo with its music, short title clips and the Coming up next card. It also covers coming-up trailers and their music, and transitions.
+
+It is one folder of files with set names and a `pack.json`. You upload it as a zip. This page is its specification.
 
 ## When would you use it
 
@@ -21,14 +23,18 @@ Open the studio from Starboard (**Settings**, **Plug-ins**, **Create your own TV
 
 ## Step by step
 
-1. **Download the template.** In **Broadcast packs**, under **Add a pack from a zip**, select **Download** beside **The template**. It is a zip with one folder, `broadcast-pack`. The folder holds `pack.json`, `pack.schema.json` and `README.txt`. It also has a folder for each kind of file, each with a `what-goes-here.txt` in it, and a placement guide in `logo`, `coming-next` and `coming-up trailer`.
+1. **Download the template.** In **Broadcast packs**, under **Add a pack from a zip**, select **Download** beside **The template**. It is a zip with one folder, `broadcast-pack`.
+
+   The folder holds `pack.json`, `pack.schema.json` and `README.txt`. It also has a folder for each kind of file, each with a `what-goes-here.txt` in it, and a placement guide in `logo`, `coming-next` and `coming-up trailer`.
 2. **Unzip it,** and rename the folder if you like: the name of the folder is not used.
 3. **Make the corner logo,** `logo/dog.png`, the one file every pack needs: a PNG with a transparent background, 256 pixels tall or more. Keep it simple and light, as it sits on every programme. The logo placement guide marks where it sits in each corner.
-4. **Make the backgrounds** for the Coming up next card and the coming-up trailer, 1920 by 1080, a still or a loop of 2 to 60 seconds. Open the placement guide in each folder in your picture or video editor, as a layer over your design. Leave the clip area and the text fields clear, because the plug-in draws into them.
-5. **Add the moving pieces you want:** short title clips, very short title clips, the logo with music, transitions and music beds for the coming-up trailers, each named as [The folder](#the-folder) says. Leave out any you do not want.
-6. **Fill in `pack.json`:** the pack's name, its colours, and the list of each kind of file. Take out of `pack.json` any file you did not make. The template lists `logo/logo-with-music.mp4`, `ident01.mp4`, `ident02.mp4` and `wipe01.webm`. If a file is named there but is not in the folder, the plug-in will not use the pack. Move a box only when your design needs it.
+4. **Make the backgrounds** for the Coming up next card and the coming-up trailer. Each is 1920 by 1080, a still or a loop of 2 to 60 seconds. Open the placement guide in each folder in your picture or video editor, as a layer over your design. Leave the clip area and the text fields clear, because the plug-in draws into them.
+5. **Add the moving pieces you want:** short title clips, very short title clips, the logo with music, transitions and music beds for the coming-up trailers. Name each as [The folder](#the-folder) says. Leave out any you do not want.
+6. **Fill in `pack.json`:** the pack's name, its colours, and the list of each kind of file. Take out of `pack.json` any file you did not make.
+
+   The template lists `logo/logo-with-music.mp4`, `ident01.mp4`, `ident02.mp4` and `wipe01.webm`. If a file is named there but is not in the folder, the plug-in will not use the pack. Move a box only when your design needs it.
 7. **Zip the folder** and add it, as [Use branding](use-a-broadcast-pack.md) says. When the check finds a problem, the pack in use stays. The check's table lists each problem, and [What each problem means](#what-each-problem-means) says how to put it right.
-8. **Check it on a channel:** open the channel's **Animations and bumpers** and check the preview, then watch the channel in Jellyfin's Live TV for a break.
+8. **Check it on a channel:** open the channel's **Animations and bumpers** and check the preview. Then watch the channel in Jellyfin's Live TV for a break.
 
 ## The placement guides
 
@@ -70,7 +76,7 @@ A README, `pack.schema.json`, `placement.png` files and an `examples` folder may
 
 ## Suggesting music from the pool
 
-A pack may carry a `kit.json` file, which the plug-in reads for the names, colours and where each file came from, and now for music. `pack.json` does not change, so the pack is valid on every version of the plug-in. Add a `music` key and set `kit` to 2:
+A pack may carry a `kit.json` file. The plug-in reads it for the names, colours and where each file came from, and now for music. `pack.json` does not change. So the pack is valid on every version of the plug-in. Add a `music` key and set `kit` to 2:
 
 ```json
 "music": {
@@ -185,16 +191,22 @@ Timing stays exact: a thing comes on from its start and is gone by its end, so a
 
 - **The corner logo** is `logo/dog.png`, at the size and in the corner the corner logo settings say. A channel's own logo, added on its page, is used in its place.
 - **Animation**, when `pack.json` has it, is used for every thing the settings leave at **The branding's, or none**.
-- **Each break** between programmes (0.5.0) runs in this order. It opens with a very short title clip. Then come coming-up trailers, trailers and clips (up to the number chosen), then one of your your own short videos. Then comes the waiting screen (or Later and Coming up next cards drawn on your background). It ends with one short title clip with its music, right before the new programme. A break inside a programme is a very short title clip, coming-up trailers and clips, a short video of your own, the waiting screen with Back soon, and a very short title clip.
+- **Each break** between programmes (0.5.0) runs in this order. It opens with a very short title clip. Then come coming-up trailers, trailers and clips (up to the number chosen), then one of your own short videos.
+
+  Then comes the waiting screen (or Later and Coming up next cards drawn on your background). It ends with one short title clip with its music, right before the new programme. 
+
+  A break inside a programme opens and ends with a very short title clip. In between come coming-up trailers and clips, a short video of your own and the waiting screen with Back soon.
 - **Transitions** play at each cut between a programme and a break, chosen at random, the same one on both sides of the cut.
-- **Coming-up trailers** are made in quiet hours, one at a time at the lowest priority, and never while anyone is watching. Each coming-up trailer has a few short clips of a programme coming up in the clip area. It also has a background music from `promo/music`, and its title, day, time and channel. Each channel keeps the number the settings say; old ones are replaced. They play on their own channel and, unless you turn it off, on your other channels.
+- **Coming-up trailers** are made in quiet hours, one at a time at the lowest priority, and never while anyone is watching. Each coming-up trailer has a few short clips of a programme coming up in the clip area. It also has a background music from `promo/music`, and its title, day, time and channel.
+
+  Each channel keeps the number the settings say; old ones are replaced. They play on their own channel and, unless you turn it off, on your other channels.
 
 ## The upload, and what is checked
 
 The station has one pack, which every channel uses, and each channel can have its own in its place, or none.
 
 1. Zip the pack's folder. A zip with its files inside one folder is read from inside that folder.
-2. In **Broadcast packs**, under **Add a pack from a zip**, choose **The station** or one channel under **Add it for**, choose the zip and select **Upload and check**.
+2. In **Broadcast packs**, under **Add a pack from a zip**, choose **The station** or one channel under **Add it for**. Choose the zip and select **Upload and check**.
 3. The plug-in checks it before anything in it is used, as [What each problem means](#what-each-problem-means) says. When it passes, it is in use at once, and anything to change is a **Warning** row in the check's table. When it does not, the pack in use stays, and each problem is a **Problem** row.
 
 The checks are these:
