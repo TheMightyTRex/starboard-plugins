@@ -3,7 +3,7 @@
 
 # The studio for your TV channels
 
-The studio is one page for everything about your channels in [Create your own TV channel](../../tv-station/README.md): networks and channels, the schedule, breaks and the station's settings. It opens in its own tab on a computer. It is made for a computer screen, and on a narrow screen it says so and stays out of the way.
+The studio is one page for everything about your channels in [Create your own TV channel](../../tv-station/README.md). It covers networks and channels, the schedule, breaks and the station's settings. It opens in its own tab on a computer. It is made for a computer screen, and on a narrow screen it says so and stays out of the way.
 
 ## When would you use it
 

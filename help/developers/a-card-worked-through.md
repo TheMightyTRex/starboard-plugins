@@ -3,8 +3,7 @@
 
 # Direct play's card, worked through
 
-How Direct play's dashboard card uses plug-in API 1.14, from its manifest to its answer, as an example to copy for a
-card that shows work in progress.
+How Direct play's dashboard card uses plug-in API 1.14, from its manifest to its answer. Copy it for a card that shows work in progress.
 
 ## When would you use it
 
@@ -31,11 +30,10 @@ A list card, asked every 30 seconds while a dashboard with it is open and in vie
 ```
 
 - **`items`:** what it is converting now, up to four files next, and the totals. A list shows 10 lines at most.
-- **`refresh_seconds`:** from its **Card updates every** setting (10 seconds, 30 seconds, 1 minute or 5 minutes), so
-  the answer wins over the manifest and people choose how lively the card is.
+- **`refresh_seconds`:** from its **Card updates every** setting (10 seconds, 30 seconds, 1 minute or 5 minutes). The answer wins over the manifest, so people choose how lively the card is.
 - **`status`:** `converting` while a file is converted, `paused` after **Pause fixing**, `done` when nothing is left,
   `needs_setup` when no device is chosen, and `waiting` otherwise. Starboard shows each as words and an icon.
-- **`updated`:** when the status file last changed, never in the future, so the band says "Updated 30 seconds ago".
+- **`updated`:** when the status file last changed, never later than now, so the band says "Updated 30 seconds ago".
 
 ## Keep the answer cheap
 

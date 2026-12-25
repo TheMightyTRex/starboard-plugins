@@ -46,7 +46,7 @@ We measured it on 17 November 2026. At rest it used 16.4 MiB of memory and no me
 
 ![The foot of the install slide-out, with Your Starboard password filled in and Install Create your own TV channel (step 4) outlined](../../images/tv-station/install-3-password.png)
 
-5. Create your own TV channel's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Create your own TV channel's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 6. Within a minute, Create your own TV channel adds its channel list and guide to Jellyfin's Live TV. It uses the address Starboard gives it on your home network (Starboard 0.23.0 and later). With an older Starboard, next to its web page's address, select **Open** once, so it learns that address.
 7. In **Station**, enter the **Station name**.
 8. Under **Studio**, select **Open the studio** and add your first channel under **Networks and channels**. Read [The studio for your TV channels](../../use/studio-overview.md) and [Settings](settings.md).

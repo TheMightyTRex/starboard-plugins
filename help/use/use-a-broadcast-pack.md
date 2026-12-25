@@ -3,7 +3,9 @@
 
 # Use branding
 
-Branding gives the channels in [Create your own TV channel](../../tv-station/README.md) your own branding. That covers the logo in the corner of the picture, the logo with its music, short title clips, very short title clips and transitions. It also covers the Coming up next card and coming-up trailers with their music. This page says how to add one to the station or to one channel, replace it, remove it, and try the example pack. To make one, use [Make branding](make-a-broadcast-pack.md).
+Branding gives the channels in [Create your own TV channel](../../tv-station/README.md) your own branding. That covers the logo in the corner of the picture, the logo with its music, short title clips, very short title clips and transitions. It also covers the Coming up next card and coming-up trailers with their music.
+
+This page says how to add one to the station or to one channel, replace it, remove it, and try the example pack. To make one, use [Make branding](make-a-broadcast-pack.md).
 
 ## When would you use it
 
@@ -19,7 +21,7 @@ Branding gives the channels in [Create your own TV channel](../../tv-station/REA
 
 ## Try the example pack
 
-The example pack, Example TV, is a made-up channel that the plug-in draws in code. It has a logo, the logo with music, 3 short title clips, a Coming up next card, a coming-up trailer with 2 music beds and 3 transitions. It holds nothing of anyone else's.
+The example pack, Example TV, is a made-up channel that the plug-in draws in code. It has a logo, the logo with music, 3 short title clips and a Coming up next card. It also has a coming-up trailer with 2 music beds, and 3 transitions. It holds nothing of anyone else's.
 
 1. Open **Broadcast packs**. Under **Make a pack**, select **Make the example pack**.
 2. The first time, the plug-in makes it at the lowest priority. This takes about 2 minutes while no channel is playing. The text says it is being made. Open **Broadcast packs** again when it is done.
@@ -39,7 +41,9 @@ To start your own pack from it, select **Download the example pack** under **Add
 1. Open **Broadcast packs** and find **Add a pack from a zip**.
 2. Under **Add it for**, choose **The station**, or one channel. The station's pack is used by every channel that has none of its own.
 3. Select **Choose a file**, choose the zip, then select **Upload and check**.
-4. The pack is checked before anything changes. The result is a table. **Passed** rows are in order, **Warning** rows say what to check, and **Problem** rows stop the pack being added. A pack that does not pass changes nothing, and the pack in use stays. [What each problem means](make-a-broadcast-pack.md#what-each-problem-means) says how to put each right.
+4. The pack is checked before anything changes. The result is a table.
+
+   **Passed** rows are in order, **Warning** rows say what to check, and **Problem** rows stop the pack being added. A pack that does not pass changes nothing, and the pack in use stays. [What each problem means](make-a-broadcast-pack.md#what-each-problem-means) says how to put each right.
 5. When it passes, a notice says it was added and for whom. Its own logo, colours and parts are in use at once.
 
 If the station or the channel already has a pack, the studio asks before it replaces it, naming the pack. The old files are deleted when the new pack passes, and cannot be brought back.
@@ -55,7 +59,9 @@ A channel's own logo, set in its **Basics**, takes the place of the pack's logo.
 
 ## Music a pack suggests
 
-A pack can suggest tracks from the music pool besides its own music. They are not inside the pack: the pack lists each track and the credit it needs, so the credit is known even when the track is not installed. In [Choose music for your channel](choose-music-for-your-channel.md), the pack's own music comes first and then its suggestions. A suggestion whose track is not in your pool says **Not installed**. Add the music volume that holds it, and it can be chosen.
+A pack can suggest tracks from the music pool besides its own music. They are not inside the pack. The pack lists each track and the credit it needs, so the credit is known even when the track is not installed.
+
+In [Choose music for your channel](choose-music-for-your-channel.md), the pack's own music comes first, followed by its suggestions. A suggestion whose track is not in your pool says **Not installed**. Add the music volume that holds it, and it can be chosen.
 
 To share a pack with the music you chose, use **Export with the music I use** in the **Music pool** of the **Media library**.
 
@@ -63,7 +69,7 @@ To share a pack with the music you chose, use **Export with the music I use** in
 
 Add the new zip in the same place, with **Add it for** set to the same station or channel, and confirm **Replace**. The plug-in checks the new pack first. It takes the old one's place only when it passes, so a pack with a problem never leaves the channels with nothing.
 
-To change one file, such as a new short title clip, change it in your copy of the pack's folder, zip the folder again and add it.
+To change one file, such as a new short title clip, change it in your copy of the pack's folder. Then zip the folder again and add it.
 
 ## Stop using a pack
 

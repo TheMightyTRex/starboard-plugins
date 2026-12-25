@@ -29,7 +29,7 @@ q: What does its card say?
 The card says the name now in the settings differs from the one the plug-in kept. Passkeys made at one address do not work at another.
 
 1. If the change was a mistake, enter the kept name in the setting again. The card goes back to **Waiting for provider**.
-2. If you really want a new name, select **Use the new address** under **Actions**, read what it says and confirm. Every passkey made at the old name stops working and has to be made again.
+2. If you do want a new name, select **Use the new address** under **Actions**, read what it says and confirm. Every passkey made at the old name stops working and has to be made again.
 
 ## Turn it on or leave it off
 

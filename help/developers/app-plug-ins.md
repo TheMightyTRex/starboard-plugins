@@ -3,26 +3,25 @@
 
 # App plug-ins
 
-An app plug-in runs a whole app made by others, such as Seerr or Kavita, in Starboard's locked-down containers, with
-its own web page on your home network. Eleven plug-ins here are app plug-ins.
+An app plug-in runs a whole app made by others, such as Seerr or Kavita, in Starboard's locked-down containers. The app has its own web page on your home network. Eleven plug-ins here are app plug-ins.
 
 ## When would you use it
 
 - You want to add an app to the collection rather than to Starboard's main install.
-- You need to know what Starboard allows an app to do.
+- Know what Starboard allows an app to do.
 
 ## What makes one
 
-- `network:port` and a container with `"publish": true` on the `lan` network: Starboard chooses a free port on the
-  home network, trying `host_port` first, and shows the address with **Open**.
+- `network:port` and a container with `"publish": true` on the `lan` network. Starboard chooses a free port on the home network, trying `host_port` first, and shows the address with **Open**.
 - Its folders at the paths the app expects, such as `data:/config`, and media folders read only where it only reads,
   such as `media/books:ro`.
 - `tmpfs` for folders the app writes to in memory, and `pids` for apps with many threads.
 - `adopt`, to copy an app the main install already runs into the plug-in, as Tdarr does.
 - Higher limits than a card plug-in: up to 2048 MB and 4 cores a container with `network:port`.
 - A small helper first in `containers`, when Starboard should show a card or set the app up, as Themearr and Checkrr
-  have. It can run in the official Python image with no image of ours: its code goes in the manifest's `files`, which
-  Starboard writes once into its folder, and `command` runs it. Put the version in the file's name, such as
+  have. It can run in the official Python image with no image of ours. Its code goes in the manifest's `files`, which Starboard writes once into its folder, and `command` runs it.
+
+  Put the version in the file's name, such as
   `app-1.0.0.py`, so an update writes the new one. `tools/make_app_helpers.py` copies its `helper.py` into the manifest.
 
 ## Rules

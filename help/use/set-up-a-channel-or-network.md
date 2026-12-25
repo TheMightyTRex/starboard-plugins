@@ -74,7 +74,9 @@ If something a channel needs is missing, the first step is **Is everything ready
 
    ![Check your answers in the dark display preference, with the last answer's Change link outlined (step 3)](../images/tv-station/check-your-answers-3.png)
 
-Branding, breaks, and sound and subtitles each have **Show more settings**. It adds the same settings the studio has for that part: the corner logo's size, place, opacity and overlays; the length of breaks between and inside programmes; and the sound track, subtitles and subtitle language of one rule. A setting there counts only while **Show more settings** is on.
+Branding, breaks, and sound and subtitles each have **Show more settings**. It adds the same settings the studio has for that part. 
+
+For branding, these are the corner logo's size, place, opacity and overlays. For breaks, the length of breaks between and inside programmes. For sound and subtitles, the sound track, subtitles and subtitle language of one rule. A setting there counts only while **Show more settings** is on.
 
 When the channel is made, the page says so and offers **Open the channel in the studio**, **Preview its branding** and **Set up another channel**. The channel shows in Jellyfin's Live TV once Jellyfin reads the guide again, usually within a few minutes.
 
@@ -85,7 +87,7 @@ When the channel is made, the page says so and offers **Open the channel in the 
 1. **What is the network called?** A station holds up to 12 networks, and two cannot share a name. Both are checked on this step.
 2. **Which branding do its channels share?** No pack, the example pack or the station's own pack (when the station has them), and where the corner logo goes. Its channels follow this branding.
 3. **Which channels does it have?** Select **Add a channel** to answer the channel steps for one channel (all but Branding, which comes from the network), then **Add to the network**. The list has **Change** and **Remove** for each.
-4. Or select **Fill it for me**. The studio reads your library once and suggests up to 6 channels from what it has most of, such as Movies, your biggest genres, Kids and Classic TV. Each is one of the kinds, ticked. Untick any you do not want, then select **Add the ticked channels**.
+4. Or select **Fill it for me**. The studio reads your library once and suggests up to 6 channels from what it has most of. Examples are Movies, your biggest genres, Kids and Classic TV, each one of the kinds and ticked. Untick any you do not want, then select **Add the ticked channels**.
 
    ![Which channels does it have? after Fill it for me, with 6 suggested channels ticked and Add the ticked channels outlined (step 4)](../images/tv-station/set-up-a-channel-or-network-12.png)
 
@@ -95,7 +97,9 @@ A network made here has up to 12 channels. Add more in the studio afterwards.
 
 ## Nothing is made until the last step
 
-The wizard keeps your answers in the page until you select **Make the channel** or **Make the network**, and in this browser tab, so a reload does not lose them. Then everything is made in one go. If any answer cannot be used, nothing is made, and the wizard goes back to that step with a box at the top that says what to fix, with a link to it.
+The wizard keeps your answers in the page and in this browser tab until you select **Make the channel** or **Make the network**. A reload does not lose them. Then everything is made in one go.
+
+ If any answer cannot be used, nothing is made, and the wizard goes back to that step. A box at the top says what to fix, with a link to it.
 
 The wizard makes no videos. Coming-up trailers are made in the quiet hours, as for any channel.
 

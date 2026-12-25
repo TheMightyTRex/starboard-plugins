@@ -45,11 +45,13 @@ A programme with Japanese sound and English subtitles plays in Japanese with Eng
 
 ## When subtitles show
 
-Subtitles are drawn into the picture, so they show only on a channel that already converts its programmes: one with a corner logo, the clock, a label or title bars. A channel with nothing drawn on it plays its programmes as they are, with no converting, and that stays the same with subtitles too, so it never costs your server more. The page says so when this is the case. The sound track rules work either way.
+Subtitles are drawn into the picture. So they show only on a channel that already converts its programmes: one with a corner logo, the clock, a label or title bars.
+
+A channel with nothing drawn on it plays its programmes as they are, with no converting. That stays the same with subtitles too, so it never costs your server more. The page says so when this is the case. The sound track rules work either way.
 
 ![The Sound and subtitles page of a channel with nothing drawn on it, with the notice Subtitles do not show on this channel yet outlined](../images/tv-station/sound-and-subtitles-3.png)
 
-- **Text subtitles** (SubRip, ASS and WebVTT, inside the file or in a file beside it) are read from Jellyfin as the programme starts, and drawn in the channel's font. That font has Latin letters only, so subtitles in other alphabets are best as pictures.
+- **Text subtitles** (SubRip, ASS and WebVTT, inside the file or in a file beside it) are read from Jellyfin as the programme starts. They are drawn in the channel's font. That font has Latin letters only, so subtitles in other alphabets are best as pictures.
 - **Picture subtitles** (Blu-ray and DVD) are drawn from inside the file. A picture subtitle file beside the video cannot be used, and a rule that would need one passes to the next rule.
 
 Jellyfin knows a programme's subtitles after its next read, each night at 04:40 or with **Read the channels from Jellyfin again** in Starboard.
@@ -70,9 +72,11 @@ Text subtitles add about 5% of one core, and picture subtitles about 24%, only w
 
 ## Even loudness between programmes and breaks
 
-Trailers, short title clips, music and the waiting screen all play at -23 LUFS, the broadcast loudness. Programmes do not: measured on a real library, as the channel plays them in stereo, a series episode was -29.8 LUFS and a film -25.6 LUFS, so a break came on up to 7 LU louder than the programme around it.
+Trailers, short title clips, music and the waiting screen all play at -23 LUFS, the broadcast loudness. Programmes do not. On a real library, played in stereo by the channel, a series episode measured -29.8 LUFS and a film -25.6 LUFS. So a break came on up to 7 LU louder than the programme around it.
 
-So a channel that converts its programmes (a corner logo, the clock, a label or title bars) also levels their sound to -23 LUFS as they play, with FFmpeg's loudnorm. A programme that is copied as it is keeps its own sound, unchanged. Levelling costs up to about 11% of one core and about 55 MiB more memory for each channel playing, only while someone watches.
+So a channel that converts its programmes (a corner logo, the clock, a label or title bars) also levels their sound. It uses FFmpeg's loudnorm to reach -23 LUFS as they play. A programme that is copied as it is keeps its own sound, unchanged.
+
+ For each channel playing, levelling costs up to about 11% of one core and about 55 MiB more memory. It runs only while someone watches.
 
 To check a channel levels its sound, open it in the studio, then **Troubleshoot**, and select **Run the channel once**. **Converting** says **Yes**, and while a programme plays, the command FFmpeg ran has loudnorm in it.
 

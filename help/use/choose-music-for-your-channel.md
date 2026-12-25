@@ -3,7 +3,7 @@
 
 # Choose music for your channel
 
-[Create your own TV channel](../../tv-station/README.md) can put music on a channel's short title clips, and add tracks to its coming-up trailers. You choose a track from the pack's own music, from its suggested tracks, or from the music pool, and for a short title clip you choose which part of the track plays. Every track keeps its credit and its licence, and you can copy the credits or export a pack that carries them.
+[Create your own TV channel](../../tv-station/README.md) can put music on a channel's short title clips, and add tracks to its coming-up trailers. You choose a track from the pack's own music, from its suggested tracks, or from the music pool. For a short title clip, you choose which part of the track plays. Every track keeps its credit and its licence, and you can copy the credits or export a pack that carries them.
 
 This page is for a computer. It is not made for phones.
 
@@ -25,7 +25,7 @@ This page is for a computer. It is not made for phones.
 
 1. In the studio, open **Media library**, then **Music pool**.
 2. Under **Music volumes**, choose a volume zip of up to 60 MB, and select **Add the volume**.
-3. The plug-in checks every track before it keeps any. It refuses a track with no credit line, no source link or a licence that is not on the allowed list: MIT, Apache 2.0, BSD, ISC, CC0, Unlicense, CC BY 3.0 and 4.0, and OFL. When it refuses, it says which track and why, and nothing is added.
+3. The plug-in checks every track before it keeps any. It refuses a track with no credit line, no source link or a licence that is not on the allowed list. The allowed list is MIT, Apache 2.0, BSD, ISC, CC0, Unlicense, CC BY 3.0 and 4.0, and OFL. When it refuses, it says which track and why, and nothing is added.
 4. When it passes, the page says how many new tracks were added. A track already in the pool is not added again.
 
 The pool holds up to 200 tracks and 160 MB. To remove a volume, select **Remove** beside it. A volume cannot be removed while a channel uses one of its tracks. The page names the channel, so you can choose other music for it first.
@@ -39,7 +39,7 @@ The pool holds up to 200 tracks and 160 MB. To remove a volume, select **Remove*
 5. In step 3, **Choose the part of the track**, enter **From** and **To** as minutes and seconds, such as 0:12. The two sliders move one second with the arrow keys, and stay in step with the two fields. Select **Play the chosen part** to hear only that part, with the fades it will have. Select **Use the whole clip length** to start again from the clip's own length.
 6. In step 4, **Check your answers**, read each answer and the credit line the track needs, including the line that says what you changed. Select **Change** beside an answer to go back to it. Select **Save the changes**.
 
-The part is cut once, when you save, and kept. It has a quarter of a second of fade in and half a second of fade out, and it plays at the same loudness as the rest of the channel. Nothing is cut while someone watches.
+The part is cut once, when you save, and kept. It has a quarter of a second of fade in and half a second of fade out. It plays at the same loudness as the rest of the channel. Nothing is cut while someone watches.
 
 To use one track for every short title clip in the pack, leave **Which short title clips** as **Every short title clip in the pack**. To give one clip its own part, choose that clip in step 3. A clip's own choice wins over the one for every clip.
 
@@ -47,7 +47,7 @@ To go back to the sound inside the clip, select **Clear** under **Music in use o
 
 ### What each message means
 
-When something needs to change, a box headed **There is a problem** opens at the top of the step, and the same words appear under the field. Select a message in the box to go to its field.
+When something needs to change, a box headed **There is a problem** opens at the top of the step. The same words appear under the field. Select a message in the box to go to its field.
 
 | Message | What to do |
 |---|---|
@@ -61,7 +61,9 @@ When something needs to change, a box headed **There is a problem** opens at the
 
 ### When the part is shorter than the clip
 
-When the part is shorter than the clip, you choose what happens at its end. **Fade out and stay quiet** fades the part out and lets the clip finish in silence. **Repeat the part** plays it again until the clip ends, with a short blend at each join. Repeat is offered only when the clip is at most five times as long as the part. For a longer clip, choose a longer part.
+When the part is shorter than the clip, you choose what happens at its end. **Fade out and stay quiet** fades the part out and lets the clip finish in silence. **Repeat the part** plays it again until the clip ends, with a short blend at each join.
+
+Repeat is offered only when the clip is at most five times as long as the part. For a longer clip, choose a longer part.
 
 ## Use a track in the coming-up trailers
 
@@ -99,7 +101,7 @@ In the copy:
 - LICENCE.txt carries each track's credit line word for word, with the line that says what you changed. A track the pack only suggests is listed as not included.
 - kit.json records the choices, so another copy of this plug-in can show them again.
 
-A track is left out of the copy, and the page says which and why, when it is your own upload, its licence is not on the allowed list, or it has no credit line. The branding in the plug-in is not changed.
+The copy leaves out a track that is your own upload, has a licence not on the allowed list, or has no credit line. The page says which and why. The branding in the plug-in is not changed.
 
 ## Check it worked
 

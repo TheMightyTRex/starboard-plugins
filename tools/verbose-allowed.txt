@@ -1,0 +1,11 @@
+help/plugins/picture-shrinker/updates.md	Just shrink, with no backup	Quotes the old on-screen label the update renamed
+tv-station/README.md	Very short title clip	On-screen label of a break item
+help/use/make-a-broadcast-pack.md	very short title clip	Name of a break item, as on screen
+help/use/use-a-broadcast-pack.md	very short title clips	Name of a break item, as on screen
+help/use/break-grids.md	very short title clip	Name of a break item, as on screen
+help/use/choose-music-for-your-channel.md	very short title clips	Name of a break item, as on screen
+help/use/media-library.md	Very short title clips	On-screen label
+drafts/online-sources/starboard-plugin.json	Show items I may not be able to use	On-screen setting label
+drafts/online-sources/README.md	Show items I may not be able to use	On-screen setting label
+direct-play/starboard-plugin.json	Shrink very large H.264 files	On-screen setting label used across the help
+direct-play/HELP.md	Shrink very large H.264 files	On-screen setting label

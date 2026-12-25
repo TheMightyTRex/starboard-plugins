@@ -3,14 +3,14 @@
 ## 1.1.2 (21 December 2026)
 
 ### Changed
-- **The studio uses more of the design system:** cards, check boxes, the Display preferences panel, field labels, lists of settings and error notices are the design system's own, so they match Starboard.
-- **Numbered break timeline from the design system:** each piece of a break keeps its number and an edge for its kind, now in the design system's colours.
-- **Home page on the design system:** the plug-in's home page uses the design system's font, colours and layout, and follows your device's light or dark setting.
+- **The studio uses more of the design system:** cards, check boxes and the Display preferences panel are the design system's own. So are field labels, lists of settings and error notices, so they match Starboard.
+- **Numbered break timeline from the design system:** each piece of a break keeps its number and an edge for its kind. These are now in the design system's colours.
+- **Home page on the design system:** the plug-in's home page uses the design system's font, colours and layout. It follows your device's light or dark setting.
 
 ## 1.1.1 (21 December 2026)
 
 ### Changed
-- **One copy of the design system:** the studio uses the plug-ins' shared copy of the design system, so the plug-ins carry one copy instead of two. Nothing changes on screen.
+- **One copy of the design system:** the studio uses the plug-ins' shared copy of the design system. So the plug-ins carry one copy instead of two. Nothing changes on screen.
 
 ## 1.1.0 (20 December 2026)
 

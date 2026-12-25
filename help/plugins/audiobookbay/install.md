@@ -11,7 +11,9 @@ Add AudioBookBay (cached) from Starboard's **Catalogue**, where it is listed und
 
 ## What it keeps
 
-On your server, in the plug-in's own folder, for each audiobook: its title, author, narrator, series, language, categories, format, size and date, the torrent's info hash and trackers once its page has been read, and the web addresses of its cover and its page. It keeps no password, no description, no picture and no file. At most 25,000 audiobooks are kept, about 40 MB, and the oldest go first. **Empty the cache** on the plug-in's page removes it all.
+On your server, in the plug-in's own folder, for each audiobook: its title, author, narrator, series, language, categories, format, size and date. Once its page has been read, it also keeps the torrent's info hash and trackers, and the web addresses of its cover and its page.
+
+It keeps no password, no description, no picture and no file. At most 25,000 audiobooks are kept, about 40 MB, and the oldest go first. **Empty the cache** on the plug-in's page removes it all.
 
 ## What it may do
 

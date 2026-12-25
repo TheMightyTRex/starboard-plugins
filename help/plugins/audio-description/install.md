@@ -40,7 +40,7 @@ These figures are the most it may use.
 2. Under **Accessibility**, find **Audio description** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Audio description**. To stop, select **Cancel**: nothing is installed.
-5. Audio description's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Audio description's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 6. Open **People who want audio description** on its tab.
 7. Turn on each person who wants audio description.
 8. Optional: select **Check for described titles now**, so you do not wait for tonight's check.

@@ -14,7 +14,7 @@ The catalogue offers each Starboard the newest version it can run.
 
 Added:
 
-- Posterizarr as a plug-in for every Jellyfin library, off until you turn on Make posters, with three styles to choose from and a Run now button.
+- Posterizarr as a plug-in for every Jellyfin library, with three styles to choose from and a Run now button. It is off until you turn on Make posters.
 
 ## How an update is kept safe
 

@@ -107,9 +107,13 @@ The ways to send are optional and are listed from the quickest to set up to the 
 
 These are on Notifications' tab.
 
-- **Send a test email**, **Send a test to Telegram**, **Send a test to Discord**, **Send a test by Signal**, **Send a test by Pushover**, **Send a test by ntfy** and **Send a test to the webhooks** each send "A test from Starboard" by that one channel. They use the details you saved. They work even before you turn on the channel. Starboard says "Test sent by" and the channel, or "Test not sent" and why.
+- There is one test button for each channel. They are **Send a test email**, **Send a test to Telegram**, **Send a test to Discord** and **Send a test by Signal**. The others are **Send a test by Pushover**, **Send a test by ntfy** and **Send a test to the webhooks**. Each one sends "A test from Starboard" by that one channel.
+
+  They use the details you saved, and work even before you turn on the channel. Starboard says "Test sent by" and the channel, or "Test not sent" and why.
 - **Send what quiet hours held now** sends the summary of what was held straight away, even inside the quiet hours. It says "Sending what quiet hours held now". If nothing was held, nothing is sent.
-- **Send New this week now** sends New this week straight away, at any time. It goes the way **Send New this week by** says, even while **New this week** is off. It says "Sending New this week now. The Notifications card says when it has gone". If nothing arrived in the last 7 days, nothing is sent.
+- **Send New this week now** sends New this week straight away, at any time. It goes the way **Send New this week by** says, even while **New this week** is off.
+
+  It says "Sending New this week now. The Notifications card says when it has gone". If nothing arrived in the last 7 days, nothing is sent.
 
 ![Notifications' Actions, with Send New this week now outlined](../../images/notifications/settings-3-send-now.png)
 
@@ -117,7 +121,9 @@ These are on Notifications' tab.
 
 - A setting you change is used for the next message; you do not need to turn it off first.
 - Fill in a channel's details, select its test button, and turn on **Send by** that channel only once the test arrives.
-- **Quiet hours** run from the start hour to the end hour in your server's time, over midnight when the start is later. The plug-in keeps held messages in its folder, at most 200 a night. They go as one list of up to 40 lines, with the time of each and how many more. The person who asked for something that became ready is told then, in their own message. New this week and the test buttons are never held.
+- **Quiet hours** run from the start hour to the end hour in your server's time, over midnight when the start is later. The plug-in keeps held messages in its folder, at most 200 a night.
+
+  They go as one list of up to 40 lines, with the time of each and how many more. The person who asked for something that became ready is told then, in their own message. New this week and the test buttons are never held.
 - Each message goes by every active channel. One channel failing never stops the others.
 - Under **People**, give one line for each person, such as `Sam, sam@example.com` or `Sam, telegram 123456`. The name must be the one they use in Reelix or Seerr. Only email and Telegram can tell a person.
 - New this week is sent on the day and at the hour you choose in **When to send New this week**, once a week. A week with nothing new sends nothing.

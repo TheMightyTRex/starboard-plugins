@@ -3,7 +3,7 @@
 
 # Watch your channels in Kodi or TiviMate
 
-Your channels play in Jellyfin's Live TV, and they can play in other apps too. Any app that reads a channel list (M3U) and a guide (XMLTV) can show them. This page covers two of the most used: Kodi, with its **PVR IPTV Simple Client**, and TiviMate on Android TV.
+Your channels play in Jellyfin's Live TV, and they can play in other apps too. Any app that reads a channel list (M3U) and a guide (XMLTV) can show them. Here are two of the most used: Kodi, with its **PVR IPTV Simple Client**, and TiviMate on Android TV.
 
 ## When would you use it
 

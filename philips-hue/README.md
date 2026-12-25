@@ -42,6 +42,8 @@ name after the comma is a room, a zone, a light or every light. Each schedule is
 **Turn on** and **Turn off**, and removed from the row's **More** menu.
 
 Schedules are kept on the bridge, so they run while Starboard or this plug-in rests. The bridge's newer API (CLIP v2) has no schedules. So these use its version 1 schedules, and rules on its daylight sensor for sunrise and sunset.
+
+
 Sunrise and sunset need your location set in the Hue app. A one-off schedule is removed by the bridge once it has
 run. Schedules made in the Hue app or another app are listed under **Made in another app**, to read only.
 
@@ -49,7 +51,9 @@ run. Schedules made in the Hue app or another app are listed under **Made in ano
 
 On the **When something plays** tab, turn on one scene. When Starboard finds something has started playing in Jellyfin, the
 plug-in runs that scene. Starboard checks what is playing every 5 minutes, so the lights can change up to 5 minutes
-after it starts. **Only after sunset** (on when added) runs it only when the bridge's daylight sensor says it is dark.
+after it starts. 
+
+**Only after sunset** (on when added) runs it only when the bridge's daylight sensor says it is dark.
 **Only when playing in these apps** limits it to apps you name, such as Jellyfin Android TV.
 
 ## On the dashboard

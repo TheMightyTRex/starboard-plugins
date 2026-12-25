@@ -11,6 +11,8 @@ Its image is for 64-bit computers only (amd64 and arm64). Cloudflare does not ma
 
 - **Tailscale (recommended).** Your phone joins your own private network (a tailnet), and Starboard, Jellyfin and
   Audiobookshelf answer there at an address such as `http://<its Tailscale address>:8095`. Nothing is open to the internet.
+  
+
   It runs in userspace networking: no device, no extra rights and no change to this computer's network.
   Sign in with an auth key you make in your own Tailscale admin page (**Settings**, **Keys**). Or choose
   **A sign-in link** and open the link the plug-in shows.

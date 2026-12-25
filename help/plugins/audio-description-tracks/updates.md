@@ -42,7 +42,7 @@ Fixed:
 
 Changed:
 
-- **Rules 1.0:** the plug-in takes these from the same rules file as Jellyfin's own Audio description plug-in. They are the track words, how a file name is read, the languages, and the new track's name and title. They also set how close the lengths must be (5 seconds by default). So the two add tracks in the same way.
+- **Rules 1.0:** the plug-in takes these from the same rules file as Jellyfin's own Audio description plug-in. They are the track words, how a file name is read, the languages, and the new track's name and title. They also set how close the lengths must be (5 seconds by default). So the two add tracks the same way.
 - **Idle beside the Jellyfin version:** when Jellyfin's own Audio description plug-in is installed, this one adds nothing and its card says **Idle**. So the two never add the same track. Add tracks in Jellyfin instead.
 
 ## What is new in 1.1.4

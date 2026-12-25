@@ -51,9 +51,9 @@ A run stops itself after about two hours. The next run carries on where it stopp
   choose types one by one with the ticks under it. The ticks are **Posters**, **Photos of cast and crew**,
   **Backdrops**, **Thumbnails**, **Logos**, **Banners**, **Disc art** and **Clear art**. All are on when you add it.
 
-In **Sizes and quality**, choose **Balanced** (the choice when you add it: posters up to 900 pixels tall, backdrops up to
-1920 wide, quality 85), **Gentle** (larger pictures, little saved), **Maximum saving** (smaller pictures, a little softer)
-or **Custom**. If you updated from an earlier version, **Custom** is chosen for you, so nothing changes until you pick
+In **Sizes and quality**, choose **Balanced**, **Gentle**, **Maximum saving** or **Custom**. **Balanced** is the choice when you add it: posters up to 900 pixels tall, backdrops up to 1920 wide, quality 85. **Gentle** makes larger pictures and saves little. **Maximum saving** makes smaller pictures, a little softer.
+
+ If you updated from an earlier version, **Custom** is chosen for you, so nothing changes until you pick
 another. The numbers in **Custom sizes and quality** are used only on **Custom**:
 
 - **Posters no taller than:** 900 pixels when you add it, from 300 to 3,000.
@@ -128,8 +128,9 @@ Add them in **Edit dashboard**. Each card's band shows the Picture shrinker logo
 - **Space saved by type** shows the space each type of picture saved, the most first, and the last run.
 
 Before anything is shrunk, both say "Nothing shrunk yet" and what to do. Choose an option in **Original pictures**
-first, then **Shrink now** or wait for the next run. Both read the figures kept after each run, so they add no work
-for your server. A finished run changes only these figures. It sends no notification and raises no alert.
+first, then **Shrink now** or wait for the next run. 
+
+Both read the figures kept after each run, so they add no work for your server. A finished run changes only these figures. It sends no notification and raises no alert.
 
 ## Jellyfin's own version
 

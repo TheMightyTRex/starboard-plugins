@@ -20,7 +20,7 @@ Each rule is on when you add it and can be turned off. They check the film and s
 **Libraries** (all of them when you add it). "Everyone" is each Jellyfin user who can sign in, less those in
 **People to leave out**.
 
-It always keeps these items, and you can change each one in a setting. These are favourites of anyone, anything in anyone's Continue watching, a series someone has started, films in a collection, and anything with the keep tag (`keep`).
+It always keeps these items, and you can change each one in a setting. These are favourites of anyone, anything in anyone's Continue watching and a series someone has started. Also films in a collection, and anything with the keep tag (`keep`).
 
 ## What moves, and where
 
@@ -62,7 +62,9 @@ in each version is in [CHANGELOG.md](CHANGELOG.md), and Starboard shows it befor
 ## Add it
 
 Needs Starboard with plug-in API 1.15 or later, and Jellyfin. Reelix is optional: with it, something moved to holding
-is not downloaded again. In Starboard, open
+is not downloaded again.
+
+In Starboard, open
 **Settings**, **Plug-ins**, **Catalogue**: it is under **Jellyfin**. Starboard never adds it by itself. Or give this
 address under **Add a plug-in**:
 

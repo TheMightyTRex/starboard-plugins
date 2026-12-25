@@ -9,7 +9,7 @@ the plug-in's logo and name, its status in words, and when it last changed.
 ## When would you use it
 
 - You want to choose which cards to put on your dashboard.
-- You need to know how often a card asks its plug-in, on a small server.
+- You want to know how often a card asks its plug-in, on a small server.
 
 ## The cards
 
@@ -62,8 +62,7 @@ Styles and the apps you can add, apart from Jellystat, Checkrr, Themearr, Lingar
 ## How a card is asked
 
 - A card is asked only while a dashboard with it is open. Nothing is asked while the browser tab is hidden.
-- No card is asked more often than every 10 seconds. A plug-in may set its own time in its answer: Direct play's card
-  follows its **Card updates every** setting, and Picture shrinker's and Library clean-up's cards update more often while they work.
+- No card is asked more often than every 10 seconds. A plug-in may set its own time in its answer. Direct play's card follows its **Card updates every** setting. Picture shrinker's and Library clean-up's cards update more often while they work.
 - Many people with the dashboard open at once still ask the plug-in once, because Starboard keeps the answer for that long.
 
 ## What the status says

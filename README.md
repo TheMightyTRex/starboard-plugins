@@ -4,9 +4,7 @@ Add more to [Starboard](https://github.com/TheMightyTRex/starboard), the lightwe
 media servers. Every plug-in here has passed Starboard's plug-in tester, accessibility included, and runs in a
 locked-down container that can only reach what it says it needs.
 
-**Help:** the [plug-ins help centre](https://themightytrex.github.io/starboard-plugins/help/) has a page for every
-plug-in: what it does, what it may change, its settings, its dashboard card, updates, accessibility and fixes for
-problems.
+**Help:** the [plug-ins help centre](https://themightytrex.github.io/starboard-plugins/help/) has a page for every plug-in. It says what the plug-in does and what it may change. It covers its settings, its dashboard card, updates, accessibility and fixes for problems.
 
 **Store:** browse every plug-in in the [Stallboard store](https://themightytrex.github.io/stallboard/), with what each one does, the Starboard version it needs and its memory use.
 
@@ -125,14 +123,11 @@ their own folders. Removing one keeps its data.
 
 - **By address:** in **Settings**, **Plug-ins**, under **Add one from elsewhere**, paste the address into **The
   plug-in's manifest address**, such as `https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/disk-forecast/starboard-plugin.json`.
-- **From a file:** download [the plug-in's ZIP file from the zips folder](zips/), unzip it and run `python3 install.py` inside, or choose
-  its `starboard-plugin.json` under **Or its manifest file**.
+- **From a file:** download [the plug-in's ZIP file from the zips folder](zips/), unzip it and run `python3 install.py` inside. Or choose its `starboard-plugin.json` under **Or its manifest file**.
 
 ### Starboard versions
 
-Most plug-ins here need plug-in API 1.14 (Starboard 0.18.0 or newer). Some need newer: Library clean-up 1.15,
-Notifications and Philips Hue 1.16, Backups watch, Immich and Uptime and status 1.17, Calibre-Web 1.20, Single sign-on
-1.21, UPS and power 1.24 and Create your own TV channel 1.25. An older Starboard is offered the version before from the
+Most plug-ins here need plug-in API 1.14 (Starboard 0.18.0 or newer). Some need newer: Library clean-up 1.15, Notifications and Philips Hue 1.16, and Backups watch, Immich and Uptime and status 1.17. Calibre-Web needs 1.20, Single sign-on 1.21, UPS and power 1.24 and Create your own TV channel 1.25. An older Starboard is offered the version before from the
 catalogue, and says so when a plug-in needs a newer one.
 
 ### How plug-ins are published
@@ -144,9 +139,9 @@ catalogue, and says so when a plug-in needs a newer one.
 - Images are built for amd64, arm64 and arm/v7, except Remote access (amd64 and arm64: cloudflared has no 32-bit Arm
   build).
 - Each logo is `logo.svg` in the plug-in's folder, drawn by `tools/make_logos.py`: an original symbol on a rounded tile.
-- **Published by itself:** after an image is built on main, the Publish built images workflow pins each image built
-  from the files there now to its digest (`tools/publish_images.py`, which reads the commit each image was built
-  from), remakes the catalogue and zips, runs the checks and opens a pull request. Merging it publishes the plug-in;
+- **Published by itself:** after an image is built on main, the Publish built images workflow pins each image to its digest. It pins only images built from the files there now. It uses `tools/publish_images.py`, which reads the commit each image was built from. It remakes the catalogue and zips, runs the checks and opens a pull request.
+
+  Merging it publishes the plug-in;
   nothing reaches the catalogue before. A new plug-in's image workflow goes in that workflow's list (a test checks).
 - `tools/make_examples.py` writes `catalogue.json` and the example plug-ins; `tools/make_zips.py` makes the zips;
   `tools/app_check.py` runs an app plug-in as Starboard would and measures it at rest.

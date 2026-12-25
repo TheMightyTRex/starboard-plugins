@@ -38,7 +38,7 @@ Its settings are on its own tab: go to **Settings**, then **Plug-ins**, then **A
 ## How it keeps to the site's rules
 
 - It reads `robots.txt` first and keeps to it.
-- It stops for the run on a refusal (403), a rate limit (429), a busy site (503), a bot check, or three errors in a row, and leaves the site alone for the time the site asked, or a day.
+- It stops the run on a refusal (403), a rate limit (429), a busy site (503), a bot check, or three errors in a row. It then leaves the site alone for the time the site asked, or a day.
 - It never solves a CAPTCHA, never signs in and never works round a block.
 
 ## Find out more

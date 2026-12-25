@@ -58,7 +58,7 @@ Changed:
 
 Added:
 
-- **Rules:** films watched by everyone, last watched more than 90 days ago; series that ended with every episode watched; films and series nobody has watched for 12 months. Each a setting, for the libraries you choose.
+- **Rules:** films watched by everyone, last watched more than 90 days ago. Series that ended with every episode watched. Films and series nobody has watched for 12 months. Each a setting, for the libraries you choose.
 - **Always kept:** favourites, anything someone is part way through, films in a collection, and anything tagged keep.
 - **Preview** lists what would move and the space it frees. Nothing moves until you turn on **Move items each day**.
 - **Never deletes:** it moves each item to `media/.holding`, keeping its folders, and **Put back** returns it.

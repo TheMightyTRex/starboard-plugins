@@ -62,7 +62,9 @@ To run it straight away, open **System**, **Jobs** and choose **Run now** beside
 ## Put something back
 
 Open **Holding folder**. It lists everything Library clean-up moved, newest first, with when, why and its size. Choose
-**Put back** beside an item. It goes back to the same folder. Reelix follows it again exactly as before (the same
+**Put back** beside an item. It goes back to the same folder.
+
+Reelix follows it again exactly as before (the same
 episodes), and Starboard tells Jellyfin, so it is back in your library within a minute. If something else is in its place
 now, it stays in the holding folder and the page says so.
 
@@ -76,8 +78,9 @@ still used.
 
 ## The card on your dashboard
 
-Add the **Holding folder** card in **Edit dashboard**. It shows how much is in the holding folder. The card's band
-shows the Library clean-up logo, its name and a status. The status is **Turned off** with what Preview would move. Once it moves items each day, the status is **Next in
+Add the **Holding folder** card in **Edit dashboard**. It shows how much is in the holding folder. 
+
+The card's band shows the Library clean-up logo, its name and a status. The status is **Turned off** with what Preview would move. Once it moves items each day, the status is **Next in
 quiet hours**. While it works out Preview or moves items, the status is **Working**.
 
 ## What it may do

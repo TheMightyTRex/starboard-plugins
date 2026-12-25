@@ -56,7 +56,7 @@ select **Install** and its name. Its own tab opens. You know it worked when the 
 ## Step 4: Set it up, if it asks
 
 Starboard turns on a plug-in as soon as it is installed. If the tab says **Needs setting up**, select **Finish
-setting up**, fill in what it asks for, then select **Turn on** in **General**, **State**. You know it worked when
+setting up**, fill in what it asks for, then select **Turn on** under **General**, **State**. You know it worked when
 its state says **Active**.
 
 ## Step 5: Add its card to your dashboard

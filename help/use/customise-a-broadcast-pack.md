@@ -40,7 +40,9 @@ List every file, what it is used for, and where it came from, with a link if you
 
 ## Make and use it
 
-Select **Make the pack**. The plug-in makes it at the lowest priority, and only when nobody is watching. Then choose **Use it for** the station or one channel, and select **Use this pack**. A flashing warning asks you again before the pack is used, and a sound that cannot reach -23 LUFS stops it. **Discard this pack** asks first and cannot be undone.
+Select **Make the pack**. The plug-in makes it at the lowest priority, and only when nobody is watching. Then choose **Use it for** the station or one channel, and select **Use this pack**.
+
+A flashing warning asks you again before the pack is used, and a sound that cannot reach -23 LUFS stops it. **Discard this pack** asks first and cannot be undone.
 
 ![The foot of the Audio and files tab, with Make the pack under Make and use this pack outlined](../images/tv-station/customise-a-broadcast-pack-3.png)
 

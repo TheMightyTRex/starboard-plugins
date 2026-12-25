@@ -3,7 +3,7 @@
 
 # Back up and go back
 
-The first time the new version starts, it copies your station file and every schedule grid to a backup folder, and only then brings your settings up to date. Nothing is ever deleted by the plug-in.
+The first time the new version starts, it copies your station file and every schedule grid to a backup folder. Only then does it bring your settings up to date. Nothing is ever deleted by the plug-in.
 
 ## When would you use it
 

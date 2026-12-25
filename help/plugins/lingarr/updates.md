@@ -14,7 +14,7 @@ The catalogue offers each Starboard the newest version it can run.
 
 Added:
 
-- Lingarr as a plug-in, with a LibreTranslate engine on this server: English subtitles of the films and series Reelix has are translated into the language you choose. No subtitle text leaves your server.
+- Lingarr as a plug-in, with a LibreTranslate engine on this server. It translates English subtitles of the films and series Reelix has into the language you choose. No subtitle text leaves your server.
 
 ## How an update is kept safe
 

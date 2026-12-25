@@ -9,7 +9,7 @@ Starboard sets the limits, so a plug-in can never take more than its share of a 
 ## When would you use it
 
 - You want to know how much a plug-in adds before you add it to a small server.
-- You need to know which plug-ins rest when nobody is using them.
+- You want to know which plug-ins rest when nobody is using them.
 
 ## The limits and the measurements
 

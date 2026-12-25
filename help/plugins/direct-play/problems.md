@@ -58,7 +58,7 @@ Your Starboard's plug-in API is outside what this version of Direct play works w
 The card says "Nothing left to do", but a file still does not play directly.
 
 - A file is fixed only when one of the devices chosen in **Devices** cannot play it. Turn on every kind of device anyone watches on.
-- HEVC files are left alone unless you turn on **Convert HEVC to H.264**, and then only when none of your devices plays HEVC.
+- HEVC files are left alone unless you turn on **Convert HEVC to H.264**. Even then, they change only when none of your devices plays HEVC.
 - A new file is found at the next check of the library. Select **Check the library now** to check straight away.
 
 ## Read why it was not fixed

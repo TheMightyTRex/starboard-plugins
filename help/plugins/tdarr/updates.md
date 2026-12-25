@@ -21,7 +21,7 @@ The catalogue offers each Starboard the newest version it can run, so an older S
 Changed:
 
 - **Clearer words:** its install steps and help now say **Turn on** and **Turn off**, the words Starboard uses. How it works has not changed.
-- **Correct steps:** adding it from elsewhere names **Catalogue** and **The plug-in's manifest address**, and removing Tdarr from the main install goes through **Settings**, **Apps**, **Install apps**.
+- **Correct steps:** adding it from elsewhere names **Catalogue** and **The plug-in's manifest address**. Removing Tdarr from the main install goes through **Settings**, **Apps**, **Install apps**.
 
 ## What is new in 1.1.1
 

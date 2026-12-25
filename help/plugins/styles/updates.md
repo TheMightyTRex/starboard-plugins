@@ -27,7 +27,9 @@ Changed:
 Changed:
 
 - **Eleven styles redesigned in full:** Dusk, Liquid glass, Brutal, Bento, Almanac, Garden, Terminal, Riso, Vantage, Newsprint and Piste. They now change cards, buttons, tabs, the header, the side menu and chips, not only colours.
-- **They replace the old eleven:** Midnight is now Dusk, Frost is Liquid glass, Bold is Brutal, Bento keeps its name, Paper is Almanac, Forest is Garden. Retro is Terminal, Vivid is Riso, Graphite is Vantage, Editorial is Newsprint and Nordic is Piste. Anyone using one of the old ones moves to its new design, with nothing to choose again.
+- **They replace the old eleven:** Midnight is now Dusk, Frost is Liquid glass and Bold is Brutal. Bento keeps its name, Paper is Almanac and Forest is Garden. Retro is Terminal, Vivid is Riso, Graphite is Vantage, Editorial is Newsprint and Nordic is Piste.
+
+  Anyone using one of the old ones moves to its new design, with nothing to choose again.
 
 ## What is new in 1.5.0
 

@@ -35,8 +35,8 @@ These figures are the most it may use.
 2. Under **Jellyfin**, find **Most watched** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Most watched**. To stop, select **Cancel**: nothing is installed.
-5. Most watched's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
-6. If you want to count over more or fewer than 7 days, change **Over the last** on its tab. Read [Settings](settings.md).
+5. Most watched's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+6. To count over more or fewer than 7 days, change **Over the last** on its tab. Read [Settings](settings.md).
 7. Add its card to your dashboard. Read [Dashboard card](dashboard-card.md).
 
 The first count starts a few seconds after it is active, then runs once an hour.

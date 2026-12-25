@@ -1,7 +1,6 @@
 # Starboard plug-ins help
 
-Help for every plug-in in the collection. The pages are built into a help centre by the design system's help
-centre builder, with the settings in `help-centre.json` at the top of this repository.
+Help for every plug-in in the collection. The design system's help centre builder makes the pages into a help centre. Its settings are in `help-centre.json` at the top of this repository.
 
 ## How it is laid out
 

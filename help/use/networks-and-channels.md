@@ -35,7 +35,9 @@ If the number is already used, the form says which channel has it and keeps focu
 
 ## Set up a channel or a network
 
-**Set up a channel**, beside **Add a channel**, builds a whole channel in a few steps: what it shows (one of 8 kinds, such as a 24/7 shuffle or a decade, or your own choice from the library), how it plays, its branding, breaks, sound and subtitles, and its name. **Set up a network** makes a network and its channels together, and **Fill it for me** suggests its channels from your library. Each step has a recommended answer, and nothing is made until the last step.
+**Set up a channel**, beside **Add a channel**, builds a whole channel in a few steps. It asks what it shows: one of 8 kinds, such as a 24/7 shuffle or a decade, or your own choice from the library. Then it asks how it plays, its branding, breaks, sound and subtitles, and its name. 
+
+**Set up a network** makes a network and its channels together, and **Fill it for me** suggests its channels from your library. Each step has a recommended answer, and nothing is made until the last step.
 
 It replaces Make a channel for me: its 8 kinds are the first choice of **What does it show?**. The full steps are in [Set up a channel or network](set-up-a-channel-or-network.md).
 
@@ -44,7 +46,7 @@ It replaces Make a channel for me: its 8 kinds are the first choice of **What do
 The list is in order, with each channel's number and how many sources it shows.
 
 - Select **Move up** or **Move down** on a channel, which names it, or drag its handle. The order is saved at once, and a line under the heading says where the channel is now and what its number is.
-- A channel without a number of its own takes its number from its place, starting at **First channel number** in **Station settings**. Moving a channel renumbers the ones after it. A number you set stays where it is.
+- A channel without its own number takes its number from its place, starting at **First channel number** in **Station settings**. Moving a channel renumbers the ones after it. A number you set stays where it is.
 - Use the **On air** switch to turn a channel on or off. An off channel keeps everything and stays out of Jellyfin's guide.
 - From nine channels, a search box and the filters **All**, **On air** and **Off air** appear. While a filter is on, **Move up** and **Move down** are off, and a line says why.
 
@@ -101,7 +103,9 @@ A source Jellyfin no longer has says **Not found in the library**. If Jellyfin d
 | **Sound language** | is, is not | A language code, such as en, fr or jpn |
 | **Picture size** | at least, under | 480p, 720p, 1080p or 4K |
 
-An episode takes its series' content rating, network, cast and tags where it has none of its own. The plug-in reads the fields a rule needs once, with the line-up, when the channel changes and once a night. It keeps only what the line-up always kept, and searches for nothing while a channel plays. A channel holds up to 12 rules. A change starts after the programme on now.
+An episode takes its series' content rating, network, cast and tags where it has none of its own. The plug-in reads the fields a rule needs once, with the line-up, when the channel changes and once a night. It keeps only what the line-up always kept, and searches for nothing while a channel plays.
+
+A channel holds up to 12 rules. A change starts after the programme on now.
 
 ![The library picker with two series ticked, with the ticked Series number 1 (step 2) and Add the 2 ticked (step 3) outlined](../images/tv-station/networks-and-channels-6.png)
 
@@ -116,16 +120,16 @@ Choose **Line-up and timing** for a channel. It says how the channel plays what 
 | **Episodes of a series in a row** | How many episodes of one series play before the next series or film, from 1 to 12. It is 1 to start with |
 | **Two-part episodes** | **Keep them together** plays the parts of one story back to back, even when the channel shuffles. **Play each on its own** treats each part as any other episode |
 
-**By release date** reads each programme's premiere date from Jellyfin. An episode without one keeps its place after the episode before it, and a film with only a year goes at the end of that year. **Episodes of a series in a row** and **Two-part episodes** do not apply to it, because the dates set the order.
+**By release date** reads each programme's premiere date from Jellyfin. An episode without one keeps its place after the episode before it. A film with only a year goes at the end of that year. **Episodes of a series in a row** and **Two-part episodes** do not apply to it, because the dates set the order.
 
-The plug-in knows two parts of one story by their names: **The Best of Both Worlds (1)** and **(2)**, **Part 1** and **Part 2**, **Part one** and **Part two**, or **Pt. 2**. The parts must be in the same series, and either share the rest of their name or be the next episode.
+The plug-in knows two parts of one story by their names. Examples are **The Best of Both Worlds (1)** and **(2)**, **Part 1** and **Part 2**, **Part one** and **Part two**, or **Pt. 2**. The parts must be in the same series, and either share the rest of their name or be the next episode.
 
 ### Each programme
 
 The **Each programme** table lists every series and film the channel shows.
 
 - **Label** sets [New, Repeat or Auto](new-repeat-auto-flag.md).
-- **In a row** gives a series its own number of episodes in a row, such as 4 for a series you want to binge and 1 for the rest. **Channel setting** follows **Episodes of a series in a row**. A film has no **In a row**.
+- **In a row** gives a series its own number of episodes in a row. For example, choose 4 for a series you want to binge and 1 for the rest. **Channel setting** follows **Episodes of a series in a row**. A film has no **In a row**.
 
 ## Add a network
 
@@ -143,17 +147,27 @@ Until a second network exists, the network level stays out of the way. Its defau
 
 ## Choose a design for each part
 
-**Animations and bumpers** has a card for each of the 7 parts: the start bar, during the show, the up next bar, the trailer card, the waiting screen, the short title clip and the break bumper.
+**Animations and bumpers** has a card for each of 7 parts: the start bar, during the show, the up next bar and the trailer card. The other parts are the waiting screen, the short title clip and the break bumper.
 
 1. Select **Choose a design** on a part. A window opens with your own video first, then 30 designs.
 2. Move through the designs with the arrow keys or the pointer. Each one plays in the window and in the preview. Enter a word in **Find a design** to narrow the list.
 3. Select **Use this design**, or **Cancel** to keep what you had.
 
-Every design is drawn on air exactly as the picker shows it: each says **Drawn on air**. The Start bar, During the show and Up next designs are drawn over the programme. The Trailer card and the Waiting screen designs are drawn over the card's or the holding slide's own picture, and the Waiting screen counts down to the programme or says Back soon, as before. The Short title clip and Break bumper designs are drawn live on a flat colour, for about six and five seconds, with no file kept. They are silent unless you turn on **Play a short sound** under **Logo and words** for the part. Choosing a design clears the part's plain movement, because the design has its own. Your logo and your colour fill the design in (the channel name stands in when there is no logo), and words always sit on their own panel so they can be read over any picture. A card or slide that is shorter than the design needs keeps the plain card or slide. To change the plain movement by hand, open **Plain movement on air** under the part.
+Every design is drawn on air exactly as the picker shows it: each says **Drawn on air**. The Start bar, During the show and Up next designs are drawn over the programme. The Trailer card and the Waiting screen designs are drawn over the card's or the holding slide's own picture. The Waiting screen counts down to the programme or says Back soon, as before.
 
-The preview draws a design that is drawn on air from the same recipe the stream uses. **Dark picture** and **Light picture** show it over a dark and a light programme picture (the clips and bumpers have their own flat colour), and **Showing** sets how long the part is shown. A few designs need a longer showing than the one chosen, such as a long turn of the logo. For a showing shorter than that, the stream uses the plain movement, and the preview says so under the picture and shows that movement instead.
+The Short title clip and Break bumper designs are drawn live on a flat colour, for about six and five seconds. No file is kept. They are silent unless you turn on **Play a short sound** under **Logo and words** for the part. Choosing a design clears the part's plain movement, because the design has its own.
 
-**Logo and words** under each part sets whether the channel logo shows and where, and which lines of words show. For your own video, it also sets which video and whether the words go over it. **Use these for all 7 parts** copies the choices to every part. These show in the preview. On air they apply to the designs that are drawn on air. **Play a short sound** is off to start with. Turn it on for a Short title clip or a Break bumper and FFmpeg makes three soft notes that fade away, at the channel's usual loudness. The preview stays silent.
+Your logo and your colour fill the design in (the channel name stands in when there is no logo). Words always sit on their own panel so they can be read over any picture. A card or slide that is shorter than the design needs keeps the plain card or slide. To change the plain movement by hand, open **Plain movement on air** under the part.
+
+The preview draws a design that is drawn on air from the same recipe the stream uses. **Dark picture** and **Light picture** show it over a dark and a light programme picture (the clips and bumpers have their own flat colour). **Showing** sets how long the part is shown.
+
+A few designs need a longer showing than the one chosen, such as a long turn of the logo. For a showing shorter than that, the stream uses the plain movement, and the preview says so under the picture and shows that movement instead.
+
+**Logo and words** under each part sets whether the channel logo shows, where it shows and which lines of words show. For your own video, it also sets which video and whether the words go over it. 
+
+**Use these for all 7 parts** copies the choices to every part. These show in the preview. On air they apply to the designs that are drawn on air.
+
+**Play a short sound** is off to start with. Turn it on for a Short title clip or a Break bumper, and FFmpeg makes three soft notes that fade away. They play at the channel's usual loudness. The preview stays silent.
 
 With **Keep still** in **Display preferences**, or a device set to reduce motion, nothing moves: the preview shows the design at rest, the last frame.
 

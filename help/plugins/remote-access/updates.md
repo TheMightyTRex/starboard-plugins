@@ -32,7 +32,7 @@ Security:
 
 Changed:
 
-- **Safe to update:** an update waits for a connection test or a restart that is running, and the card builds its status the same way as the other plug-ins. Reaches Starboard through its socket when Starboard gives one.
+- **Safe to update:** an update waits for a running connection test or restart. The card builds its status like the other plug-ins. Reaches Starboard through its socket when Starboard gives one.
 - **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up.
 
 ## What is new in 1.1.4

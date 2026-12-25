@@ -192,5 +192,5 @@ ABOUT = {
     "un-27": "The bar wipes on in a slow sweep, with the start time in colour and the title beside it.",
     "un-28": "The bar fades in slowly over two seconds, so the credits stay readable behind it.",
     "un-29": "A colour square with the start time slides in first, then the dark title bar stretches out from it.",
-    "un-30": "The bar dissolves in and out very slowly, holding steady over the credits.",
+    "un-30": "The bar dissolves in and out at its slowest, holding steady over the credits.",
 }

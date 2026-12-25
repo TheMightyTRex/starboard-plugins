@@ -32,7 +32,9 @@ Choose a bucket from the list at the top. Each shows how many files it holds.
 
 ## Use a folder on the server
 
-A folder inside the shared media folder can be added in one go. Enter a **Folder label** and the **Server folder path**, then select **Mount folder**. Up to 20 video files are copied in, each through the same checks as an upload. The folder is never changed, and nothing outside the shared folder is read. If no folder is shared with the plug-in, the page says so. Share one in Starboard, in the settings for this plug-in.
+A folder inside the shared media folder can be added in one go. Enter a **Folder label** and the **Server folder path**, then select **Mount folder**. Up to 20 video files are copied in, each through the same checks as an upload.
+
+The folder is never changed, and nothing outside the shared folder is read. If no folder is shared with the plug-in, the page says so. Share one in Starboard, in the settings for this plug-in.
 
 ![The server folder fields of the Media library, Folder label, Server folder path and Mount folder, outlined, with example values entered](../images/tv-station/media-library-2.png)
 

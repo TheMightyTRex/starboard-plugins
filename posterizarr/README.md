@@ -6,7 +6,7 @@ An app plug-in for Starboard (plug-in API 1.21 or later). Posterizarr runs outsi
 
 ## Who it is for
 
-People who want every film and series in Jellyfin to have artwork in one style. Posterizarr fetches artwork from TMDB (and Fanart.tv and TheTVDB, if you add their keys), adds the title, a border and shading if you want them, and sends each picture to Jellyfin.
+People who want every film and series in Jellyfin to have artwork in one style. Posterizarr fetches artwork from TMDB (and Fanart.tv and TheTVDB, if you add their keys). It adds the title, a border and shading if you want them, and sends each picture to Jellyfin.
 
 ## Set it up
 
@@ -19,7 +19,7 @@ Every Jellyfin library is included. Starboard gives Posterizarr Jellyfin's addre
 
 ## What it may do
 
-- It can change: Its own folder in Starboard's data (data/plugins/posterizarr), where it keeps the artwork it makes, and the artwork of your Jellyfin items, through Jellyfin's API.
+- It can change: Its own folder in Starboard's data (data/plugins/posterizarr), where it keeps the artwork it makes. Also the artwork of your Jellyfin items, through Jellyfin's API.
 - It can use: Jellyfin's API key, kept by Starboard.
 - It can reach: Other computers on your home network, and the internet (TMDB, Fanart.tv and TheTVDB).
 - It can reach: Its own web page on your home network. Anyone on your home network can open it, at this computer's address and a port Starboard chooses. It asks for a user name and password.

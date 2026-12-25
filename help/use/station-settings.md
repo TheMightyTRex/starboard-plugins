@@ -20,7 +20,9 @@
 
 ## What stays in Starboard
 
-Eight settings stay in Starboard because it shows them in its own **Settings**: the station's name, its language, picture quality, address, how many channels play at once, stop after, the first channel number and how many days the guide covers. The last section of the page lists them with their values. If the plug-in knows Starboard's address, a link opens Starboard's settings. Otherwise the steps are written out in plain words.
+Eight settings stay in Starboard because it shows them in its own **Settings**. They are the station's name, its language, picture quality and address. The others are how many channels play at once, stop after, the first channel number and how many days the guide covers. The last section of the page lists them with their values.
+
+If the plug-in knows Starboard's address, a link opens Starboard's settings. Otherwise the steps are written out in plain words.
 
 ![The Kept in Starboard section at the foot of Station settings, with its heading outlined, and the list of settings that stay in Starboard](../images/tv-station/station-settings-2.png)
 
