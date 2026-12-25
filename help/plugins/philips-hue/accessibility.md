@@ -16,7 +16,7 @@ Starboard draws everything Philips Hue shows, with the same parts as the rest of
 - **The plug-in tester:** accessibility passed, checking settings, cards and actions. Starboard runs it before the plug-in is added, every time.
 - **Its logo**, a light bulb, has the text description "Philips Hue logo" where it is shown without its name.
 - **Its cards** say their status in words with an icon, never by colour alone. Nothing on a card interrupts a screen reader when it refreshes.
-- **Its tabs in Starboard**, on 20 November 2026 against a made-up bridge. The checks were:
+- **Its pages in Starboard**, on 20 November 2026 against a made-up bridge. The checks were:
   - axe (WCAG 2.2 AA) in Light, Dark and High contrast on every tab, a room, a zone, a device type and the dashboard cards.
   - A Tab walk of each tab.
   - The headings in reading order.

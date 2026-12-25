@@ -96,7 +96,7 @@ changed, such as **2 minutes ago**.
 
 ## The Files page
 
-In **Settings**, **Plug-ins**, **Direct play**, **Files** lists every file in tables. The tables are **Converting now**, **Still to
+In **Settings**, **Watch and listen**, **Direct play**, **Files** lists every file in tables. The tables are **Converting now**, **Still to
 do**, **Not fixed** with the reason, and **Left alone**, such as HEVC files. The top of the page says how many files
 are fixed, how much space is saved and which file was fixed last.
 
@@ -121,7 +121,7 @@ goes back to the version you had, with your settings as they were.
 
 ## Pause it or remove it
 
-- **Pause:** in **Settings**, **Plug-ins**, **Direct play**, choose **Pause fixing**. The file being converted stops
+- **Pause:** in **Settings**, **Watch and listen**, **Direct play**, choose **Pause fixing**. The file being converted stops
   at once, its unfinished copy is removed, and the original stays as it was. Choose **Resume fixing** to carry on.
 - **Check again now:** **Check the library now** checks for new or changed files straight away. Only those are read.
 - **Stop it for a while:** choose **Turn off**. Its settings and what it has done are kept.

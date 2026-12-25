@@ -8,7 +8,7 @@ A plug-in's card on the dashboard may say **No answer from** and the plug-in's n
 ```flow
 title: Find your answer
 start: A card says No answer from a plug-in
-q: Is the plug-in Active on its tab?
+q: Is the plug-in Active on its page?
   No -> 1
   Yes -> q2
 q2: Does the card come back in a minute?
@@ -25,7 +25,7 @@ q3: Does the card's band say Problem?
 
 ## 1. Turn it on
 
-A plug-in that is off cannot answer. Go to **Settings**, then **Plug-ins**, then its name, and select **Turn on** under **General**, **State**.
+A plug-in that is off cannot answer. Go to **Settings by plug-in**, on the **Plug-ins** page, select its name, and select **Turn on** under **General**, **State**.
 
 ## 2. Let it wake up
 
@@ -41,7 +41,7 @@ Settings, Apps". Fix that, then wait for the next check. Each plug-in's Problems
 
 A card must answer in 3 seconds, in 64 KB at most and in the right shape.
 
-1. On the plug-in's tab, select **Turn off**, then **Turn on**.
+1. On the plug-in's page, select **Turn off**, then **Turn on**.
 2. If the card still says **No answer from**, go to **System**, then **Logs**, and find the plug-in's name.
 3. Tell its maker, at the [plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 

@@ -53,9 +53,9 @@ Measured:
 
    ![The foot of the install slide-out, with Your Starboard password filled in and Install Library clean-up (step 4) outlined](../../images/library-cleanup/install-3-password.png)
 
-5. Library clean-up's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Library clean-up's own page opens under **Settings**, then **Apps and plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
-   ![Library clean-up's own tab, General, with its State, Active, (step 5) outlined](../../images/library-cleanup/install-4-active.png)
+   ![Library clean-up's own page, General, with its State, Active, (step 5) outlined](../../images/library-cleanup/install-4-active.png)
 
 6. Check the rules, **Libraries** and **Always keep**. If someone never watches, such as a guest account, add their Jellyfin user name to **People to leave out**. Read [Settings](settings.md).
 7. Open **Preview**. It lists what the rules would move now, and the space each frees. Nothing moves from **Preview**.
@@ -76,8 +76,8 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. First, put back anything you want to keep in your library: open **Holding folder** on its tab and select **Put back** beside each one.
-2. Go to **Settings**, then **Plug-ins**, then **Library clean-up**.
+1. First, put back anything you want to keep in your library: open **Holding folder** on its page and select **Put back** beside each one.
+2. Go to **Settings**, then **Apps and plug-ins**, then **Library clean-up**.
 3. Under **Remove**, select **Remove Library clean-up**.
 4. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 5. Enter your Starboard password and select **Remove**.
@@ -86,7 +86,7 @@ Its containers stop and go, and its API key stops working. Nothing is deleted. W
 
 To return a folder after you remove the plug-in, move it back to where it was yourself. Then choose **Follow** for it in Starboard's **Library** so Reelix follows it again.
 
-To stop it for a while instead, turn off **Move items each day**, or select **Turn off** on its tab. Starboard keeps its settings, its folder and what is in the holding folder.
+To stop it for a while instead, turn off **Move items each day**, or select **Turn off** on its page. Starboard keeps its settings, its folder and what is in the holding folder.
 
 ## Find out more
 

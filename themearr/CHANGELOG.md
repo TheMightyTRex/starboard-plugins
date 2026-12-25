@@ -20,5 +20,5 @@
 ### Added
 - Themearr as a plug-in, outside the main install, on its own page on your home network.
 - **Reads your films from Reelix** with nothing to enter: Starboard gives Themearr Reelix's address and key, and its films folder.
-- **Your RapidAPI key** in its settings in Starboard, and the access token for Themearr's own page on its tab.
+- **Your RapidAPI key** in its settings in Starboard, and the access token for Themearr's own page.
 - **A card** with how many films have a theme tune.

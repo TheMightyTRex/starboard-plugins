@@ -1,6 +1,6 @@
 # Immich: Settings
 
-Immich's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Immich**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Immich's settings are on its page in Settings: go to **Settings**, then **Apps and plug-ins**, then **Immich**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Immich
 

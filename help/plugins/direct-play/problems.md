@@ -5,7 +5,7 @@ Find what is wrong with Direct play, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Direct play is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Needs setting up -> 1
   Failed or Not answering -> 2
   Needs an update -> 3
@@ -25,31 +25,31 @@ q2: What does the Direct play card say?
 
 ## Finish setting it up
 
-1. Go to **Settings**, then **Plug-ins**, then **Direct play**.
+1. Go to **Settings**, then **Watch and listen**, then **Direct play**.
 2. Select **Finish setting up**.
 3. In **Devices**, turn on each kind of device anyone in your home watches on. The card says "No devices chosen" until at least one is on.
 4. Select **Turn on**.
 
 ## Start it again
 
-1. On Direct play's tab, read the message under its state: it says why it stopped.
+1. On Direct play's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
 
-If a card says **No answer from** and its name, it did not answer in 3 seconds. Check that it is **Active** on its tab, then wait a minute.
+If a card says **No answer from** and its name, it did not answer in 3 seconds. Check that it is **Active** on its page, then wait a minute.
 
 ## Update it or update Starboard
 
 Your Starboard's plug-in API is outside what this version of Direct play works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](https://themightytrex.github.io/starboard/help/topics/update-starboard.html).
 
 ## Check when it works
 
 - **Waiting for the weekend** or **Waiting for quiet hours**: it works only in the hours set in **When it works**. Choose **Any time** to let it work now.
-- **Paused**: select **Resume fixing** on its tab.
+- **Paused**: select **Resume fixing** on its page.
 - **Checking the library**: it is reading new or changed files. Wait for it to finish.
 - **Waiting for an update**: an update is about to start. It carries on after the update.
 
@@ -63,7 +63,7 @@ The card says "Nothing left to do", but a file still does not play directly.
 
 ## Read why it was not fixed
 
-1. On Direct play's tab, open **Files**.
+1. On Direct play's page, open **Files**.
 2. Open **Not fixed**: **Why** says what went wrong, such as the new file's length or sound not matching the original. The original was left as it was.
 3. Fix the file another way, or replace it. A file that failed is not tried again until it changes.
 
@@ -71,7 +71,7 @@ If **Files** says "The last pass did not finish", the words under it say what we
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab, the card and the **Files** page say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page, the card and the **Files** page say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

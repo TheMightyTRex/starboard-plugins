@@ -34,7 +34,7 @@ One line: the rooms with lights on, or "Every light is off". It also names up to
 
 ## Every light off or on
 
-Plug-in cards cannot hold buttons, so the quick switch is in **Actions** on the plug-in's tab: **Turn every light off** and **Turn every light on**. Each uses the bridge's own group for every light in the home, as the Hue app does.
+Plug-in cards cannot hold buttons, so the quick switch is in **Actions** on the plug-in's page: **Turn every light off** and **Turn every light on**. Each uses the bridge's own group for every light in the home, as the Hue app does.
 
 ## Add it to your dashboard
 

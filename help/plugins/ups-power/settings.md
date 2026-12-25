@@ -1,6 +1,6 @@
 # UPS and power: Settings
 
-The settings for UPS and power are on its own tab: go to **Settings**, then **Plug-ins**, then **UPS and power**. Starboard draws them and keeps them; secrets are never shown again once saved.
+The settings for UPS and power are on its own page: go to **Settings**, then **Keep it healthy**, then **UPS and power**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## The UPS
 

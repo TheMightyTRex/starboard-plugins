@@ -18,7 +18,7 @@ q: What does its card say?
 
 ## Choose the Tailscale name
 
-1. Go to **Settings**, then **Plug-ins**, then **Single sign-on**.
+1. Go to **Settings**, then **People and access**, then **Single sign-on**.
 2. In **This server's Tailscale name**, enter the full name, which ends in `.ts.net`.
 3. Find the name in Tailscale's admin page under **Machines**, or run `tailscale status` on the server.
 4. A `100.` address, a port such as `:8443`, a path or a space is refused. Use only the name.
@@ -35,7 +35,7 @@ The card says the name now in the settings differs from the one the plug-in kept
 
 Single sign-on is off. Nothing runs for it, which is right on a server only you use.
 
-1. To use it, go to **Settings**, then **Plug-ins**, then **Single sign-on**.
+1. To use it, go to **Settings**, then **People and access**, then **Single sign-on**.
 2. Turn on **Use single sign-on** and enter the Tailscale name. Read [Settings](settings.md).
 
 ## Wait for the provider

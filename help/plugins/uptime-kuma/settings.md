@@ -1,10 +1,10 @@
 # Uptime Kuma: Settings
 
-Uptime Kuma has no settings in Starboard. Everything is set in the app itself, on its own page: open it with **Open Uptime Kuma** on its tab.
+Uptime Kuma has no settings in Starboard. Everything is set in the app itself, on its own page: open it with **Open Uptime Kuma** on its page.
 
 ## Buttons
 
-Uptime Kuma's tab, in **Settings**, then **Plug-ins**, then **Uptime Kuma**, has these buttons:
+Uptime Kuma's page, in **Settings**, then **Keep it healthy**, then **Uptime Kuma**, has these buttons:
 
 - **Open Uptime Kuma** opens its own page in a new tab. It is there while it is active.
 - **Turn on** starts it, and Starboard chooses a free port for its page. **Turn off** stops it and keeps its folder.

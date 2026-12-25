@@ -1,6 +1,6 @@
 # Soulseek: Settings
 
-Soulseek's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Soulseek**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Soulseek's settings are on its page in Settings: go to **Settings**, then **Find and download**, then **Soulseek**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Before you start
 

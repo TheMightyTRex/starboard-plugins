@@ -15,7 +15,7 @@ This page says how to add one to the station or to one channel, replace it, remo
 
 ## Before you start
 
-- You have added Create your own TV channel in Starboard, with at least one channel. Open its studio from **Settings**, then **Plug-ins**, then **Create your own TV channel**, then **Open the studio**.
+- You have added Create your own TV channel in Starboard, with at least one channel. Open its studio from **Settings**, then **Watch and listen**, then **Create your own TV channel**, then **Open the studio**.
 - A pack is one zip of up to 60 MB, made from the template. Nothing in a pack is ever run. FFmpeg only reads its pictures and sounds.
 - Everything on this page is in the studio's **Broadcast packs**.
 

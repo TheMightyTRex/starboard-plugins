@@ -38,11 +38,11 @@ On 1 core, a 20-second 720p test film took 76 seconds to convert to HEVC and che
 1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
 2. Under **Jellyfin**, select **Convert**, then **Add**.
 3. Read what it may do, enter your Starboard password and select **Add**.
-4. On its tab, choose its settings, turn on **Convert files** and select **Save**.
+4. On its page, choose its settings, turn on **Convert files** and select **Save**.
 
 ## Remove it
 
-1. On its tab, select **Remove**.
+1. On its page, select **Remove**.
 2. Enter your Starboard password and select **Remove**.
 
 Converted files stay as they are. The originals stay in `media/.holding/convert` until you move or delete them.

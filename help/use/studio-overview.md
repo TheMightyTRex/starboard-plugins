@@ -12,7 +12,7 @@ The studio is one page for everything about your channels in [Create your own TV
 
 ## Open the studio
 
-1. In Starboard, go to **Settings**, then **Plug-ins**, then **Create your own TV channel**.
+1. In Starboard, go to **Settings**, then **Watch and listen**, then **Create your own TV channel**.
 2. The plug-in's page is called **Studio**. Select **Open the studio**. It opens in its own tab, at an address that ends in `/studio`.
 3. Choose an area from the top: **Networks and channels**, **Schedule**, **Broadcast packs**, **Media library** or **Station settings**.
 

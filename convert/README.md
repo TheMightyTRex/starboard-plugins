@@ -2,7 +2,7 @@
 
 Convert re-encodes films and series to HEVC or AV1 at night. It keeps a new file only when it saves at least 20% and passes a VMAF check; originals go to the holding folder. Off until turned on.
 
-A plug-in for Starboard (plug-in API 1.24 or later), in its own container with FFmpeg and Netflix's VMAF tool. It has no page of its own: everything is on its tab in **Settings**, then **Plug-ins**, then **Convert**.
+A plug-in for Starboard (plug-in API 1.24 or later), in its own container with FFmpeg and Netflix's VMAF tool. It has no page of its own: everything is on its page in **Settings**, then **Watch and listen**, then **Convert**.
 
 ## Who it is for
 

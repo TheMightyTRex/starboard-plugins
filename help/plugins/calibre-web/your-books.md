@@ -21,7 +21,7 @@ The first one with `metadata.db` is set as Calibre-Web's library. If you chose a
 
 ![The Catalogue, with Install… beside Calibre library maker (step 2) outlined](../../images/calibre-library/install-1-catalogue.png)
 
-2. Go to **Settings**, then **Plug-ins**, then **Calibre library maker**. The page says how many books it found, how much room the library needs and how long it takes.
+2. Go to **Settings**, then **Watch and listen**, then **Calibre library maker**. The page says how many books it found, how much room the library needs and how long it takes.
 
 ![Calibre library maker's page, with What Make the library will do, the number of books, the room needed and the time (step 1), outlined](../../images/calibre-library/make-1-plan.png)
 

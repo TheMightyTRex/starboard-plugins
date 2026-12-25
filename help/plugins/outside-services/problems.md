@@ -1,11 +1,11 @@
 # Uptime and status: Problems
 
-Find what is wrong with Uptime and status from what its tab, its lists or its cards say, then follow the numbered answer.
+Find what is wrong with Uptime and status from what its page, its lists or its cards say, then follow the numbered answer.
 
 ```flow
 title: Find your answer
 start: Uptime and status is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but something is wrong -> q2
@@ -28,7 +28,7 @@ q2: What is wrong?
 
 ## Start it again
 
-1. On its tab, read the message under its state: it says why it stopped.
+1. On its page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -37,7 +37,7 @@ q2: What is wrong?
 
 Your Starboard's plug-in API is outside what this version works with, so Starboard stopped it. Uptime and status needs plug-in API 1.17.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](https://themightytrex.github.io/starboard/help/topics/update-starboard.html).
 
 ## Write the check again
@@ -75,11 +75,11 @@ A heartbeat is down when nothing called its address within its grace time, or th
 ## Open the status page
 
 1. Check **Status page on your home network** is active, in **Status page**.
-2. Open it from the plug-in's tab with **Open**, from a computer or phone on your home network. It is not reachable from outside your home.
+2. Open it from the plug-in's page with **Open**, from a computer or phone on your home network. It is not reachable from outside your home.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the cards say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the cards say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

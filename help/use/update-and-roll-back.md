@@ -3,7 +3,7 @@
 
 # Update a plug-in and roll it back
 
-When a plug-in in the collection has a newer version, update it from its own tab in Starboard. Starboard shows what
+When a plug-in in the collection has a newer version, update it from its own page in Starboard. Starboard shows what
 is new first, keeps the version you had, and goes back to it by itself if the new one does not work.
 
 ## Before you begin
@@ -14,13 +14,13 @@ is new first, keeps the version you had, and goes back to it by itself if the ne
 ## Steps
 
 1. Go to **Settings**, then **Plug-ins**. A plug-in with a newer version has an **Update** chip in **Manage**.
-2. Select the plug-in's name to open its tab.
+2. Select the plug-in's name to open its page.
 3. Under **General**, **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**.
 5. Enter your Starboard password and select **Update** and the plug-in's name.
 6. When the dialog says it is updated, select **Done**.
 
-To go back, select **Roll back to** and the version you had on the same tab, then enter your password and select
+To go back, select **Roll back to** and the version you had on the same page, then enter your password and select
 **Roll back**.
 
 ## Things to note

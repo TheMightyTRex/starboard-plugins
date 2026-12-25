@@ -15,7 +15,7 @@ How Calibre-Web is built, for anyone who wants to change it or make one like it.
 ## How it works
 
 - It runs the app's own image, pinned by digest, with the limits in `resources`, and one small start-up file of its own.
-- Its container is on the `lan` network. It has `publish` set. `network:port` lets Starboard open its page on the home network. `host_port` is the port Starboard tries first. When that port is in use, Starboard takes the next free one and shows it on the tab.
+- Its container is on the `lan` network. It has `publish` set. `network:port` lets Starboard open its page on the home network. `host_port` is the port Starboard tries first. When that port is in use, Starboard takes the next free one and shows it on the page.
 - It has no `settings`, `cards`, `actions` or `health`, so Starboard waits for its container to start after an update.
 - It runs read only, as a user that is not root, with no extra rights. What it writes goes in its own folder, `data/plugins/calibre-web`.
 - `entrypoint` starts `starboard-start-1.py` (`start.py`), which sets Calibre-Web up, then starts its `cps.py`. It skips the LinuxServer image's start-up, which needs root. `HOME` is `/tmp` and its cache is a `tmpfs`, so it runs read only. Starboard writes the file once, so a changed `start.py` gets a new file name.

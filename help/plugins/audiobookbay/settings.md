@@ -1,6 +1,6 @@
 # AudioBookBay (cached): Settings
 
-Its settings are on its own tab: go to **Settings**, then **Plug-ins**, then **AudioBookBay (cached)**. Starboard draws them and keeps them. There is no account or password setting, because the site needs no sign-in for what is kept.
+Its settings are on its page in Settings: go to **Settings**, then **Find and download**, then **AudioBookBay (cached)**. Starboard draws them and keeps them. There is no account or password setting, because the site needs no sign-in for what is kept.
 
 ## The site
 

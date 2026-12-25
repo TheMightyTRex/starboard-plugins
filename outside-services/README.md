@@ -15,7 +15,7 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence.
 
 ## Checks
 
-Add checks in **Settings**, **Plug-ins**, **Uptime and status**, **Checks**. Each is one line: a name, a colon, then
+Add checks in **Settings**, **Keep it healthy**, **Uptime and status**, **Checks**. Each is one line: a name, a colon, then
 what to check.
 
 | Kind | Example | Up when |

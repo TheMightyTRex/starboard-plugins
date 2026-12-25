@@ -34,7 +34,7 @@ It works at the lowest priority. Your server stays quick for everything else, an
 
 ## When it runs
 
-In **Settings**, **Plug-ins**, **Picture shrinker**:
+In **Settings**, **Keep it healthy**, **Picture shrinker**:
 
 - **When to shrink:** choose **Every day**, **Every week** and the day, or **Every month** and the date, then the
   time. When you add it, it runs every Sunday at 03:30. In a month without the date you chose, such as the 31st in

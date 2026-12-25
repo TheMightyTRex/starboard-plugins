@@ -29,7 +29,7 @@ q: Happy with what it may do?
   Yes -> stepinstall
   No -> endstop
 stepinstall: Install it | Enter your Starboard password
-q2: Does its tab say Needs setting up?
+q2: Does its page say Needs setting up?
   Yes -> stepsetup
   No -> stepactive
 stepsetup: Fill in its settings | Then select Turn on
@@ -51,11 +51,11 @@ Each plug-in's Install page lists what it may do and the most memory it may use,
 ## Step 3: Install it
 
 In the **Catalogue**, select **Install…** next to the plug-in, read the slide-out, enter your Starboard password and
-select **Install** and its name. Its own tab opens. You know it worked when the tab shows its state.
+select **Install** and its name. Its own page opens. You know it worked when the page shows its state.
 
 ## Step 4: Set it up, if it asks
 
-Starboard turns on a plug-in as soon as it is installed. If the tab says **Needs setting up**, select **Finish
+Starboard turns on a plug-in as soon as it is installed. If the page says **Needs setting up**, select **Finish
 setting up**, fill in what it asks for, then select **Turn on** under **General**, **State**. You know it worked when
 its state says **Active**.
 

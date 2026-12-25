@@ -1,6 +1,6 @@
 # Line speed: Settings
 
-Line speed's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Line speed**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Line speed's settings are on its page in Settings: go to **Settings**, then **Keep it healthy**, then **Line speed**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Settings
 
@@ -11,7 +11,7 @@ Line speed's settings are on its own tab: go to **Settings**, then **Plug-ins**,
 
 ## Buttons
 
-These are on Line speed's tab.
+These are on Line speed's page.
 
 - **Test now** runs a test straight away, downloading one test file. Starboard asks first: select **Test now** in the box to go on, or **Cancel** to leave it. The box starts on **Cancel**, and Escape closes it without testing.
 

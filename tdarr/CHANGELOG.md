@@ -3,7 +3,7 @@
 ## 1.2.0 (22 December 2026)
 
 ### Added
-- **Pause Tdarr** and **Resume Tdarr** on its tab in Starboard. Pause stops it starting new work; what is running finishes. Starboard makes a key for Tdarr when it starts and keeps it, so the plug-in never holds it.
+- **Pause Tdarr** and **Resume Tdarr** on its page in Starboard. Pause stops it starting new work; what is running finishes. Starboard makes a key for Tdarr when it starts and keeps it, so the plug-in never holds it.
 
 ### Changed
 - Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.3.

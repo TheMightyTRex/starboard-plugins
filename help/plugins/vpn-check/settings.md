@@ -1,6 +1,6 @@
 # VPN check: Settings
 
-VPN check's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **VPN check**. Starboard draws them and keeps them; secrets are never shown again once saved.
+VPN check's settings are on its page in Settings: go to **Settings**, then **Find and download**, then **VPN check**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Settings
 
@@ -11,7 +11,7 @@ VPN check's settings are on its own tab: go to **Settings**, then **Plug-ins**, 
 
 ## Buttons
 
-These are on VPN check's tab.
+These are on VPN check's page.
 
 - **Check now** checks through the VPN straight away and says the address and place it found, such as "Through the VPN: 198.51.100.23 in Amsterdam". If the VPN does not answer, Starboard shows what went wrong.
 
