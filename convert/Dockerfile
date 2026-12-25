@@ -1,7 +1,7 @@
 # Convert: FFmpeg from Alpine, and Netflix's VMAF tool built from its 3.0.0 source (checked by SHA-256), because
 # neither Alpine's nor Debian's FFmpeg has the libvmaf filter. FFmpeg decodes each file into a pipe and the tool scores
 # them, so FFmpeg itself is not rebuilt.
-FROM python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89 AS vmaf
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b AS vmaf
 RUN apk add --no-cache build-base meson ninja nasm xxd curl
 WORKDIR /src
 RUN curl -fsSL -o vmaf.tar.gz https://github.com/Netflix/vmaf/archive/refs/tags/v3.0.0.tar.gz \
@@ -12,7 +12,7 @@ RUN curl -fsSL -o vmaf.tar.gz https://github.com/Netflix/vmaf/archive/refs/tags/
  && ninja -C build tools/vmaf \
  && strip build/tools/vmaf
 
-FROM python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 # Every package of the base image takes Alpine's fixed version at build (as Starboard does).
 RUN apk upgrade --no-cache && apk add --no-cache ffmpeg
 COPY --from=vmaf /src/build/tools/vmaf /usr/local/bin/vmaf
