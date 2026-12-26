@@ -72,8 +72,15 @@ def _get(url, token, accept=ACCEPT, head=False):
 
 def registry(repo, tag):
     """(digest, revision) of ghcr.io/themightytrex/<repo>:<tag>, or (None, None) when there is no such tag."""
-    with urllib.request.urlopen(f"https://ghcr.io/token?scope=repository:{OWNER}/{repo}:pull", timeout=30) as r:  # nosec B310
-        token = json.load(r)["token"]
+    try:
+        with urllib.request.urlopen(f"https://ghcr.io/token?scope=repository:{OWNER}/{repo}:pull", timeout=30) as r:  # nosec B310
+            token = json.load(r)["token"]
+    except urllib.error.HTTPError as e:
+        # ghcr.io refuses a pull token for an image that was never pushed (or is not public yet). Treat it as no such tag, so
+        # one plug-in whose image is built by hand at release does not stop every image after it from being pinned.
+        if e.code in (401, 403, 404):
+            return None, None
+        raise
     base = f"https://ghcr.io/v2/{OWNER}/{repo}"
     try:
         headers, body = _get(f"{base}/manifests/{tag}", token)
