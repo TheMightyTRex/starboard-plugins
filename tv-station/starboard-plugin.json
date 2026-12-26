@@ -21,7 +21,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-tv-station@sha256:6659f219b5c43db91ecdd6a56a541f220b0cac20dbeb67c3a833f1a7dd89c9c9",
+   "image": "ghcr.io/themightytrex/starboard-plugin-tv-station@sha256:2edfd617a3175041e4bb68d71198a326a79fa8997960945e453703d239cd8cd4",
    "port": 8080,
    "network": "lan",
    "publish": true,
