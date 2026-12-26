@@ -1,6 +1,6 @@
 # Library clean-up: Python's standard library only, from Alpine, and tzdata so its times are the server's own.
 # Built and published by .github/workflows/library-cleanup-image.yml.
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 # Every package takes Alpine's fixed version at build, so a fix reaches the next build with no change here.
 RUN apk upgrade --no-cache && apk add --no-cache python3 tzdata
 WORKDIR /app
