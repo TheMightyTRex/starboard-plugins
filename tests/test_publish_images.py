@@ -145,5 +145,19 @@ class Pinning(unittest.TestCase):
         self.assertFalse(pi.same_files(head, []))
 
 
+class Registry(unittest.TestCase):
+    def test_a_refused_pull_token_is_no_such_tag_not_a_stop(self):
+        """An image never pushed gets a 403 for its pull token. That must not stop the images after it (26 December 2026)."""
+        import urllib.error
+        for code in (401, 403, 404):
+            err = urllib.error.HTTPError("https://ghcr.io/token", code, "refused", {}, None)
+            with mock.patch.object(pi.urllib.request, "urlopen", side_effect=err):
+                self.assertEqual(pi.registry("starboard-plugin-new", "0.1.0"), (None, None))
+        err = urllib.error.HTTPError("https://ghcr.io/token", 500, "broken", {}, None)
+        with mock.patch.object(pi.urllib.request, "urlopen", side_effect=err):
+            with self.assertRaises(urllib.error.HTTPError):
+                pi.registry("starboard-plugin-new", "0.1.0")
+
+
 if __name__ == "__main__":
     unittest.main()
