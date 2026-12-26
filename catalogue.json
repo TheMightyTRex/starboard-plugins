@@ -423,7 +423,7 @@
    "version": "2.0.0",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/jellystat/starboard-plugin.json",
-   "published": false,
+   "published": true,
    "recommended": false,
    "replaces_or_adds": "Adds to Jellyfin: a separate watch statistics app with its own database. Replaces nothing.",
    "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5KZWxseXN0YXQgbG9nbzwvdGl0bGU+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTEiIGZpbGw9IiM4YTNiMTIiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTI0IDI0VjExYTEzIDEzIDAgMCAxIDEyLjQgMTYuOXoiIGZpbGw9IiNmZmZmZmYiLz48L3N2Zz4K",
@@ -434,7 +434,7 @@
      "starboard_api": ">=1.14 <2.0",
      "released": "2026-12-20",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/jellystat/starboard-plugin.json",
-     "changelog": "A new database: this plug-in now runs the maintained Jellystat 2 with a new PostgreSQL 18 database. Old watch history comes across from the backup that 1.1.7 made, only where it matches the Jellyfin server this plug-in is set up with; from 1.1.6 or earlier no history comes across. The old database folder is kept as it was (data/db/pgdata) and nothing is deleted. Sign in as admin with the password on the plug-in's sign-in page."
+     "changelog": "A new database: Jellystat 1 is no longer developed, so this plug-in now runs the maintained Jellystat 2 with a new PostgreSQL 18 database. Jellystat accounts, settings and API keys do not come across: sign in as admin with the password on the plug-in's sign-in page. Old watch history: it comes across from the backup that 1.1.7 made, and only where it matches the Jellyfin server this plug-in is set up with. History from any other server is left out. Updating from 1.1.6 or earlier, there is no backup, so no history comes across."
     },
     {
      "version": "1.0.0",

@@ -20,7 +20,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-jellystat:2.0.0",
+   "image": "ghcr.io/themightytrex/starboard-plugin-jellystat@sha256:940dea948ece48b9ed06c296a597e501080082592d067624e25f02003c9338d1",
    "port": 8080,
    "user": "70:70",
    "volumes": [
