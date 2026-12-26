@@ -434,7 +434,7 @@
      "starboard_api": ">=1.14 <2.0",
      "released": "2026-12-20",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/jellystat/starboard-plugin.json",
-     "changelog": "The maintained Jellystat: Jellystat 1 is no longer developed. This plug-in now runs Jellystat 2 with a new PostgreSQL 18 database. Your watch history comes across from the backup that 1.1.7 made. Jellystat accounts, settings and API keys do not: sign in as admin with the password on the plug-in's sign-in page. Your old database folder is kept as it was, in the plug-in's folder (data/db/pgdata), and nothing is deleted. Jellystat now answers on its page inside the container at port 8080; the address on your home network is still port 3000."
+     "changelog": "A new database: this plug-in now runs the maintained Jellystat 2 with a new PostgreSQL 18 database. Old watch history comes across from the backup that 1.1.7 made, only where it matches the Jellyfin server this plug-in is set up with; from 1.1.6 or earlier no history comes across. The old database folder is kept as it was (data/db/pgdata) and nothing is deleted. Sign in as admin with the password on the plug-in's sign-in page."
     },
     {
      "version": "1.0.0",
