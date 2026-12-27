@@ -27,7 +27,7 @@ The catalogue of plug-ins for Starboard (TheMightyTRex/starboard). Each folder i
 - Open a pull request, wait for CI to pass, then merge (squash). Do not merge on a red check.
 - A change to a plug-in needs a version bump in its `starboard-plugin.json`, a line in its `CHANGELOG.md`, and its `catalogue.json` entry in step. `sbplugin.py` copies stay identical to `_shared/` (`tests/test_sbplugin_sync.py`).
 - Plug-in help changes go with the plug-in, in `help/plugins/<id>/`.
-- A design system copy change in `_shared/` needs a patch version bump and a changelog line for each plug-in that serves it.
+- A design system copy change in `_shared/` needs a patch version bump and a changelog line for each plug-in that serves it. Refresh the copies with the design system's `tools/sync.py`, then put that library commit in `design-system.pin`; the Design system copies check (`.github/workflows/design-system-copies.yml`) fails when a copy differs from the library at the pinned commit.
 
 ## Rules for every change
 
