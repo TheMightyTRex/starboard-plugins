@@ -3,7 +3,7 @@
 ## 0.2.0 (28 December 2026)
 
 ### Added
-- **Authors on each audiobook:** every audiobook has a button for each of its authors (up to four). Choose one to see that author's audiobooks in place of the list. **Back to the list** returns to where you were.
+- **Authors on each audiobook:** every audiobook has a button for each of its authors (up to four). Choose one to open that author's audiobooks in place of the list. **Back to the list** returns to where you were.
 - **Only audiobooks in a series:** a tick beside **Show** that works with **Newest**, **Categories**, **Authors** and search. With it on, the category and author lists count only audiobooks in a series, and the audiobooks shown are only those in a series.
 
 ### Changed

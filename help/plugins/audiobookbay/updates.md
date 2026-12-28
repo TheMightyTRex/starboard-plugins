@@ -17,7 +17,7 @@ AudioBookBay (cached) 0.2.0 is the latest version. It needs Starboard with plug-
 
 Added:
 
-- **Authors on each audiobook:** each audiobook has a button for each of its authors. Choose one to see that author's audiobooks.
+- **Authors on each audiobook:** each audiobook has a button for each of its authors. Choose one to open that author's audiobooks.
 - **Only audiobooks in a series:** a tick beside **Show** that works with **Newest**, **Categories**, **Authors** and search.
 
 Changed:
