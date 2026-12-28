@@ -1,8 +1,8 @@
 # Remote access: Tailscale (userspace networking) or Cloudflare Tunnel, run by a small Python helper (Python's
 # standard library only). Every base pinned by digest. Built and published by .github/workflows/remote-access-image.yml.
-FROM tailscale/tailscale:v1.106.5@sha256:9119cc18a8d35d208f30dab95072c4311516c05f2419bc58b6f380008d10b387 AS tailscale
-FROM cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254 AS cloudflared
-FROM python:3.12-alpine@sha256:e064671ca452259bab50e8e2c7bd896e39e9a343bb06ca25234adf6fe18d0fc7
+FROM tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45 AS tailscale
+FROM cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4 AS cloudflared
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 # Every package of the base image takes Alpine's fixed version at build (as Starboard does), so a fix such as
 # zlib's CVE-2026-4738 or krb5's 1.22.3 reaches the next build with no change here.
 RUN apk upgrade --no-cache

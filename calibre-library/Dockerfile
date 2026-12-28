@@ -2,7 +2,7 @@
 # talks to. The base is pinned by digest. Calibre's package pulls in a web browser engine and graphics drivers that a
 # command line tool never uses, so they are removed in the same step, which takes the image from about 1.2 GB to
 # about 0.7 GB (measured 26 November 2026). calibredb is checked at the end of the build.
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 RUN apt-get update -qq \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends calibre python3 \
  && dpkg --purge --force-depends libqt6webenginecore6 libqt6webengine6-data libqt6webenginecore6-bin python3-pyqt6.qtwebengine \

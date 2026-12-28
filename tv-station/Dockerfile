@@ -5,7 +5,7 @@
 # .github/workflows/tv-station-image.yml for amd64, arm64 and arm/v7.
 # The studio's front end (Preact) is built in a stage that is not shipped: only its two static files reach the image, so
 # there is no Node in it (0.23.0, DASH-699). The stage runs on the build machine, whatever the image's platform.
-FROM --platform=$BUILDPLATFORM node:25-alpine@sha256:bdf2cca6fe3dabd014ea60163eca3f0f7015fbd5c7ee1b0e9ccb4ced6eb02ef4 AS studio
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS studio
 WORKDIR /s
 COPY studio/package.json studio/package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
@@ -13,7 +13,7 @@ COPY studio/build.mjs ./
 COPY studio/src ./src
 RUN node build.mjs --out /out
 
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 # Every package takes Alpine's fixed version at build, so a fix reaches the next build with no change here.
 RUN apk upgrade --no-cache && apk add --no-cache python3 ffmpeg tzdata espeak-ng
 # Lottie import (0.13.3, DASH-639): Pillow and rlottie-python, pinned, from a ready-built wheel only (never built here). A platform with no
