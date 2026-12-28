@@ -24,7 +24,7 @@ import abbparse as parse
 import sbplugin as sb
 import abbscraper as scraper
 from sbplugin import band, serve, setting
-from abbstore import Store
+from abbstore import Store, people
 
 DEFAULT_SITE = "https://audiobookbay.lu"
 HOSTS = ("audiobookbay.lu", "audiobookbay.is", "audiobookbay.se", "audiobookbay.fi", "audiobookbay.ws")  # the manifest's `fetch` list too
@@ -304,27 +304,30 @@ def row(r):
     more = [x for x in (r["format"], megabytes(r["size"]) if r["size"] else "", r["posted"]) if x]
     return {"id": str(r["id"]), "title": r["title"], "detail": " · ".join(bits), "extra": " · ".join(more), "image": cover(r["cover"]),
             "link": r["url"], "categories": [c for c in r["categories"].split("|") if c][:4], "has_link": bool(r["infohash"]),
-            "language": r["language"]}
+            "language": r["language"],
+            # API 1.40: each author opens the Authors view for that person
+            "links": [{"label": p, "view": "authors", "key": p} for p in people(r["author"])[:4]]}
 
 
 def discover(body):
-    """Starboard's Discover page: view `newest`, `search`, `categories`, `authors` or `series`; `key` picks one group."""
+    """Starboard's Discover page: view `newest`, `search`, `categories` or `authors`; `key` picks one group.
+    The tick `series` (API 1.40) keeps only audiobooks that belong to a series, in every view and in the counts."""
     body = body or {}
     view, q, key = str(body.get("view") or "newest"), " ".join(str(body.get("q") or "").split())[:100], str(body.get("key") or "")[:120]
     page = max(1, min(int(body.get("page") or 1), 10_000)) if str(body.get("page") or "1").isdigit() else 1
     s = store()
-    if view in ("categories", "authors", "series") and not key:
-        entries, total = s.groups(view, GROUP_PAGE, (page - 1) * GROUP_PAGE, q)
+    ticks = body.get("toggles") if isinstance(body.get("toggles"), list) else []
+    only = "series" in ticks
+    if view in ("categories", "authors") and not key:
+        entries, total = s.groups(view, GROUP_PAGE, (page - 1) * GROUP_PAGE, q, series_only=only)
         return {"kind": "entries", "entries": [{"key": n, "label": n, "count": c} for n, c in entries], "page": page,
                 "pages": max(1, -(-total // GROUP_PAGE)), "total": total}
     args = {"q": q if view in ("search", "newest") else "", "limit": PER_PAGE, "offset": (page - 1) * PER_PAGE,
-            "order": "match" if q and view == "search" else "newest"}
+            "order": "match" if q and view == "search" else "newest", "series_only": only}
     if view == "categories":
         args["category"] = key
     elif view == "authors":
         args["author"] = key
-    elif view == "series":
-        args["series"] = key
     if view == "search" and not q:
         return {"kind": "items", "items": [], "page": 1, "pages": 1, "total": 0, "note": "Type words to search for."}
     rows, total = s.find(**args)

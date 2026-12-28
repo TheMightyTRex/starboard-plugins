@@ -325,7 +325,7 @@ class Answers(unittest.TestCase):
         self.assertEqual(self.abb.discover({"view": "search", "q": ""})["items"], [])
 
     def test_discover_lists_then_opens_a_group(self):
-        for view in ("categories", "authors", "series"):
+        for view in ("categories", "authors"):
             out = self.abb.discover({"view": view})
             self.assertEqual(out["kind"], "entries", view)
         cats = self.abb.discover({"view": "categories"})["entries"]
@@ -333,6 +333,36 @@ class Answers(unittest.TestCase):
         opened = self.abb.discover({"view": "categories", "key": cats[0]["key"]})
         self.assertEqual(opened["kind"], "items")
         self.assertEqual(opened["total"], cats[0]["count"])
+
+    def test_the_series_tick_keeps_only_audiobooks_in_a_series(self):
+        every = self.abb.discover({"view": "newest"})
+        ticked = self.abb.discover({"view": "newest", "toggles": ["series"]})
+        self.assertGreater(ticked["total"], 0)
+        self.assertLess(ticked["total"], every["total"])
+        for view in ("categories", "authors"):
+            a = self.abb.discover({"view": view})
+            b = self.abb.discover({"view": view, "toggles": ["series"]})
+            self.assertLessEqual(sum(e["count"] for e in b["entries"]), sum(e["count"] for e in a["entries"]), view)
+            opened = self.abb.discover({"view": view, "key": b["entries"][0]["key"], "toggles": ["series"]})
+            self.assertEqual(opened["total"], b["entries"][0]["count"], view)
+        self.assertEqual(self.abb.discover({"view": "newest", "toggles": "series"})["total"], every["total"])
+        self.assertEqual(self.abb.discover({"view": "newest", "toggles": ["other"]})["total"], every["total"])
+
+    def test_each_audiobook_links_to_its_authors(self):
+        out = self.abb.discover({"view": "newest"})
+        for i in out["items"]:
+            self.assertLessEqual(len(i["links"]), 4)
+            for l in i["links"]:
+                self.assertEqual(l["view"], "authors")
+                self.assertIn(l["key"], i["detail"])
+        found = self.abb.discover({"view": "authors", "key": out["items"][0]["links"][0]["key"]})
+        self.assertEqual(found["kind"], "items")
+        self.assertGreater(found["total"], 0)
+
+    def test_the_manifest_has_the_tick_and_no_series_view(self):
+        d = json.load(open(os.path.join(os.path.dirname(__file__), "..", "audiobookbay", "starboard-plugin.json")))["discover"]
+        self.assertEqual([t["id"] for t in d["toggles"]], ["series"])
+        self.assertNotIn("series", [v["id"] for v in d["views"]])
 
     def test_discover_ignores_a_rubbish_page_number(self):
         self.assertEqual(self.abb.discover({"view": "newest", "page": "x"})["page"], 1)

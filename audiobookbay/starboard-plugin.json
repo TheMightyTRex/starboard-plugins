@@ -2,13 +2,13 @@
  "manifest_version": 1,
  "id": "audiobookbay",
  "name": "AudioBookBay (cached)",
- "version": "0.1.4",
+ "version": "0.2.0",
  "description": "An optional, searchable copy of AudioBookBay's listings, read gently every few days through your VPN.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/audiobookbay",
  "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
- "starboard_api": ">=1.29 <2.0",
+ "starboard_api": ">=1.40 <2.0",
  "replaces_or_adds": "Adds to Discover: a page for AudioBookBay's audiobooks, kept on your server. Optional.",
  "icon": "headphones",
  "permissions": [
@@ -66,11 +66,12 @@
     "id": "authors",
     "label": "Authors",
     "kind": "groups"
-   },
+   }
+  ],
+  "toggles": [
    {
     "id": "series",
-    "label": "Series",
-    "kind": "groups"
+    "label": "Only audiobooks in a series"
    }
   ],
   "image_hosts": [
@@ -231,6 +232,16 @@
   "alt": "AudioBookBay (cached) logo"
  },
  "changes": [
+  {
+   "version": "0.2.0",
+   "date": "2026-12-28",
+   "added": [
+    "**Discover shows the books in a grid, and you can search for an author:** each audiobook has a button for each of its authors that opens that author's books. **Only audiobooks in a series** is now a tick beside **Show**, so you can combine it with **Newest**, **Categories**, **Authors** and search."
+   ],
+   "changed": [
+    "The **Series** view is now the **Only audiobooks in a series** tick. It needs Starboard with plug-in API 1.40 or later."
+   ]
+  },
   {
    "version": "0.1.4",
    "date": "2026-12-20",

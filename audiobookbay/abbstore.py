@@ -161,8 +161,9 @@ class Store:
             parts[-1] = f'"{ws[-1]}"*'
         return " AND ".join(parts)
 
-    def find(self, q="", author="", series="", category="", order="newest", limit=24, offset=0):
-        """(rows, total). With words: best match first. Without: newest first, or by series number inside a series."""
+    def find(self, q="", author="", series="", category="", order="newest", limit=24, offset=0, series_only=False):
+        """(rows, total). With words: best match first. Without: newest first, or by series number inside a series.
+        series_only keeps only audiobooks that belong to a series."""
         where, args, join = [], [], ""
         expr = self.match(q) if q else ""
         if q and not expr:
@@ -177,6 +178,8 @@ class Store:
         if series:
             where.append("items.series = ?")
             args.append(series)
+        elif series_only:
+            where.append("items.series != ''")
         if category:
             where.append("items.id IN (SELECT item FROM cats WHERE name = ?)")
             args.append(category)
@@ -191,12 +194,14 @@ class Store:
         rows = self.db().execute(f"SELECT items.* FROM items{join}{sql_where} ORDER BY {sort} LIMIT ? OFFSET ?", [*args, int(limit), int(offset)]).fetchall()
         return rows, total
 
-    def groups(self, kind, limit=60, offset=0, q=""):
-        """Categories, authors or series with how many audiobooks each has: (rows of (name, count), total)."""
+    def groups(self, kind, limit=60, offset=0, q="", series_only=False):
+        """Categories, authors or series with how many audiobooks each has: (rows of (name, count), total).
+        series_only counts only audiobooks that belong to a series."""
+        mine = " WHERE item IN (SELECT id FROM items WHERE series != '')" if series_only else ""
         if kind == "categories":
-            base, name = "SELECT name, COUNT(*) AS n FROM cats", "name"
+            base, name = f"SELECT name, COUNT(*) AS n FROM cats{mine}", "name"
         elif kind == "authors":
-            base, name = "SELECT name, COUNT(*) AS n FROM people", "name"
+            base, name = f"SELECT name, COUNT(*) AS n FROM people{mine}", "name"
         else:
             base, name = "SELECT series AS name, COUNT(*) AS n FROM items WHERE series != ''", "series"
         cond = ""
