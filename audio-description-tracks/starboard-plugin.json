@@ -19,7 +19,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-audio-description-tracks@sha256:e7f245947f6ae35676632ebb725d37d60d822308e4bbb4e2ece3631481d68842",
+   "image": "ghcr.io/themightytrex/starboard-plugin-audio-description-tracks@sha256:10dc54d81440d7cfef555973975d7364a54d03e7239ece8cdf060ec1e9ba8f73",
    "port": 8080,
    "network": "lan",
    "volumes": [

@@ -16,7 +16,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-philips-hue@sha256:0013767c7e8f972b30ecb9d52c5a8895250cb12ffc18f33c545eb2bdd29565a8",
+   "image": "ghcr.io/themightytrex/starboard-plugin-philips-hue@sha256:4c460b2739b5f20302c52892054aabb5eb1168f4e6e7a4eb24aeff41221dfd3b",
    "port": 8080,
    "network": "lan",
    "volumes": [
