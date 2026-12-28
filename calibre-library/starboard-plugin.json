@@ -13,7 +13,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-calibre-library@sha256:2238b011d77a79bae0c0f1ba04c0dbb71e233980891613b5301a0c851a1610fe",
+   "image": "ghcr.io/themightytrex/starboard-plugin-calibre-library@sha256:f42d924cc646386574bebcd64796d69d0e103e12218e93818b40d77b54646bf2",
    "port": 8080,
    "volumes": [
     "data",
