@@ -13,7 +13,7 @@ import re
 import subprocess
 import threading
 
-import pack
+import packchecks as pack
 
 MIN_PART = 2  # seconds
 FADE_IN = 0.25

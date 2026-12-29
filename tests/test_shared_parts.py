@@ -95,6 +95,16 @@ class PackChecks(unittest.TestCase):
         self.assertFalse(c.JUNK.search("sounds/a.wav"))
 
 
+class Speak(unittest.TestCase):
+    def test_works_without_the_tv_words(self):
+        s = fresh("speak")
+        self.assertNotIn("tv_words", sys.modules)
+        self.assertEqual(s.voice_of("en"), "en-gb")
+        self.assertEqual(s.voice_of("fr-CA"), "fr-fr")
+        self.assertEqual(s.voice_of("zz"), "en-gb")
+        self.assertEqual(s.clean("a\x00 b\n c"), "a b c")
+
+
 class Importable(unittest.TestCase):
     def test_every_part_loads_on_its_own(self):
         for name in check.PARTS:

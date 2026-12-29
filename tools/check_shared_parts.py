@@ -9,7 +9,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # part: the plug-ins that carry it
 PARTS = {name: ["tv-station"] for name in
-         ("packchecks", "seeded", "safepath", "breakgrid")}
+         ("packchecks", "seeded", "safepath", "breakgrid", "pool", "credits", "trim", "speak")}
 
 
 def drifted(root=ROOT, parts=None):
