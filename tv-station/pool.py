@@ -21,7 +21,7 @@ import stat
 import tempfile
 import zipfile
 
-import pack
+import packchecks as pack
 import safepath
 
 POOL = 1

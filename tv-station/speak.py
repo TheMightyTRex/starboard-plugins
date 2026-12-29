@@ -1,4 +1,4 @@
-"""The voice for audio description on promos (0.7.0, owner, 21 November 2026: "Can you add a task to add audio
+"""Speech from text, shared by the TV plug-in and Radio (DASH-872). The voice for audio description on promos (0.7.0, owner, 21 November 2026: "Can you add a task to add audio
 description to promos"): the words on a promo, spoken, so a blind viewer hears what is coming and when.
 
 Made on the server by eSpeak NG, a small speech program in the image (about 6 MB): nothing is sent anywhere, it has a
@@ -11,7 +11,13 @@ import shutil
 import subprocess
 import wave
 
-import tv_words
+try:
+    import tv_words
+    _code = tv_words.code  # the TV plug-in's own language codes (its ten station languages)
+except ImportError:  # another plug-in (Radio): a language is its first two letters, English when unknown
+    def _code(lang):
+        lang = str(lang or "en")[:2].lower()
+        return lang if lang in VOICES else "en"
 
 PROGRAM = "espeak-ng"
 # eSpeak NG's voice for each station language (tv_words.TABLES). English is British, Portuguese is Portugal's.
@@ -28,7 +34,7 @@ def available():
 
 
 def voice_of(lang):
-    return VOICES[tv_words.code(lang)]
+    return VOICES[_code(lang)]
 
 
 def clean(words):
