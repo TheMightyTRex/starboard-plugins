@@ -16,7 +16,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-remote-access@sha256:5023c95f34c8eaae2fa78ad2444e182b9648b9929d74ab247fe4403621bebb33",
+   "image": "ghcr.io/themightytrex/starboard-plugin-remote-access@sha256:09da20ceb85c679bf96ac4bd8a2804ba455c3e9b0cab9c559d4df0d2602c6d64",
    "port": 8080,
    "network": "lan",
    "volumes": [
