@@ -31,17 +31,12 @@ import zipfile
 
 import dog
 import flash
+from packchecks import (JUNK, LOUDNESS, MAX_FILE, MAX_FILES, MAX_RATIO, MAX_TOTAL, MAX_ZIP, MOST_GAIN, PackError,  # noqa: F401
+                        _nice, extract_member, gain_for, loudness, probe, _safe_name)
 
 W, H, FPS = 1920, 1080, 25
 TITLE_SAFE = (96, 54, 1824, 1026)  # 5% in from each edge (EBU R 95 graphics safe)
 ACTION_SAFE = (67, 38, 1853, 1042)  # 3.5% in from each edge (EBU R 95 action safe)
-LOUDNESS = -23.0  # LUFS, EBU R 128
-MOST_GAIN = 12.0  # dB: a sound further from -23 LUFS than this is brought this far and no further
-MAX_ZIP = 60 * 1024 * 1024  # Starboard's upload limit for a plug-in page
-MAX_TOTAL = 400 * 1024 * 1024  # every file in the pack, unpacked
-MAX_FILE = 100 * 1024 * 1024
-MAX_FILES = 150
-MAX_RATIO = 200  # a file packed smaller than 1/200 of its size is refused (a zip bomb)
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCHEMA = os.path.join(HERE, "pack.schema.json")
 FIELDS = ("Heading", "Title", "Episode", "Day and time", "Synopsis", "Channel name")
@@ -65,7 +60,6 @@ NAMES = [
 IGNORED = [r"(README|readme|LICENCE|LICENSE)(\.(txt|md))?", r"kit\.json", r"pack\.schema\.json", r"([a-z-]+/)?placement\.png",
            r"([a-z-]+/){0,2}what-goes-here\.txt", r"examples/[^/]{1,80}"]
 KEPT = ("kit.json", "LICENCE.txt", "LICENSE.txt")  # of the files a pack may carry for people, these two are kept when it is installed
-JUNK = re.compile(r"(^|/)(__MACOSX|\.DS_Store|Thumbs\.db|desktop\.ini|\._[^/]*)(/|$)")
 # Lengths in seconds: (shortest, longest).
 LENGTHS = {"sting": (1, 20), "ident": (2, 60), "coming_next": (2, 60), "promo": (2, 60), "music": (5, 300), "transition": (0.2, 5),
            "bumper": (0.5, 10)}
@@ -91,10 +85,6 @@ def _tmp():
     d = os.path.join(tempfile.gettempdir(), "tv-station")
     os.makedirs(d, exist_ok=True)
     return d
-
-
-class PackError(ValueError):
-    pass
 
 
 # pack.json against pack.schema.json -----------------------------------------------------------------------------
@@ -199,56 +189,6 @@ def field_style(name, field, colours):
 
 
 # Reading files with ffprobe and FFmpeg ---------------------------------------------------------------------------
-def _nice():
-    try:
-        os.nice(19)
-    except OSError:
-        pass
-
-
-def probe(path):
-    """What ffprobe says of a file: {"video": {...} or None, "audio": bool, "duration": seconds, "format": name}."""
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
-                        "format=duration,format_name:stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate:stream_tags=alpha_mode",
-                        "-of", "json", path], capture_output=True, timeout=60, check=False, preexec_fn=_nice)
-    try:
-        info = json.loads(r.stdout or b"{}")
-    except ValueError:
-        info = {}
-    streams = info.get("streams") or []
-    v = next((s for s in streams if s.get("codec_type") == "video"), None)
-    fmt = info.get("format") or {}
-    try:
-        dur = float(fmt.get("duration") or 0)
-    except ValueError:
-        dur = 0.0
-    if v:
-        num, _, den = str(v.get("r_frame_rate") or "0/1").partition("/")
-        try:
-            v["fps"] = float(num) / float(den or 1)
-        except (ValueError, ZeroDivisionError):
-            v["fps"] = 0.0
-        v["alpha_mode"] = str((v.get("tags") or {}).get("alpha_mode") or "")
-    return {"video": v, "audio": any(s.get("codec_type") == "audio" for s in streams), "duration": dur,
-            "format": str(fmt.get("format_name") or ""), "ok": r.returncode == 0}
-
-
-def loudness(path):
-    """The integrated loudness of a file's sound, in LUFS (EBU R 128), or None with no sound to measure."""
-    r = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-i", path, "-vn", "-af", "ebur128=framelog=quiet",
-                        "-f", "null", "-"], capture_output=True, timeout=180, check=False, preexec_fn=_nice)
-    m = re.findall(r"I:\s+(-?[\d.]+|-inf) LUFS", r.stderr.decode("utf-8", "replace"))
-    if not m or m[-1] == "-inf":
-        return None
-    return float(m[-1])
-
-
-def gain_for(lufs):
-    if lufs is None:
-        return 0.0
-    return round(max(-MOST_GAIN, min(MOST_GAIN, LOUDNESS - lufs)), 1)
-
-
 def has_transparency(path, tries=3):
     """Whether a picture has clear parts: read small, as RGBA, and any pixel less than solid. None when FFmpeg could
     not read it at all (0.5.3): busy, out of processes or timed out. That is tried again a few times, and is never
@@ -285,18 +225,6 @@ def role_of(name):
     if any(re.fullmatch(p, name) for p in IGNORED):
         return "ignored"
     return None
-
-
-def _safe_name(raw):
-    """A member's name as a path inside the pack, or a reason it may not be one."""
-    if "\\" in raw or "\x00" in raw:
-        return None, "a name with a backslash"
-    if raw.startswith("/") or re.match(r"^[A-Za-z]:", raw):
-        return None, "a path from the top of a disk"
-    parts = [p for p in raw.split("/") if p not in ("", ".")]
-    if any(p == ".." for p in parts):
-        return None, "a path outside the pack's folder"
-    return "/".join(parts), None
 
 
 def unpack(zip_path, dest):
@@ -361,17 +289,7 @@ def unpack(zip_path, dest):
             out = os.path.realpath(os.path.join(dest, rel))
             if not out.startswith(real + os.sep):
                 raise PackError(f"{rel}: a path outside the pack's folder")
-            os.makedirs(os.path.dirname(out), exist_ok=True)
-            left = info.file_size
-            with z.open(info) as src, open(out, "wb") as f:
-                while True:
-                    chunk = src.read(1 << 20)
-                    if not chunk:
-                        break
-                    left -= len(chunk)
-                    if left < 0:  # more than the zip said: never trusted
-                        raise PackError(f"{rel}: bigger than the zip says")
-                    f.write(chunk)
+            extract_member(z, info, out, rel)
 
 
 # Checking a pack's folder ----------------------------------------------------------------------------------------

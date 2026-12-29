@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **Parts shared with Radio:** the pack checks (sound loudness, zip limits and names), the seeded random numbers and slot sums, and the break grid modes now come from the plug-ins' shared parts. Nothing you see changes.
+
 ## 1.1.2 (21 December 2026)
 
 ### Changed
