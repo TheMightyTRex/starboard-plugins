@@ -1,6 +1,6 @@
 # AudioBookBay (cached): Settings
 
-Its settings are on its page in Settings: go to **Settings**, then **Find and download**, then **AudioBookBay (cached)**. Starboard draws them and keeps them. There is no account or password setting, because the site needs no sign-in for what is kept.
+Its settings are on its page in Settings: go to **Settings**, then **Find and download**, then **AudioBookBay (cached)**. Starboard draws them and keeps them. There is no account or password setting, because the site needs no sign-in for what is kept, and its robots.txt asks automated readers to keep out of the members' pages.
 
 ## The site
 
@@ -18,6 +18,8 @@ Its settings are on its page in Settings: go to **Settings**, then **Find and do
 | **How often it reads the site** | Every day, every 3 days, every week or every 2 weeks. Each read goes newest first and stops when it reaches audiobooks it already has, then goes a little further back. | Every 3 days |
 | **Most requests in one read** | One page at a time, 20 to 40 seconds apart. 150 takes about 75 minutes. 20 to 500. | 150 |
 | **Download links** | A download link is on each audiobook's own page, so it takes one request each. **Only when I add one** makes the fewest requests. | For the newest ones each read |
+| **Sci-fi comedy categories** | An audiobook is in Sci-fi comedy when it is in every category named here, as the site spells them. Two or three names, separated by commas. Those audiobooks are read first and always get a download link. | Sci-Fi, Humor |
+| **Most Humor pages in one read** | How many listing pages of the last category it reads each time, newest first. Each page is one request. 0 turns it off. | 5 |
 
 ![Its settings on the Reading the site tab, with How often it reads the site outlined (step 1)](../../images/audiobookbay/settings-2-reading.png)
 

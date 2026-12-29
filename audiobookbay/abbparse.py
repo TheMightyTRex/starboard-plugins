@@ -43,6 +43,20 @@ def slug_of(href):
     return m.group(1) if m else ""
 
 
+SHARER = re.compile(r"Shared by:\s*<a [^>]*?username=([^\"'&<>\s]+)", re.I)
+
+
+def sharer(fragment):
+    """The name after 'Shared by:' (a name only, never a link); '' when there is none."""
+    m = SHARER.search(fragment or "")
+    return html.unescape(m.group(1)).strip()[:60] if m else ""
+
+
+def category_slug(name):
+    """'Sci-Fi' as 'sci-fi', 'Science Fiction' as 'science-fiction'."""
+    return re.sub(r"[^a-z0-9]+", "-", (name or "").lower()).strip("-")
+
+
 def listing(page):
     """The audiobooks on a listing page: a list of dicts, and how many pages the listing has (0 when unknown)."""
     items = []
@@ -62,7 +76,7 @@ def listing(page):
         rate = re.search(r"Bitrate:\s*<span[^>]*>([^<]*)</span>", block)
         size = re.search(r"File Size:\s*<span[^>]*>([\d.,]+)</span>\s*([A-Za-z]+)", block)
         items.append({
-            "slug": slug, "title": text(link.group(2)),
+            "slug": slug, "title": text(link.group(2)), "sharer": sharer(block),
             "categories": [c for c in (text(x) for x in (cats.group(1) if cats else "").split("&nbsp;")) if c],
             "language": text(lang.group(1)) if lang else "", "keywords": text(keys.group(1)).split(",") if keys else [],
             "cover": html.unescape(cover.group(1)) if cover else "", "posted": when(posted.group(1)) if posted else "",
@@ -95,7 +109,7 @@ def details(page):
         t = html.unescape(t)
         if re.match(r"^(udp|https?)://[^\s]+$", t) and t not in trackers and len(t) < 200:
             trackers.append(t)
-    return {"title": text(h1.group(1)) if h1 else "", "author": span("author"), "narrator": span("narrator"), "format": span("format"),
+    return {"title": text(h1.group(1)) if h1 else "", "sharer": sharer(page), "author": span("author"), "narrator": span("narrator"), "format": span("format"),
             "bitrate": span("bitrate"), "abridged": "Abridged" if re.search(r'class="is_abridged">\s*Abridged', page)
             else ("Unabridged" if "Unabridged" in page else ""), "categories": [c for c in cats if c],
             "language": text(lang.group(1)) if lang else "", "infohash": infohash.group(1).lower() if infohash else "",
