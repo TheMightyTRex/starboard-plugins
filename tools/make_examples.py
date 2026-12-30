@@ -208,6 +208,7 @@ REST = {"calibre-web": (172, 0.01), "jellystat": (117, 0.22), "kavita": (337, 0.
 KINDS.update({pid: "Apps you can add" for pid in REST})
 KINDS["audiobookbay"] = "Downloads"  # a small search of AudioBookBay for Reelix, listed with the download tools
 KINDS["soulseek"] = "Downloads"  # an app, but listed with the download tools
+KINDS["radio"] = "Home"  # internet radio player with its own stream proxy (DASH-873, 30 December 2026); not recommended, never added by itself
 KINDS["audiobook-server"] = "Books"  # an OPDS catalogue of the audiobooks folder, with the other book plug-ins (22 December 2026)
 PINNED = re.compile(r"@sha256:[0-9a-f]{64}$")
 
@@ -303,6 +304,7 @@ NOTES = {
     "notifications": "Adds to Starboard: sends its events to email, Telegram, Discord and more. Starboard's own alerts stay.",
     "outside-services": "Adds to Starboard: checks things outside this server. Starboard's own app checks stay.",
     "philips-hue": "Adds to Starboard: controls your Hue lights through the Hue bridge on your home network. Nothing goes to the Hue cloud.",
+    "radio": "Adds to your home: internet radio stations, found and played in a web page, even a plain http:// one, and ready for a Chromecast.",
     "convert": "Adds to Jellyfin: smaller films and series in HEVC or AV1, kept only when they pass a picture check. Originals go to the holding folder.",
     "audiobook-server": "Stands alone: an OPDS catalogue of your audiobooks folder for listening apps at home. It never changes your folders.",
     "posterizarr": "Adds to Jellyfin: posters, backgrounds and title cards for every library. Off until you turn it on.",
