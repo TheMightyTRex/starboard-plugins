@@ -20,7 +20,8 @@ from page import PAGE
 from sbplugin import BadRequest, before_update, after_update, fetch, keep, read_json_body, remember, setting
 
 LOOPBACK = os.environ.get("ALLOW_LOOPBACK") == "1"  # for the tests only
-STATIC = {"/ds-tokens.css": "text/css", "/ds-components.css": "text/css", "/theme.js": "text/javascript"}
+STATIC = {"/ds-tokens.css": ("ds-tokens.css", "text/css"), "/ds-components.css": ("ds-components.css", "text/css"),
+          "/theme.js": ("theme.js", "text/javascript")}  # fixed names: no path from a request is ever opened
 HERE = os.path.dirname(os.path.abspath(__file__))
 _titles = {}
 _lock = threading.Lock()
@@ -133,9 +134,10 @@ class Handler(BaseHTTPRequestHandler):
             if path in ("/", "/index.html"):
                 return self._bytes(200, "text/html", PAGE.encode())
             if path in STATIC:
+                name, kind = STATIC[path]
                 try:
-                    with open(os.path.join(HERE, path[1:]), "rb") as f:
-                        return self._bytes(200, STATIC[path], f.read())
+                    with open(os.path.join(HERE, name), "rb") as f:
+                        return self._bytes(200, kind, f.read())
                 except OSError:
                     return self._json(404, {"error": "Not found"})
             if path == "/health":

@@ -71,7 +71,9 @@ class Pinned(http.client.HTTPConnection):
     def connect(self):
         sock = socket.create_connection((self.ip, self.port), timeout=CONNECT_SECONDS)
         if self.secure:
-            sock = ssl.create_default_context().wrap_socket(sock, server_hostname=self.host)
+            ctx = ssl.create_default_context()
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+            sock = ctx.wrap_socket(sock, server_hostname=self.host)
         sock.settimeout(READ_SECONDS)
         self.sock = sock
 
