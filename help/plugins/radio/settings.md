@@ -15,6 +15,12 @@ Radio's settings are on its page in Settings. Starboard draws them and keeps the
 
 Your list is kept in the player page, not here. Search Radio Browser, the community directory of stations, by name, country or tag, then select **Add to my list**. Or enter a station's stream address under **Your stations**. An address starts with `http://` or `https://`, and an address that holds a playlist (M3U or PLS) plays the first stream it names.
 
+## Lists for other players
+
+Under **Your stations**, download your list as **M3U** or **PLS**, or import a file. A list names this plug-in's own address for each station, never the station's, so it plays over `https://` and on a Chromecast, and sharing it reveals nothing about where a station is.
+
+**Subsonic apps:** in a Subsonic app that plays internet radio, add this plug-in's address as the server. Any user name and password are accepted, so anyone on your home network can listen. The app lists your stations under internet radio. Radio answers nothing else of Subsonic's.
+
 ## Find out more
 
 - [Install](install.md)

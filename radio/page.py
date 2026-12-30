@@ -54,6 +54,12 @@ li small { display: block; opacity: .8; }
 <button type="submit">Add station</button>
 </form>
 <ul id="list" aria-label="Your stations"></ul>
+<h3>Lists for other players</h3>
+<p><a href="stations.m3u">Download your list as M3U</a> or <a href="stations.pls">as PLS</a>. A Subsonic app can use this plug-in's address as its server and read the list under internet radio.</p>
+<form id="import">
+<label>Import an M3U or PLS file<input name="file" type="file" accept=".m3u,.m3u8,.pls,text/plain"></label>
+<button type="submit">Import</button>
+</form>
 </section>
 </main>
 <div id="player">
@@ -145,6 +151,13 @@ $("#add").onsubmit = async (ev) => {
   ev.preventDefault();
   const f = new FormData(ev.target);
   try { await api("api/stations/add", {name: f.get("name"), url: f.get("url"), group: f.get("group")}); ev.target.reset(); load(); say("Station added."); }
+  catch (e) { say(e.message); }
+};
+$("#import").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const file = new FormData(ev.target).get("file");
+  if (!file || !file.size) { say("Choose a file first."); return; }
+  try { const d = await api("api/import", {text: await file.text()}); ev.target.reset(); load(); say(d.said + "."); }
   catch (e) { say(e.message); }
 };
 load();

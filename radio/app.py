@@ -14,6 +14,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import directory
+import lists
 import proxy
 import stations
 from page import PAGE
@@ -64,8 +65,10 @@ def player_page():
                        "actions": []}]}
 
 
-def stream_url(sid):
-    return f"{address() or ''}/stream/{sid}"
+def stream_url(sid, host=""):
+    """An address of this plug-in for a station: the Web address when it is set, else the address the request came to."""
+    base = address() or (f"http://{host}" if host else "")
+    return f"{base}/stream/{sid}"
 
 
 def card():
@@ -142,6 +145,26 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(404, {"error": "Not found"})
             if path == "/health":
                 return self._json(200, {"ok": True})
+            if path in ("/stations.m3u", "/stations.pls"):
+                make = lists.to_m3u if path.endswith("m3u") else lists.to_pls
+                data = make(mine(), lambda i: stream_url(i, self.headers.get("Host", ""))).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/x-mpegurl" if path.endswith("m3u") else "audio/x-scpls")
+                self.send_header("Content-Disposition", f'attachment; filename="stations.{path[-3:]}"')
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(data)
+                return None
+            m = re.fullmatch(r"/rest/(ping|getLicense|getInternetRadioStations)(?:\.view)?", path)
+            if m:
+                kind = {"ping": "ping", "getLicense": "license", "getInternetRadioStations": "radio"}[m.group(1)]
+                fmt = "json" if (q.get("f") or [""])[0] == "json" else "xml"
+                ctype, body = lists.subsonic(kind, mine(), lambda i: stream_url(i, self.headers.get("Host", "")), fmt)
+                return self._bytes(200, ctype, body.encode())
+            if path.startswith("/rest/"):
+                ctype, body = lists.error_xml(70, "Radio only has internet radio stations")
+                return self._bytes(200, ctype, body.encode())
             if path == "/player-link":
                 return self._json(200, player_page())
             if path == "/card":
@@ -175,6 +198,10 @@ class Handler(BaseHTTPRequestHandler):
             body = read_json_body(self.headers, self.rfile)
             if path == "/api/stations/add":
                 return self._json(200, add_station(body))
+            if path == "/api/import":
+                new, added, skipped = lists.import_into(mine(), str(body.get("text") or ""))
+                keep("stations", new)
+                return self._json(200, {"said": f"{added} added" + (f", {skipped} skipped (already there, or not a station)" if skipped else ""), "added": added})
             if path == "/api/stations/remove":
                 keep("stations", stations.remove(mine(), str(body.get("id") or "")))
                 return self._json(200, {"said": "Removed"})

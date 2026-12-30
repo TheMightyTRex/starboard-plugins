@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "radio",
  "name": "Radio",
- "version": "0.1.0",
+ "version": "0.2.0",
  "description": "Radio finds internet radio stations, keeps your own list and plays them in a web page on your home network. Stations that use a plain web address play too, and a Chromecast can take them.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -99,6 +99,14 @@
   "alt": "Radio logo"
  },
  "changes": [
+  {
+   "version": "0.2.0",
+   "date": "2026-12-30",
+   "added": [
+    "**Lists for other players:** download your stations as M3U or PLS, or import a file. The lists name this plug-in's own addresses, so they play over https:// and on a Chromecast.",
+    "**Subsonic internet radio:** a Subsonic phone app that uses this plug-in's address as its server lists and plays your stations. No password is asked for."
+   ]
+  },
   {
    "version": "0.1.0",
    "date": "2026-12-30",
