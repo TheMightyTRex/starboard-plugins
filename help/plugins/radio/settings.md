@@ -9,7 +9,14 @@ Radio's settings are on its page in Settings. Starboard draws them and keeps the
 | **Player** | The address of the player page. Open it on a phone or computer on your home network. | Filled in |
 | **Web address of this plug-in** | The `https://` address you reach Radio at, such as `https://radio.example.com`. Stations with a plain `http://` address inside an `https://` page, and a Chromecast, need it. Leave it empty if you only use the player at home on `http://`. | Empty |
 | **Most listeners at once** | Each listener holds one connection to a station. From 1 to 32. | 8 |
+| **Allow casting** | On, the listen page shows a **Cast to a speaker** button. Selecting it loads Google's Cast script, so Google learns that the page was opened. Off, there is no button and nothing is loaded from Google. | On |
 | **Stations on your home network** | Off, a station whose address is inside your network is refused. Turn on for your own station, such as an Icecast server at home. | Off |
+
+## The listen page
+
+Add `/listen` to Radio's address to open one page with every station in your list and a **Play** button for each. Select **Cast to a speaker**, choose a Chromecast or other cast speaker, then select **Play** on a station to hear it there. Select **Stop casting** to end it.
+
+Casting needs the page to open at an `https://` address (set **Web address of this plug-in**) and Google Chrome or Microsoft Edge. Turn off **Allow casting** to remove the button.
 
 ## Your stations
 

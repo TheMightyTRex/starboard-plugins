@@ -14,6 +14,7 @@ If an update goes wrong, select **Roll back** on its page. Starboard puts the ol
 
 | Version | Date | What changed |
 |---|---|---|
+| 0.4.0 | 30 December 2026 | A listen page with every station and a Cast button, and a setting to turn casting off |
 | 0.3.0 | 30 December 2026 | Your stations as radio channels in Jellyfin Live TV |
 | 0.2.0 | 30 December 2026 | M3U and PLS lists to download and import, and Subsonic internet radio for phone apps |
 | 0.1.0 | 30 December 2026 | Search Radio Browser, keep your own list, play in a web page, and play plain `http://` stations through Radio's own address |

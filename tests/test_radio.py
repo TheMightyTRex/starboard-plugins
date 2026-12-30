@@ -75,7 +75,7 @@ def load():
         json.dump({}, f)
     os.environ.update(PLUGIN_RUN=run, PLUGIN_DATA=data, ALLOW_LOOPBACK="1")
     sys.path.insert(0, RADIO)
-    for name in ("sbplugin", "stations", "proxy", "directory", "lists", "page", "app"):
+    for name in ("sbplugin", "stations", "proxy", "directory", "lists", "page", "listen", "app"):
         sys.modules.pop(name, None)
     app = importlib.import_module("app")
     sys.path.remove(RADIO)
@@ -145,6 +145,24 @@ class List(Case):
         self.assertIn("text/html", h["Content-Type"])
         self.assertEqual(self.get("/health")[0], 200)
         self.assertEqual(json.loads(self.get("/card")[1])["value"], 0)
+
+    def test_listen_page_and_the_casting_setting(self):
+        code, body, h = self.get("/listen")
+        self.assertEqual(code, 200)
+        self.assertIn(b"cast_sender.js", body)
+        self.assertIn(b"api/stations", body)
+        self.assertNotIn(b'<script src="https://', body)  # Google's script is added only when Cast is selected
+        d = json.loads(self.get("/api/stations")[1])
+        self.assertTrue(d["casting"])
+        self.assertEqual(d["stream_base"], "")
+        real = self.app.setting
+        self.app.setting = lambda k, d=None: {"casting": False, "address": "https://radio.example/"}.get(k, d)
+        try:
+            d = json.loads(self.get("/api/stations")[1])
+            self.assertFalse(d["casting"])
+            self.assertEqual(d["stream_base"], "https://radio.example")
+        finally:
+            self.app.setting = real
 
     def test_a_warning_until_the_web_address_is_https(self):
         self.assertIn("https://", json.loads(self.get("/api/stations")[1])["warning"])

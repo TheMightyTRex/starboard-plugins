@@ -17,6 +17,7 @@ import directory
 import lists
 import proxy
 import stations
+from listen import LISTEN
 from page import PAGE
 from sbplugin import BadRequest, before_update, after_update, fetch, keep, read_json_body, remember, setting
 
@@ -46,6 +47,10 @@ def most():
 
 def address():
     return str(setting("address", "") or "").strip().rstrip("/")
+
+
+def casting():
+    return setting("casting", True) is not False
 
 
 def warning():
@@ -142,6 +147,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path in ("/", "/index.html"):
                 return self._bytes(200, "text/html", PAGE.encode())
+            if path == "/listen":
+                return self._bytes(200, "text/html", LISTEN.encode())
             if path in STATIC:
                 name, kind = STATIC[path]
                 try:
@@ -185,7 +192,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/card":
                 return self._json(200, card())
             if path == "/api/stations":
-                return self._json(200, {"stations": mine(), "groups": stations.groups_of(mine()), "warning": warning()})
+                return self._json(200, {"stations": mine(), "groups": stations.groups_of(mine()), "warning": warning(),
+                                       "casting": casting(), "stream_base": address()})
             if path == "/api/search":
                 return self._json(200, search(q))
             m = re.fullmatch(r"/now/([0-9a-f]{12})", path)
