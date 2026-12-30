@@ -54,6 +54,7 @@ li small { display: block; opacity: .8; }
 <button type="submit">Add station</button>
 </form>
 <ul id="list" aria-label="Your stations"></ul>
+<p><a href="listen">Open the listen page</a>, with every station and a Cast button.</p>
 <h3>Lists for other players</h3>
 <p><a href="stations.m3u">Download your list as M3U</a> or <a href="stations.pls">as PLS</a>. A Subsonic app can use this plug-in's address as its server and read the list under internet radio.</p>
 <form id="import">

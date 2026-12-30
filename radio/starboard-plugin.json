@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "radio",
  "name": "Radio",
- "version": "0.3.0",
+ "version": "0.4.0",
  "description": "Radio finds internet radio stations, keeps your own list and plays them in a web page on your home network. Stations that use a plain web address play too, and a Chromecast can take them.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -72,6 +72,14 @@
    "default": false,
    "group": "Player",
    "hint": "Off, a station whose address is inside your network is refused. Turn on for your own station, such as an Icecast server at home."
+  },
+  {
+   "key": "casting",
+   "label": "Allow casting",
+   "type": "switch",
+   "default": true,
+   "group": "Player",
+   "hint": "On, the listen page shows a Cast button. Selecting it loads Google's Cast script, so Google learns that the page was opened. Off, there is no Cast button and nothing is loaded from Google."
   }
  ],
  "cards": [
@@ -106,6 +114,14 @@
   "alt": "Radio logo"
  },
  "changes": [
+  {
+   "version": "0.4.0",
+   "date": "2026-12-30",
+   "added": [
+    "**Listen page:** every station on one page at /listen, with a Cast button for a Chromecast or other cast speaker. Casting needs the page to open at an https:// address.",
+    "**Allow casting:** a setting. Off, there is no Cast button and nothing is loaded from Google."
+   ]
+  },
   {
    "version": "0.3.0",
    "date": "2026-12-30",

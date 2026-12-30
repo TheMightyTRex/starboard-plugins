@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (30 December 2026)
+
+### Added
+- **Listen page:** every station on one page at `/listen`, with a **Cast to a speaker** button for a Chromecast or other cast speaker. Casting needs the page to open at an `https://` address, and Google Chrome or Microsoft Edge.
+- **Allow casting:** a setting, on by default. Off, there is no Cast button and nothing is loaded from Google. Google's Cast script is never loaded until someone selects the button.
+
 ## 0.3.0 (30 December 2026)
 
 ### Added
