@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (30 December 2026)
+
+### Added
+- **Jellyfin Live TV:** your stations as radio channels. Add this plug-in's `/livetv.m3u` as an M3U tuner in Jellyfin.
+
 ## 0.2.0 (30 December 2026)
 
 ### Added

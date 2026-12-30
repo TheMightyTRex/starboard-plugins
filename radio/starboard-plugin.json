@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "radio",
  "name": "Radio",
- "version": "0.2.0",
+ "version": "0.3.0",
  "description": "Radio finds internet radio stations, keeps your own list and plays them in a web page on your home network. Stations that use a plain web address play too, and a Chromecast can take them.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -49,6 +49,13 @@
    "type": "text",
    "group": "Player",
    "hint": "The https:// address you reach this plug-in at, such as https://radio.example.com. Stations with a plain http:// address and a Chromecast need it. Leave it empty if you only use the player at home on http://."
+  },
+  {
+   "key": "jellyfin_address",
+   "label": "Address Jellyfin uses to reach this plug-in",
+   "type": "text",
+   "group": "Jellyfin Live TV",
+   "hint": "Such as http://192.168.1.20:8798. Jellyfin reads the channel list at this address plus /livetv.m3u. Leave it empty to use the address the list was asked for at."
   },
   {
    "key": "listeners",
@@ -99,6 +106,13 @@
   "alt": "Radio logo"
  },
  "changes": [
+  {
+   "version": "0.3.0",
+   "date": "2026-12-30",
+   "added": [
+    "**Jellyfin Live TV:** your stations as radio channels. Add this plug-in's /livetv.m3u as an M3U tuner in Jellyfin."
+   ]
+  },
   {
    "version": "0.2.0",
    "date": "2026-12-30",

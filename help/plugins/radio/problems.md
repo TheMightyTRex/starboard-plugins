@@ -10,6 +10,7 @@ q: What goes wrong?
   The player page does not open -> 1
   A search finds nothing -> 2
   A phone app shows no stations -> 7
+  Jellyfin shows no radio channels -> 8
 q2: What does it say?
   Stations with http:// do not play in my page -> 3
   The station answered an error -> 4
@@ -22,6 +23,7 @@ q2: What does it say?
 5: Turn on stations on your home network #turn-on-stations-on-your-home-network
 6: Raise the most listeners #raise-the-most-listeners
 7: Check the app and the list #a-phone-app-shows-no-stations
+8: Check the tuner address #jellyfin-shows-no-radio-channels
 ```
 
 ## Check Radio is running
@@ -53,6 +55,10 @@ Each listener holds one connection to a station. Raise **Most listeners at once*
 ## A phone app shows no stations
 
 The app needs this plug-in's address as its server, and your list needs at least one station. Radio answers only the internet radio part of Subsonic, so an app that needs music from the same server shows none. If the app needs `https://`, set **Web address of this plug-in** first.
+
+## Jellyfin shows no radio channels
+
+Check the tuner is an **M3U Tuner** whose address ends in `/livetv.m3u` and that Jellyfin can reach it: open the same address from the Jellyfin server and a list should appear. If Jellyfin reaches this plug-in at another address than your browser, set **Address Jellyfin uses to reach this plug-in**. Then refresh the guide data in Jellyfin.
 
 ## Find out more
 
