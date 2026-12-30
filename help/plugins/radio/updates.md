@@ -1,0 +1,22 @@
+# Radio: Updates
+
+Starboard tells you when a new version is ready. Update from Radio's page in Settings, or with **Update all**.
+
+## What happens in an update
+
+1. Starboard asks Radio to get ready. It finishes what it is doing.
+2. The new version starts. People listening to a station hear a break and select **Play** to carry on.
+3. Your station list and settings are kept.
+
+If an update goes wrong, select **Roll back** on its page. Starboard puts the old version and its settings back.
+
+## Versions
+
+| Version | Date | What changed |
+|---|---|---|
+| 0.1.0 | 30 December 2026 | Search Radio Browser, keep your own list, play in a web page, and play plain `http://` stations through Radio's own address |
+
+## Find out more
+
+- [Install](install.md)
+- [Problems](problems.md)

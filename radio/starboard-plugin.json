@@ -1,0 +1,113 @@
+{
+ "manifest_version": 1,
+ "id": "radio",
+ "name": "Radio",
+ "version": "0.1.0",
+ "description": "Radio finds internet radio stations, keeps your own list and plays them in a web page on your home network. Stations that use a plain web address play too, and a Chromecast can take them.",
+ "author": "TheMightyTRexUK",
+ "licence": "MIT",
+ "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/radio",
+ "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
+ "starboard_api": ">=1.16 <2.0",
+ "permissions": [
+  "network:lan",
+  "network:port"
+ ],
+ "containers": [
+  {
+   "name": "main",
+   "image": "ghcr.io/themightytrex/starboard-plugin-radio:0.1.0",
+   "port": 8080,
+   "network": "lan",
+   "publish": true,
+   "host_port": 8798,
+   "volumes": [
+    "data"
+   ],
+   "start": "when_needed"
+  }
+ ],
+ "resources": {
+  "main": {
+   "memory": 96,
+   "cpus": 0.5,
+   "pids": 64
+  }
+ },
+ "health": "/health",
+ "settings": [
+  {
+   "key": "player",
+   "label": "Player",
+   "type": "custom",
+   "choices": "/player-link",
+   "group": "Player"
+  },
+  {
+   "key": "address",
+   "label": "Web address of this plug-in",
+   "type": "text",
+   "group": "Player",
+   "hint": "The https:// address you reach this plug-in at, such as https://radio.example.com. Stations with a plain http:// address and a Chromecast need it. Leave it empty if you only use the player at home on http://."
+  },
+  {
+   "key": "listeners",
+   "label": "Most listeners at once",
+   "type": "number",
+   "default": 8,
+   "group": "Player",
+   "hint": "Each listener holds one connection to the station. From 1 to 32."
+  },
+  {
+   "key": "lan_stations",
+   "label": "Stations on your home network",
+   "type": "switch",
+   "default": false,
+   "group": "Player",
+   "hint": "Off, a station whose address is inside your network is refused. Turn on for your own station, such as an Icecast server at home."
+  }
+ ],
+ "cards": [
+  {
+   "id": "stations",
+   "title": "Radio",
+   "type": "stat",
+   "path": "/card",
+   "refresh_minutes": 5,
+   "example": {
+    "value": 12,
+    "label": "stations",
+    "note": "1 listening now",
+    "status": "running",
+    "status_label": "Playing",
+    "updated": 1797897753
+   }
+  }
+ ],
+ "update": {
+  "before": {
+   "path": "/update/before",
+   "time_limit_seconds": 60
+  },
+  "after": {
+   "path": "/update/after",
+   "time_limit_seconds": 10
+  }
+ },
+ "logo": {
+  "file": "logo.svg",
+  "alt": "Radio logo"
+ },
+ "changes": [
+  {
+   "version": "0.1.0",
+   "date": "2026-12-30",
+   "added": [
+    "**Find stations:** search Radio Browser, the community directory, by name, country or tag.",
+    "**Your list:** add a station by its address, put it in a group and remove it.",
+    "**A player page** for a phone or computer, with the lock screen and media keys, and the song title when a station sends one.",
+    "**Plain http:// stations play** inside an https:// page, and a Chromecast gets an https:// address, because every station plays through this plug-in's own address."
+   ]
+  }
+ ]
+}
