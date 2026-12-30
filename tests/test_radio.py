@@ -244,6 +244,19 @@ class Lists(Case):
         self.assertEqual(self.post("/api/import", {"text": "[playlist]\nFile1=http://c.example/1\nTitle1=Two\n"})[1]["added"], 1)
         self.assertEqual(self.post("/api/import", {"text": "javascript:alert(1)\nfile:///etc/passwd"})[1]["added"], 0)
 
+    def test_jellyfin_gets_radio_channels_with_plug_in_addresses(self):
+        sid = self.add("/plain", "Jazz FM")
+        text = self.get("/livetv.m3u")[1].decode()
+        self.assertIn(f'tvg-id="radio-{sid}" tvg-name="Jazz FM" radio="true"', text)
+        self.assertIn(f"http://127.0.0.1:{self.server.server_address[1]}/stream/{sid}", text)
+        self.assertNotIn(self.base, text)
+        real = self.app.setting
+        self.app.setting = lambda k, d=None: {"jellyfin_address": "http://192.168.1.20:8798/"}.get(k, d)
+        try:
+            self.assertIn(f"\nhttp://192.168.1.20:8798/stream/{sid}\n", self.get("/livetv.m3u")[1].decode())
+        finally:
+            self.app.setting = real
+
     def test_subsonic_lists_stations_as_xml_and_json(self):
         sid = self.add("/plain", "Jazz & Blues")
         code, body, h = self.get("/rest/getInternetRadioStations.view?u=a&p=b&v=1.16.1&c=app")

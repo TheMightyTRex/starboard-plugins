@@ -10,7 +10,7 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence.
 
 - It reaches your home network and the internet, to find stations and to play them for you.
 - It opens its own page on your home network, at a port Starboard chooses: the player.
-- It keeps your station list in its own data folder, and gives it to other players as M3U, PLS and Subsonic internet radio. It reads nothing else of yours.
+- It keeps your station list in its own data folder, and gives it to other players as M3U, PLS, Subsonic internet radio and radio channels for Jellyfin Live TV. It reads nothing else of yours.
 
 ## Set up
 

@@ -21,6 +21,16 @@ Under **Your stations**, download your list as **M3U** or **PLS**, or import a f
 
 **Subsonic apps:** in a Subsonic app that plays internet radio, add this plug-in's address as the server. Any user name and password are accepted, so anyone on your home network can listen. The app lists your stations under internet radio. Radio answers nothing else of Subsonic's.
 
+## Jellyfin Live TV
+
+Your stations can be radio channels in Jellyfin's Live TV, so Jellyfin apps on a television or phone play them.
+
+1. In Jellyfin, go to **Dashboard**, then **Live TV**, then add a tuner of the type **M3U Tuner**.
+2. For **File or URL**, enter this plug-in's address followed by `/livetv.m3u`, such as `http://192.168.1.20:8798/livetv.m3u`.
+3. Save, then refresh the guide data. The stations appear under Live TV channels. Each is marked as radio in the list, which a Jellyfin that reads that mark shows as a radio channel.
+
+Jellyfin reads each station through this plug-in too, so a station with a plain `http://` address works. If Jellyfin reaches the server at another address than your browser does, enter it in **Address Jellyfin uses to reach this plug-in**.
+
 ## Find out more
 
 - [Install](install.md)

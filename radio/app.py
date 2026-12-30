@@ -56,6 +56,12 @@ def warning():
             "and a Chromecast needs https://. Set Web address in this plug-in's settings.")
 
 
+def jellyfin_stream(sid, host=""):
+    """A station's address for Jellyfin, which reaches this plug-in from the server: its own setting, else the address of the request."""
+    base = str(setting("jellyfin_address", "") or "").strip().rstrip("/") or (f"http://{host}" if host else "")
+    return f"{base}/stream/{sid}"
+
+
 def player_page():
     home = os.environ.get("STARBOARD_HOME_ADDRESS", "").rstrip("/")
     link = address() or home or "http://<this server>:<its port>"
@@ -151,6 +157,15 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_response(200)
                 self.send_header("Content-Type", "audio/x-mpegurl" if path.endswith("m3u") else "audio/x-scpls")
                 self.send_header("Content-Disposition", f'attachment; filename="stations.{path[-3:]}"')
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(data)
+                return None
+            if path == "/livetv.m3u":
+                data = lists.to_livetv(mine(), lambda i: jellyfin_stream(i, self.headers.get("Host", ""))).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/x-mpegurl")
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 if self.command != "HEAD":

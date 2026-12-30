@@ -29,6 +29,18 @@ def to_m3u(mine, url_of):
     return "\n".join(out) + "\n"
 
 
+def to_livetv(mine, url_of):
+    """The channel list Jellyfin's Live TV reads from an M3U tuner: each station a radio channel, in the owner's order."""
+    out = ["#EXTM3U"]
+    for s in mine:
+        q = lambda v: _line(v).replace('"', "")  # noqa: E731
+        logo = f' tvg-logo="{q(s["logo"])}"' if s.get("logo") else ""
+        group = f' group-title="{q(s["group"])}"' if s.get("group") else ""
+        out.append(f'#EXTINF:-1 tvg-id="radio-{s["id"]}" tvg-name="{q(s["name"])}" radio="true"{logo}{group},{_line(s["name"])}')
+        out.append(url_of(s["id"]))
+    return "\n".join(out) + "\n"
+
+
 def to_pls(mine, url_of):
     out = ["[playlist]"]
     for i, s in enumerate(mine, 1):
