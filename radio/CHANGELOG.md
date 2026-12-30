@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (30 December 2026)
+
+### Added
+- **Lists for other players:** download your stations as M3U or PLS, or import a file. The lists name this plug-in's own addresses, so they play over https:// and on a Chromecast.
+- **Subsonic internet radio:** a Subsonic phone app that uses this plug-in's address as its server lists and plays your stations. No password is asked for.
+
 ## 0.1.0 (30 December 2026)
 
 ### Added

@@ -75,7 +75,7 @@ def load():
         json.dump({}, f)
     os.environ.update(PLUGIN_RUN=run, PLUGIN_DATA=data, ALLOW_LOOPBACK="1")
     sys.path.insert(0, RADIO)
-    for name in ("sbplugin", "stations", "proxy", "directory", "page", "app"):
+    for name in ("sbplugin", "stations", "proxy", "directory", "lists", "page", "app"):
         sys.modules.pop(name, None)
     app = importlib.import_module("app")
     sys.path.remove(RADIO)
@@ -208,6 +208,58 @@ class Proxy(Case):
     def test_refused_without_the_test_switch(self):
         with self.assertRaises(self.app.proxy.ProxyError):
             self.app.proxy.open_station(self.base + "/plain")  # 127.0.0.1 is inside the network
+
+
+class Lists(Case):
+    def test_m3u_and_pls_carry_this_plug_ins_addresses_not_the_stations(self):
+        sid = self.add("/plain", "Jazz FM")
+        self.post("/api/stations/group", {"id": sid, "group": "Jazz"})
+        code, body, h = self.get("/stations.m3u")
+        text = body.decode()
+        self.assertEqual(code, 200)
+        self.assertIn("audio/x-mpegurl", h["Content-Type"])
+        self.assertIn(f'#EXTINF:-1 group-title="Jazz",Jazz FM\nhttp://127.0.0.1:{self.server.server_address[1]}/stream/{sid}', text)
+        self.assertNotIn(self.base, text)
+        pls = self.get("/stations.pls")[1].decode()
+        self.assertIn(f"File1=http://127.0.0.1:{self.server.server_address[1]}/stream/{sid}", pls)
+        self.assertIn("NumberOfEntries=1", pls)
+
+    def test_the_web_address_is_used_when_it_is_set(self):
+        sid = self.add("/plain")
+        real = self.app.setting
+        self.app.setting = lambda k, d=None: {"address": "https://radio.example"}.get(k, d)
+        try:
+            self.assertIn(f"https://radio.example/stream/{sid}", self.get("/stations.m3u")[1].decode())
+            self.assertIn(f"https://radio.example/stream/{sid}", self.get("/rest/getInternetRadioStations.view")[1].decode())
+        finally:
+            self.app.setting = real
+
+    def test_import_reads_m3u_and_pls_and_skips_what_is_not_a_station(self):
+        text = '#EXTM3U\n#EXTINF:-1 group-title="News",Daily\nhttp://a.example/x\nftp://b.example/y\nhttp://a.example/x\n'
+        code, d = self.post("/api/import", {"text": text})
+        self.assertEqual((code, d["added"]), (200, 1))
+        self.assertIn("skipped", d["said"])
+        s = json.loads(self.get("/api/stations")[1])["stations"][0]
+        self.assertEqual((s["name"], s["group"]), ("Daily", "News"))
+        self.assertEqual(self.post("/api/import", {"text": "[playlist]\nFile1=http://c.example/1\nTitle1=Two\n"})[1]["added"], 1)
+        self.assertEqual(self.post("/api/import", {"text": "javascript:alert(1)\nfile:///etc/passwd"})[1]["added"], 0)
+
+    def test_subsonic_lists_stations_as_xml_and_json(self):
+        sid = self.add("/plain", "Jazz & Blues")
+        code, body, h = self.get("/rest/getInternetRadioStations.view?u=a&p=b&v=1.16.1&c=app")
+        self.assertEqual(code, 200)
+        import xml.etree.ElementTree as ET
+        root = ET.fromstring(body)
+        ns = "{http://subsonic.org/restapi}"
+        self.assertEqual(root.get("status"), "ok")
+        st = root.find(f"{ns}internetRadioStations/{ns}internetRadioStation")
+        self.assertEqual((st.get("id"), st.get("name")), (sid, "Jazz & Blues"))
+        self.assertTrue(st.get("streamUrl").endswith("/stream/" + sid))
+        j = json.loads(self.get("/rest/getInternetRadioStations?f=json")[1])["subsonic-response"]
+        self.assertEqual(j["internetRadioStations"]["internetRadioStation"][0]["id"], sid)
+        self.assertEqual(ET.fromstring(self.get("/rest/ping.view")[1]).get("status"), "ok")
+        self.assertIn(b'valid="true"', self.get("/rest/getLicense.view")[1])
+        self.assertIn(b'status="failed"', self.get("/rest/getAlbumList2.view")[1])
 
 
 class Icy(unittest.TestCase):

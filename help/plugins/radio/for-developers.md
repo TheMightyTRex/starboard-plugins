@@ -10,6 +10,7 @@ Radio is a small Python program that uses only the standard library. Its code is
 | `stations.py` | The list, and the stations that a search returned, by id |
 | `directory.py` | Radio Browser: search, a play count, one vote every 10 minutes |
 | `proxy.py` | The stream proxy and its checks |
+| `lists.py` | M3U and PLS to write and read, and the part of Subsonic that lists internet radio stations |
 | `page.py` | The player page |
 
 ## The stream proxy

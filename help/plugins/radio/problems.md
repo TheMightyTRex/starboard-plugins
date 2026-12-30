@@ -9,6 +9,7 @@ q: What goes wrong?
   A station does not play -> q2
   The player page does not open -> 1
   A search finds nothing -> 2
+  A phone app shows no stations -> 7
 q2: What does it say?
   Stations with http:// do not play in my page -> 3
   The station answered an error -> 4
@@ -20,6 +21,7 @@ q2: What does it say?
 4: Try the station again later #try-the-station-again-later
 5: Turn on stations on your home network #turn-on-stations-on-your-home-network
 6: Raise the most listeners #raise-the-most-listeners
+7: Check the app and the list #a-phone-app-shows-no-stations
 ```
 
 ## Check Radio is running
@@ -47,6 +49,10 @@ Radio refuses a station whose address is inside your network, so a station list 
 ## Raise the most listeners
 
 Each listener holds one connection to a station. Raise **Most listeners at once**, up to 32, or wait until someone stops.
+
+## A phone app shows no stations
+
+The app needs this plug-in's address as its server, and your list needs at least one station. Radio answers only the internet radio part of Subsonic, so an app that needs music from the same server shows none. If the app needs `https://`, set **Web address of this plug-in** first.
 
 ## Find out more
 
