@@ -3,7 +3,7 @@
  "id": "radio-station",
  "name": "Create your own radio station",
  "version": "0.2.0",
- "description": "Create your own radio station makes a station from your own music, with jingles, themed time blocks and shows that pick songs by their tags, and a top of the hour with a bed, pips and the time. It plays only while someone listens.",
+ "description": "A radio station of your own from your music, with jingles, time blocks, shows that pick songs by their tags, and a top of the hour with a bed, pips and the time. Plays only while someone listens.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/radio-station",
@@ -100,8 +100,10 @@
    "version": "0.2.0",
    "date": "2026-12-31",
    "added": [
-    "**Time blocks:** a day or days and a start and end time, such as a 90s hour on Friday from 20:00 to 21:00, with up to 5 jingles of their own and a bed of their own. Block jingles play instead of the station's jingles, or as well as them. A block that ends before it starts runs over midnight. Blocks cannot overlap. A block never cuts a song off.",
-    "**Shows:** a block that picks its songs from the tags in your music: a year or range of years, genres, artists, albums and a lowest rating, each with a list to include and to leave out, and no repeat of a song or artist inside a gap you set. The page says how many songs match before you save, and lists the songs with no year. A show with too few matching songs plays the station's own music and says so."
+    "**Time blocks:** a day or days and a start and end time, such as a 90s hour on Friday from 20:00 to 21:00, with up to 5 jingles of their own and a bed of their own.",
+    "**Block jingles** play instead of the station's jingles, or as well as them. A block that ends before it starts runs over midnight, blocks cannot overlap, and a block never cuts a song off.",
+    "**Shows:** a block that picks its songs from the tags in your music: years, genres, artists, albums and a lowest rating, each with a list to include and to leave out, and no repeat inside a gap you set.",
+    "**Check before you save:** the page says how many songs match and lists the songs with no year. A show with too few matches plays the station's own music and says so."
    ]
   },
   {

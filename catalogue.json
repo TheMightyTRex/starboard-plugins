@@ -925,7 +925,7 @@
   {
    "id": "radio-station",
    "name": "Create your own radio station",
-   "description": "Create your own radio station makes a station from your own music, with jingles, themed time blocks and shows that pick songs by their tags, and a top of the hour with a bed, pips and the time. It plays only while someone listens.",
+   "description": "A radio station of your own from your music, with jingles, time blocks, shows that pick songs by their tags, and a top of the hour with a bed, pips and the time. Plays only while someone listens.",
    "kind": "Home",
    "author": "TheMightyTRexUK",
    "permissions": [
