@@ -21,10 +21,16 @@ def probe(path):
         dur = float(f.get("duration"))
     except (TypeError, ValueError):
         return None
+    rating = None
+    try:
+        r = float(t.get("rating") or t.get("fmps_rating") or "")
+        rating = round(r * 5) if r <= 1 else (round(r) if r <= 5 else min(5, max(1, round(r / 20))))  # 0 to 1, 1 to 5 or 0 to 100
+    except ValueError:
+        pass
     year = (t.get("date") or t.get("year") or t.get("originalyear") or "")[:4]
     stem = os.path.splitext(os.path.basename(path))[0]
     return {"title": t.get("title") or stem, "artist": t.get("artist") or t.get("album_artist") or "", "album": t.get("album", ""),
-            "year": int(year) if year.isdigit() else None, "genre": t.get("genre", ""), "dur": round(dur, 2)}
+            "year": int(year) if year.isdigit() else None, "genre": t.get("genre", ""), "rating": rating, "dur": round(dur, 2)}
 
 
 def scan(places, cache, probe_fn=probe, limit=20000):

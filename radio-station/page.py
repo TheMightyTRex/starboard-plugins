@@ -72,6 +72,40 @@ fieldset { border: 1px solid var(--color-border); border-radius: .5rem; margin: 
 </div>
 </section>
 
+<section aria-labelledby="blocksh">
+<h2 id="blocksh">Time blocks and shows</h2>
+<p>A block is a day or days and a time, with up to 5 jingles and a bed of its own. A show is a block that picks its songs from the tags in your music, such as the years 1990 to 1999. A block never cuts a song off: a change waits for the song to end.</p>
+<p id="blockwarn" class="notice" hidden></p>
+<ul id="blocklist" aria-label="Your blocks and shows"></ul>
+<form id="blockform" aria-labelledby="bfh">
+<fieldset><legend id="bfh">Add a block or show</legend>
+<label>Name<input name="name" required maxlength="60" autocomplete="off"></label>
+<fieldset><legend>Days</legend><div id="days" class="row"></div></fieldset>
+<div class="row"><label>Starts<input name="start" type="time" required value="20:00"></label><label>Ends<input name="end" type="time" required value="21:00"></label></div>
+<p>Ends before it starts runs over midnight, such as 23:00 to 01:00.</p>
+<div id="bjingles"></div>
+<label>The block's jingles<select name="jingle_mode"><option value="replace">Play instead of the station's jingles</option><option value="add">Play as well as the station's jingles</option></select></label>
+<div id="bbed"></div>
+<label class="check"><input type="checkbox" id="isshow">This block is a show that picks songs from their tags</label>
+<fieldset id="rules2" hidden><legend>Show rules</legend>
+<div class="row"><label>Year from<input name="year_from" type="number" min="1900" max="2100"></label><label>Year to<input name="year_to" type="number" min="1900" max="2100"></label></div>
+<label>Genres to play (separate with commas)<input name="genres" autocomplete="off"></label>
+<label>Genres to leave out<input name="not_genres" autocomplete="off"></label>
+<label>Artists to play<input name="artists" autocomplete="off"></label>
+<label>Artists to leave out<input name="not_artists" autocomplete="off"></label>
+<label>Albums to play<input name="albums" autocomplete="off"></label>
+<label>Albums to leave out<input name="not_albums" autocomplete="off"></label>
+<div class="row"><label>Lowest rating<select name="min_rating"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Songs before a song repeats<input name="gap_songs" type="number" min="0" max="200" value="30"></label>
+<label>Songs before the same artist<input name="gap_artists" type="number" min="0" max="20" value="3"></label></div>
+<div class="row"><button id="checkshow" type="button">Check how many songs match</button></div>
+<p id="showcount" role="status"></p>
+<ul id="noyear" aria-label="Songs with no year"></ul>
+</fieldset>
+<div class="row"><button type="submit">Save block</button><button id="cancelblock" type="button">Start again</button></div>
+</fieldset>
+</form>
+</section>
 <section aria-labelledby="rulesh">
 <h2 id="rulesh">Rules</h2>
 <form id="rules">
@@ -110,7 +144,7 @@ function btn(text, label, fn) {
   return b;
 }
 async function save(patch, said) {
-  try { const d = await api("api/station", patch); cfg = d.station; draw(d); say(said); } catch (e) { say(e.message); }
+  try { const d = await api("api/station", patch); cfg = d.station; draw(d); say(said); setTimeout(load, 3000); } catch (e) { say(e.message); }
 }
 function drawPlaces() {
   const box = $("#places");
@@ -129,8 +163,8 @@ function drawPlaces() {
     box.append(ul, btn("Choose a folder or file", "Choose a folder or file for " + title, () => openPicker(key, many, title)));
   }
 }
-async function openPicker(key, many, title) {
-  target = {key, many};
+async function openPicker(key, many, title, onpick) {
+  target = {key, many, onpick};
   $("#pickh").textContent = "Choose for " + title;
   $("#picker").hidden = false;
   await browse("");
@@ -149,7 +183,8 @@ async function browse(place) {
   } catch (e) { say(e.message); }
 }
 function choose(place) {
-  const {key, many} = target;
+  const {key, many, onpick} = target;
+  if (onpick) { $("#picker").hidden = true; onpick(place); return; }
   const value = many ? (cfg[key].includes(place) ? cfg[key] : cfg[key].concat([place])) : place;
   $("#picker").hidden = true;
   save({[key]: value}, place + " chosen.");
@@ -190,6 +225,77 @@ $("#rules").onsubmit = (ev) => {
 $("#pickclose").onclick = () => { $("#picker").hidden = true; say("Closed."); };
 $("#rescan").onclick = async () => { say("Scanning the music..."); try { const d = await api("api/scan", {}); say(d.said); load(); } catch (e) { say(e.message); } };
 $("#addradio").onclick = async () => { try { say((await api("api/register", {})).said); } catch (e) { say(e.message); } };
+
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+let blocks = [], draft = {jingles: [], bed: ""}, editing = "";
+function drawDays(chosen) {
+  $("#days").replaceChildren(...DAYS.map((n, i) => { const l = document.createElement("label"), c = document.createElement("input"); l.className = "check"; c.type = "checkbox"; c.value = i; c.checked = chosen.includes(i); l.append(c, document.createTextNode(n)); return l; }));
+}
+function drawDraft() {
+  const j = $("#bjingles"); j.replaceChildren();
+  const h = document.createElement("p"); h.textContent = "Block jingles (up to 5 files): " + (draft.jingles.length ? "" : "none chosen."); j.append(h);
+  const ul = document.createElement("ul"); ul.setAttribute("aria-label", "Block jingles");
+  for (const p of draft.jingles) { const li = document.createElement("li"), n = document.createElement("span"); n.className = "name"; n.textContent = p; li.append(n, btn("Remove", "Remove " + p + " from the block jingles", () => { draft.jingles = draft.jingles.filter((x) => x !== p); drawDraft(); })); ul.append(li); }
+  j.append(ul, btn("Choose jingles", "Choose jingles for the block", () => openPicker("", true, "the block's jingles", (p) => { if (!draft.jingles.includes(p)) draft.jingles.push(p); drawDraft(); say(p + " chosen.");})));
+  const b = $("#bbed"); b.replaceChildren();
+  const p = document.createElement("p"); p.textContent = "Block bed: " + (draft.bed || "the station's beds"); b.append(p, btn("Choose a bed", "Choose a bed for the block", () => openPicker("", false, "the block's bed", (x) => { draft.bed = x; drawDraft(); say(x + " chosen."); })));
+  if (draft.bed) b.append(btn("Use the station's beds", "Use the station's beds in this block", () => { draft.bed = ""; drawDraft(); }));
+}
+function rulesOf() {
+  const f = $("#blockform").elements;
+  if (!$("#isshow").checked) return null;
+  const o = {};
+  for (const k of ["year_from", "year_to", "genres", "not_genres", "artists", "not_artists", "albums", "not_albums", "min_rating", "gap_songs", "gap_artists"]) o[k] = f[k].value;
+  return o;
+}
+function blockOf() {
+  const f = $("#blockform").elements;
+  return {id: editing, name: f.name.value, days: [...document.querySelectorAll("#days input:checked")].map((c) => +c.value), start: f.start.value, end: f.end.value,
+          jingles: draft.jingles, jingle_mode: f.jingle_mode.value, bed: draft.bed, rules: rulesOf()};
+}
+function fillForm(b) {
+  const f = $("#blockform").elements;
+  editing = b ? b.id : "";
+  draft = {jingles: b ? [...b.jingles] : [], bed: b ? b.bed : ""};
+  f.name.value = b ? b.name : ""; f.start.value = b ? b.start : "20:00"; f.end.value = b ? b.end : "21:00"; f.jingle_mode.value = b ? b.jingle_mode : "replace";
+  drawDays(b ? b.days : []);
+  const r = b && b.rules; $("#isshow").checked = !!r; $("#rules2").hidden = !r;
+  for (const k of ["year_from", "year_to", "min_rating", "gap_songs", "gap_artists"]) f[k].value = r && r[k] != null ? r[k] : (k === "gap_songs" ? 30 : k === "gap_artists" ? 3 : "");
+  for (const k of ["genres", "not_genres", "artists", "not_artists", "albums", "not_albums"]) f[k].value = r ? r[k].join(", ") : "";
+  $("#bfh").textContent = b ? "Change " + b.name : "Add a block or show";
+  $("#showcount").textContent = ""; $("#noyear").replaceChildren();
+  drawDraft();
+}
+function drawBlocks() {
+  const ul = $("#blocklist"); ul.replaceChildren();
+  for (const b of blocks) {
+    const li = document.createElement("li"), n = document.createElement("span"); n.className = "name";
+    const r = b.rules ? " Show: " + [b.rules.year_from || b.rules.year_to ? (b.rules.year_from || "") + " to " + (b.rules.year_to || "") : "", ...["genres", "artists", "albums"].filter((k) => b.rules[k].length).map((k) => k + " " + b.rules[k].join(", "))].filter(Boolean).join("; ") + "." : "";
+    n.textContent = b.name + ": " + b.days.map((d) => DAYS[d].slice(0, 3)).join(", ") + " " + b.start + " to " + b.end + ". " + b.jingles.length + " jingles." + r;
+    li.append(n, btn("Change", "Change " + b.name, () => { fillForm(b); $("#bfh").scrollIntoView(); $("#blockform").elements.name.focus(); }), btn("Remove", "Remove " + b.name, async () => { try { const d = await api("api/blocks", {action: "remove", id: b.id}); blocks = d.blocks; drawBlocks(); say(b.name + " removed."); } catch (e) { say(e.message); } }));
+    ul.append(li);
+  }
+  if (!blocks.length) { const li = document.createElement("li"); li.textContent = "No blocks yet. The station's own jingles and music play all day."; ul.append(li); }
+}
+async function loadBlocks() {
+  try { const d = await api("api/blocks"); blocks = d.blocks; drawBlocks(); $("#blockwarn").hidden = !d.warnings.length; $("#blockwarn").textContent = d.warnings.join(" "); } catch (e) { say(e.message); }
+}
+$("#isshow").onchange = (ev) => { $("#rules2").hidden = !ev.target.checked; };
+$("#checkshow").onclick = async () => {
+  try {
+    const d = await api("api/blocks/preview", {rules: rulesOf()});
+    $("#showcount").textContent = d.matching + " of " + d.total + " songs match." + (d.enough ? "" : " The show needs at least " + d.minimum + ", so the station's own music would play instead.") + (d.no_year_count ? " " + d.no_year_count + " songs have no year, so a year range leaves them out." : "");
+    $("#noyear").replaceChildren(...d.no_year.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+    say($("#showcount").textContent);
+  } catch (e) { say(e.message); }
+};
+$("#blockform").onsubmit = async (ev) => {
+  ev.preventDefault();
+  try { const d = await api("api/blocks", {action: "save", block: blockOf()}); blocks = d.blocks; drawBlocks(); fillForm(null); say("Saved."); } catch (e) { say(e.message); }
+};
+$("#cancelblock").onclick = () => { fillForm(null); say("Form cleared."); };
+fillForm(null);
+loadBlocks();
 load();
 setInterval(poll, 10000);
 poll();

@@ -27,6 +27,9 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence. Needs the Radio plug-in.
 - **End on the hour:** picks the bed whose length fits the gap best, so it is trimmed as little as possible.
 - **Pips:** five short tones a second apart and a long one on the hour, made by the plug-in at 1000 Hz. The long one starts on the hour and lasts half a second.
 
+- **Time blocks:** a block is a day or days and a time with up to 5 jingles and a bed of its own. A 90s hour on Friday is `20:00` to `21:00` on Friday with its own five jingles. A block never cuts a song off: a change waits for the song to end.
+- **Shows:** a block that picks its songs from the tags, such as the years 1990 to 1999, with genres, artists, albums and a lowest rating if you like. Fewer than 10 matching songs plays the station's own music instead.
+
 ## How it keeps you safe
 
 - A folder or file can be chosen only inside the music and radio folders. A path that leaves them, or a link out of them, is refused.

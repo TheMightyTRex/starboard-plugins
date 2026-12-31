@@ -12,12 +12,14 @@ q: What goes wrong?
   Radio did not take the station -> 4
   The hour does not come out right -> 5
   The page cannot write to the radio folder -> 6
+  A block or show does not play -> 7
 1: Set the station up #set-the-station-up
 2: Choose the music and scan #choose-the-music-and-scan
 3: Check the stream #check-the-stream
 4: Check the addresses #check-the-addresses
 5: Check the rules #check-the-rules
 6: Allow the radio folder #allow-the-radio-folder
+7: Check the block #check-the-block
 ```
 
 ## Set the station up
@@ -43,6 +45,10 @@ The top of the hour needs a bed, pips or spoken words turned on. Without beds in
 ## Allow the radio folder
 
 The plug-in writes to the radio folder inside your media folder. If it says it cannot, make the folder yourself, or check that your media folder is not read only.
+
+## Check the block
+
+Blocks use the station's clock, which is the time of the computer the plug-in runs on. Check the days and times, and that the block does not end before a song that started in it. A song that started in the block plays to its end. A show with fewer than 10 matching songs plays the station's own music: use **Check how many songs match**, and tag the songs that have no year.
 
 ## Find out more
 

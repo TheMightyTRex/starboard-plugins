@@ -8,6 +8,7 @@ The station page uses the design system's colours, focus ring and light and dark
 - **A spoken status.** What happened (saved, chosen, scanned, an error) is said in one status line that a screen reader reads out without moving your place.
 - **The picker works with the keyboard.** Every folder and file has its own buttons, named for what they do, such as **Open Jazz** and **Choose the file intro.mp3**. Focus moves to the picker when it opens.
 - **Every button names what it changes,** such as **Remove music from Jingles**.
+- **Blocks are made with ordinary fields:** a checkbox for each day, time fields and buttons. A message says plainly why a block was refused, such as a sixth jingle or an overlap.
 - **Large controls.** Buttons and fields are at least 44 pixels high.
 - **The time is spoken as well as sounded,** if you choose it: the pips are not the only sign of the hour.
 - **Its logo,** a mast with waves on both sides, has the text description "Create your own radio station logo".

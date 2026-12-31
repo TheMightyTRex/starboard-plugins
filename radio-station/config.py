@@ -5,7 +5,7 @@ import roots
 
 DEFAULTS = {"name": "", "slogan": "", "folder": "", "music": [], "jingles": [], "beds": [], "pips_file": "",
             "jingle_every": 4, "jingle_gap_minutes": 8, "bed_to_hour": False, "end_on_hour": False, "pips": False,
-            "speech": "none", "bed_max_seconds": 180, "language": "en"}
+            "speech": "none", "bed_max_seconds": 180, "language": "en", "blocks": []}
 SPEECH = ("none", "song", "time", "both")
 LISTS = ("music", "jingles", "beds")
 MOST_PLACES = 30
