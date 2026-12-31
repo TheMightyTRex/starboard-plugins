@@ -138,7 +138,7 @@
   }
   /* Menu items run edge to edge across their menu, with no gap at the sides and square ends (owner, 18 November 2026:
      "I dont want a gap between the edges"); the menu itself keeps its round corners. */
-  :where(.menu [role^="menuitem"], .rail a, .rail__search, .rail__feedback, .menu-tabs a, .top-links a, .side-tree summary,
+  :where(.menu [role^="menuitem"], .rail a, .rail__search, .rail__feedback, .tabs__tab, .top-links a, .side-tree summary,
          .side-tree li a, .side-tree__home, .phone-menu__section > button) {
     border-radius: 0;
   }
@@ -192,7 +192,7 @@
   /* Hover on every menu (owner, 18 November 2026: "more of a contrast to the background"): a light fill and an edge
      in --color-hover-edge, at least 3:1 against the menu behind it in every theme and with every accent. The current
      item keeps its soft accent fill and the accent bar, so the two are never alike. */
-  :where(.menu [role^="menuitem"], .rail a, .rail__search, .rail__feedback, .menu-tabs a, .top-links a, .side-tree summary,
+  :where(.menu [role^="menuitem"], .rail a, .rail__search, .rail__feedback, .tabs__tab, .top-links a, .side-tree summary,
          .side-tree li a, .side-tree__home, .phone-menu__section > button, .phone-menu a, .folder-list [role="option"],
          .folder-place):hover {
     background-color: var(--list-hover-bg);
@@ -287,7 +287,7 @@
     height: var(--header-h);
     padding-right: var(--space-4);
   }
-  .site-header__bar > :not(.menu-tabs) {
+  .site-header__bar > :not(.tabs) {
     align-self: center;
   }
   .site-header__brand {
@@ -315,94 +315,32 @@
     border-top: 1px solid var(--color-divider);
   }
 
-  /* Menu tabs: 1st level (row 1) and 2nd level (row 2) share one look. Icons on both. */
-  .menu-tabs {
+  /* Page tabs: the level 2 menu is the tabs part (.tabs.tabs--links.tabs--overflow). In the header it fills the row, with
+     no rule of its own under it (the header has one), and its tabs are as tall as the row. */
+  .site-header .tabs {
     display: flex;
-    align-items: stretch;
-    min-width: 0;
     height: 100%;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    overflow-x: auto;
-    scrollbar-width: none;
+    min-width: 0;
+    gap: 0;
   }
-  .menu-tabs::-webkit-scrollbar {
-    display: none;
+  .site-header .tabs__bar {
+    flex: 1 1 auto;
+    height: 100%;
+    border-bottom: 0;
   }
-  .menu-tabs a {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 0 var(--space-4);
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-strong);
-    white-space: nowrap;
-    text-decoration: none;
+  .site-header .tabs__list {
+    height: 100%;
   }
-  .menu-tabs a:hover {
-    color: var(--color-text);
+  .site-header .tabs__tab {
+    min-height: 0;
   }
-  .menu-tabs a[aria-current="page"],
-  .menu-tabs a[aria-current="page"]:hover {
+  /* More is as tall as the row, with its label on the same line as the other tabs'. */
+  .site-header .tabs__more {
+    display: flex;
+  }
+  .site-header .tabs__tab[aria-current="page"] {
     background: var(--color-control-active);
-    color: var(--color-text);
   }
-  /* A bar under the current page, so it does not rely on colour alone. */
-  .menu-tabs a[aria-current="page"]::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0 0;
-    height: var(--current-bar-w);
-    background: var(--color-accent);
-  }
-  .menu-tabs a:focus-visible {
-    outline-offset: calc(-1 * var(--focus-w));
-  }
-  /* When the names do not fit, icons only; the names stay as tooltips and for screen readers. */
-  .menu-tabs.is-compact a {
-    padding: 0 var(--space-3);
-  }
-  .menu-tabs.is-compact .menu-tabs__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  /* Every 2nd level menu row (.site-header__tabs) condenses the same way; the 1st level row is not changed (owner, 26 November 2026, from the plug-in tabs): when the names do not fit
-     (SharedComponents.fitHeader measures it, so large text, wider spacing and translations are handled) the row shows
-     icons only, each tab 44px wide, and the current tab and the tab with focus keep their name beside the icon. When even
-     that is too wide the row scrolls sideways; a fade on the edge with more tabs beyond it says so (.can-scroll-start and
-     .can-scroll-end, set by SharedComponents.fitHeader, because a style attribute is not allowed). The bar under the
-     current tab, its name and the focus ring carry the state without colour. */
-  .site-header__tabs .menu-tabs.is-compact a {
-    flex: none;
-    min-width: var(--control-h);
-    justify-content: center;
-    padding-inline: calc((var(--control-h) - 18px) / 2);
-  }
-  .site-header__tabs .menu-tabs.is-compact a[aria-current="page"],
-  .site-header__tabs .menu-tabs.is-compact a:focus-visible {
-    padding-inline: var(--space-4);
-  }
-  .site-header__tabs .menu-tabs.is-compact a[aria-current="page"] .menu-tabs__label,
-  .site-header__tabs .menu-tabs.is-compact a:focus-visible .menu-tabs__label {
-    position: static;
-    width: auto;
-    height: auto;
-    max-width: min(14rem, calc(100vw - 7rem));
-    overflow: hidden;
-    clip-path: none;
-    text-overflow: ellipsis;
-  }
-  .site-header__tabs .menu-tabs:is(.can-scroll-start, .can-scroll-end) {
-    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start, 0), #000 calc(100% - var(--fade-end, 0)), transparent);
-  }
-  .site-header__tabs .menu-tabs.can-scroll-start { --fade-start: 28px; }
-  .site-header__tabs .menu-tabs.can-scroll-end { --fade-end: 28px; }
   /* When even the icons do not fit (large text, wider spacing, a long server name), the header gives way in steps
      instead of cutting items off or squeezing the search box (DASH-437). SharedComponents.setupHeaderFit measures the
      header and adds one class at a time to .site-header until everything fits:
@@ -429,7 +367,7 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .site-header.is-crowded .site-header__bar > .menu-tabs {
+  .site-header.is-crowded .site-header__bar > .tabs {
     display: none;
   }
 
@@ -604,6 +542,364 @@
   .with-rail {
     padding-left: var(--rail-w);
   }
+
+  /* Side menu (DASH-943, TheMightyTRexUK, 30 December 2026): every page, grouped by task, as an accordion. One group is
+     open at a time (<details name>), the group of the current page starts open. Each group's heading is a round dot with
+     a plain round dot: filled for the open group, a ring for the others, with no icon in the wide menu.
+     The current page has a dot before its name, bold words and aria-current="page". Fold it to icons only with
+     .side-nav__fold (the page keeps the choice; the folded state is the class side-nav-folded on the root element).
+     On phones it is a drawer from the Menu button. Never colour alone: a filled dot against a ring, bold words and
+     the page dot all stay in forced colours and High contrast. */
+  :root {
+    /* Grows with text size, but never past about a quarter of the window, so the page keeps room at large text. */
+    --side-nav-w: max(272px, min(calc(272px * var(--size-scale)), 24vw));
+    --side-nav-folded-w: calc(76px * var(--size-scale));
+  }
+  .with-side-nav {
+    padding-left: var(--side-nav-w);
+  }
+  :root.side-nav-folded .with-side-nav {
+    padding-left: var(--side-nav-folded-w);
+  }
+  .side-nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--layer-header);
+    width: var(--side-nav-w);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    box-sizing: border-box;
+    background: var(--color-rail, var(--color-header));
+    border-right: 1px solid var(--color-divider);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  /* Nothing in the menu shrinks to fit: when the groups and the foot are taller than the window the menu scrolls. */
+  .side-nav > * {
+    flex-shrink: 0;
+  }
+  .side-nav__label {
+    hyphens: manual;
+    overflow-wrap: normal;
+  }
+  .side-nav > * {
+    flex-shrink: 0;
+  }
+  .side-nav__top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) 0 var(--space-2) var(--space-2);
+  }
+  .side-nav__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    color: var(--color-text);
+    font-weight: var(--weight-heading);
+    font-size: var(--text-md);
+    text-decoration: none;
+  }
+  .side-nav__fold {
+    margin-left: auto;
+  }
+  .side-nav__fold .i-unfold,
+  :root.side-nav-folded .side-nav__fold .i-fold {
+    display: none;
+  }
+  :root.side-nav-folded .side-nav__fold .i-unfold {
+    display: inline-block;
+  }
+  .side-nav__search {
+    margin-bottom: var(--space-2);
+  }
+  .side-nav__group > summary,
+  .side-nav__link,
+  .side-nav__tool {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--control-h);
+    padding: 0 var(--space-3);
+    box-sizing: border-box;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+  }
+  .side-nav__group > summary {
+    list-style: none;
+    font-weight: var(--weight-heading);
+  }
+  .side-nav__group > summary::-webkit-details-marker {
+    display: none;
+  }
+  .side-nav__group[data-current] > summary {
+    color: var(--color-accent);
+  }
+  .side-nav__group > summary:hover,
+  .side-nav__link:hover,
+  .side-nav__tool:hover {
+    background-color: var(--list-hover-bg);
+    box-shadow: inset 0 0 0 1px var(--color-hover-edge);
+  }
+  .side-nav :is(summary, a, button):focus-visible {
+    outline: var(--focus-w) solid var(--color-focus);
+    outline-offset: calc(var(--focus-w) * -1);
+  }
+  /* The group dot: a plain round dot, filled when the group is open, a ring when it is shut. It holds no number: the page
+     count is in the group's name for screen readers (a visually hidden ", N pages"). */
+  .side-nav__count {
+    flex: none;
+    display: inline-block;
+    width: calc(14px * var(--size-scale));
+    height: calc(14px * var(--size-scale));
+    box-sizing: border-box;
+    border: 2px solid currentColor;
+    border-radius: var(--radius-round);
+    order: -1;
+  }
+  .side-nav__group[open] > summary .side-nav__count {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+  .side-nav__icon {
+    display: none;
+    flex: none;
+  }
+  .side-nav__chev {
+    margin-left: auto;
+    display: inline-flex;
+    transition: transform var(--motion-fast, 120ms);
+  }
+  .side-nav__group[open] > summary .side-nav__chev {
+    transform: rotate(180deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not(.pref-motion-off) .side-nav__chev { transition: none; }
+  }
+  .side-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 2px 0 var(--space-2) var(--space-5);
+    padding: 0 0 0 var(--space-3);
+    border-left: 1px solid var(--color-divider);
+    list-style: none;
+  }
+  .side-nav__link .icon,
+  .side-nav__link > svg {
+    flex: none;
+  }
+  .side-nav__link[aria-current="page"] {
+    font-weight: var(--weight-heading);
+  }
+  /* The page dot: a filled dot on the sub-menu line, before the page's name. */
+  .side-nav__link[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--space-3) * -1 - 5px);
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-radius: var(--radius-round);
+    background: var(--color-accent);
+    border: 2px solid var(--color-header);
+    box-sizing: border-box;
+  }
+  .side-nav__link .count,
+  .side-nav__link .side-nav__badge {
+    margin-left: auto;
+  }
+  .side-nav__end {
+    margin-top: auto;
+    padding-top: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    border-top: 1px solid var(--color-divider);
+  }
+  .side-nav__version {
+    padding: var(--space-1) var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  .side-nav__backdrop,
+  .side-nav-open-button {
+    display: none;
+  }
+  /* Folded: icons only. The dot gives way to the group's icon; names stay for screen readers and show beside the item on
+     hover and focus. */
+  :root.side-nav-folded .side-nav {
+    width: var(--side-nav-folded-w);
+    padding-inline: var(--space-2);
+    overflow: visible;
+  }
+  :root.side-nav-folded .side-nav__top {
+    flex-direction: column;
+    padding: var(--space-1) 0 var(--space-2);
+  }
+  :root.side-nav-folded .side-nav__fold {
+    margin-left: 0;
+  }
+  :root.side-nav-folded .side-nav__count,
+  :root.side-nav-folded .side-nav__chev {
+    display: none;
+  }
+  :root.side-nav-folded .side-nav__icon {
+    display: inline-block;
+  }
+  :root.side-nav-folded .side-nav__group > summary,
+  :root.side-nav-folded .side-nav__link,
+  :root.side-nav-folded .side-nav__tool {
+    justify-content: center;
+    padding: 0;
+  }
+  :root.side-nav-folded .side-nav__list {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  :root.side-nav-folded .side-nav__link[aria-current="page"]::before {
+    left: 4px;
+  }
+  :root.side-nav-folded .side-nav__search .input,
+  :root.side-nav-folded .side-nav__brand-name,
+  :root.side-nav-folded .side-nav__version {
+    display: none;
+  }
+  :root.side-nav-folded .side-nav__search .search-field__btn {
+    position: static;
+    width: 100%;
+    height: var(--control-h);
+    color: var(--color-text);
+  }
+  :root.side-nav-folded .side-nav__label,
+  :root.side-nav-folded .side-nav__link .count,
+  :root.side-nav-folded .side-nav__badge {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* The name beside the icon while hovering or focused. */
+  :root.side-nav-folded .side-nav :is(.side-nav__group > summary, .side-nav__link, .side-nav__tool):is(:hover, :focus-visible) .side-nav__label {
+    position: absolute;
+    left: calc(100% + var(--space-2));
+    top: 50%;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    transform: translateY(-50%);
+    z-index: 1;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    font-weight: var(--weight-strong);
+    box-shadow: var(--shadow-raised);
+  }
+  @media (forced-colors: active) {
+    .side-nav__count,
+    .side-nav__link[aria-current="page"]::before {
+      forced-color-adjust: none;
+    }
+    .side-nav__count {
+      border-color: CanvasText;
+      color: CanvasText;
+      background: Canvas;
+    }
+    .side-nav__group[open] > summary .side-nav__count {
+      background: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+    .side-nav__link[aria-current="page"]::before {
+      background: Highlight;
+      border-color: Canvas;
+    }
+    .side-nav__group[data-current] > summary {
+      color: LinkText;
+    }
+  }
+  /* High contrast: the dots get a stronger edge. */
+  :root.pref-contrast .side-nav__count {
+    border-width: 3px;
+  }
+  @media (max-width: 720px) {
+    .with-side-nav,
+    :root.side-nav-folded .with-side-nav {
+      padding-left: 0;
+    }
+    .side-nav,
+    :root.side-nav-folded .side-nav {
+      z-index: var(--layer-panel);
+      width: min(340px, 86vw);
+      padding: var(--space-3);
+      overflow: hidden auto;
+      visibility: hidden;
+      transform: translateX(-102%);
+      box-shadow: var(--shadow-raised);
+    }
+    :root.side-nav-open .side-nav {
+      visibility: visible;
+      transform: none;
+    }
+    :root:not(.pref-motion-off) .side-nav {
+      transition: transform var(--motion-panel), visibility 0s linear 200ms;
+    }
+    :root:not(.pref-motion-off).side-nav-open .side-nav {
+      transition: transform var(--motion-panel);
+    }
+    .side-nav__fold {
+      display: none;
+    }
+    :root.side-nav-folded .side-nav__top { flex-direction: row; }
+    :root.side-nav-folded .side-nav__count { display: inline-block; }
+    :root.side-nav-folded .side-nav__chev { display: inline-flex; }
+    :root.side-nav-folded .side-nav__icon { display: none; }
+    :root.side-nav-folded .side-nav__search .input,
+    :root.side-nav-folded .side-nav__brand-name { display: revert; }
+    :root.side-nav-folded .side-nav__search .search-field__btn { position: absolute; width: var(--control-h); }
+    :root.side-nav-folded .side-nav__group > summary,
+    :root.side-nav-folded .side-nav__link,
+    :root.side-nav-folded .side-nav__tool { justify-content: flex-start; padding: 0 var(--space-3); }
+    :root.side-nav-folded .side-nav__list { margin-left: var(--space-5); padding-left: var(--space-3); border-left: 1px solid var(--color-divider); }
+    :root.side-nav-folded .side-nav__link[aria-current="page"]::before { left: calc(var(--space-3) * -1 - 5px); }
+    :root.side-nav-folded .side-nav__label,
+    :root.side-nav-folded .side-nav__link .count,
+    :root.side-nav-folded .side-nav__badge { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+    :root.side-nav-folded .side-nav__version { display: revert; }
+    .side-nav-open-button {
+      display: inline-flex;
+    }
+    .side-nav__backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: calc(var(--layer-panel) - 1);
+      background: var(--color-backdrop, rgba(0, 0, 0, 0.4));
+    }
+    .side-nav__backdrop[hidden] {
+      display: none;
+    }
+  }
   /* The server's own name, up to 10 characters, at the start of the level 1 menu, as plain text with no
      icon (TheMightyTRexUK, 4 November 2026). A label, not a link: it names the server the page is about. */
   .site-header__server {
@@ -771,6 +1067,7 @@
   }
   .page-head__summary {
     color: var(--color-text-muted);
+    overflow-wrap: anywhere;  /* a class name or a path in the summary never pushes the page sideways (DASH-1004) */
   }
   .page-head .actions {
     margin-left: auto;
@@ -1039,6 +1336,7 @@
   }
   .field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);  /* a wide control or a long word never makes the field wider than its column (DASH-1004) */
     gap: var(--space-1);
     min-width: 0;
   }
@@ -1051,6 +1349,7 @@
   .hint {
     color: var(--color-text-muted);
     font-size: var(--text-sm);
+    overflow-wrap: anywhere;  /* a file name in a hint breaks at the edge at large text (DASH-1004) */
   }
   /* A link that opens a new tab: its words, then the external-link icon (LIBRARY.md, Links). */
   a[target="_blank"] > .i:last-child {
@@ -1233,6 +1532,12 @@
     flex: none;
     accent-color: var(--color-accent);
   }
+  /* A tick beside other controls in a toolbar row is the row's height (--control-h), like the controls it sits with (28 December 2026). */
+  .toolbar__row > .check,
+  .toolbar__row > [role="group"] > .check {
+    align-items: center;
+    padding-block: 0;
+  }
   .check__text {
     display: grid;
     gap: 2px;
@@ -1378,6 +1683,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+    list-style: none;  /* a list of chips (ul.filter-chips) shows no bullets (28 December 2026) */
+    margin: 0;
+    padding: 0;
   }
   .filter-chip {
     display: inline-flex;
@@ -1532,6 +1840,7 @@
   .stack-4,
   .stack-5 {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);  /* a long word or a wide control never makes a stack wider than its column (DASH-1004) */
     align-content: start;
   }
   .stack-1 {
@@ -1637,6 +1946,152 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
+  /* Count badge (DASH-961): how many things wait, at the end of a menu row. The number is the signal, never the
+     colour. The meaning is in the link's own text, so "Queue, 3 waiting" is read as one name; the visible number is
+     aria-hidden. States: none (hidden), 1 to 99, 99+, attention (needs you: a heavy edge as well as the colour).
+     In a folded side menu it becomes a dot with the same name. */
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: calc(var(--control-h-compact) * 0.6);
+    height: calc(var(--control-h-compact) * 0.6);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--status-neutral-fg);
+    border-radius: var(--radius-full);
+    background: var(--status-neutral-bg);
+    color: var(--status-neutral-fg);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-heading);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .count-badge[hidden],
+  .count-badge[data-state="none"] {
+    display: none;
+  }
+  .count-badge[data-state="attention"] {
+    border: 2px solid var(--status-danger-fg);
+    background: var(--status-danger-bg);
+    color: var(--status-danger-fg);
+  }
+  .side-nav__link .count-badge {
+    margin-left: auto;
+  }
+  :root.side-nav-folded .side-nav__link {
+    position: relative;
+  }
+  :root.side-nav-folded .side-nav__link .count-badge {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    min-width: 0;
+    width: var(--space-3);
+    height: var(--space-3);
+    padding: 0;
+    margin: 0;
+    font-size: 0;
+  }
+  @media (max-width: 720px) {
+    :root.side-nav-folded .side-nav__link .count-badge {
+      position: static;
+      width: auto;
+      min-width: calc(var(--control-h-compact) * 0.6);
+      height: calc(var(--control-h-compact) * 0.6);
+      padding: 0 var(--space-2);
+      margin-left: auto;
+      font-size: var(--text-xs);
+    }
+  }
+  @media (forced-colors: active) {
+    .count-badge { border-color: CanvasText; background: Canvas; color: CanvasText; }
+    .count-badge[data-state="attention"] { border-color: Highlight; }
+  }
+  /* part: filter-bar */
+  /* Filter bar (DASH-962): search, selects, chips, view size and the count in one toolbar. It wraps onto a second
+     row and never scrolls sideways. At phone width the selects, chips and view size move into one slide-out,
+     opened by a "Filters (2)" button; search and the count stay in view. One height: --control-h. */
+  .filter-bar {
+    display: block;
+    min-width: 0;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .filter-bar__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-width: 0;
+  }
+  .filter-bar__search {
+    flex: 1 1 16rem;
+    max-width: 24rem;
+    min-width: 0;
+  }
+  .filter-bar__group {
+    display: contents;
+  }
+  .filter-bar__field {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .filter-bar__field .select {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    height: var(--control-h);
+  }
+  .filter-bar .search-field .input,
+  .filter-bar .filter-chip {
+    min-height: var(--control-h);
+  }
+  .filter-bar .filter-chips {
+    min-width: 0;
+    overflow: visible;  /* chips wrap; the bar never scrolls sideways */
+    flex-wrap: wrap;
+  }
+  .filter-bar__count {
+    margin: 0 0 0 auto;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+  .filter-bar__toggle {
+    display: none;
+    height: var(--control-h);
+  }
+  .filter-bar__panel-group {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .filter-bar__panel-group .filter-bar__field {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .filter-bar__panel-group .filter-bar__field .select {
+    width: 100%;
+  }
+  @media (max-width: 720px) {
+    .filter-bar__toggle {
+      display: inline-flex;
+    }
+    .filter-bar__search {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+    .filter-bar__count {
+      margin-left: 0;
+    }
+  }
+  /* /part */
+
   /* Tag: a neutral label for a format, genre or kind (not a status). */
   .tag {
     display: inline-flex;
@@ -1696,6 +2151,18 @@
   .cards.type-cards {
     --card-rows: 5;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  }
+  .cards.type-cards > .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .type-cards > .card > * {
+    min-width: 0;
+  }
+  /* At large text a button's words wrap inside the card instead of running past it. */
+  .type-cards .btn,
+  .type-cards .chip {
+    max-width: 100%;
+    white-space: normal;
   }
   .type-card__title {
     display: flex;
@@ -2402,6 +2869,14 @@
     max-width: 48ch;
     color: var(--color-text-muted);
   }
+  /* Loading space (DASH-950): a block that is still loading holds room for its content, and the footer waits until
+     nothing in main is busy, so nothing below the content is pushed down as it arrives. */
+  :is(div, section, ul, ol, article)[aria-busy="true"]:not(.btn, .skeleton) {
+    min-block-size: 12rem;
+  }
+  body:has(main [aria-busy="true"]) .site-footer {
+    visibility: hidden;
+  }
   /* Loading: skeleton blocks in the shape of the content, and a bar along the header. */
   .skeleton {
     display: block;
@@ -2778,10 +3253,75 @@
     cursor: progress;
   }
 
+  /* part: scroll-cue */
+  /* Scroll cue (DASH-964): a strip that scrolls sideways says so. A fade at each cut edge (aria-hidden) and
+     Scroll left and Scroll right buttons, never hover only, --control-h (44px) tall and wide so they suit touch. Each
+     shows only where there is more to reach. Set --scroll-cue-bg to the surface behind the strip. */
+  .scroll-cue {
+    position: relative;
+  }
+  [data-scroll-cue] {
+    --scroll-cue-bg: var(--color-bg);
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+  }
+  [data-scroll-cue] > :is(.scroll-cue__strip, ol, ul) {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: none;
+  }
+  [data-scroll-cue] > :is(.scroll-cue__strip, ol, ul)::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-cue__btn {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--control-h);
+    min-height: var(--control-h);
+    padding: 0;
+    border: 0;
+    background: var(--scroll-cue-bg);
+    color: var(--color-text);
+    z-index: 1;
+  }
+  .scroll-cue__btn:hover {
+    background-color: var(--color-hover);
+  }
+  .scroll-cue__btn[hidden] {
+    display: none;
+  }
+  .scroll-cue__fade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--space-8);
+    pointer-events: none;
+    z-index: 1;
+    display: none;  /* shown only on the side that has more, so it never covers anything else */
+  }
+  .scroll-cue__fade[data-edge="start"] {
+    background: linear-gradient(to right, var(--scroll-cue-bg), transparent);
+  }
+  .scroll-cue__fade[data-edge="end"] {
+    background: linear-gradient(to left, var(--scroll-cue-bg), transparent);
+  }
+  [data-more-start] .scroll-cue__fade[data-edge="start"],
+  [data-more-end] .scroll-cue__fade[data-edge="end"] {
+    display: block;
+  }
+  @media (forced-colors: active) {
+    .scroll-cue__btn { border: 1px solid ButtonText; background: ButtonFace; }
+  }
+  /* /part */
+
   /* A to Z jump list (8 November 2026): a row of letters over a long wall, # then A to Z. Letters with
      nothing are shown but cannot be chosen (aria-disabled, and "Q, no titles" for screen readers). It
      sticks under the header; the letter in view has aria-current="location" and a bar, so it is not shown
-     by colour alone. Targets are 44px. On phones the row scrolls sideways, as .menu-tabs does.
+     by colour alone. Targets are 44px. On phones the row scrolls sideways.
      Markup: nav.az-jump[aria-label="Jump to letter"] > ol > li > a.az-jump__letter[href="#letter-a"];
      a letter with nothing: a.az-jump__letter[aria-disabled="true"][aria-label="Q, no titles"], no href.
      The wall: h2.wall-letter#letter-a[tabindex="-1"] before each letter's covers. components.js
@@ -2808,6 +3348,26 @@
     list-style: none;
     overflow-x: auto;
     scrollbar-width: none;
+    /* The row scrolls sideways on a narrow screen, so it says so: a soft edge on the side that has more
+       (a shadow that moves with the scroll, DASH-944). */
+    background:
+      linear-gradient(to right, var(--color-bg), var(--color-bg)) left center / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--color-bg), var(--color-bg)) right center / 24px 100% no-repeat local,
+      linear-gradient(to right, var(--color-divider), transparent) left center / 16px 100% no-repeat scroll,
+      linear-gradient(to left, var(--color-divider), transparent) right center / 16px 100% no-repeat scroll;
+  }
+  /* From 48em the whole alphabet is two even rows (14 and 13 letters), so no letter is out of sight (DASH-944, from the page audit:
+     X, Y and Z looked missing). */
+  @media (min-width: 48em) {
+    .az-jump ol {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      overflow-x: visible;
+      background: none;
+    }
+  }
+  .az-jump[data-scroll-cue] ol {
+    background: none;  /* the scroll cue's fades and buttons say it scrolls */
   }
   .az-jump ol::-webkit-scrollbar {
     display: none;
@@ -2865,10 +3425,23 @@
   }
   /* A jump lands clear of the header, the tabs and the letter row. */
   :root:has(.az-jump) {
-    scroll-padding-top: calc(var(--header-h) + var(--control-h) + var(--space-4));
+    --az-rows: 1;
+    scroll-padding-top: calc(var(--header-h) + var(--az-rows) * var(--control-h) + var(--space-4));
   }
   :root:has(.site-header__tabs):has(.az-jump) {
-    scroll-padding-top: calc(var(--header-h) + var(--tabs-h) + var(--control-h) + var(--space-4));
+    scroll-padding-top: calc(var(--header-h) + var(--tabs-h) + var(--az-rows) * var(--control-h) + var(--space-4));
+  }
+  @media (min-width: 48em) {
+    :root:has(.az-jump) { --az-rows: 2; }
+  }
+  /* A link on its own in a list item, a card title or a short line is at least 24px high (WCAG 2.2 target size,
+     2.5.8), as a link in running text may stay as tall as its line (DASH-944, from the page audit: library titles and
+     release notes links were 18px). */
+  :where(li, dd, .media-card__title) > :where(a:not(.btn)),
+  :where(p.small) > :where(a:only-child) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min, 24px);
   }
   /* A letter heading on a wall: full width, before that letter's covers. */
   .wall-letter {
@@ -2946,6 +3519,7 @@
   .card {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     align-content: start;
     padding: var(--space-4);
@@ -3406,6 +3980,7 @@
      every other page does (TheMightyTRexUK, 12 November 2026); only its text keeps a readable length. */
   .settings-section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);  /* a fields grid inside never makes the section wider than its page (DASH-1004) */
     gap: var(--space-4);
     padding: var(--space-4) var(--space-5);
     border: 1px solid var(--color-divider);
@@ -3500,6 +4075,7 @@
   }
   fieldset {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     min-width: 0;
     margin: 0;
@@ -4589,6 +5165,12 @@
   .breadcrumbs [aria-current] {
     font-weight: var(--weight-strong);
   }
+  /* Each link is at least 24px tall, the WCAG 2.2 target size (2.5.8), so the links side by side are not too close. */
+  .breadcrumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
 
   /* Shelf: a heading row (title, caption, View all) over one row of covers that scrolls sideways,
      with 44px arrow buttons on computers. */
@@ -5133,6 +5715,73 @@
   .wizard-summary .small {
     display: block;
   }
+
+  /* Site checks (DASH-936, 29 December 2026): the plain-word results of testing a site in a wizard, and a list of sites
+     each with its state and actions. */
+  /* part: site-checks; css-only: yes */
+  .check-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .check-list li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-3);
+    align-items: start;
+    padding: var(--space-3);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius);
+  }
+  .check-list small {
+    display: block;
+    color: var(--color-text-muted);
+  }
+  .check-list li[data-state="passed"] > svg {
+    color: var(--status-success-fg);
+  }
+  .check-list li[data-state="failed"] > svg {
+    color: var(--status-danger-fg);
+  }
+  .check-list li[data-state="not-run"] > svg {
+    color: var(--color-text-muted);
+  }
+  .site-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .site-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-4);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius);
+    background: var(--color-surface-raised);
+  }
+  .site-row__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  @media (max-width: 600px) {
+    .site-row {
+      grid-template-columns: 1fr;
+    }
+    .check-list li {
+      grid-template-columns: auto 1fr;
+    }
+    .check-list li .chip {
+      grid-column: 2;
+    }
+  }
+  /* /part */
 
   /* Wizard variants and plug-in page parts (28 November 2026, owner, for plug-in settings such as Create your own TV
      channel). There is one wizard (docs/WIZARD.md, Variants). Its new variants are parts: the steps themselves
@@ -5740,7 +6389,13 @@
       padding-inline: var(--space-4);
       gap: var(--space-3);
     }
-    .site-header__bar > .menu-tabs,
+    /* At large text the buttons wrap onto a second line instead of running past the edge. */
+    .site-header__bar:has(.site-header__actions) {
+      height: auto;
+      min-height: 60px;
+      flex-wrap: wrap;
+    }
+    .site-header__bar > .tabs,
     .site-header__search {
       display: none;
     }
@@ -5950,8 +6605,7 @@
     .switch input::after { background: CanvasText; }
     .switch input:checked { background: Highlight; border-color: Highlight; }
     .switch input:checked::after { background: HighlightText; }
-    .site-header__tabs .menu-tabs.is-compact a[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
-    .menu-tabs a[aria-current="page"]::after,
+    .site-header .tabs__tab[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
     .rail a[aria-current="page"]::before,
     .logo-tabs > button[aria-selected="true"]::after { background: Highlight; }
     .logo-tabs > button[aria-selected="true"],
@@ -6130,8 +6784,8 @@
 /* The upgrade guide in a slide-out (Choose now): the frame fills the panel, and the page inside shows only the guide. */
 .panel-frame { display: block; inline-size: 100%; block-size: 100%; min-block-size: 70vh; border: 0; background: var(--color-bg); }
 .side-panel__body:has(> .panel-frame) { padding: 0; display: flex; }
-:root.in-panel :is(.rail, .site-header, .site-footer, .skip-link, .menu-tabs, [data-sign-out]) { display: none !important; }
-:root.in-panel body.with-rail { padding-inline-start: 0; }
+:root.in-panel :is(.rail, .side-nav, .site-header, .site-footer, .skip-link, [data-sign-out]) { display: none !important; }
+:root.in-panel body.with-rail, :root.in-panel body.with-side-nav { padding-inline-start: 0; }
 :root.in-panel .page-head h1 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 /* A wizard inside a slide-out (the upgrade guide's What is new) fills the panel's width: the 720px limit is for a page. */
 :root.in-panel .wizard { max-width: none; }
@@ -6752,7 +7406,6 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
   }
   /* /part */
 
-  /* part: tabs */
   /* Tabs: in-page tabs by the ARIA tabs pattern, for an item page's parts (DESIGN-SYSTEM.md section 5). The tab
      list is one Tab stop; arrow keys, Home and End move. Without script every panel shows, one after another. */
   .tabs {
@@ -6767,7 +7420,7 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
     overflow-x: auto;
     border-bottom: 1px solid var(--color-divider);
   }
-  .tabs:not([data-ready]) .tabs__list {
+  .tabs:not([data-ready]):not(.tabs--links) .tabs__list {
     display: none;
   }
   .tabs__tab {
@@ -6809,18 +7462,79 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
   .tabs__tab .count {
     margin-left: var(--space-1);
   }
+  /* part: tabs */
   .tabs__panel {
     min-width: 0;
   }
   .tabs__panel:focus-visible {
     outline-offset: 4px;
   }
+  /* /part */
   /* Windows Contrast themes: every state shown by a fill or a colour gets a system colour. */
   @media (forced-colors: active) {
     .tabs__tab[aria-selected="true"]::after { background: Highlight; }
     .tabs__tab[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
   }
-  /* /part */
+
+  /* Tabs that do not fit (DASH-963): the tabs that do not fit move to a last "More" tab that opens a menu. It
+     works for in-page tabs (role="tablist") and for link tabs (nav.tabs--links, one page each). Same height, same
+     current bar and same focus ring as .tabs__tab. Without script the row scrolls sideways, as .tabs does. */
+  .tabs--overflow .tabs__bar {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-1);
+    min-width: 0;
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .tabs--overflow .tabs__list {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: visible;
+    border-bottom: 0;
+  }
+  .tabs--links {
+    display: block;
+  }
+  a.tabs__tab {
+    text-decoration: none;
+  }
+  .tabs__tab[hidden],
+  .tabs__more[hidden] {
+    display: none;
+  }
+  .tabs__more {
+    position: relative;
+    flex: none;
+    display: inline-block;
+  }
+  .tabs__more-btn[data-current] {
+    color: var(--color-text);
+  }
+  .tabs__more-btn[data-current]::after,
+  .tabs__tab[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--current-bar-w);
+    background: var(--color-accent);
+  }
+  .tabs__tab[aria-current="page"] {
+    color: var(--color-text);
+  }
+  .tabs__more .menu {
+    right: 0;
+    left: auto;
+  }
+  .tabs__more .menu [aria-current="page"] {
+    background: var(--color-control-active);
+    font-weight: var(--weight-strong);
+  }
+  @media (forced-colors: active) {
+    .tabs__more-btn[data-current]::after,
+    .tabs__tab[aria-current="page"]::after { background: Highlight; }
+  }
 
   /* part: combobox */
   /* Combobox (searchable select): a text box that filters a list (ARIA 1.2 combobox with a listbox). Focus stays
@@ -8218,11 +8932,9 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
   }
   /* /part */
 
-  /* Page topics: a long page of settings, cut into topics, one shown at a time. nav.topic-tabs > [role=tablist] >
-     button.topic-tabs__tab[role=tab] (aria-selected, aria-controls the section); the sections are section.settings-section in
-     .settings-sections, and a hidden one has .topic-off. It differs from .tabs, which is for the parts of one thing in
-     one panel. Left and Right move between tabs, Home and End go to the first and last. The tabs wrap onto a second
-     line, never scroll. They stay under the header from 768px wide and 640px tall, and the page keeps their height
+  /* Page topics: a long page of settings, cut into topics, one shown at a time. nav.topic-tabs.tabs--overflow > .tabs__list[role=tablist] >
+     button.tabs__tab[role=tab] (aria-selected, aria-controls the section); the sections are section.settings-section in
+     .settings-sections, and a hidden one has .topic-off. It looks and behaves as .tabs (one part), but it is not .tabs: the page's script, not setupTabs, chooses the topic. Left and Right move between tabs, Home and End go to the first and last. Tabs that do not fit move to More. They stay under the header from 768px wide and 640px tall, and the page keeps their height
      clear (--topic-tabs-h, set by the page's script as they wrap) so a focused field is never under them. */
   /* part: page-topics; css-only: yes */
   .settings-sections {
@@ -8242,51 +8954,10 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
   .page--settings .settings-sections {
     gap: var(--space-10);
   }
+  /* Page topics are the tabs part (the same .tabs__list and .tabs__tab, and the More menu when they do not fit); this
+     adds the space round them and, on computers, keeps them under the header. */
   .topic-tabs {
     margin-block: 0 var(--space-6);
-    border-bottom: 1px solid var(--color-divider);
-  }
-  .topic-tabs [role="tablist"] {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-  }
-  .topic-tabs__tab {
-    min-height: var(--control-h);
-    padding: var(--space-2) var(--space-3);
-    border: 0;
-    border-bottom: var(--topic-tab-line) solid transparent;
-    border-radius: var(--radius) var(--radius) 0 0;
-    background: none;
-    color: var(--color-text-muted);
-    font: inherit;
-    font-weight: var(--weight-strong);
-    cursor: pointer;
-    --topic-tab-line: 3px; /* the selected tab's underline; the hover outline reaches down over it */
-    position: relative;
-  }
-  .topic-tabs__tab:hover {
-    background: var(--color-hover);
-    color: var(--color-text);
-  }
-  /* The hover outline is a border on a pseudo-element over the whole tab, bottom border included, so its lower edge sits
-     on the rule under the tabs; the pseudo-element's box starts at the padding box, so it is pulled down over the bottom border.
-     An inset box-shadow stopped at the padding box, 3px short of that rule (issue #366). */
-  .topic-tabs__tab:hover::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 calc(-1 * var(--topic-tab-line));
-    border: 1px solid var(--color-hover-edge);
-    border-radius: inherit;
-    pointer-events: none;
-  }
-  .topic-tabs__tab[aria-selected="true"]:hover::after {
-    border-bottom-width: 0;
-  }
-  .topic-tabs__tab[aria-selected="true"] {
-    background: var(--color-control-active);
-    border-bottom-color: var(--color-accent);
-    color: var(--color-text);
   }
   .topic-off {
     display: none !important;
@@ -9185,7 +9856,19 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
   .radio-pickers { display: flex; flex-wrap: wrap; gap: var(--space-4); }
   .radio-picker__row { display: flex; gap: var(--space-2); }
   .radio-picker .select { min-inline-size: 14rem; max-inline-size: 100%; }
-  .discover-shelf--wrap { flex-wrap: wrap; overflow: visible; }
+  /* A wall that wraps instead of scrolling (28 December 2026): rows of cards, as many columns as fit at about 140px. Each card spans
+     six rows of the wall's grid (cover, title, line, second line, links, action) so the parts line up across a row, whatever a card holds. */
+  .discover-shelf--wrap { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); row-gap: 0; overflow: visible; }
+  .discover-shelf--wrap > .discover-card { grid-row: span 6; grid-template-rows: subgrid; row-gap: 4px; padding-block-end: var(--space-4); }
+  .discover-shelf--wrap > .discover-card > .discover-card__cover { grid-row: 1; }
+  .discover-shelf--wrap > .discover-card > .discover-card__title { grid-row: 2; }
+  .discover-shelf--wrap > .discover-card > .discover-card__meta { grid-row: 3; }
+  .discover-shelf--wrap > .discover-card > .discover-card__meta ~ .discover-card__meta { grid-row: 4; }
+  .discover-shelf--wrap > .discover-card > .discover-card__links { grid-row: 5; }
+  .discover-shelf--wrap > .discover-card > .discover-card__action { grid-row: 6; align-self: end; }
+  /* Quiet links on a card (an author, a series): .btn.btn--quiet.btn--compact buttons that open a search; they wrap and never bullet. */
+  .discover-card__links { display: flex; flex-wrap: wrap; gap: 2px var(--space-2); align-content: start; margin-inline-start: calc(-1 * var(--space-3)); }
+  .discover-card__links .btn { max-inline-size: 100%; overflow-wrap: anywhere; text-align: start; }
   @media (max-width: 560px) { .radio-picker__row, .radio-search .search-field { flex-wrap: wrap; } .radio-picker .select { min-inline-size: 0; inline-size: 100%; } }
 
   /* Several at once (DASH-206): the ticks on the cards and the bar of actions above the wall. */
@@ -10401,12 +11084,12 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
       --color-border: #555 !important; --color-divider: #777 !important; --color-hover: transparent !important;
       --shadow-raised: none !important; --shadow-card: none !important; --glass-filter: none !important;
     }
-    .skip-link, .rail, .site-header, .site-footer, .menu-tabs, .topic-tabs, .page-banner, .toast-region, .toasts, .save-bar,
+    .skip-link, .rail, .side-nav, .site-header, .site-footer, .tabs--links, .topic-tabs, .page-banner, .toast-region, .toasts, .save-bar,
     .selection-bar, .phone-menu, .no-print,
     .side-panel-backdrop, .side-panel .panel-header .icon-btn, .side-panel__foot { display: none !important; }
     body:has(.side-panel-layer:not([hidden])) > :not(.side-panel-layer, script, style) { display: none !important; }
     html, body { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; }
-    .with-rail { padding-left: 0 !important; }
+    .with-rail, .with-side-nav { padding-left: 0 !important; }
     .side-panel-layer:not([hidden]) { position: static !important; display: block !important; height: auto !important; overflow: visible !important; }
     .side-panel { position: static !important; width: auto !important; height: auto !important; border: 0 !important; background: #fff !important; animation: none !important; display: block !important; }
     .side-panel__body, .panel-header { position: static !important; overflow: visible !important; background: #fff !important; }

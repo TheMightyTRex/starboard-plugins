@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "radio-station",
  "name": "Create your own radio station",
- "version": "0.3.0",
+ "version": "0.3.1",
  "description": "A radio station of your own from your music, with jingles, time blocks, shows by tags, a spoken top of the hour with weather and tube status, and announcements. Plays only while someone listens.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",

@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "radio",
  "name": "Radio",
- "version": "0.5.0",
+ "version": "0.5.1",
  "description": "Radio finds internet radio stations, keeps your own list and plays them in a web page on your home network. Stations that use a plain web address play too, and a Chromecast can take them.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",

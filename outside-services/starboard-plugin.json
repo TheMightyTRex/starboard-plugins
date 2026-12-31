@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "outside-services",
  "name": "Uptime and status",
- "version": "2.1.6",
+ "version": "2.1.7",
  "description": "Checks your router, NAS, websites and more by address, port, ping, DNS or heartbeat. It keeps 90 days of response times, and has certificates, maintenance windows and a status page.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
