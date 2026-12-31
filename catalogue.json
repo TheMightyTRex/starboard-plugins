@@ -801,11 +801,11 @@
    "logo_alt": "Uptime and status logo",
    "versions": [
     {
-     "version": "2.1.6",
+     "version": "2.1.7",
      "starboard_api": ">=1.17 <2.0",
-     "released": "2026-12-21",
+     "released": "2026-12-31",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/outside-services/starboard-plugin.json",
-     "changelog": "Status page on the design system's status page part: the page header, the group cards and the footer are the design system's own, so its own style sheet is gone. The page is otherwise the same."
+     "changelog": "Design system styles: Shared design system styles refreshed (DASH-1004): long words and large text wrap inside their column."
     },
     {
      "version": "1.1.4",
