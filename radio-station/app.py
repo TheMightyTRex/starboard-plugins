@@ -1,0 +1,290 @@
+"""Create your own radio station: a station of your own music, with jingles, and a top of the hour with a bed, pips and
+words. Python's standard library plus FFmpeg and eSpeak NG for the sound. Nothing plays until someone listens.
+
+- The page sets the station up (its folder in the shared radio folder), chooses folders and files, and keeps the rules.
+- /live.mp3 is the station. While anyone listens, the engine plays the planner's items into it; otherwise it rests.
+- Radio plays it like any other station: "Add to Radio" puts its address in Radio's list (and so in Jellyfin's Live TV).
+"""
+import json
+import os
+import re
+import threading
+import time
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import config
+import engine
+import library
+import planner
+import roots
+import safepath
+import speak
+from page import PAGE
+from sbplugin import BadRequest, before_update, after_update, fetch, keep, read_json_body, remember, setting
+
+STATIC = {"/ds-tokens.css": ("ds-tokens.css", "text/css"), "/ds-components.css": ("ds-components.css", "text/css"),
+          "/theme.js": ("theme.js", "text/javascript")}
+HERE = os.path.dirname(os.path.abspath(__file__))
+SUBFOLDERS = ("jingles", "beds", "pips", "toh")
+_cache_lock = threading.Lock()
+_lib = {"tracks": [], "jingles": [], "beds": [], "pips": None, "at": 0}
+HUB = engine.Hub(most=int(os.environ.get("MOST_LISTENERS", "16")))
+
+
+def station():
+    s = remember("station", {})
+    return {**config.DEFAULTS, **s} if isinstance(s, dict) else dict(config.DEFAULTS)
+
+
+def address():
+    return str(setting("station_address", "") or "").strip().rstrip("/")
+
+
+def stream_url():
+    return (address() or "http://<this server>:<its port>") + "/live.mp3"
+
+
+def tz_offset():
+    return time.localtime().tm_gmtoff or 0
+
+
+_scan_lock = threading.Lock()
+
+
+def rescan():
+    """Reads the tags of the music, jingles, beds and pips file (slow the first time, quick after). One scan at a time."""
+    with _scan_lock:
+        c = station()
+        cache = remember("library_cache", {})
+        cache = cache if isinstance(cache, dict) else {}
+        tracks, jingles, beds = (library.scan(c[k], cache) for k in ("music", "jingles", "beds"))
+        pips = library.scan([c["pips_file"]], cache) if c["pips_file"] else []
+        keep("library_cache", cache)
+        with _cache_lock:
+            _lib.update(tracks=tracks, jingles=jingles, beds=beds, pips=pips[0] if pips else None, at=time.time())
+
+
+def counts():
+    with _cache_lock:
+        return {"tracks": len(_lib["tracks"]), "no_year": sum(1 for t in _lib["tracks"] if not t.get("year")),
+                "jingles": len(_lib["jingles"]), "beds": len(_lib["beds"]), "scanned": bool(_lib["at"])}
+
+
+def warning():
+    c = station()
+    if not c["folder"]:
+        return ""
+    n = counts()
+    if not address():
+        return "Station address is not set in this plug-in's settings, so Radio cannot be given the station's address."
+    if n["scanned"] and not n["tracks"]:
+        return "No songs were found. Choose a music folder, then scan the music."
+    return ""
+
+
+def make_planner():
+    c = station()
+    if not _lib["at"]:
+        rescan()
+    with _cache_lock:
+        pl = planner.Planner(c, [{**t, "dur": t["dur"]} for t in _lib["tracks"]], _lib["jingles"], [{**b, "dur": b["dur"]} for b in _lib["beds"]],
+                             _lib["pips"], seed=int(time.time()), tz_offset=tz_offset())
+    return pl
+
+
+def speak_fn(text, out):
+    return speak.make(text, station().get("language", "en"), out)
+
+
+ENGINE = None
+
+
+def engine_get():
+    global ENGINE
+    if ENGINE is None:
+        ENGINE = engine.Engine(make_planner, speak_fn, HUB)
+        ENGINE.start()
+    return ENGINE
+
+
+def setup(body):
+    name = config.clean_name(body.get("name"), 60)
+    sl = config.slug(name)
+    base = roots.roots()["radio"]
+    try:
+        for sub in SUBFOLDERS:
+            os.makedirs(safepath.inside(base, sl, sub), exist_ok=True)  # the name is a slug already; this keeps it inside the radio folder
+    except (OSError, ValueError):
+        raise BadRequest("The radio folder cannot be written to. Check that Radio station's folder is allowed to change files") from None
+    c = config.check({"name": name, "slogan": body.get("slogan", ""), "jingles": [f"radio:{sl}/jingles"], "beds": [f"radio:{sl}/beds"]}, station())
+    c["folder"] = f"radio:{sl}"
+    keep("station", c)
+    return c
+
+
+def card():
+    c = station()
+    n = HUB.count()
+    return {"value": n, "label": "listening" if n else "listeners", "note": c["name"] or "Not set up yet",
+            "status": "running" if n else "idle", "status_label": "On air" if n else "Resting"}
+
+
+def register():
+    base = str(setting("radio_address", "") or "").strip().rstrip("/")
+    if not base.startswith(("http://", "https://")) or not address():
+        raise BadRequest("Set Radio's address and this station's address in this plug-in's settings first")
+    c = station()
+    try:
+        fetch(base + "/api/stations/add", data={"name": c["name"] or "My station", "url": stream_url(), "group": "Own stations"}, method="POST", timeout=10)
+    except Exception as e:  # noqa: BLE001
+        raise BadRequest("Radio did not take the station: " + re.sub(r"\s+", " ", str(e))[:120] + ". If the address is on your home network, turn on Stations on your home network in Radio") from None
+    return {"said": "Added to Radio"}
+
+
+class Handler(BaseHTTPRequestHandler):
+    timeout = 60
+    protocol_version = "HTTP/1.0"
+
+    def log_message(self, *a):
+        pass
+
+    def _json(self, status, body):
+        data = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def _bytes(self, kind, data):
+        self.send_response(200)
+        self.send_header("Content-Type", kind + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def state(self):
+        return {"station": station(), "stream_url": stream_url(), "library": counts(), "warning": warning()}
+
+    def do_GET(self):  # noqa: N802
+        url = urllib.parse.urlparse(self.path)
+        path, q = url.path, urllib.parse.parse_qs(url.query)
+        try:
+            if path in ("/", "/index.html"):
+                return self._bytes("text/html", PAGE.encode())
+            if path in STATIC:
+                name, kind = STATIC[path]
+                try:
+                    with open(os.path.join(HERE, name), "rb") as f:
+                        return self._bytes(kind, f.read())
+                except OSError:
+                    return self._json(404, {"error": "Not found"})
+            if path == "/health":
+                return self._json(200, {"ok": True})
+            if path == "/card":
+                return self._json(200, card())
+            if path == "/studio-link":
+                home = os.environ.get("STARBOARD_HOME_ADDRESS", "").rstrip("/")
+                return self._json(200, {"type": "list", "title": "Open the station page", "intro": "Set up your station, choose folders and files, and set the rules.",
+                                        "items": [{"id": "page", "title": "Station page", "address": address() or home or "http://<this server>:<its port>", "state": "ok", "state_label": "Home network only", "actions": []}]})
+            if path == "/api/station":
+                return self._json(200, self.state())
+            if path == "/api/browse":
+                try:
+                    return self._json(200, roots.browse((q.get("place") or [""])[0]))
+                except roots.PlaceError as e:
+                    raise BadRequest(str(e)) from None
+            if path == "/api/now":
+                e = ENGINE
+                return self._json(200, {"now": e and e.now() and {k: e.now().get(k) for k in ("kind", "title", "artist")},
+                                        "next": e and e.preview() and {k: e.preview().get(k) for k in ("kind", "title", "artist")}, "listeners": HUB.count()})
+            if path == "/live.mp3":
+                return self.live()
+            return self._json(404, {"error": "Not found"})
+        except BadRequest as e:
+            return self._json(400, {"error": f"{e}"[:200]})
+        except (BrokenPipeError, ConnectionResetError):
+            return None
+        except Exception as e:  # noqa: BLE001
+            return self._json(502, {"error": f"{e}"[:200]})
+
+    do_HEAD = do_GET
+
+    def do_POST(self):  # noqa: N802
+        path = urllib.parse.urlparse(self.path).path
+        try:
+            if path.startswith("/update/"):
+                return self._json(200, (before_update if path.endswith("before") else after_update)(read_json_body(self.headers, self.rfile)))
+            body = read_json_body(self.headers, self.rfile)
+            try:
+                if path == "/api/setup":
+                    c = setup(body)
+                    threading.Thread(target=rescan, daemon=True).start()
+                    return self._json(200, {**self.state(), "said": f"{c['name']} is set up. Its folders are in {c['folder']}"})
+                if path == "/api/station":
+                    if not station()["folder"]:
+                        raise BadRequest("Set the station up first")
+                    old = station()
+                    c = config.check(body, old)
+                    keep("station", c)
+                    if any(c[k] != old[k] for k in ("music", "jingles", "beds", "pips_file")):
+                        threading.Thread(target=rescan, daemon=True).start()
+                    return self._json(200, self.state())
+                if path == "/api/scan":
+                    rescan()
+                    n = counts()
+                    return self._json(200, {"said": f"{n['tracks']} songs, {n['jingles']} jingles and {n['beds']} beds found"})
+                if path == "/api/register":
+                    return self._json(200, register())
+            except config.ConfigError as e:
+                raise BadRequest(str(e)) from None
+            return self._json(404, {"error": "Not found"})
+        except BadRequest as e:
+            return self._json(400, {"error": f"{e}"[:200]})
+        except Exception as e:  # noqa: BLE001
+            return self._json(502, {"error": f"{e}"[:200]})
+
+    def live(self):
+        if not station()["folder"]:
+            return self._json(404, {"error": "The station is not set up yet"})
+        engine_get()
+        key = HUB.join()
+        if key is None:
+            return self._json(503, {"error": "Too many people are listening at once"})
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "audio/mpeg")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("icy-name", station()["name"][:100] or "Radio")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            if self.command == "HEAD":
+                return None
+            while True:
+                data = HUB.get(key)
+                if data is None:
+                    return None
+                if data:
+                    self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
+        finally:
+            HUB.leave(key)
+        return None
+
+
+def main():
+    port = int(os.environ.get("PORT", "8080"))
+    print(f"Listening on {port}", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever(poll_interval=60)  # inside its own container  # nosec B104
+
+
+if __name__ == "__main__":
+    main()

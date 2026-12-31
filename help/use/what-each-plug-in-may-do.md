@@ -54,6 +54,7 @@ can do only what is listed here, and only after you agree.
 | [Lingarr](../plugins/lingarr/install.md) | Reelix's key, Home network and internet | `media/movies` and `media/tv`: adds a translated subtitle beside each English one |
 | [Posterizarr](../plugins/posterizarr/install.md) | Jellyfin's key, Home network and internet, Its own web page | Only its own folder; changes artwork in Jellyfin through its API |
 | [Audiobook server](../plugins/audiobook-server/install.md) | Home network and internet, Its own web page | `media/audiobooks`, read only: it changes nothing |
+| [Create your own radio station](../plugins/radio-station/install.md) | Home network, Its own web page | Its own data folder, the radio folder, and the music folder (read only) |
 | [Radio speakers](../plugins/radio-speakers/install.md) | Home network, Its own web page | Its own data folder |
 | [Radio](../plugins/radio/install.md) | Home network and internet, Its own web page | Its own data folder |
 | [Checkrr](../plugins/checkrr/install.md) | Home network and internet, Its own web page | Only its own folder; reads `media/movies` and `media/tv` |

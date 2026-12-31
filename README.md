@@ -102,6 +102,7 @@ their own folders. Removing one keeps its data.
 | App | What it does | Memory at rest | Folders it reads or changes |
 |---|---|---|---|
 | [Audiobook server](https://themightytrex.github.io/starboard-plugins/help/plugins/audiobook-server/index.html) | Audiobook server shares your audiobooks folder as an OPDS catalogue, so a listening app on your home network can browse, search and play them. It only reads the folder. | about 16 MB | `media/audiobooks`, read only |
+| [Create your own radio station](https://themightytrex.github.io/starboard-plugins/help/plugins/radio-station/index.html) | A radio station of your own from your music, with jingles and a top of the hour with a bed, pips and the time. It plays only while someone listens. |
 | [Radio speakers](https://themightytrex.github.io/starboard-plugins/help/plugins/radio-speakers/index.html) | Plays a Radio station on a Chromecast, a Sonos or another DLNA speaker you add by its IP address. |
 | [Radio](https://themightytrex.github.io/starboard-plugins/help/plugins/radio/index.html) | Radio finds internet radio stations, keeps your list and plays them in a web page, even stations with a plain http:// address. |
 | [Calibre-Web](https://themightytrex.github.io/starboard-plugins/help/plugins/calibre-web/index.html) | Calibre-Web, a browser page for a Calibre library: read, search and send books to an e-reader. It reads your books and never changes them, and Starboard sets it up for you. | about 172 MB | `media/books` and `media/books-library`, read only |

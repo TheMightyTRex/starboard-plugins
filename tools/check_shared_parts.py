@@ -10,6 +10,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # part: the plug-ins that carry it
 PARTS = {name: ["tv-station"] for name in
          ("packchecks", "seeded", "safepath", "breakgrid", "pool", "credits", "trim", "speak")}
+for _shared in ("safepath", "speak"):
+    PARTS[_shared] = PARTS[_shared] + ["radio-station"]  # the radio station plug-in (DASH-875)
 
 
 def drifted(root=ROOT, parts=None):

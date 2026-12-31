@@ -56,6 +56,7 @@ the plug-in's logo and name, its status in words, and when it last changed.
 | [Lingarr](../plugins/lingarr/dashboard-card.md) | Subtitle translation | Stat | Every 10 minutes |
 | [Posterizarr](../plugins/posterizarr/dashboard-card.md) | Posters | Stat | Every 10 minutes |
 | [Audiobook server](../plugins/audiobook-server/dashboard-card.md) | Audiobooks | Stat | Every 30 minutes |
+| [Create your own radio station](../plugins/radio-station/dashboard-card.md) | Radio station | Stat | Every 5 minutes |
 | [Radio speakers](../plugins/radio-speakers/dashboard-card.md) | Speakers | Stat | Every 5 minutes |
 | [Radio](../plugins/radio/dashboard-card.md) | Stations | Stat | Every 5 minutes |
 

@@ -234,6 +234,7 @@
           "philips-hue",
           "radio",
           "radio-speakers",
+          "radio-station",
           "immich",
           "styles",
           "style-eras"
@@ -328,6 +329,9 @@
         "icon": "music"
       },
       "radio-speakers": {
+        "icon": "music"
+      },
+      "radio-station": {
         "icon": "music"
       },
       "picture-shrinker": {
