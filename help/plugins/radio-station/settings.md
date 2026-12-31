@@ -44,6 +44,28 @@ Turn on any of **A bed plays up to the top of the hour**, **Pips on the hour** o
 
 Example: with a 3 minute bed limit, the last song ends 2 minutes 40 seconds before 9 o'clock. A 2 minute 50 second bed is chosen, trimmed to fit with a fade out, with "That was Blue by Ann" near the start and "It is nine o'clock" before the pips.
 
+## Voice and announcements
+
+| Setting | What it does | Default |
+|---|---|---|
+| **Voice** | **eSpeak NG** is built in and speaks in a plain robot voice. **Piper** sounds more natural. It needs the `piper` program in the plug-in and a voice file, with the ending `.onnx`, that you choose with the picker. When Piper is not ready, eSpeak NG speaks, and the page says so. | eSpeak NG |
+| **Say the station name every this many minutes** | "You are listening to" and the station name and slogan. 0 turns it off. From 0 to 240. | 0 |
+| **Say what is coming up every this many songs** | "Coming up next" and the song and artist that really play next. 0 turns it off. From 0 to 20. | 0 |
+| **Public stream** | Says the artist only, never the song title. Use it when others can listen. | Off |
+| **Weather at the hour** and **Place** | The weather for the place, in a line at the top of the hour. | Off |
+| **Transport at the hour** | The tube, DLR, Overground and Elizabeth line lines that have a problem. Nothing is said when all is well. | Off |
+| **Transport for London app key** | Optional, in Starboard. The open data works without one, within a small limit. | Empty |
+
+Announcements never play in the 2 minutes before the hour, and never cut a song off. When there is not room at the hour, the transport line goes first, then the weather, then the song name, then the time.
+
+### Outside services
+
+The weather comes from Open-Meteo and the transport status from Transport for London. Only the place name goes to Open-Meteo, and nothing about you or your music goes to either. Both are off until you turn them on. If one cannot be reached, nothing is said on air, and the page and the plug-in's card in Starboard say what went wrong.
+
+### Example pack
+
+Select **Make an example pack of jingles and beds** under **Voice and announcements**. It adds three short jingles and two beds, 1 minute and 2 minutes 30 seconds long, to your station's folders. It never replaces a file of yours, and it makes nothing when they are already there.
+
 ## Time blocks and shows
 
 A block is a day or days and a time on the station's clock. Under **Time blocks and shows**, enter a name, choose the days and the start and end, then select **Save block**.

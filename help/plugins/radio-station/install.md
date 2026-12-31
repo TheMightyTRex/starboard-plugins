@@ -15,7 +15,7 @@ Starboard lists these before you add it, each with its risk.
 
 | Permission | Risk |
 |---|---|
-| Reach your home network, to give Radio the station's address (`network:lan`) | Medium |
+| Reach your home network and the internet, to give Radio the station's address and, when you turn them on, to read the weather from Open-Meteo and the transport status from Transport for London (`network:lan`) | Medium |
 | Open its own page and the station's stream on your home network, at a port Starboard chooses (`network:port`) | Medium |
 
 What it runs:

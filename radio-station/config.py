@@ -5,7 +5,9 @@ import roots
 
 DEFAULTS = {"name": "", "slogan": "", "folder": "", "music": [], "jingles": [], "beds": [], "pips_file": "",
             "jingle_every": 4, "jingle_gap_minutes": 8, "bed_to_hour": False, "end_on_hour": False, "pips": False,
-            "speech": "none", "bed_max_seconds": 180, "language": "en", "blocks": []}
+            "speech": "none", "bed_max_seconds": 180, "language": "en", "blocks": [],
+            "voice": "espeak", "piper_model": "", "public": False, "id_every_minutes": 0, "coming_up_every": 0,
+            "weather": False, "weather_place": "", "transport": False}
 SPEECH = ("none", "song", "time", "both")
 LISTS = ("music", "jingles", "beds")
 MOST_PLACES = 30
@@ -79,6 +81,21 @@ def check(body, old=None):
         if body["speech"] not in SPEECH:
             raise ConfigError("Spoken at the hour is none, song, time or both")
         c["speech"] = body["speech"]
+    if "voice" in body:
+        if body["voice"] not in ("espeak", "piper"):
+            raise ConfigError("The voice is eSpeak NG or Piper")
+        c["voice"] = body["voice"]
+    if "piper_model" in body:
+        c["piper_model"] = places([body["piper_model"]], "The Piper voice file")[0] if body["piper_model"] else ""
+    for k in ("public", "weather", "transport"):
+        if k in body:
+            c[k] = flag(body[k])
+    if "weather_place" in body:
+        c["weather_place"] = clean_name(body["weather_place"], 80)
+    if "id_every_minutes" in body:
+        c["id_every_minutes"] = number(body["id_every_minutes"], 0, 240, "Station name every N minutes")
+    if "coming_up_every" in body:
+        c["coming_up_every"] = number(body["coming_up_every"], 0, 20, "Coming up every N songs")
     if "language" in body:
         c["language"] = str(body["language"])[:2] if re.match(r"^[a-z]{2}$", str(body["language"])[:2]) else "en"
     return c

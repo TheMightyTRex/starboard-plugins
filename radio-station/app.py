@@ -9,20 +9,24 @@ import json
 import os
 import re
 import secrets
+import subprocess
 import threading
 import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import blocks as blocklib
 import config
 import engine
+import example_pack
 import library
-import blocks as blocklib
 import planner
 import roots
-import shows
 import safepath
-import speak
+import shows
+import tfl
+import voices
+import weather
 from page import PAGE
 from sbplugin import BadRequest, before_update, after_update, fetch, keep, read_json_body, remember, setting
 
@@ -94,14 +98,46 @@ def make_planner():
         rescan()
     with _cache_lock:
         blocks = [{**b, **_lib["blocks"].get(b["id"], {})} for b in c["blocks"]]
-        pl = planner.Planner(c, list(_lib["tracks"]), _lib["jingles"], _lib["beds"], _lib["pips"], seed=int(time.time()), tz_offset=tz_offset(), blocks=blocks)
+        pl = planner.Planner(c, list(_lib["tracks"]), _lib["jingles"], _lib["beds"], _lib["pips"], seed=int(time.time()), tz_offset=tz_offset(), blocks=blocks, extras=extras)
     global PLANNER
     PLANNER = pl
     return pl
 
 
 def speak_fn(text, out):
-    return speak.make(text, station().get("language", "en"), out)
+    return voices.make(text, station(), out)
+
+
+WEATHER = weather.Weather(fetch)
+TFL = tfl.Tfl(fetch, key=lambda: setting("tfl_key", ""))
+
+
+def extras(cfg):
+    """The weather and the transport status to say at the hour, from what has been read already (never fetched while planning)."""
+    out = []
+    if cfg.get("weather") and cfg.get("weather_place"):
+        out.append(("weather", WEATHER.text(cfg["weather_place"])))
+    if cfg.get("transport"):
+        out.append(("transport", TFL.text()))
+    return out
+
+
+def outside_errors():
+    c = station()
+    return [e for e, on in ((WEATHER.error, c["weather"]), (TFL.error, c["transport"])) if e and on]
+
+
+def outside_loop():
+    """Reads the weather and the transport status in the background while anyone listens. Failures are kept for the page and the card."""
+    while True:
+        time.sleep(60)
+        if not HUB.count():
+            continue
+        c = station()
+        if c["weather"] and c["weather_place"]:
+            WEATHER.refresh(c["weather_place"])
+        if c["transport"]:
+            TFL.refresh()
 
 
 ENGINE = None
@@ -113,6 +149,7 @@ def engine_get():
     if ENGINE is None:
         ENGINE = engine.Engine(make_planner, speak_fn, HUB)
         ENGINE.start()
+        threading.Thread(target=outside_loop, daemon=True).start()
     return ENGINE
 
 
@@ -172,8 +209,9 @@ def preview(body):
 def card():
     c = station()
     n = HUB.count()
-    return {"value": n, "label": "listening" if n else "listeners", "note": c["name"] or "Not set up yet",
-            "status": "running" if n else "idle", "status_label": "On air" if n else "Resting"}
+    bad = outside_errors()
+    return {"value": n, "label": "listening" if n else "listeners", "note": (bad[0] if bad else c["name"] or "Not set up yet")[:120],
+            "status": "warning" if bad else ("running" if n else "idle"), "status_label": "Check the page" if bad else ("On air" if n else "Resting")}
 
 
 def register():
@@ -217,7 +255,8 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
 
     def state(self):
-        return {"station": station(), "stream_url": stream_url(), "library": counts(), "warning": warning()}
+        return {"station": station(), "stream_url": stream_url(), "library": counts(), "warning": warning(), "outside_errors": outside_errors(),
+                "piper_ready": voices.piper_ready(station().get("piper_model"))}
 
     def do_GET(self):  # noqa: N802
         url = urllib.parse.urlparse(self.path)
@@ -252,8 +291,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise BadRequest(str(e)) from None
             if path == "/api/now":
                 e = ENGINE
-                return self._json(200, {"now": e and e.now() and {k: e.now().get(k) for k in ("kind", "title", "artist")},
-                                        "next": e and e.preview() and {k: e.preview().get(k) for k in ("kind", "title", "artist")}, "listeners": HUB.count()})
+                show = lambda i: i and {k: ("" if k == "title" and station()["public"] and i.get("kind") == "song" and i is e.preview() else i.get(k)) for k in ("kind", "title", "artist")}  # noqa: E731  a public stream names the artist next, never the song
+                return self._json(200, {"now": e and show(e.now()), "next": e and show(e.preview()), "listeners": HUB.count(), "text": e and e.now() and e.now().get("text")})
             if path == "/live.mp3":
                 return self.live()
             return self._json(404, {"error": "Not found"})
@@ -290,6 +329,16 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(200, blocks_save(body))
                 if path == "/api/blocks/preview":
                     return self._json(200, preview(body))
+                if path == "/api/example-pack":
+                    c = station()
+                    if not c["folder"]:
+                        raise BadRequest("Set the station up first")
+                    try:
+                        n = example_pack.make(roots.resolve(c["folder"] + "/jingles"), roots.resolve(c["folder"] + "/beds"))
+                    except (OSError, subprocess.SubprocessError):
+                        raise BadRequest("The example pack could not be made. Check that the station's folders can be written to") from None
+                    rescan()
+                    return self._json(200, {"said": f"{n} example files made" if n else "The example pack is already there"})
                 if path == "/api/scan":
                     rescan()
                     n = counts()

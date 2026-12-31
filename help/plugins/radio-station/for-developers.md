@@ -12,6 +12,9 @@ Create your own radio station is a small Python program that uses the standard l
 | `library.py` | Tags and lengths, read once per file with ffprobe |
 | `blocks.py` | Time blocks: their times, the rule against overlap, and which block covers a moment |
 | `shows.py` | Which songs a show's rules on tags pick |
+| `voices.py` | Speech: Piper when ready, otherwise eSpeak NG, kept by a hash of the words |
+| `weather.py`, `tfl.py` | Open-Meteo and Transport for London, read in the background and kept, with the fetch passed in so tests need no internet |
+| `example_pack.py` | Makes the example jingles and beds with FFmpeg |
 | `roots.py` | The music and radio folders, and the rule that a place stays inside them |
 | `config.py` | The station's settings, checked on the way in |
 | `app.py`, `page.py` | The web server and the station page |

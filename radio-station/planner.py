@@ -48,13 +48,37 @@ def song_words(song):
     return f"That was {song['title']}" + (f" by {song['artist']}." if song.get("artist") else ".")
 
 
+ORDER = ("song", "weather", "transport", "time")  # the order they are said in
+KEEP_FIRST = ("time", "song", "weather", "transport")  # the order they are kept in when there is not room for all
+
+
+def layout(lines, room, pips):
+    """Places spoken lines {kind, text, len} in a gap of `room` seconds that ends on the hour: each starts SPEECH_LEAD after the
+    start or after the one before, and the time ends just before the first pip. When they do not fit, the least needed are left out
+    (the transport status, then the weather, then the song name, then the time). Returns (placed lines with "at", left out)."""
+    end = room - (PIP_COUNT + 1.0 if pips else 1.0)  # the last spoken word ends here
+    kept, used, dropped = [], SPEECH_LEAD, []
+    for w in sorted(lines, key=lambda w: KEEP_FIRST.index(w["kind"])):
+        if used + w["len"] <= end:
+            kept.append(w)
+            used += w["len"] + SPEECH_GAP
+        else:
+            dropped.append(w)
+    out, cursor = [], SPEECH_LEAD
+    for w in sorted(kept, key=lambda w: ORDER.index(w["kind"])):
+        at = (end - w["len"]) if w["kind"] == "time" else cursor
+        out.append({**w, "at": round(max(at, cursor), 2)})
+        cursor = max(at, cursor) + w["len"] + SPEECH_GAP
+    return out, dropped
+
+
 def estimate(text):
     """Seconds of speech for text when nothing better is known: about 2.6 words a second, plus a moment."""
     return round(len(str(text).split()) / 2.6 + 0.4, 2)
 
 
 class Planner:
-    def __init__(self, cfg, songs, jingles=(), beds=(), pips_file=None, seed=0, tz_offset=0, voice_len=estimate, blocks=()):
+    def __init__(self, cfg, songs, jingles=(), beds=(), pips_file=None, seed=0, tz_offset=0, voice_len=estimate, blocks=(), extras=None):
         """songs, jingles, beds: lists of {"path", "dur", "title", "artist", ...}. pips_file: {"path", "dur"} or None.
         blocks: time blocks and shows, each with its jingle and bed tracks already read (blocks.prepare adds the time they cover)."""
         self.cfg, self.songs, self.jingles, self.beds, self.pips_file = cfg, list(songs), list(jingles), list(beds), pips_file
@@ -66,6 +90,8 @@ class Planner:
         self.warnings = []
         self.blocks = blocklib.prepare_all(blocks) if blocks else []
         self._shows = {}
+        self.extras = extras  # extras(cfg) -> [(kind, text)]: the weather and the transport status, from what is kept
+        self.last_id_t, self.queued_song, self.songs_since_coming_up = None, None, 0
 
     def fork(self):
         """A copy that plans the same items from here on, without changing this one (for 'what plays next')."""
@@ -131,16 +157,59 @@ class Planner:
                 return self.closing(t, toh)
         else:
             fit = list(self.song_pool(t))
+        if self.queued_song:
+            song, self.queued_song = self.queued_song, None
+            return self.song_item(t, song)
         j = self.pick_jingle(t)
         if j:
             return j
+        liner = self.liner(t, room, fit)
+        if liner:
+            return liner
         song = self.pick_song(fit, t)
         if not song:
             return {"kind": "silence", "start": t, "len": 5.0, "end": t + 5.0}
+        return self.song_item(t, song)
+
+    def song_item(self, t, song):
         self.since_jingle += 1
+        self.songs_since_coming_up += 1
         self.last_song = song
         return {"kind": "song", "start": t, "len": song["dur"], "end": t + song["dur"], "path": song["path"],
                 "title": song["title"], "artist": song.get("artist", "")}
+
+    LINER_ROOM = 15.0  # seconds a spoken announcement may take, kept free before the hour
+
+    def liner(self, t, room, fit):
+        """A spoken station ID every so many minutes, or a 'coming up' before the next song every so many songs. Never within two
+        minutes of the hour, and the song it names is chosen first so that it is the one that plays."""
+        c = self.cfg
+        gap = float(c.get("id_every_minutes") or 0) * 60
+        if self.closing_on() and room < 120:
+            return None
+        if gap and (self.last_id_t is None or t - self.last_id_t >= gap):
+            self.last_id_t = t
+            text = f"You are listening to {c.get('name') or 'your station'}" + (f", {c['slogan']}" if c.get("slogan") else "") + "."
+            return self.liner_item(t, "id", text)
+        every = int(c.get("coming_up_every") or 0)
+        if every and self.songs_since_coming_up >= every:
+            ok = [s for s in fit if not self.closing_on() or s["dur"] <= room - MIN_GAP - self.LINER_ROOM]
+            song = self.pick_song(ok, t)
+            if song:
+                self.queued_song, self.songs_since_coming_up = song, 0
+                if c.get("public"):  # a public stream names the artist, never the song
+                    text = f"Coming up next, music from {song['artist']}." if song.get("artist") else "Coming up next, more music."
+                else:
+                    text = f"Coming up next, {song['title']}" + (f" by {song['artist']}." if song.get("artist") else ".")
+                return self.liner_item(t, "coming_up", text)
+        return None
+
+    def liner_item(self, t, kind, text):
+        n = self.voice_len(text) + 0.4
+        beds = self.bed_pool(t)
+        bed = self.rng.choice(beds) if beds else None
+        return {"kind": "liner", "what": kind, "start": t, "len": n, "end": t + n, "text": text, "bed": bed and {"path": bed["path"], "dur": bed["dur"]},
+                "title": "Announcement", "artist": ""}
 
     def pick_jingle(self, t, force=False):
         pool = self.jingle_pool(t)
@@ -187,28 +256,20 @@ class Planner:
                 "loop": b["dur"] < room - 0.05, "fade_in": FADE_IN, "fade_out": FADE_OUT}
 
     def voice(self, room, pips):
-        """Spoken lines as {at, len, text}: the song name early in the bed, the time ending just before the pips.
-        Time comes first when both cannot fit; a line that does not fit is left out (and noted)."""
+        """Spoken lines as {at, len, text, kind}, from what is to be said and how long each takes (an estimate here)."""
         speech = self.cfg.get("speech", "none")
         want = []
-        if speech in ("time", "both"):
-            want.append(("time", time_words(self.toh, self.tz)))
         if speech in ("song", "both") and self.last_song:
-            want.append(("song", song_words(self.last_song)))
-        end = room - (PIP_COUNT + 1.0 if pips else 1.0)  # the last spoken word ends here
-        lines, used = [], SPEECH_LEAD
-        for kind, text in want:
-            n = self.voice_len(text)
-            if used + n <= end:
-                lines.append((kind, text, n))
-                used += n + SPEECH_GAP
-            else:
-                self.warnings.append(f"Not enough room to say: {text}")
-        out, cursor = [], SPEECH_LEAD
-        for kind, text, n in sorted(lines, key=lambda x: x[0] != "song"):  # the song name, then the time
-            at = (end - n) if kind == "time" else cursor
-            out.append({"at": round(max(at, cursor), 2), "len": n, "text": text, "kind": kind})
-            cursor = at + n + SPEECH_GAP
+            want.append({"kind": "song", "text": song_words(self.last_song)})
+        if self.extras:
+            want += [{"kind": k, "text": text} for k, text in self.extras(self.cfg) if text]
+        if speech in ("time", "both"):
+            want.append({"kind": "time", "text": time_words(self.toh, self.tz)})
+        for w in want:
+            w["len"] = self.voice_len(w["text"])
+        out, dropped = layout(want, room, pips)
+        for w in dropped:
+            self.warn(f"Not enough room to say: {w['text']}")
         return out
 
     def closing(self, t, toh):

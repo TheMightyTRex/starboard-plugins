@@ -85,13 +85,15 @@ def hour_command(item, out, voice_files, pips_path):
 def render_hour(item, folder, speak_fn):
     """Renders an hour item to <folder>/hour.wav and returns its path. speak_fn(text, out_path) -> seconds spoken (0: not made)."""
     os.makedirs(folder, exist_ok=True)
-    files, keep = [], []
+    made = []
     for i, v in enumerate(item["voice"]):
         f = os.path.join(folder, f"line{i}.wav")
-        if speak_fn(v["text"], f) > 0:
-            files.append(f)
-            keep.append(v)
-    item = {**item, "voice": keep}
+        dur = speak_fn(v["text"], f)
+        if dur > 0:
+            made.append({**v, "len": dur, "file": f})
+    placed, _ = planner.layout(made, item["room"], bool(item.get("pips")))  # placed again with the time each line really takes
+    files = [w["file"] for w in placed]
+    item = {**item, "voice": placed}
     pips = item.get("pips")
     pips_path = None
     if pips:
@@ -102,4 +104,35 @@ def render_hour(item, folder, speak_fn):
     done = subprocess.run(hour_command(item, out, files, pips_path), capture_output=True, timeout=300, check=False)
     if done.returncode != 0:
         raise RuntimeError("The top of the hour could not be made: " + done.stderr.decode(errors="replace")[:200])
+    return out
+
+
+def render_liner(item, folder, speak_fn, bed_gain=0.3):
+    """A spoken announcement as one file: the words, with a bed under them (quiet, fading out) when the station has one.
+    Returns the file's path, or None when nothing could be spoken."""
+    os.makedirs(folder, exist_ok=True)
+    say = os.path.join(folder, "liner-say.wav")
+    n = speak_fn(item["text"], say)
+    if n <= 0:
+        return None
+    out = os.path.join(folder, "liner.wav")
+    lead, total = 0.4, n + 0.4 + 0.6
+    cmd = ["ffmpeg", "-nostdin", "-y", "-v", "error"]
+    chains, mix, k = [], [], 0
+    bed = item.get("bed")
+    if bed:
+        cmd += ["-stream_loop", "-1", "-i", bed["path"]]
+        chains.append(f"[0:a]aformat=sample_rates={RATE}:channel_layouts=stereo,atrim=0:{total:.3f},asetpts=PTS-STARTPTS,"
+                      f"afade=t=in:st=0:d=0.3,afade=t=out:st={max(0.0, total - 1.0):.3f}:d=1.0,volume={bed_gain}[bed]")
+        mix.append("[bed]")
+        k = 1
+    cmd += ["-i", say, "-f", "lavfi", "-t", f"{total:.3f}", "-i", f"anullsrc=r={RATE}:cl=stereo"]
+    ms = int(lead * 1000)
+    chains.append(f"[{k}:a]aformat=sample_rates={RATE}:channel_layouts=stereo,adelay={ms}|{ms}[v]")
+    mix += ["[v]", f"[{k + 1}:a]"]
+    chains.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,atrim=0:{total:.3f},asetpts=PTS-STARTPTS[o]")
+    cmd += ["-filter_complex", ";".join(chains), "-map", "[o]", "-ar", str(RATE), "-ac", "2", "-c:a", "pcm_s16le", out]
+    done = subprocess.run(cmd, capture_output=True, timeout=120, check=False)
+    if done.returncode != 0:
+        raise RuntimeError("An announcement could not be made: " + done.stderr.decode(errors="replace")[:200])
     return out
