@@ -44,6 +44,35 @@ Turn on any of **A bed plays up to the top of the hour**, **Pips on the hour** o
 
 Example: with a 3 minute bed limit, the last song ends 2 minutes 40 seconds before 9 o'clock. A 2 minute 50 second bed is chosen, trimmed to fit with a fade out, with "That was Blue by Ann" near the start and "It is nine o'clock" before the pips.
 
+## Time blocks and shows
+
+A block is a day or days and a time on the station's clock. Under **Time blocks and shows**, enter a name, choose the days and the start and end, then select **Save block**.
+
+| Part | What it does |
+|---|---|
+| **Days, Starts, Ends** | The block starts at its start time and stops when its end time comes. A block that ends before it starts runs over midnight, such as 23:00 to 01:00 on Friday, which goes on into Saturday. Two blocks cannot overlap. |
+| **Block jingles** | Up to 5 jingle files of their own, chosen with the picker. A folder counts as the files in it. A sixth is refused with a message. |
+| **The block's jingles** | **Play instead of the station's jingles**, or **Play as well as the station's jingles**. Outside any block the station's own jingles play. |
+| **Block bed** | A bed of its own for the top of the hour that falls in the block. Without one, the station's beds are used. |
+
+A block never cuts a song off. When a block starts or ends while a song is playing, the song plays to its end, and the change begins with the next item.
+
+**Example, a 90s hour:** name it `90s Friday`, choose Friday, from `20:00` to `21:00`, choose a folder holding 5 jingles, and leave **Play instead of the station's jingles**. Those 5 jingles play in that hour and the station's usual jingles play at other times.
+
+### Shows
+
+Tick **This block is a show that picks songs from their tags** to give the block rules. The tags are read from your music files when you scan.
+
+| Rule | What it does |
+|---|---|
+| **Year from, Year to** | Only songs in these years, such as 1990 to 1999. A song with no year tag is left out, and the page lists those songs so you can tag them. |
+| **Genres, Artists, Albums to play** | Only songs with one of these, separated with commas. |
+| **Genres, Artists, Albums to leave out** | Songs with any of these are never played in the show. |
+| **Lowest rating** | Only songs rated at least this, from 1 to 5. Songs with no rating tag are left out. |
+| **Songs before a song repeats, before the same artist** | How many other songs must play before a song, or an artist, comes round again. |
+
+Select **Check how many songs match** before you save. A show needs at least 10 matching songs. With fewer, the station's own music plays in its place, and the page says so in a message.
+
 ## Listen
 
 The station address is on the page. Select **Add to Radio** to put it in Radio's list, where it plays like any other station, and in Jellyfin's Live TV through Radio. If the station's address is on your home network, turn on **Stations on your home network** in Radio first.

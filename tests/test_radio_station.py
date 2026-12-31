@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from helpers import ROOT  # noqa: E402
 
 DIR = os.path.join(ROOT, "radio-station")
-MINE = ("sbplugin", "roots", "config", "library", "planner", "render", "engine", "app", "page", "safepath", "speak")
+MINE = ("sbplugin", "shows", "blocks", "roots", "config", "library", "planner", "render", "engine", "app", "page", "safepath", "speak")
 
 
 def forget():
@@ -34,9 +34,11 @@ def forget():
 forget()
 sys.path.insert(0, DIR)
 try:
+    import blocks as BL  # noqa: E402
     import engine  # noqa: E402
     import planner as P  # noqa: E402
     import render  # noqa: E402
+    import shows as SH  # noqa: E402
 finally:
     sys.path.remove(DIR)
     forget()
@@ -322,6 +324,195 @@ class Sound(unittest.TestCase):
         self.assertAlmostEqual(eng.playhead - start, total[0] / engine.BYTES, 6)
 
 
+# A made-up week. HOUR0 is a Thursday 2027-01-15 08:00 UTC in the made-up clock below; day(n, h, m) is a time on day n after it.
+def when(year, month, day, hour=0, minute=0, second=0):
+    import calendar
+    return calendar.timegm((year, month, day, hour, minute, second))
+
+
+FRIDAY_20 = when(2027, 1, 15, 20, 0)  # a Friday
+
+
+def blk(name="Nineties", days=(4,), start="20:00", end="21:00", jingles=(), mode="replace", bed=(), rules=None, bid="b1"):
+    return {"id": bid, "name": name, "days": list(days), "start": start, "end": end, "jingle_mode": mode, "rules": rules,
+            "jingle_tracks": [{"path": f"{bid}-j{i}", "dur": 5.0, "title": f"Block jingle {i}"} for i in range(len(jingles))] if jingles else [],
+            "bed_tracks": [{"path": f"{bid}-bed", "dur": 90.0}] if bed else []}
+
+
+def tagged(n=80):
+    out = []
+    for i in range(n):
+        out.append({"path": f"t{i}", "dur": 180.0 + i % 30, "title": f"Song {i}", "artist": f"Artist {i % 11}", "album": f"Album {i % 5}",
+                    "genre": "Pop;Dance" if i % 3 == 0 else "Rock", "year": 1985 + i % 20 if i % 17 else None, "rating": 1 + i % 5})
+    return out
+
+
+class Blocks(unittest.TestCase):
+    def test_a_block_covers_its_days_and_times_start_in_end_out(self):
+        bs = BL.prepare([blk(days=(4,), start="20:00", end="21:00")])
+        at = lambda h, m=0, day=15: BL.block_at(bs, when(2027, 1, day, h, m))  # noqa: E731
+        self.assertIsNone(at(19, 59))
+        self.assertIsNotNone(at(20, 0))      # the start is in
+        self.assertIsNotNone(at(20, 59))
+        self.assertIsNone(at(21, 0))         # the end is out
+        self.assertIsNone(at(20, 30, day=14))  # Thursday
+
+    def test_a_block_over_midnight_belongs_to_the_day_it_started_on(self):
+        bs = BL.prepare([blk(days=(4,), start="23:00", end="01:00")])
+        self.assertIsNotNone(BL.block_at(bs, when(2027, 1, 15, 23, 30)))   # Friday night
+        self.assertIsNotNone(BL.block_at(bs, when(2027, 1, 16, 0, 30)))    # into Saturday
+        self.assertIsNone(BL.block_at(bs, when(2027, 1, 16, 1, 0)))
+        self.assertIsNone(BL.block_at(bs, when(2027, 1, 15, 0, 30)))       # Friday early morning is not in it
+        self.assertIsNone(BL.block_at(bs, when(2027, 1, 16, 23, 30)))      # Saturday night is not
+
+    def test_the_stations_own_time_zone_decides(self):
+        bs = BL.prepare([blk(days=(4,), start="20:00", end="21:00")])
+        self.assertIsNone(BL.block_at(bs, when(2027, 1, 15, 20, 30), tz_offset=3600))   # 21:30 there
+        self.assertIsNotNone(BL.block_at(bs, when(2027, 1, 15, 19, 30), tz_offset=3600))
+
+    def test_overlapping_blocks_are_refused_and_touching_ones_are_not(self):
+        a = BL.check({"name": "A", "days": [4], "start": "20:00", "end": "21:00"}, [], "a")
+        a["id"] = "a"
+        with self.assertRaises(BL.BlockError) as e:
+            BL.check({"name": "B", "days": [4, 5], "start": "20:30", "end": "22:00"}, [a])
+        self.assertIn("overlaps the block A", str(e.exception))
+        BL.check({"name": "B", "days": [4], "start": "21:00", "end": "22:00"}, [a])  # touching
+        BL.check({"name": "B", "days": [3], "start": "20:00", "end": "21:00"}, [a])  # another day
+        BL.check({"name": "A again", "days": [4], "start": "20:15", "end": "20:45"}, [a], "a")  # changing itself is fine
+        night = BL.check({"name": "Night", "days": [4], "start": "23:00", "end": "01:00"}, [])
+        night["id"] = "n"
+        with self.assertRaises(BL.BlockError):
+            BL.check({"name": "Early", "days": [5], "start": "00:30", "end": "02:00"}, [night])  # the night block runs into Saturday
+
+    def test_a_block_needs_a_name_days_and_two_different_times(self):
+        for bad, text in (({"days": [4], "start": "20:00", "end": "21:00"}, "name"), ({"name": "x", "start": "20:00", "end": "21:00"}, "day"),
+                          ({"name": "x", "days": [4], "start": "25:00", "end": "21:00"}, "time"), ({"name": "x", "days": [4], "start": "20:00", "end": "20:00"}, "different"),
+                          ({"name": "x", "days": [4], "start": "20:00", "end": "21:00", "jingle_mode": "both"}, "replace")):
+            with self.assertRaises(BL.BlockError, msg=str(bad)) as e:
+                BL.check(bad, [])
+            self.assertIn(text, str(e.exception))
+
+
+class Shows(unittest.TestCase):
+    def test_the_nineties_show_picks_only_those_years(self):
+        rules = SH.check({"year_from": 1990, "year_to": 1999})
+        found, no_year = SH.select(tagged(), rules)
+        self.assertTrue(found)
+        self.assertTrue(all(1990 <= t["year"] <= 1999 for t in found))
+        self.assertTrue(no_year and all(not t["year"] for t in no_year))  # the songs with no year are listed
+        self.assertEqual(len(found) + len([t for t in tagged() if t["year"] and not 1990 <= t["year"] <= 1999]) + len(no_year), 80)
+
+    def test_genre_artist_album_and_rating_with_include_and_exclude(self):
+        t = tagged()
+        found, _ = SH.select(t, SH.check({"genres": "pop"}))
+        self.assertTrue(found and all("Pop" in x["genre"] for x in found))
+        found, _ = SH.select(t, SH.check({"not_genres": "Dance, Jazz"}))
+        self.assertTrue(found and all("Dance" not in x["genre"] for x in found))
+        found, _ = SH.select(t, SH.check({"artists": "artist 1; ARTIST 2"}))
+        self.assertEqual({x["artist"] for x in found}, {"Artist 1", "Artist 2"})
+        found, _ = SH.select(t, SH.check({"not_artists": "Artist 1", "albums": "album 3"}))
+        self.assertTrue(found and all(x["artist"] != "Artist 1" and x["album"] == "Album 3" for x in found))
+        found, _ = SH.select(t, SH.check({"min_rating": 4}))
+        self.assertTrue(found and all(x["rating"] >= 4 for x in found))
+        found, no_year = SH.select(t, SH.check({"genres": "rock"}))
+        self.assertEqual(no_year, [])  # no year listed when years are not part of the rules
+        self.assertEqual(SH.select(t, SH.check({}))[0], t)  # no rules: everything
+
+    def test_a_year_range_leaves_out_songs_with_no_year_and_open_ends_work(self):
+        t = [{"path": "a", "year": None}, {"path": "b", "year": 1989}, {"path": "c", "year": 1995}, {"path": "d", "year": 2005}]
+        self.assertEqual([x["path"] for x in SH.select(t, SH.check({"year_from": 1990}))[0]], ["c", "d"])
+        self.assertEqual([x["path"] for x in SH.select(t, SH.check({"year_to": 1989}))[0]], ["b"])
+
+    def test_bad_rules_are_said_in_plain_words(self):
+        for bad in ({"year_from": "x"}, {"year_from": 1500}, {"year_from": 2000, "year_to": 1990}, {"min_rating": 9}, {"gap_songs": -1}, {"gap_artists": 99}):
+            with self.assertRaises(SH.RulesError, msg=str(bad)):
+                SH.check(bad)
+
+
+class BlocksPlanned(unittest.TestCase):
+    def plan(self, bs, cfg=None, start=FRIDAY_20 - 1800, hours=3, songs_=None, jingles=J, beds=B, seed=1):
+        p = P.Planner({**{"jingle_every": 2, "jingle_gap_minutes": 0}, **(cfg or {})}, songs_ if songs_ is not None else tagged(), jingles, beds, seed=seed, blocks=bs)
+        t, items = start, []
+        while t - start < hours * 3600:
+            it = p.next(t)
+            self.assertAlmostEqual(it["start"], t, 6)
+            items.append(it)
+            t = it["end"]
+        return p, items
+
+    def test_block_jingles_replace_or_add_inside_the_block_only(self):
+        for mode, only in (("replace", True), ("add", False)):
+            _, items = self.plan([blk(jingles=range(5), mode=mode)])
+            inside = [i for i in items if i["kind"] == "jingle" and FRIDAY_20 <= i["start"] < FRIDAY_20 + 3600]
+            outside = [i for i in items if i["kind"] == "jingle" and not FRIDAY_20 <= i["start"] < FRIDAY_20 + 3600]
+            self.assertTrue(inside and outside)
+            self.assertTrue(all(i["path"] in {f"b1-j{k}" for k in range(5)} | ({"j1", "j2"} if not only else set()) for i in inside))
+            if only:
+                self.assertTrue(all(i["path"].startswith("b1-j") for i in inside))
+            self.assertTrue(all(i["path"] in ("j1", "j2") for i in outside))  # the normal jingles apply outside the block
+            self.assertTrue({i["path"] for i in inside} & {f"b1-j{k}" for k in range(5)})  # the block's own jingles do play
+
+    def test_the_block_change_waits_for_the_song_to_end(self):
+        s = [{"path": "long", "dur": 500.0, "title": "Long", "artist": "A", "year": 1991, "genre": "", "album": ""}]
+        p = P.Planner({"jingle_every": 0}, s, [], [], seed=1, blocks=[blk(rules=SH.check({"year_from": 1990, "year_to": 1999}))])
+        # a song starts 10 seconds before the block ends: it is played whole, and the next choice uses the normal music
+        it = p.next(FRIDAY_20 + 3590)
+        self.assertEqual((it["kind"], it["len"]), ("song", 500.0))
+        self.assertEqual(it["end"], FRIDAY_20 + 4090)
+        self.assertIsNone(p.block(it["end"]))
+
+    def test_a_show_plays_only_matching_songs_in_its_time_and_the_rest_outside(self):
+        rules = SH.check({"year_from": 1990, "year_to": 1999})
+        p, items = self.plan([blk(rules=rules)], cfg={"jingle_every": 0})
+        songs_in = [i for i in items if i["kind"] == "song" and FRIDAY_20 <= i["start"] < FRIDAY_20 + 3600]
+        by_path = {t["path"]: t for t in tagged()}
+        self.assertTrue(len(songs_in) > 10)
+        self.assertTrue(all(1990 <= by_path[i["path"]]["year"] <= 1999 for i in songs_in))
+        outside = [i for i in items if i["kind"] == "song" and i["start"] < FRIDAY_20]
+        self.assertTrue(any(not 1990 <= (by_path[i["path"]]["year"] or 0) <= 1999 for i in outside))
+
+    def test_a_show_does_not_repeat_a_song_or_artist_inside_its_gaps(self):
+        rules = SH.check({"year_from": 1990, "year_to": 1999, "gap_songs": 8, "gap_artists": 2})
+        _, items = self.plan([blk(rules=rules)], cfg={"jingle_every": 0}, hours=2, start=FRIDAY_20)
+        songs_in = [i for i in items if i["kind"] == "song" and i["start"] < FRIDAY_20 + 3600]
+        by_path = {t["path"]: t for t in tagged()}
+        for n, i in enumerate(songs_in):
+            self.assertNotIn(i["path"], [x["path"] for x in songs_in[max(0, n - 8):n]])
+            self.assertNotIn(by_path[i["path"]]["artist"], [by_path[x["path"]]["artist"] for x in songs_in[max(0, n - 2):n]])
+
+    def test_too_few_matching_songs_falls_back_with_a_plain_warning(self):
+        rules = SH.check({"year_from": 1990, "year_to": 1990})  # a few songs have exactly 1990
+        p, items = self.plan([blk(name="Just 1990", rules=rules)], cfg={"jingle_every": 0})
+        found, _ = SH.select(tagged(), rules)
+        self.assertLess(len(found), SH.MIN_MATCHES)
+        self.assertTrue(any(i["kind"] == "song" for i in items if FRIDAY_20 <= i["start"] < FRIDAY_20 + 3600))  # music still plays
+        self.assertEqual(len(p.warnings), 1)
+        self.assertIn("Just 1990", p.warnings[0])
+        self.assertIn("station's own music", p.warnings[0])
+
+    def test_a_block_can_have_its_own_bed_at_the_hour(self):
+        cfg = {"bed_to_hour": True, "end_on_hour": True, "jingle_every": 0}
+        _, items = self.plan([blk(bed=True)], cfg=cfg, start=FRIDAY_20 + 100, hours=1, beds=[{"path": "station-bed", "dur": 60.0}])
+        h = next(i for i in items if i["kind"] == "hour")
+        self.assertEqual(h["bed"]["path"], "b1-bed")
+        _, items = self.plan([], cfg=cfg, start=FRIDAY_20 + 100, hours=1, beds=[{"path": "station-bed", "dur": 60.0}])
+        self.assertEqual(next(i for i in items if i["kind"] == "hour")["bed"]["path"], "station-bed")
+
+    def test_the_jingle_after_the_hour_comes_from_the_block_the_hour_begins(self):
+        # blocks 19:00 to 20:00 and 20:00 to 21:00 on Friday: the hour at 20:00 ends one and starts the other
+        a = blk(name="Early", start="19:00", end="20:00", jingles=range(2), bid="a")
+        b = blk(name="Late", start="20:00", end="21:00", jingles=range(3), bid="b")
+        cfg = {"bed_to_hour": True, "pips": True, "jingle_every": 99}
+        _, items = self.plan([a, b], cfg=cfg, start=FRIDAY_20 - 1800, hours=1)
+        n = next(k for k, i in enumerate(items) if i["kind"] == "hour")
+        self.assertTrue(items[n + 1]["path"].startswith("b-j"))
+
+    def test_no_blocks_changes_nothing(self):
+        _, a = self.plan([], cfg={"jingle_every": 3})
+        _, b = self.plan([blk(days=(1,))], cfg={"jingle_every": 3})  # a block on a day that is not played
+        self.assertEqual([i.get("path") for i in a], [i.get("path") for i in b])
+
+
 def load_app(music, radio):
     tmp = tempfile.TemporaryDirectory()
     run, data = os.path.join(tmp.name, "run"), os.path.join(tmp.name, "data")
@@ -479,6 +670,43 @@ class App(unittest.TestCase):
             self.assertEqual(seen, [("/api/stations/add", {"name": "Big Cheese FM!", "url": "http://192.168.1.20:8800/live.mp3", "group": "Own stations"})])
         finally:
             rs.shutdown()
+
+    @unittest.skipUnless(HAVE_FFMPEG, "needs FFmpeg")
+    def test_8_blocks_and_shows_through_the_page(self):
+        jdir = os.path.join(self.radio, "big-cheese-fm", "jingles")
+        for i in range(6):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"sine=frequency={500 + i * 40}:duration=2", os.path.join(jdir, f"j{i}.wav")], check=True)
+        block = {"name": "90s Friday", "days": [4], "start": "20:00", "end": "21:00", "jingles": ["radio:big-cheese-fm/jingles/j0.wav", "radio:big-cheese-fm/jingles/j1.wav"],
+                 "jingle_mode": "replace", "bed": "", "rules": {"year_from": 1990, "year_to": 1999}}
+        code, d = self.post("/api/blocks", {"action": "save", "block": block})
+        self.assertEqual(code, 200, d)
+        saved = self.get("/api/blocks")[1]
+        self.assertEqual(len(saved["blocks"]), 1)
+        b = saved["blocks"][0]
+        self.assertEqual((b["name"], b["start"], b["rules"]["year_from"], len(b["jingles"])), ("90s Friday", "20:00", 1990, 2))
+        # a sixth jingle (a folder with six files) is refused in plain words
+        code, d = self.post("/api/blocks", {"action": "save", "block": {**block, "name": "Too many", "days": [1], "jingles": ["radio:big-cheese-fm/jingles"]}})
+        self.assertEqual(code, 400)
+        self.assertIn("up to 5 jingles", d["error"])
+        self.assertIn("hold 6", d["error"])
+        # an overlap is refused, naming the block
+        code, d = self.post("/api/blocks", {"action": "save", "block": {**block, "name": "Clash", "start": "20:30", "end": "22:00", "jingles": []}})
+        self.assertEqual(code, 400)
+        self.assertIn("overlaps the block 90s Friday", d["error"])
+        # a place outside the shared folders is refused
+        self.assertEqual(self.post("/api/blocks", {"action": "save", "block": {**block, "name": "Out", "days": [2], "jingles": ["music:../outside"]}})[0], 400)
+        self.assertEqual(self.post("/api/blocks", {"action": "save", "block": {**block, "name": "Out", "days": [2], "bed": "music:../outside"}})[0], 400)
+        # change it, check how many songs match, then remove it
+        code, d = self.post("/api/blocks", {"action": "save", "block": {**b, "name": "Nineties", "end": "21:30"}})
+        self.assertEqual(code, 200, d)
+        self.assertEqual([x["name"] for x in self.get("/api/blocks")[1]["blocks"]], ["Nineties"])
+        self.assertEqual(self.post("/api/blocks", {"action": "save", "block": {**b, "id": "nope"}})[0], 400)
+        code, d = self.post("/api/blocks/preview", {"rules": {"year_from": 1990, "year_to": 1999}})
+        self.assertEqual(code, 200, d)
+        self.assertEqual((d["matching"], d["total"], d["enough"]), (3, 3, False))  # the three made-up songs are 1990 to 1992
+        self.assertEqual(self.post("/api/blocks/preview", {"rules": {"year_from": "x"}})[0], 400)
+        self.assertEqual(self.post("/api/blocks", {"action": "remove", "id": b["id"]})[0], 200)
+        self.assertEqual(self.get("/api/blocks")[1]["blocks"], [])
 
     def test_7_the_page_and_the_files(self):
         with urllib.request.urlopen(self.url + "/", timeout=10) as r:

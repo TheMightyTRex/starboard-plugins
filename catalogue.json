@@ -925,14 +925,14 @@
   {
    "id": "radio-station",
    "name": "Create your own radio station",
-   "description": "Create your own radio station makes a station from your own music, with jingles and a top of the hour with a bed, pips and the time, and plays it to Radio. It plays only while someone listens.",
+   "description": "A radio station of your own from your music, with jingles, time blocks, shows that pick songs by their tags, and a top of the hour with a bed, pips and the time. Plays only while someone listens.",
    "kind": "Home",
    "author": "TheMightyTRexUK",
    "permissions": [
     "network:lan",
     "network:port"
    ],
-   "version": "0.1.0",
+   "version": "0.2.0",
    "starboard_api": ">=1.16 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/radio-station/starboard-plugin.json",
    "published": false,

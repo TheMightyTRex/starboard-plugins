@@ -8,6 +8,7 @@ words. Python's standard library plus FFmpeg and eSpeak NG for the sound. Nothin
 import json
 import os
 import re
+import secrets
 import threading
 import time
 import urllib.parse
@@ -16,8 +17,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import config
 import engine
 import library
+import blocks as blocklib
 import planner
 import roots
+import shows
 import safepath
 import speak
 from page import PAGE
@@ -28,7 +31,7 @@ STATIC = {"/ds-tokens.css": ("ds-tokens.css", "text/css"), "/ds-components.css":
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUBFOLDERS = ("jingles", "beds", "pips", "toh")
 _cache_lock = threading.Lock()
-_lib = {"tracks": [], "jingles": [], "beds": [], "pips": None, "at": 0}
+_lib = {"tracks": [], "jingles": [], "beds": [], "pips": None, "blocks": {}, "at": 0}
 HUB = engine.Hub(most=int(os.environ.get("MOST_LISTENERS", "16")))
 
 
@@ -60,9 +63,11 @@ def rescan():
         cache = cache if isinstance(cache, dict) else {}
         tracks, jingles, beds = (library.scan(c[k], cache) for k in ("music", "jingles", "beds"))
         pips = library.scan([c["pips_file"]], cache) if c["pips_file"] else []
+        per_block = {b["id"]: {"jingle_tracks": library.scan(b["jingles"], cache), "bed_tracks": library.scan([b["bed"]], cache) if b["bed"] else []}
+                     for b in c["blocks"]}
         keep("library_cache", cache)
         with _cache_lock:
-            _lib.update(tracks=tracks, jingles=jingles, beds=beds, pips=pips[0] if pips else None, at=time.time())
+            _lib.update(tracks=tracks, jingles=jingles, beds=beds, pips=pips[0] if pips else None, blocks=per_block, at=time.time())
 
 
 def counts():
@@ -88,8 +93,10 @@ def make_planner():
     if not _lib["at"]:
         rescan()
     with _cache_lock:
-        pl = planner.Planner(c, [{**t, "dur": t["dur"]} for t in _lib["tracks"]], _lib["jingles"], [{**b, "dur": b["dur"]} for b in _lib["beds"]],
-                             _lib["pips"], seed=int(time.time()), tz_offset=tz_offset())
+        blocks = [{**b, **_lib["blocks"].get(b["id"], {})} for b in c["blocks"]]
+        pl = planner.Planner(c, list(_lib["tracks"]), _lib["jingles"], _lib["beds"], _lib["pips"], seed=int(time.time()), tz_offset=tz_offset(), blocks=blocks)
+    global PLANNER
+    PLANNER = pl
     return pl
 
 
@@ -98,6 +105,7 @@ def speak_fn(text, out):
 
 
 ENGINE = None
+PLANNER = None  # the one the stream is using, for its warnings
 
 
 def engine_get():
@@ -121,6 +129,44 @@ def setup(body):
     c["folder"] = f"radio:{sl}"
     keep("station", c)
     return c
+
+
+def blocks_save(body):
+    c = station()
+    if not c["folder"]:
+        raise BadRequest("Set the station up first")
+    try:
+        if body.get("action") == "remove":
+            keep("station", {**c, "blocks": [b for b in c["blocks"] if b["id"] != str(body.get("id"))]})
+        else:
+            raw = body.get("block") or {}
+            bid = str(raw.get("id") or "")
+            if bid and not any(b["id"] == bid for b in c["blocks"]):
+                raise BadRequest("That block is not in your list")
+            if not bid and len(c["blocks"]) >= blocklib.MOST_BLOCKS:
+                raise BadRequest(f"The station holds up to {blocklib.MOST_BLOCKS} blocks")
+            b = blocklib.check(raw, c["blocks"], bid or None)
+            b["id"] = bid or secrets.token_hex(4)
+            keep("station", {**c, "blocks": [x for x in c["blocks"] if x["id"] != b["id"]] + [b]})
+    except blocklib.BlockError as e:
+        raise BadRequest(str(e)) from None
+    threading.Thread(target=rescan, daemon=True).start()
+    return {"blocks": station()["blocks"], "said": "Blocks saved"}
+
+
+def preview(body):
+    """How many songs a show's rules match, before the show is saved, and the songs that have no year."""
+    try:
+        rules = shows.check(body.get("rules"))
+    except shows.RulesError as e:
+        raise BadRequest(str(e)) from None
+    if not _lib["at"]:
+        rescan()
+    with _cache_lock:
+        found, no_year = shows.select(_lib["tracks"], rules)
+        total = len(_lib["tracks"])
+    return {"matching": len(found), "total": total, "enough": len(found) >= shows.MIN_MATCHES, "minimum": shows.MIN_MATCHES,
+            "no_year": [t["title"] + (" by " + t["artist"] if t.get("artist") else "") for t in no_year[:20]], "no_year_count": len(no_year)}
 
 
 def card():
@@ -196,6 +242,9 @@ class Handler(BaseHTTPRequestHandler):
                                         "items": [{"id": "page", "title": "Station page", "address": address() or home or "http://<this server>:<its port>", "state": "ok", "state_label": "Home network only", "actions": []}]})
             if path == "/api/station":
                 return self._json(200, self.state())
+            if path == "/api/blocks":
+                return self._json(200, {"blocks": station()["blocks"], "days": list(blocklib.DAYS), "most_jingles": blocklib.MOST_JINGLES,
+                                        "warnings": list(PLANNER.warnings) if PLANNER else []})
             if path == "/api/browse":
                 try:
                     return self._json(200, roots.browse((q.get("place") or [""])[0]))
@@ -237,6 +286,10 @@ class Handler(BaseHTTPRequestHandler):
                     if any(c[k] != old[k] for k in ("music", "jingles", "beds", "pips_file")):
                         threading.Thread(target=rescan, daemon=True).start()
                     return self._json(200, self.state())
+                if path == "/api/blocks":
+                    return self._json(200, blocks_save(body))
+                if path == "/api/blocks/preview":
+                    return self._json(200, preview(body))
                 if path == "/api/scan":
                     rescan()
                     n = counts()

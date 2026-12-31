@@ -10,6 +10,8 @@ Create your own radio station is a small Python program that uses the standard l
 | `render.py` | The top of the hour as one file of exact length, and the generated pips |
 | `engine.py` | The stream: items decoded in turn, kept to the clock, encoded to MP3 for the listeners |
 | `library.py` | Tags and lengths, read once per file with ffprobe |
+| `blocks.py` | Time blocks: their times, the rule against overlap, and which block covers a moment |
+| `shows.py` | Which songs a show's rules on tags pick |
 | `roots.py` | The music and radio folders, and the rule that a place stays inside them |
 | `config.py` | The station's settings, checked on the way in |
 | `app.py`, `page.py` | The web server and the station page |

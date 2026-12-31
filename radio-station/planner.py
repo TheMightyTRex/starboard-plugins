@@ -12,6 +12,9 @@ a short silence when there is nothing to play. Each item starts exactly where th
 """
 import random
 
+import blocks as blocklib
+import shows as showlib
+
 MIN_GAP = 20.0       # seconds the last song must end before the hour, for the top of the hour to fit in
 PIP_SHORT, PIP_LONG = 0.1, 0.5
 PIP_COUNT = 5        # short pips, one a second, ending a second before the hour
@@ -51,8 +54,9 @@ def estimate(text):
 
 
 class Planner:
-    def __init__(self, cfg, songs, jingles=(), beds=(), pips_file=None, seed=0, tz_offset=0, voice_len=estimate):
-        """songs, jingles, beds: lists of {"path", "dur", "title", "artist", ...}. pips_file: {"path", "dur"} or None."""
+    def __init__(self, cfg, songs, jingles=(), beds=(), pips_file=None, seed=0, tz_offset=0, voice_len=estimate, blocks=()):
+        """songs, jingles, beds: lists of {"path", "dur", "title", "artist", ...}. pips_file: {"path", "dur"} or None.
+        blocks: time blocks and shows, each with its jingle and bed tracks already read (blocks.prepare adds the time they cover)."""
         self.cfg, self.songs, self.jingles, self.beds, self.pips_file = cfg, list(songs), list(jingles), list(beds), pips_file
         self.rng = random.Random(seed)
         self.tz, self.voice_len = tz_offset, voice_len
@@ -60,6 +64,8 @@ class Planner:
         self.jingle_next = False
         self.recent, self.recent_artists, self.last_song = [], [], None
         self.warnings = []
+        self.blocks = blocklib.prepare_all(blocks) if blocks else []
+        self._shows = {}
 
     def fork(self):
         """A copy that plans the same items from here on, without changing this one (for 'what plays next')."""
@@ -70,12 +76,39 @@ class Planner:
         c.recent, c.recent_artists, c.warnings = list(self.recent), list(self.recent_artists), list(self.warnings)
         return c
 
-    # What may play at t. A time block or a show (DASH-999 and DASH-1000) replaces these two.
+    def block(self, t):
+        return blocklib.block_at(self.blocks, t, self.tz) if self.blocks else None
+
+    def warn(self, text):
+        if text not in self.warnings:
+            self.warnings.append(text)
+
+    def show_songs(self, b):
+        """The songs a show plays, or None when the block is not a show or too few match (the station's music plays instead)."""
+        rules = b.get("rules")
+        if not showlib.has_rules(rules):
+            return None
+        if b["id"] not in self._shows:
+            found, _ = showlib.select(self.songs, rules)
+            self._shows[b["id"]] = found
+            if len(found) < showlib.MIN_MATCHES:
+                self.warn(f"The show {b['name']} has only {len(found)} matching songs, so the station's own music plays in its place. It needs at least {showlib.MIN_MATCHES}.")
+        found = self._shows[b["id"]]
+        return found if len(found) >= showlib.MIN_MATCHES else None
+
     def song_pool(self, t):
-        return self.songs
+        b = self.block(t)
+        return (self.show_songs(b) if b else None) or self.songs
 
     def jingle_pool(self, t):
+        b = self.block(t)
+        if b and b.get("jingle_tracks"):
+            return b["jingle_tracks"] if b.get("jingle_mode") == "replace" else self.jingles + b["jingle_tracks"]
         return self.jingles
+
+    def bed_pool(self, t):
+        b = self.block(t)
+        return b["bed_tracks"] if b and b.get("bed_tracks") else self.beds
 
     def closing_on(self):
         c = self.cfg
@@ -101,7 +134,7 @@ class Planner:
         j = self.pick_jingle(t)
         if j:
             return j
-        song = self.pick_song(fit)
+        song = self.pick_song(fit, t)
         if not song:
             return {"kind": "silence", "start": t, "len": 5.0, "end": t + 5.0}
         self.since_jingle += 1
@@ -124,27 +157,32 @@ class Planner:
         self.since_jingle, self.last_jingle_t, self.last_jingle = 0, t, j["path"]
         return {"kind": "jingle", "start": t, "len": j["dur"], "end": t + j["dur"], "path": j["path"], "title": j.get("title", "Jingle"), "artist": ""}
 
-    def pick_song(self, fit):
+    def pick_song(self, fit, t=0):
         if not fit:
             return None
-        keep = min(len(self.songs) // 2, 40)
-        recent = set(self.recent[-keep:]) if keep else set()
+        b = self.block(t)
+        rules = b.get("rules") if b and self._shows.get(b["id"]) else None
+        pool = len(self.song_pool(t))
+        keep = min(int(rules["gap_songs"]), pool - 1) if rules else min(len(self.songs) // 2, 40)
+        apart_n = int(rules["gap_artists"]) if rules else 3
+        recent = set(self.recent[-keep:]) if keep > 0 else set()
         fresh = [s for s in fit if s["path"] not in recent] or fit
-        apart = [s for s in fresh if not s.get("artist") or s["artist"] not in self.recent_artists[-3:]] or fresh
-        s = self.rng.choice(apart)
+        apart = [s for s in fresh if not s.get("artist") or s["artist"] not in self.recent_artists[-apart_n:]] if apart_n else fresh
+        s = self.rng.choice(apart or fresh)
         self.recent.append(s["path"])
         self.recent_artists.append(s.get("artist", ""))
-        del self.recent[:-100], self.recent_artists[:-10]
+        del self.recent[:-200], self.recent_artists[:-20]
         return s
 
-    def pick_bed(self, room):
-        if not self.cfg.get("bed_to_hour") or not self.beds:
+    def pick_bed(self, room, t=0):
+        beds = self.bed_pool(t)
+        if not self.cfg.get("bed_to_hour") or not beds:
             return None
         if self.cfg.get("end_on_hour"):
-            longer = sorted((b for b in self.beds if b["dur"] >= room), key=lambda b: b["dur"])
-            b = longer[0] if longer else max(self.beds, key=lambda b: b["dur"])  # the closest: the longest, played again to fill
+            longer = sorted((b for b in beds if b["dur"] >= room), key=lambda b: b["dur"])
+            b = longer[0] if longer else max(beds, key=lambda b: b["dur"])  # the closest: the longest, played again to fill
         else:
-            b = self.rng.choice(self.beds)
+            b = self.rng.choice(beds)
         return {"path": b["path"], "dur": b["dur"], "title": b.get("title", "Bed"), "trim": b["dur"] > room + 0.05,
                 "loop": b["dur"] < room - 0.05, "fade_in": FADE_IN, "fade_out": FADE_OUT}
 
@@ -177,7 +215,7 @@ class Planner:
         self.toh = toh
         room = toh - t
         pips = bool(self.cfg.get("pips"))
-        bed = self.pick_bed(room)
+        bed = self.pick_bed(room, t)
         item = {"kind": "hour", "start": t, "toh": toh, "room": room, "bed": bed, "title": "Top of the hour", "artist": ""}
         item["voice"] = self.voice(room, pips)
         item["pips"] = None
