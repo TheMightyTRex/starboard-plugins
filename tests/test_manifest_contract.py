@@ -41,7 +41,7 @@ def words(m):
 
 class Contract(unittest.TestCase):
     def each(self):
-        self.assertEqual(len(IDS), 45)  # 45 with Radio (30 December 2026)
+        self.assertEqual(len(IDS), 46)  # 46 with Radio speakers (31 December 2026)
         for pid in IDS:
             yield pid, load(pid)
 

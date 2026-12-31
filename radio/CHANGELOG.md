@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (31 December 2026)
+
+### Added
+- **Link to Radio speakers:** a setting for the address of the Radio speakers plug-in. The player then links to it, to play a station on a Chromecast, a Sonos or another DLNA speaker.
+
 ## 0.4.0 (30 December 2026)
 
 ### Added

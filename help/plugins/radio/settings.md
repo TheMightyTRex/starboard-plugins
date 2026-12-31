@@ -10,6 +10,7 @@ Radio's settings are on its page in Settings. Starboard draws them and keeps the
 | **Web address of this plug-in** | The `https://` address you reach Radio at, such as `https://radio.example.com`. Stations with a plain `http://` address inside an `https://` page, and a Chromecast, need it. Leave it empty if you only use the player at home on `http://`. | Empty |
 | **Most listeners at once** | Each listener holds one connection to a station. From 1 to 32. | 8 |
 | **Allow casting** | On, the listen page shows a **Cast to a speaker** button. Selecting it loads Google's Cast script, so Google learns that the page was opened. Off, there is no button and nothing is loaded from Google. | On |
+| **Address of Radio speakers** | Optional. The address of the [Radio speakers](../radio-speakers/install.md) plug-in, such as `http://192.168.1.20:8799`. The player then links to it, to play a station on a speaker. | Empty |
 | **Stations on your home network** | Off, a station whose address is inside your network is refused. Turn on for your own station, such as an Icecast server at home. | Off |
 
 ## The listen page

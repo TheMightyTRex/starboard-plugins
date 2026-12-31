@@ -53,6 +53,11 @@ def casting():
     return setting("casting", True) is not False
 
 
+def speakers_link():
+    a = str(setting("speakers_address", "") or "").strip()
+    return a if re.match(r"^https?://[^\s<>\"']+$", a) else ""
+
+
 def warning():
     a = address()
     if a.startswith("https://"):
@@ -193,7 +198,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, card())
             if path == "/api/stations":
                 return self._json(200, {"stations": mine(), "groups": stations.groups_of(mine()), "warning": warning(),
-                                       "casting": casting(), "stream_base": address()})
+                                       "casting": casting(), "stream_base": address(), "speakers": speakers_link()})
             if path == "/api/search":
                 return self._json(200, search(q))
             m = re.fullmatch(r"/now/([0-9a-f]{12})", path)

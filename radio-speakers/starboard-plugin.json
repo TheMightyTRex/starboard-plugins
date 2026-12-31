@@ -1,0 +1,106 @@
+{
+ "manifest_version": 1,
+ "id": "radio-speakers",
+ "name": "Radio speakers",
+ "version": "0.1.0",
+ "description": "Radio speakers sends a station from Radio to a Chromecast, a Sonos or another DLNA speaker on your home network. You add each speaker by its IP address, and nothing plays until you choose Play.",
+ "author": "TheMightyTRexUK",
+ "licence": "MIT",
+ "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/radio-speakers",
+ "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
+ "starboard_api": ">=1.16 <2.0",
+ "permissions": [
+  "network:lan",
+  "network:port"
+ ],
+ "needs": [
+  "radio"
+ ],
+ "containers": [
+  {
+   "name": "main",
+   "image": "ghcr.io/themightytrex/starboard-plugin-radio-speakers:0.1.0",
+   "port": 8080,
+   "network": "lan",
+   "publish": true,
+   "host_port": 8799,
+   "volumes": [
+    "data"
+   ],
+   "start": "when_needed"
+  }
+ ],
+ "resources": {
+  "main": {
+   "memory": 64,
+   "cpus": 0.5,
+   "pids": 64
+  }
+ },
+ "health": "/health",
+ "settings": [
+  {
+   "key": "radio_address",
+   "label": "Radio's address",
+   "type": "text",
+   "group": "Radio",
+   "hint": "The address of the Radio plug-in, such as https://radio.example.com or http://192.168.1.20:8798. A speaker fetches each station from it, so it must be an address the speaker can reach. A Chromecast needs an https:// address."
+  },
+  {
+   "key": "music_assistant_address",
+   "label": "Music Assistant's address",
+   "type": "text",
+   "group": "AirPlay and rooms",
+   "hint": "Optional. Such as http://192.168.1.20:8095. Music Assistant does AirPlay and rooms that play in step, which this plug-in does not. The page links to it."
+  },
+  {
+   "key": "assistant",
+   "label": "AirPlay and rooms",
+   "type": "custom",
+   "choices": "/assistant-link",
+   "group": "AirPlay and rooms"
+  }
+ ],
+ "cards": [
+  {
+   "id": "speakers",
+   "title": "Speakers",
+   "type": "stat",
+   "path": "/card",
+   "refresh_minutes": 5,
+   "example": {
+    "value": 3,
+    "label": "speakers",
+    "note": "Nothing plays until you choose Play",
+    "status": "idle",
+    "status_label": "Ready",
+    "updated": 1797897753
+   }
+  }
+ ],
+ "update": {
+  "before": {
+   "path": "/update/before",
+   "time_limit_seconds": 60
+  },
+  "after": {
+   "path": "/update/after",
+   "time_limit_seconds": 10
+  }
+ },
+ "logo": {
+  "file": "logo.svg",
+  "alt": "Radio speakers logo"
+ },
+ "changes": [
+  {
+   "version": "0.1.0",
+   "date": "2026-12-31",
+   "added": [
+    "**Play a station on a speaker:** choose a station from Radio and a speaker, then Play, Stop and set the volume. Works with a Chromecast or other Google Cast speaker, a Sonos and other DLNA speakers.",
+    "**Add a speaker by its IP address:** an address outside your home network is refused. A plug-in cannot listen for speakers on your network, so there is no search.",
+    "**AirPlay and rooms that play in step:** a link to Music Assistant, which does them."
+   ]
+  }
+ ]
+}
