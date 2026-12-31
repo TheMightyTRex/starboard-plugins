@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (31 December 2026)
+
+### Added
+- **Voice:** eSpeak NG is built in. Piper is used when its program and a voice file you choose are there, and eSpeak NG speaks when they are not.
+- **Announcements:** the station name every so many minutes, and what is coming up before every so many songs. A public stream says the artist, never the song.
+- **Weather and transport at the hour:** the local weather from Open-Meteo and the tube, DLR, Overground and Elizabeth line problems from Transport for London, spoken over the bed. Both are off by default, say nothing when they fail, and show in the settings as outside services.
+- **Example pack:** one button makes three jingles and two beds that the plug-in synthesises itself, so you can try the station with nothing to license.
+
+### Changed
+- Spoken lines at the hour are placed again using how long each really takes. When there is not room, transport goes first, then the weather, then the song name, then the time.
+
 ## 0.2.0 (31 December 2026)
 
 ### Added

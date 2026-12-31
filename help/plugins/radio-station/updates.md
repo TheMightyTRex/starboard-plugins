@@ -14,6 +14,7 @@ If an update goes wrong, select **Roll back** on its page. Starboard puts the ol
 
 | Version | Date | What changed |
 |---|---|---|
+| 0.3.0 | 31 December 2026 | Voice choice with Piper, station and coming-up announcements, weather and transport at the hour, and an example pack |
 | 0.2.0 | 31 December 2026 | Time blocks with their own jingles and bed, and shows that pick songs by their tags |
 | 0.1.0 | 31 December 2026 | Set up a station, choose folders and files, jingles, and a top of the hour with a bed, pips and spoken words |
 

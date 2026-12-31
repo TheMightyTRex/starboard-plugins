@@ -106,6 +106,28 @@ fieldset { border: 1px solid var(--color-border); border-radius: .5rem; margin: 
 </fieldset>
 </form>
 </section>
+<section aria-labelledby="voiceh">
+<h2 id="voiceh">Voice and announcements</h2>
+<form id="voiceform">
+<fieldset><legend>Voice</legend>
+<label>Voice<select name="voice"><option value="espeak">eSpeak NG (built in)</option><option value="piper">Piper (needs its program and a voice file)</option></select></label>
+<p id="piperstate"></p>
+</fieldset>
+<fieldset><legend>Announcements</legend>
+<label>Say the station name every this many minutes (0 is never)<input name="id_every_minutes" type="number" min="0" max="240"></label>
+<label>Say what is coming up before every this many songs (0 is never)<input name="coming_up_every" type="number" min="0" max="20"></label>
+<label class="check"><input type="checkbox" name="public">A public stream: say the artist, never the song, in what is coming up</label>
+</fieldset>
+<fieldset><legend>Spoken over the bed at the hour</legend>
+<label class="check"><input type="checkbox" name="weather">The local weather, from Open-Meteo</label>
+<label>Place for the weather<input name="weather_place" maxlength="80" autocomplete="off" placeholder="London"></label>
+<label class="check"><input type="checkbox" name="transport">London transport status, from Transport for London (only lines with a problem)</label>
+</fieldset>
+<p>Outside services this uses, only when you turn them on: Open-Meteo (the place name, to find the weather) and Transport for London (the status of the tube, DLR, Overground and Elizabeth line). A failure says nothing on air.</p>
+<button type="submit">Save voice and announcements</button>
+</form>
+<div class="row"><button id="examplepack" type="button">Make an example pack of jingles and beds</button></div>
+</section>
 <section aria-labelledby="rulesh">
 <h2 id="rulesh">Rules</h2>
 <form id="rules">
@@ -131,7 +153,7 @@ fieldset { border: 1px solid var(--color-border); border-radius: .5rem; margin: 
 const $ = (s) => document.querySelector(s);
 const say = (t) => { $("#status").textContent = t; };
 let cfg = null, target = null, here = "";
-const GROUPS = [["music", "Music", true], ["jingles", "Jingles", true], ["beds", "Beds", true], ["pips_file", "Pips file of your own (optional)", false]];
+const GROUPS = [["music", "Music", true], ["jingles", "Jingles", true], ["beds", "Beds", true], ["pips_file", "Pips file of your own (optional)", false], ["piper_model", "Piper voice file (optional)", false]];
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
   const d = await r.json().catch(() => ({}));
@@ -190,7 +212,6 @@ function choose(place) {
   save({[key]: value}, place + " chosen.");
 }
 function draw(d) {
-  $("#warn").hidden = !d.warning; $("#warn").textContent = d.warning || "";
   $("#setup").hidden = !!d.station.folder; $("#station").hidden = !d.station.folder;
   if (!d.station.folder) return;
   const c = d.station;
@@ -201,6 +222,12 @@ function draw(d) {
   for (const k of ["jingle_every", "jingle_gap_minutes", "bed_max_seconds"]) f.elements[k].value = c[k];
   for (const k of ["bed_to_hour", "end_on_hour", "pips"]) f.elements[k].checked = !!c[k];
   f.elements.speech.value = c.speech;
+  const v = $("#voiceform").elements;
+  v.voice.value = c.voice; v.id_every_minutes.value = c.id_every_minutes; v.coming_up_every.value = c.coming_up_every;
+  v.public.checked = !!c.public; v.weather.checked = !!c.weather; v.transport.checked = !!c.transport; v.weather_place.value = c.weather_place;
+  $("#piperstate").textContent = c.voice === "piper" ? (d.piper_ready ? "Piper is ready." : "Piper is not ready: its program or the voice file is missing, so eSpeak NG speaks.") : "";
+  const bad = [d.warning, ...(d.outside_errors || [])].filter(Boolean);
+  $("#warn").hidden = !bad.length; $("#warn").textContent = bad.join(" ");
   drawPlaces();
 }
 async function load() { try { const d = await api("api/station"); cfg = d.station; draw(d); } catch (e) { say(e.message); } }
@@ -222,6 +249,13 @@ $("#rules").onsubmit = (ev) => {
   save({jingle_every: f.jingle_every.value, jingle_gap_minutes: f.jingle_gap_minutes.value, bed_max_seconds: f.bed_max_seconds.value,
         bed_to_hour: f.bed_to_hour.checked, end_on_hour: f.end_on_hour.checked, pips: f.pips.checked, speech: f.speech.value}, "Rules saved.");
 };
+$("#voiceform").onsubmit = (ev) => {
+  ev.preventDefault();
+  const f = ev.target.elements;
+  save({voice: f.voice.value, id_every_minutes: f.id_every_minutes.value, coming_up_every: f.coming_up_every.value, public: f.public.checked,
+        weather: f.weather.checked, weather_place: f.weather_place.value, transport: f.transport.checked}, "Voice and announcements saved.");
+};
+$("#examplepack").onclick = async () => { say("Making the example pack..."); try { const d = await api("api/example-pack", {}); say(d.said + "."); load(); } catch (e) { say(e.message); } };
 $("#pickclose").onclick = () => { $("#picker").hidden = true; say("Closed."); };
 $("#rescan").onclick = async () => { say("Scanning the music..."); try { const d = await api("api/scan", {}); say(d.said); load(); } catch (e) { say(e.message); } };
 $("#addradio").onclick = async () => { try { say((await api("api/register", {})).said); } catch (e) { say(e.message); } };

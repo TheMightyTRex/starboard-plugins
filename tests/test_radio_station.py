@@ -22,19 +22,32 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from helpers import ROOT  # noqa: E402
 
 DIR = os.path.join(ROOT, "radio-station")
-MINE = ("sbplugin", "shows", "blocks", "roots", "config", "library", "planner", "render", "engine", "app", "page", "safepath", "speak")
+MINE = ("sbplugin", "voices", "weather", "tfl", "example_pack", "shows", "blocks", "roots", "config", "library", "planner", "render", "engine", "app", "page", "safepath", "speak")
 
 
 def forget():
     """Takes the plug-in's modules out of sys.modules, so their short names (config, library, planner...) never meet another plug-in's."""
+    gone = {}
     for n in MINE:
-        sys.modules.pop(n, None)
+        if n in sys.modules:
+            gone[n] = sys.modules.pop(n)
+    return gone
+
+
+def restore(gone):
+    """Puts back the modules another plug-in's tests had under those short names, after forget()."""
+    forget()
+    sys.modules.update(gone)
 
 
 forget()
 sys.path.insert(0, DIR)
 try:
     import blocks as BL  # noqa: E402
+    import example_pack as EX  # noqa: E402
+    import tfl as TF  # noqa: E402
+    import weather as WE  # noqa: E402
+    import voices as VO  # noqa: E402
     import engine  # noqa: E402
     import planner as P  # noqa: E402
     import render  # noqa: E402
@@ -513,6 +526,332 @@ class BlocksPlanned(unittest.TestCase):
         self.assertEqual([i.get("path") for i in a], [i.get("path") for i in b])
 
 
+class Outside(unittest.TestCase):
+    """The weather and the transport status, from made-up answers. Nothing here reaches the internet."""
+
+    @staticmethod
+    def weather_fetch(calls, rain=45, code=3, now=12.4, fail=False, found=True):
+        def fetch(url, timeout=6):
+            calls.append(url)
+            if fail:
+                raise OSError("no route")
+            if "geocoding" in url:
+                return {"results": [{"name": "London", "latitude": 51.5, "longitude": -0.12}]} if found else {}
+            return {"current": {"temperature_2m": now, "weather_code": code}, "daily": {"temperature_2m_max": [14.2], "temperature_2m_min": [8.4], "precipitation_probability_max": [rain]}}
+        return fetch
+
+    def test_the_weather_is_said_from_what_was_read(self):
+        calls, clock = [], [1000.0]
+        w = WE.Weather(self.weather_fetch(calls), now=lambda: clock[0])
+        self.assertEqual(w.text("London"), "")  # nothing read yet: nothing said, nothing fetched
+        self.assertEqual(calls, [])
+        w.refresh("London")
+        self.assertEqual(w.text("london"), "The weather in London: cloudy, 12 degrees. Today, a high of 14 and a low of 8, with a 45 percent chance of rain.")
+        self.assertTrue(calls[0].startswith(WE.GEOCODE + "London"))
+        self.assertIn("latitude=51.5", calls[1])
+
+    def test_one_forecast_request_is_kept_for_thirty_minutes_and_the_place_is_remembered(self):
+        calls, clock = [], [1000.0]
+        w = WE.Weather(self.weather_fetch(calls), now=lambda: clock[0])
+        w.refresh("London")
+        clock[0] += 29 * 60
+        w.refresh("London")
+        self.assertEqual(len(calls), 2)  # one place lookup and one forecast
+        clock[0] += 2 * 60
+        w.refresh("London")
+        self.assertEqual(len(calls), 3)  # only the forecast again
+        clock[0] += 61 * 60
+        self.assertEqual(w.text("London"), "")  # too old to say
+
+    def test_rain_only_when_likely_and_cold_numbers_in_words(self):
+        w = WE.Weather(self.weather_fetch([], rain=10, now=-3.2))
+        w.refresh("London")
+        t = w.text("London")
+        self.assertIn("minus 3 degrees", t)
+        self.assertNotIn("rain", t)
+        self.assertEqual(WE.degrees(0), "zero")
+
+    def test_a_weather_failure_says_nothing_on_air_and_is_shown_to_the_owner(self):
+        w = WE.Weather(self.weather_fetch([], fail=True))
+        w.refresh("London")
+        self.assertEqual(w.text("London"), "")
+        self.assertIn("could not be read", w.error)
+        w = WE.Weather(self.weather_fetch([], found=False))
+        w.refresh("Nowhereville")
+        self.assertIn("does not know a place called Nowhereville", w.error)
+        self.assertEqual(w.text("Nowhereville"), "")
+
+    @staticmethod
+    def status(*bad):
+        lines = [{"name": "Bakerloo", "lineStatuses": [{"statusSeverity": 10, "statusSeverityDescription": "Good Service"}]}]
+        for name, sev, why in bad:
+            lines.append({"name": name, "lineStatuses": [{"statusSeverity": sev, "statusSeverityDescription": why}]})
+        return lines
+
+    def test_only_lines_with_a_problem_are_named_and_nothing_when_all_is_good(self):
+        t = TF.Tfl(lambda url, timeout=6: self.status())
+        t.refresh()
+        self.assertEqual(t.text(), "")
+        t = TF.Tfl(lambda url, timeout=6: self.status(("Central", 9, "Minor Delays"), ("Hammersmith & City", 6, "Severe Delays")))
+        t.refresh()
+        self.assertEqual(t.text(), "Transport update: the Hammersmith and City line, severe delays; the Central line, minor delays.")
+        self.assertNotIn("Bakerloo", t.text())
+
+    def test_many_problems_are_counted_not_listed(self):
+        bad = [(f"Line {i}", 6, "Severe Delays") for i in range(8)]
+        t = TF.Tfl(lambda url, timeout=6: self.status(*bad))
+        t.refresh()
+        self.assertIn("; and 3 more lines have problems.", t.text())
+        self.assertEqual(t.text().count("line,"), TF.MOST_NAMED)
+
+    def test_the_key_goes_only_to_tfl_and_the_status_is_kept_three_minutes(self):
+        urls, clock = [], [0.0]
+
+        def fetch(url, timeout=6):
+            urls.append(url)
+            return self.status()
+        t = TF.Tfl(fetch, key=lambda: "k e/y", now=lambda: clock[0])
+        t.refresh()
+        self.assertTrue(urls[0].startswith(TF.URL + "?app_key=k%20e%2Fy"))
+        clock[0] += 170
+        t.refresh()
+        self.assertEqual(len(urls), 1)
+        clock[0] += 20
+        t.refresh()
+        self.assertEqual(len(urls), 2)
+        urls.clear()
+        TF.Tfl(fetch, key=lambda: "").refresh()
+        self.assertEqual(urls, [TF.URL])
+
+    def test_a_transport_failure_says_nothing(self):
+        def fetch(url, timeout=6):
+            raise OSError("down")
+        t = TF.Tfl(fetch)
+        t.refresh()
+        self.assertEqual((t.text(), bool(t.error)), ("", True))
+
+
+class Voice(unittest.TestCase):
+    def lines(self, *kinds, each=5.0):
+        text = {"song": "That was a song.", "weather": "The weather.", "transport": "Transport update.", "time": "It is nine o'clock."}
+        return [{"kind": k, "text": text[k], "len": each} for k in kinds]
+
+    def test_lines_are_said_in_order_and_the_time_ends_before_the_pips(self):
+        placed, dropped = P.layout(self.lines("time", "transport", "song", "weather"), 90.0, True)
+        self.assertEqual([w["kind"] for w in placed], ["song", "weather", "transport", "time"])
+        self.assertEqual(dropped, [])
+        for a, b in zip(placed, placed[1:]):
+            self.assertLessEqual(a["at"] + a["len"], b["at"] + 1e-6)
+        self.assertAlmostEqual(placed[-1]["at"] + placed[-1]["len"], 90.0 - 6.0, 6)
+
+    def test_when_there_is_not_room_transport_goes_first_then_weather_then_the_song_then_the_time(self):
+        every = ("song", "weather", "transport", "time")
+        # each line takes 5 s and 0.6 s of gap: with 1 s lead and the 6 s before the hour, room r fits n lines when 1 + 5n + 0.6(n-1) <= r - 6
+        for room, kept in ((60, 4), (30, 4), (24, 3), (18, 2), (12, 1), (10, 0)):
+            placed, dropped = P.layout(self.lines(*every), float(room), True)
+            self.assertEqual(len(placed), kept, room)
+            self.assertEqual(len(placed) + len(dropped), 4)
+        placed, _ = P.layout(self.lines(*every), 24.0, True)
+        self.assertEqual([w["kind"] for w in placed], ["song", "weather", "time"])  # the transport status went first
+        placed, _ = P.layout(self.lines(*every), 18.0, True)
+        self.assertEqual([w["kind"] for w in placed], ["song", "time"])  # then the weather
+        placed, _ = P.layout(self.lines(*every), 12.0, True)
+        self.assertEqual([w["kind"] for w in placed], ["time"])  # the time is the last to go
+
+    def test_the_planner_adds_the_weather_and_transport_to_the_hour(self):
+        extras = lambda cfg: [("weather", "The weather."), ("transport", "")]  # noqa: E731  an empty text is not said
+        p = P.Planner({**FULL, "speech": "both"}, songs(), J, B, seed=1, extras=extras)
+        p.last_song = songs()[0]
+        p.toh = HOUR0 + 3600
+        kinds = [v["kind"] for v in p.voice(150.0, True)]
+        self.assertEqual(kinds, ["song", "weather", "time"])
+
+    def test_a_voice_that_takes_longer_than_planned_is_placed_again_from_its_real_length(self):
+        if not HAVE_FFMPEG:
+            self.skipTest("needs FFmpeg")
+        d = tempfile.mkdtemp()
+        try:
+            bed = os.path.join(d, "bed.wav")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=220:duration=60", "-ar", "44100", "-ac", "2", bed], check=True)
+            cfg = {"bed_to_hour": True, "end_on_hour": True, "pips": True, "speech": "both", "bed_max_seconds": 180}
+            p = P.Planner(cfg, songs(), [], [{"path": bed, "dur": 60.0}], seed=1)  # planned with the estimate: about 2 s a line
+            p.last_song = songs()[0]
+            item = p.closing(HOUR0 + 3600 - 30.0, HOUR0 + 3600)
+            self.assertEqual(len(item["voice"]), 2)
+            slow = os.path.join(d, "slow.wav")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=500:duration=11", "-ar", "44100", "-ac", "1", slow], check=True)
+            out = render.render_hour(item, os.path.join(d, "h"), lambda text, f: (shutil.copy(slow, f), 11.0)[1])  # really 11 s each: only the time fits in 24 s
+            with wave.open(out) as w:
+                self.assertEqual(w.getnframes(), int(round(30.5 * 44100)))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+class Announcements(unittest.TestCase):
+    def test_the_station_name_is_said_every_n_minutes(self):
+        cfg = {"name": "Big Cheese FM", "slogan": "All cheese", "id_every_minutes": 15}
+        items = run(cfg, hours=1)
+        ids = [i for i in items if i["kind"] == "liner" and i["what"] == "id"]
+        self.assertGreaterEqual(len(ids), 3)
+        self.assertEqual(ids[0]["text"], "You are listening to Big Cheese FM, All cheese.")
+        for a, b in zip(ids, ids[1:]):
+            self.assertGreaterEqual(b["start"] - a["start"], 15 * 60)
+        self.assertEqual([i for i in run({"id_every_minutes": 0}, hours=1) if i["kind"] == "liner"], [])
+
+    def test_coming_up_names_the_song_that_plays_next(self):
+        items = run({"coming_up_every": 3}, hours=1)
+        for n, i in enumerate(items[:-1]):
+            if i["kind"] == "liner":
+                nxt = items[n + 1]
+                self.assertEqual(nxt["kind"], "song")
+                self.assertEqual(i["text"], f"Coming up next, {nxt['title']} by {nxt['artist']}.")
+        self.assertTrue([i for i in items if i["kind"] == "liner"])
+
+    def test_a_public_stream_names_the_artist_never_the_song(self):
+        items = run({"coming_up_every": 2, "public": True}, hours=1)
+        said = [i["text"] for i in items if i["kind"] == "liner"]
+        self.assertTrue(said)
+        songs_by_artist = {s["artist"] for s in songs()}
+        for t in said:
+            self.assertRegex(t, r"^Coming up next, music from Artist \d\.$")
+            self.assertTrue(t[len("Coming up next, music from "):-1] in songs_by_artist)
+            self.assertNotIn("Song", t)
+
+    def test_no_announcement_in_the_two_minutes_before_the_hour_and_the_song_still_fits(self):
+        cfg = {**FULL, "id_every_minutes": 1, "coming_up_every": 1, "speech": "none"}
+        items = run(cfg, beds=B, jingles=J, hours=2)
+        for i in items:
+            if i["kind"] == "liner":
+                self.assertGreaterEqual(P.next_hour(i["start"]) - i["start"], 120)
+        for n, i in enumerate(items[:-1]):
+            if i["kind"] == "song":
+                self.assertLessEqual(i["end"], P.next_hour(i["start"]) - P.MIN_GAP + 1e-6)  # still never cut
+
+    def test_the_liner_has_a_bed_when_the_station_has_one(self):
+        items = run({"id_every_minutes": 10, "bed_to_hour": True}, beds=B, hours=1)
+        liner = next(i for i in items if i["kind"] == "liner")
+        self.assertIn(liner["bed"]["path"], {"b1", "b2", "b3"})
+        items = run({"id_every_minutes": 10}, hours=1)
+        self.assertIsNone(next(i for i in items if i["kind"] == "liner")["bed"])
+
+    @unittest.skipUnless(HAVE_FFMPEG, "needs FFmpeg")
+    def test_a_liner_is_one_file_with_the_voice_over_a_quiet_bed(self):
+        d = tempfile.mkdtemp()
+        try:
+            run_ = lambda cmd: subprocess.run(cmd, check=True)  # noqa: E731
+            bed, say = os.path.join(d, "bed.wav"), os.path.join(d, "say.wav")
+            run_(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=220:duration=20", "-ar", "44100", "-ac", "2", bed])
+            run_(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=1000:duration=3", "-ar", "22050", "-ac", "1", say])
+            item = {"kind": "liner", "text": "Hello", "bed": {"path": bed, "dur": 20.0}}
+            out = render.render_liner(item, os.path.join(d, "l"), lambda t, f: (shutil.copy(say, f), 3.0)[1])
+            with wave.open(out) as w:
+                self.assertEqual(w.getnframes(), int(round(4.0 * 44100)))  # 0.4 s, the words, 0.6 s
+            self.assertIsNone(render.render_liner({**item, "bed": None}, os.path.join(d, "l2"), lambda t, f: 0))  # nothing spoken: nothing made
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+class VoiceChoice(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.music, self.radio = os.path.join(self.dir, "music"), os.path.join(self.dir, "radio")
+        os.makedirs(os.path.join(self.radio, "s", "voice"))
+        os.makedirs(self.music)
+        os.environ.update(MUSIC_ROOT=self.music, RADIO_ROOT=self.radio)
+        gone = forget()
+        sys.path.insert(0, DIR)
+        try:
+            self.voices = importlib.import_module("voices")
+            self.speak = importlib.import_module("speak")
+        finally:
+            sys.path.remove(DIR)
+            restore(gone)
+
+    def tearDown(self):
+        for k in ("MUSIC_ROOT", "RADIO_ROOT"):
+            os.environ.pop(k, None)
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def fake_piper(self):
+        """A stand-in for the piper program: writes a 2 second WAV to --output_file and records what it was given."""
+        bindir = os.path.join(self.dir, "bin")
+        os.makedirs(bindir)
+        path = os.path.join(bindir, "piper")
+        with open(path, "w") as f:
+            f.write("#!/bin/sh\nout=''\nwhile [ $# -gt 0 ]; do case $1 in --output_file) out=$2;; --model) model=$2;; esac; shift; done\n"
+                    f"cat > {self.dir}/said.txt; echo $model > {self.dir}/model.txt\n"
+                    "python3 -c \"import wave,sys;w=wave.open(sys.argv[1],'wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(22050);w.writeframes(bytes(44100*2));w.close()\" \"$out\"\n")
+        os.chmod(path, 0o755)
+        old = os.environ["PATH"]
+        os.environ["PATH"] = bindir + os.pathsep + old
+        self.addCleanup(os.environ.__setitem__, "PATH", old)
+
+    def test_piper_speaks_when_it_and_its_voice_are_there(self):
+        self.fake_piper()
+        model = os.path.join(self.radio, "s", "voice", "en.onnx")
+        open(model, "w").write("x")
+        cfg = {"voice": "piper", "piper_model": "radio:s/voice/en.onnx"}
+        self.assertTrue(self.voices.piper_ready(cfg["piper_model"]))
+        out = os.path.join(self.dir, "o.wav")
+        self.assertAlmostEqual(self.voices.make("It is nine o'clock.", cfg, out), 2.0, 2)
+        self.assertEqual(open(os.path.join(self.dir, "said.txt")).read(), "It is nine o'clock.")  # on standard input, never on the command line
+        self.assertEqual(open(os.path.join(self.dir, "model.txt")).read().strip(), model)
+
+    def test_espeak_speaks_when_piper_is_not_ready_and_a_line_is_not_lost(self):
+        calls = []
+        self.speak.make = lambda text, lang, out: (calls.append((text, lang)), 1.5)[1]
+        self.voices.speak = self.speak
+        for cfg in ({"voice": "piper", "piper_model": "radio:s/voice/none.onnx"}, {"voice": "piper", "piper_model": ""}, {"voice": "espeak"}):
+            self.assertEqual(self.voices.make("Hello", {**cfg, "language": "en"}, os.path.join(self.dir, "o.wav")), 1.5)
+        self.assertEqual(len(calls), 3)
+        self.assertFalse(self.voices.piper_ready("music:../x"))  # a place outside the shared folders is never ready
+
+    def test_speech_is_kept_under_a_name_from_the_words_and_the_voice(self):
+        n = []
+        self.speak.make = lambda text, lang, out: (n.append(1), open(out, "wb").write(b""), 0.0)[2]
+        self.voices.speak = self.speak
+        self.assertEqual(self.voices.kept("Hello", {"voice": "espeak"}, os.path.join(self.dir, "k")), (None, 0.0))  # nothing made: nothing kept
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=500:duration=1", "-ar", "22050", "-ac", "1", os.path.join(self.dir, "t.wav")], check=True) if HAVE_FFMPEG else None
+        if HAVE_FFMPEG:
+            def make(text, lang, out):
+                n.append(1)
+                shutil.copy(os.path.join(self.dir, "t.wav"), out)
+                return 1.0
+            self.speak.make = make
+            n.clear()
+            a = self.voices.kept("Hello", {"voice": "espeak"}, os.path.join(self.dir, "k2"))
+            b = self.voices.kept("Hello", {"voice": "espeak"}, os.path.join(self.dir, "k2"))
+            self.assertEqual((a, len(n)), (b, 1))  # the second time it is read, not made again
+            c = self.voices.kept("Hello again", {"voice": "espeak"}, os.path.join(self.dir, "k2"))
+            self.assertNotEqual(a[0], c[0])
+
+
+@unittest.skipUnless(HAVE_FFMPEG, "needs FFmpeg")
+class ExamplePack(unittest.TestCase):
+    def test_it_makes_jingles_and_beds_once_and_never_overwrites(self):
+        d = tempfile.mkdtemp()
+        try:
+            j, b = os.path.join(d, "j"), os.path.join(d, "b")
+            os.makedirs(j)
+            os.makedirs(b)
+            self.assertEqual(EX.make(j, b), 5)
+            self.assertEqual(sorted(os.listdir(j)), ["example-jingle-1.mp3", "example-jingle-2.mp3", "example-jingle-3.mp3"])
+            self.assertEqual(sorted(os.listdir(b)), ["example-bed-long.mp3", "example-bed-short.mp3"])
+            self.assertEqual(EX.make(j, b), 0)
+            keep = os.path.join(j, "example-jingle-1.mp3")
+            open(keep, "wb").write(b"mine")
+            self.assertEqual(EX.make(j, b), 0)
+            self.assertEqual(open(keep, "rb").read(), b"mine")
+            lengths = {}
+            for name in ("example-bed-short.mp3", "example-bed-long.mp3"):
+                out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", os.path.join(b, name)], capture_output=True, text=True).stdout
+                lengths[name] = float(out)
+            self.assertAlmostEqual(lengths["example-bed-short.mp3"], 60, delta=0.5)
+            self.assertAlmostEqual(lengths["example-bed-long.mp3"], 150, delta=0.5)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
 def load_app(music, radio):
     tmp = tempfile.TemporaryDirectory()
     run, data = os.path.join(tmp.name, "run"), os.path.join(tmp.name, "data")
@@ -521,13 +860,13 @@ def load_app(music, radio):
     with open(os.path.join(run, "settings.json"), "w") as f:
         json.dump({}, f)
     os.environ.update(PLUGIN_RUN=run, PLUGIN_DATA=data, MUSIC_ROOT=music, RADIO_ROOT=radio)
-    forget()
+    gone = forget()
     sys.path.insert(0, DIR)
     try:
         app = importlib.import_module("app")
     finally:
         sys.path.remove(DIR)
-        forget()
+        restore(gone)
     app._tmp, app._run = tmp, run
     return app
 
@@ -707,6 +1046,40 @@ class App(unittest.TestCase):
         self.assertEqual(self.post("/api/blocks/preview", {"rules": {"year_from": "x"}})[0], 400)
         self.assertEqual(self.post("/api/blocks", {"action": "remove", "id": b["id"]})[0], 200)
         self.assertEqual(self.get("/api/blocks")[1]["blocks"], [])
+
+    def test_9_voice_and_announcement_settings_are_checked(self):
+        code, d = self.post("/api/station", {"voice": "piper", "id_every_minutes": 20, "coming_up_every": "4", "public": True, "weather": True,
+                                             "weather_place": "  London <b>", "transport": True})
+        self.assertEqual(code, 200, d)
+        st = d["station"]
+        self.assertEqual((st["voice"], st["id_every_minutes"], st["coming_up_every"], st["public"], st["weather"], st["weather_place"], st["transport"]),
+                         ("piper", 20, 4, True, True, "London b", True))
+        self.assertFalse(d["piper_ready"])  # no voice file chosen
+        for bad in ({"voice": "kokoro"}, {"id_every_minutes": 999}, {"coming_up_every": -1}, {"piper_model": "music:../outside/x.onnx"}):
+            self.assertEqual(self.post("/api/station", bad)[0], 400, bad)
+        self.post("/api/station", {"voice": "espeak", "id_every_minutes": 0, "coming_up_every": 0, "public": False, "weather": False, "transport": False})
+
+    def test_9b_a_weather_failure_shows_in_the_settings_and_on_the_card_not_on_air(self):
+        self.post("/api/station", {"weather": True, "weather_place": "London"})
+        self.app.WEATHER.error = "The weather could not be read: no route"
+        try:
+            self.assertEqual(self.get("/api/station")[1]["outside_errors"], ["The weather could not be read: no route"])
+            card = self.get("/card")[1]
+            self.assertEqual((card["status"], card["status_label"]), ("warning", "Check the page"))
+            self.post("/api/station", {"weather": False})
+            self.assertEqual(self.get("/api/station")[1]["outside_errors"], [])  # not turned on: not mentioned
+        finally:
+            self.app.WEATHER.error = ""
+
+    @unittest.skipUnless(HAVE_FFMPEG, "needs FFmpeg")
+    def test_9c_the_example_pack_fills_the_stations_folders(self):
+        code, d = self.post("/api/example-pack", {})
+        self.assertEqual(code, 200, d)
+        self.assertEqual(d["said"], "5 example files made")
+        self.assertEqual(self.post("/api/example-pack", {})[1]["said"], "The example pack is already there")
+        n = self.get("/api/station")[1]["library"]
+        self.assertGreaterEqual((n["jingles"], n["beds"]), (3, 2))
+        self.assertEqual(os.listdir(os.path.join(self.radio, "big-cheese-fm", "beds")).count("example-bed-long.mp3"), 1)
 
     def test_7_the_page_and_the_files(self):
         with urllib.request.urlopen(self.url + "/", timeout=10) as r:

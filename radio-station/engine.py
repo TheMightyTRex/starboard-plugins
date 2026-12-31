@@ -95,6 +95,8 @@ class Engine:
     def source(self, item):
         if item["kind"] == "hour":
             return render.render_hour(item, os.path.join(self.work, "hour"), self.speak)
+        if item["kind"] == "liner":
+            return render.render_liner(item, os.path.join(self.work, "liner"), self.speak)
         return item.get("path")
 
     def pcm(self, item):
@@ -125,6 +127,8 @@ class Engine:
                     p.wait()
                 if got:
                     return
+        if item["kind"] == "liner":
+            return  # nothing could be spoken: no announcement, and no silence in its place
         n = int(item["len"] * BYTES) // 4 * 4  # silence for a file that would not play, so the clock holds
         while n > 0:
             yield bytes(min(CHUNK, n))

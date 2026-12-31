@@ -40,7 +40,11 @@ Open the station address on the page in a player. If it does not play, check tha
 
 ## Check the rules
 
-The top of the hour needs a bed, pips or spoken words turned on. Without beds in the beds folder, the gap is filled with the spoken words and the pips only. If a spoken line does not fit, it is left out: the song name first, then the time. Choose a longer bed, or a longer **Longest bed**.
+The top of the hour needs a bed, pips or spoken words turned on. Without beds in the beds folder, the gap is filled with the spoken words and the pips only. If a spoken line does not fit, it is left out: the transport line first, then the weather, then the song name, then the time. Choose a longer bed, or a longer **Longest bed**.
+
+## Check the voice, the weather and the transport
+
+If the page says Piper is not ready, check that the `piper` program is in the plug-in and that the voice file you chose ends in `.onnx`. Until then, eSpeak NG speaks. If the weather or the transport is not said, the page and the plug-in's card in Starboard say why, such as a place the weather service does not know, or no way out to the internet. Nothing is said on air about a failure. Both are read again within a few minutes.
 
 ## Allow the radio folder
 
