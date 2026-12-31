@@ -894,7 +894,7 @@
     "network:lan",
     "network:port"
    ],
-   "version": "0.4.0",
+   "version": "0.5.0",
    "starboard_api": ">=1.16 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/radio/starboard-plugin.json",
    "published": false,
@@ -902,6 +902,25 @@
    "replaces_or_adds": "Adds to your home: internet radio stations, found and played in a web page, even a plain http:// one, and ready for a Chromecast.",
    "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5SYWRpbyBsb2dvPC90aXRsZT48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMSIgZmlsbD0iIzlhM2IyYyIvPjxyZWN0IHg9IjciIHk9IjE4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjEiIHJ4PSIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIxOSIgY3k9IjI4LjUiIHI9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMCAyNWg2TTMwIDI5aDZNMzAgMzNoNk0xNCAxOEwzNCA4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
    "logo_alt": "Radio logo"
+  },
+  {
+   "id": "radio-speakers",
+   "name": "Radio speakers",
+   "description": "Radio speakers sends a station from Radio to a Chromecast, a Sonos or another DLNA speaker on your home network. You add each speaker by its IP address, and nothing plays until you choose Play.",
+   "kind": "Home",
+   "author": "TheMightyTRexUK",
+   "permissions": [
+    "network:lan",
+    "network:port"
+   ],
+   "version": "0.1.0",
+   "starboard_api": ">=1.16 <2.0",
+   "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/radio-speakers/starboard-plugin.json",
+   "published": false,
+   "recommended": false,
+   "replaces_or_adds": "Adds to your home: sends a Radio station to a Chromecast, a Sonos or another DLNA speaker you add by its IP address.",
+   "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5SYWRpbyBzcGVha2VycyBsb2dvPC90aXRsZT48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMSIgZmlsbD0iIzlhM2IyYyIvPjxyZWN0IHg9IjE0IiB5PSI4IiB3aWR0aD0iMjAiIGhlaWdodD0iMzIiIHJ4PSIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI5IiByPSI1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjE2IiByPSIyIiBmaWxsPSIjZmZmZmZmIi8+PC9zdmc+Cg==",
+   "logo_alt": "Radio speakers logo"
   },
   {
    "id": "remote-access",

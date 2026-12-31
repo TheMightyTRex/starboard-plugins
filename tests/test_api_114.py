@@ -65,6 +65,7 @@ class Collection(unittest.TestCase):
                  "lingarr": ">=1.21 <2.0",  # Lingarr 0.1.0: three containers with entrypoint and files, written against API 1.21 (22 December 2026)
                  "convert": ">=1.35 <2.0",  # Convert 0.2.0: resources:more, API 1.35 (DASH-885) type for its hours, API 1.24 (22 December 2026)
                  "radio": ">=1.16 <2.0",  # Radio 0.1.0: a published lan container started when needed, API 1.16 (30 December 2026)
+                 "radio-speakers": ">=1.16 <2.0",  # Radio speakers 0.1.0: a published lan container started when needed, API 1.16 (31 December 2026)
                  "audiobook-server": ">=1.16 <2.0",  # Audiobook server 0.1.0: STARBOARD_HOME_ADDRESS for a published lan container, API 1.16 (22 December 2026)
                  "posterizarr": ">=1.21 <2.0",  # Posterizarr 0.1.0: the switch key, off until turned on, API 1.21 (22 December 2026)  # Single sign-on 0.1.0: the switch key and needs_plugins checks, API 1.21
                  "backups-watch": ">=1.17 <2.0",  # Backups watch 0.1.0: the sparkline card and alerts:send, API 1.17

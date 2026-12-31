@@ -55,6 +55,7 @@ li small { display: block; opacity: .8; }
 </form>
 <ul id="list" aria-label="Your stations"></ul>
 <p><a href="listen">Open the listen page</a>, with every station and a Cast button.</p>
+<p id="speakers" hidden><a id="speakers-link" href="#" target="_blank" rel="noopener">Play a station on a speaker</a> (Chromecast, Sonos or DLNA), with Radio speakers.</p>
 <h3>Lists for other players</h3>
 <p><a href="stations.m3u">Download your list as M3U</a> or <a href="stations.pls">as PLS</a>. A Subsonic app can use this plug-in's address as its server and read the list under internet radio.</p>
 <form id="import">
@@ -108,6 +109,7 @@ async function load() {
   const d = await api("api/stations");
   $("#list").replaceChildren(...d.stations.map((s) => row(s, true)));
   if (!d.stations.length) { const li = document.createElement("li"); li.textContent = "No stations yet. Search above, or add an address."; $("#list").append(li); }
+  if (d.speakers) { $("#speakers-link").href = d.speakers; $("#speakers").hidden = false; }
   if (d.warning) { $("#warn").textContent = d.warning; $("#warn").hidden = false; }
 }
 function start(s) {
