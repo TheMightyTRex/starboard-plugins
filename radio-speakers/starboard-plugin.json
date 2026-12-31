@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "radio-speakers",
  "name": "Radio speakers",
- "version": "0.1.0",
+ "version": "0.1.1",
  "description": "Radio speakers sends a station from Radio to a Chromecast, a Sonos or another DLNA speaker on your home network. You add each speaker by its IP address, and nothing plays until you choose Play.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -93,6 +93,13 @@
   "alt": "Radio speakers logo"
  },
  "changes": [
+  {
+   "version": "0.1.1",
+   "date": "2026-12-31",
+   "changed": [
+    "**Design system styles:** Shared design system styles refreshed (DASH-1004): long words and large text wrap inside their column."
+   ]
+  },
   {
    "version": "0.1.0",
    "date": "2026-12-31",

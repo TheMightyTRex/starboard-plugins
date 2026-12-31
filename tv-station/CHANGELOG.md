@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Changed
+- **Design system styles (DASH-1004):** Shared design system styles refreshed (the boards, search and reflow fixes of DASH-1004); nothing you use changes on screen except long words and large text wrapping.
+
+### Changed
 - **Parts shared with Radio:** the pack checks (sound loudness, zip limits and names), the seeded random numbers and slot sums, the break grid modes, the licence-checked music pool, credits, clip trimming, safe paths and speech now come from the plug-ins' shared parts. Nothing you see changes.
 
 ## 1.1.2 (21 December 2026)

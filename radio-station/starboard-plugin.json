@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "radio-station",
  "name": "Create your own radio station",
- "version": "0.3.0",
+ "version": "0.3.1",
  "description": "A radio station of your own from your music, with jingles, time blocks, shows by tags, a spoken top of the hour with weather and tube status, and announcements. Plays only while someone listens.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -103,6 +103,13 @@
   "alt": "Create your own radio station logo"
  },
  "changes": [
+  {
+   "version": "0.3.1",
+   "date": "2026-12-31",
+   "changed": [
+    "**Design system styles:** Shared design system styles refreshed (DASH-1004): long words and large text wrap inside their column."
+   ]
+  },
   {
    "version": "0.3.0",
    "date": "2026-12-31",
