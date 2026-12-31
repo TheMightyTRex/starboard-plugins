@@ -1,0 +1,22 @@
+# Create your own radio station: Updates
+
+Starboard tells you when a new version is ready. Update from the plug-in's page in Settings, or with **Update all**.
+
+## What happens in an update
+
+1. Starboard asks the plug-in to get ready. It finishes what it is doing.
+2. The new version starts. People listening to the station hear a break and select **Play** to carry on.
+3. Your station settings and the files in the radio folder are kept.
+
+If an update goes wrong, select **Roll back** on its page. Starboard puts the old version and its settings back.
+
+## Versions
+
+| Version | Date | What changed |
+|---|---|---|
+| 0.1.0 | 31 December 2026 | Set up a station, choose folders and files, jingles, and a top of the hour with a bed, pips and spoken words |
+
+## Find out more
+
+- [Install](install.md)
+- [Problems](problems.md)
