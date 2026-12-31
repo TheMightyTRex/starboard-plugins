@@ -18,6 +18,7 @@ import engine
 import library
 import planner
 import roots
+import safepath
 import speak
 from page import PAGE
 from sbplugin import BadRequest, before_update, after_update, fetch, keep, read_json_body, remember, setting
@@ -113,8 +114,8 @@ def setup(body):
     base = roots.roots()["radio"]
     try:
         for sub in SUBFOLDERS:
-            os.makedirs(os.path.join(base, sl, sub), exist_ok=True)
-    except OSError:
+            os.makedirs(safepath.inside(base, sl, sub), exist_ok=True)  # the name is a slug already; this keeps it inside the radio folder
+    except (OSError, ValueError):
         raise BadRequest("The radio folder cannot be written to. Check that Radio station's folder is allowed to change files") from None
     c = config.check({"name": name, "slogan": body.get("slogan", ""), "jingles": [f"radio:{sl}/jingles"], "beds": [f"radio:{sl}/beds"]}, station())
     c["folder"] = f"radio:{sl}"
