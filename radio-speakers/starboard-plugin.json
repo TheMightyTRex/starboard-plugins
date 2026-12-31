@@ -2,19 +2,16 @@
  "manifest_version": 1,
  "id": "radio-speakers",
  "name": "Radio speakers",
- "version": "0.1.0",
+ "version": "0.1.1",
  "description": "Radio speakers sends a station from Radio to a Chromecast, a Sonos or another DLNA speaker on your home network. You add each speaker by its IP address, and nothing plays until you choose Play.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/radio-speakers",
  "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
- "starboard_api": ">=1.16 <2.0",
+ "starboard_api": ">=1.41 <2.0",
  "permissions": [
   "network:lan",
   "network:port"
- ],
- "needs": [
-  "radio"
  ],
  "containers": [
   {
@@ -94,6 +91,13 @@
  },
  "changes": [
   {
+   "version": "0.1.1",
+   "date": "2026-12-31",
+   "changed": [
+    "**Needs Radio, said properly:** the manifest now lists Radio in `needs_plugins` (plug-in API 1.41) instead of `needs`, so Starboard installs Radio first, shows it before you install, and will not remove Radio while this plug-in needs it."
+   ]
+  },
+  {
    "version": "0.1.0",
    "date": "2026-12-31",
    "added": [
@@ -102,5 +106,8 @@
     "**AirPlay and rooms that play in step:** a link to Music Assistant, which does them."
    ]
   }
+ ],
+ "needs_plugins": [
+  "radio >=0.5.0"
  ]
 }

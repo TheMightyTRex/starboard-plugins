@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (31 December 2026)
+
+### Changed
+- **Needs Radio, said properly:** the manifest now lists Radio in `needs_plugins` (plug-in API 1.41) instead of `needs`, so Starboard installs Radio first, shows it before you install, and will not remove Radio while this plug-in needs it.
+
 ## 0.3.0 (31 December 2026)
 
 ### Added
