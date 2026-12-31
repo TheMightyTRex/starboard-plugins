@@ -104,6 +104,13 @@
  },
  "changes": [
   {
+   "version": "0.3.1",
+   "date": "2026-12-31",
+   "changed": [
+    "**Design system styles:** Shared design system styles refreshed (DASH-1004): long words and large text wrap inside their column."
+   ]
+  },
+  {
    "version": "0.3.0",
    "date": "2026-12-31",
    "added": [
