@@ -232,6 +232,9 @@
         "ids": [
           "home-assistant",
           "philips-hue",
+          "radio",
+          "radio-speakers",
+          "radio-station",
           "immich",
           "styles",
           "style-eras"
@@ -321,6 +324,15 @@
       },
       "convert": {
         "icon": "film"
+      },
+      "radio": {
+        "icon": "music"
+      },
+      "radio-speakers": {
+        "icon": "music"
+      },
+      "radio-station": {
+        "icon": "music"
       },
       "picture-shrinker": {
         "icon": "image"

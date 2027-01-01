@@ -124,6 +124,13 @@ LOGOS = {
                 f'<rect x="7" y="12" width="16" height="22" rx="2" {S}/>'
                 f'<rect x="31" y="17" width="10" height="13" rx="1.5" {S}/>'
                 f'<path d="M24.5 23.5h5M27 20.5l3 3-3 3" {S}/>'),
+    "radio": ("#9a3b2c", "A radio with a dial and an aerial",
+              f'<rect x="7" y="18" width="34" height="21" rx="3" {S}/><circle cx="19" cy="28.5" r="5" {S}/>'
+              f'<path d="M30 25h6M30 29h6M30 33h6M14 18L34 8" {S}/>'),
+    "radio-station": ("#9a3b2c", "A broadcasting mast with waves on both sides",
+                      f'<circle cx="24" cy="27" r="4" fill="{W}"/><path d="M15 36a13 13 0 0 1 0-18M33 36a13 13 0 0 0 0-18M9 41a21 21 0 0 1 0-28M39 41a21 21 0 0 0 0-28" {S}/>'),
+    "radio-speakers": ("#9a3b2c", "A speaker with a cone and a button",
+                       f'<rect x="14" y="8" width="20" height="32" rx="3" {S}/><circle cx="24" cy="29" r="5" {S}/><circle cx="24" cy="16" r="2" fill="{W}"/>'),
     "posterizarr": ("#7a3a60", "A poster with mountains and a sun",
                     f'<rect x="12" y="7" width="24" height="34" rx="2.5" {S}/>'
                     f'<path d="M16 34l6-9 4 5 3-3.5 3.5 7.5z" fill="{W}"/><circle cx="29" cy="16" r="3" fill="{W}"/>'),

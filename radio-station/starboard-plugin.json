@@ -1,0 +1,146 @@
+{
+ "manifest_version": 1,
+ "id": "radio-station",
+ "name": "Create your own radio station",
+ "version": "0.3.1",
+ "description": "A radio station of your own from your music, with jingles, time blocks, shows by tags, a spoken top of the hour with weather and tube status, and announcements. Plays only while someone listens.",
+ "author": "TheMightyTRexUK",
+ "licence": "MIT",
+ "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/radio-station",
+ "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
+ "starboard_api": ">=1.16 <2.0",
+ "permissions": [
+  "network:lan",
+  "network:port"
+ ],
+ "needs": [
+  "radio"
+ ],
+ "containers": [
+  {
+   "name": "main",
+   "image": "ghcr.io/themightytrex/starboard-plugin-radio-station:0.1.0",
+   "port": 8080,
+   "network": "lan",
+   "publish": true,
+   "host_port": 8800,
+   "volumes": [
+    "data",
+    "media/music:ro",
+    "media/radio"
+   ],
+   "user": "media",
+   "start": "when_needed"
+  }
+ ],
+ "resources": {
+  "main": {
+   "memory": 512,
+   "cpus": 1.0,
+   "pids": 128
+  }
+ },
+ "health": "/health",
+ "settings": [
+  {
+   "key": "page",
+   "label": "Station page",
+   "type": "custom",
+   "choices": "/studio-link",
+   "group": "Station"
+  },
+  {
+   "key": "station_address",
+   "label": "Address of this plug-in",
+   "type": "text",
+   "group": "Station",
+   "hint": "The address Radio and your players reach this plug-in at, such as http://192.168.1.20:8800. The station's stream is this address plus /live.mp3."
+  },
+  {
+   "key": "radio_address",
+   "label": "Radio's address",
+   "type": "text",
+   "group": "Station",
+   "hint": "The address of the Radio plug-in, such as http://192.168.1.20:8798. Add to Radio puts the station in its list. Radio refuses an address on your home network unless Stations on your home network is on in Radio."
+  },
+  {
+   "key": "tfl_key",
+   "label": "Transport for London app key",
+   "type": "secret",
+   "group": "Station",
+   "hint": "Optional. Transport for London's open data works without a key, within a small limit. A key from api-portal.tfl.gov.uk raises it. It is sent only to Transport for London."
+  }
+ ],
+ "cards": [
+  {
+   "id": "station",
+   "title": "Radio station",
+   "type": "stat",
+   "path": "/card",
+   "refresh_minutes": 5,
+   "example": {
+    "value": 2,
+    "label": "listening",
+    "note": "My station",
+    "status": "running",
+    "status_label": "On air",
+    "updated": 1797897753
+   }
+  }
+ ],
+ "update": {
+  "before": {
+   "path": "/update/before",
+   "time_limit_seconds": 60
+  },
+  "after": {
+   "path": "/update/after",
+   "time_limit_seconds": 10
+  }
+ },
+ "logo": {
+  "file": "logo.svg",
+  "alt": "Create your own radio station logo"
+ },
+ "changes": [
+  {
+   "version": "0.3.1",
+   "date": "2026-12-31",
+   "changed": [
+    "**Design system styles:** Shared design system styles refreshed (DASH-1004): long words and large text wrap inside their column."
+   ]
+  },
+  {
+   "version": "0.3.0",
+   "date": "2026-12-31",
+   "added": [
+    "**Voice:** eSpeak NG is built in. Piper is used when its program and a voice file you choose are there, and eSpeak NG speaks when they are not.",
+    "**Announcements:** the station name every so many minutes, and what is coming up before every so many songs. A public stream says the artist, never the song.",
+    "**Weather and transport at the hour:** the local weather from Open-Meteo and the tube, DLR, Overground and Elizabeth line problems from Transport for London, spoken over the bed. Both are off by default, say nothing when they fail, and are shown in the settings as outside services.",
+    "**Example pack:** one button makes three jingles and two beds, synthesised by the plug-in, so you can try the station with nothing to license.",
+    "**More careful timing:** spoken lines are placed again using how long each really takes, and the least needed are left out when there is not room: transport, then weather, then the song name, then the time."
+   ]
+  },
+  {
+   "version": "0.2.0",
+   "date": "2026-12-31",
+   "added": [
+    "**Time blocks:** a day or days and a start and end time, such as a 90s hour on Friday from 20:00 to 21:00, with up to 5 jingles of their own and a bed of their own.",
+    "**Block jingles** play instead of the station's jingles, or as well as them. A block that ends before it starts runs over midnight, blocks cannot overlap, and a block never cuts a song off.",
+    "**Shows:** a block that picks its songs from the tags in your music: years, genres, artists, albums and a lowest rating, each with a list to include and to leave out, and no repeat inside a gap you set.",
+    "**Check before you save:** the page says how many songs match and lists the songs with no year. A show with too few matches plays the station's own music and says so."
+   ]
+  },
+  {
+   "version": "0.1.0",
+   "date": "2026-12-31",
+   "added": [
+    "**A station of your own:** set it up with a name, and it makes a folder for it in the radio folder, with jingles, beds, pips and toh folders for your files.",
+    "**Choose folders and files:** a picker that works with the keyboard and reaches only the music and radio folders, for the music, jingles, beds and a pips file of your own.",
+    "**Jingles:** one every so many songs, and not sooner than a number of minutes after the last.",
+    "**The top of the hour:** a bed that plays up to the hour, End on the hour to pick the bed that fits the gap best, pips on the hour that the plug-in makes itself, and the song name or the time spoken over the bed. A song is never cut off.",
+    "**Add to Radio:** the station plays in Radio and in Jellyfin's Live TV like any other station."
+   ]
+  }
+ ]
+}

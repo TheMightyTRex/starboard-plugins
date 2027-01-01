@@ -77,6 +77,9 @@ plug-ins, so check the figures before you add one to a small server.
 | [Lingarr](../../lingarr/README.md) | Translated subtitles, made on this server | 960 MB, in three containers |
 | [Posterizarr](../../posterizarr/README.md) | Posters and title cards for every Jellyfin library, off until turned on | 1088 MB, in two containers |
 | [Audiobook server](../../audiobook-server/README.md) | An OPDS catalogue of your audiobooks for listening apps at home, no password yet | 64 MB |
+| [Create your own radio station](../../radio-station/README.md) | Make a radio station from your own music |
+| [Radio speakers](../../radio-speakers/README.md) | Play a Radio station on a Chromecast, Sonos or DLNA speaker |
+| [Radio](../../radio/README.md) | Find internet radio stations and play them in a web page at home |
 | [Checkrr](../../checkrr/README.md) | Finds damaged films and episodes, and only reports them | 576 MB, in two containers |
 | [Calibre library maker](../../calibre-library/README.md) | Makes a Calibre library from the books in your books folder, so Calibre-Web has something to open | 320 MB, and it rests until you use it |
 

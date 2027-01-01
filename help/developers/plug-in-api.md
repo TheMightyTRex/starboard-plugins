@@ -1,11 +1,11 @@
 [Help centre](../README.md) · Developers · reference
 <!-- help: dev / build -->
-<!-- plugin-api: 1.36 -->
+<!-- plugin-api: 1.41 -->
 
 # Plug-in API for the collection
 
-Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.36
-(each plug-in's Install page says which). Starboard 0.46.3 has plug-in API 1.29; the next Starboard has 1.36.
+Most plug-ins in the collection use plug-in API 1.14, in Starboard 0.18.0 or later. Some use a newer one, up to 1.41
+(each plug-in's Install page says which). Starboard 0.46.3 has plug-in API 1.29; Starboard 1.1.0 has 1.41.
 
 This page sums up what each plug-in API version since 1.14 added and how the plug-ins here use them.
 Starboard's help has the full references.
@@ -14,6 +14,32 @@ Starboard's help has the full references.
 
 - You want to change a plug-in here, or add one, and need to know what it must do.
 - You are bringing a plug-in of your own up to a newer plug-in API.
+
+## What plug-in API 1.41 added
+
+- `needs_plugins` may carry a version range after the id, such as `radio >=0.3.0`. A bare id works as before. Starboard installs the plug-ins a plug-in needs first, checks an update keeps every need true, and will not remove a plug-in that another needs.
+
+  Radio speakers and Create your own radio station use it to need Radio. Added 31 December 2026.
+
+## What plug-in API 1.40 added
+
+- `discover.toggles`: up to three ticks on a plug-in's Discover page, each drawn beside **Show** and sent with every request, so a tick works with each view and with search.
+- `links` on a Discover item, up to four: a quiet button that opens a view or a search.
+
+  AudioBookBay 0.3.0 uses both, for **Only audiobooks in a series** and the author buttons. Added 28 December 2026.
+
+## What plug-in API 1.39 added
+
+- `settings_group`: the Settings group a plug-in's settings show in, so Starboard lists the plug-in there, on the Settings home and in its search. Added 25 December 2026.
+
+## What plug-in API 1.38 added
+
+- `jellyfin-operations-more`: with `jellyfin:refresh` a plug-in tells Jellyfin a file or folder changed and refreshes the Live TV guide. With `jellyfin:read` it lists Live TV's lists and guides and a library's items. Live TV moves off `jellyfin:key` to these. Added 24 December 2026.
+
+## What plug-in API 1.37 added
+
+- `download-operations` and the permission `downloads:control`: a plug-in pauses, resumes and rechecks downloads in qBittorrent, SABnzbd and NZBGet through Starboard, which never hands over the apps' keys.
+- `jellyfin:manage` also lists and changes a library's options and one setting of a Jellyfin plug-in, after a person reviews the change. Added 24 December 2026.
 
 ## What plug-in API 1.36 added
 

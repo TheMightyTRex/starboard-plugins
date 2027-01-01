@@ -2,9 +2,9 @@
 name: Shared helper in every plug-in
 on:
   push:
-    paths: ["_shared/sbplugin.py", "*/sbplugin.py", "tools/check_sbplugin_sync.py", ".github/workflows/sbplugin-sync.yml"]
+    paths: ["_shared/sbplugin.py", "*/sbplugin.py", "tools/check_sbplugin_sync.py", "tools/check_shared_parts.py", "_shared/*.py", "tv-station/*.py", ".github/workflows/sbplugin-sync.yml"]
   pull_request:
-    paths: ["_shared/sbplugin.py", "*/sbplugin.py", "tools/check_sbplugin_sync.py", ".github/workflows/sbplugin-sync.yml"]
+    paths: ["_shared/sbplugin.py", "*/sbplugin.py", "tools/check_sbplugin_sync.py", "tools/check_shared_parts.py", "_shared/*.py", "tv-station/*.py", ".github/workflows/sbplugin-sync.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,3 +15,5 @@ jobs:
       - uses: actions/checkout@v7
       - name: Every copy is the shared one
         run: python3 tools/check_sbplugin_sync.py && python3 -m unittest tests.test_sbplugin_sync
+      - name: Every shared part is the same in each plug-in that carries it
+        run: python3 tools/check_shared_parts.py && python3 -m unittest tests.test_shared_parts

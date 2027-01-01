@@ -1,6 +1,6 @@
 """The gentle reader: one request at a time, 20 to 40 seconds apart, a clear User-Agent, robots.txt kept to, and a stop at the
 first sign the site does not want us (403, 429, 503 with Retry-After, a bot check, or three errors in a row). It never solves a
-CAPTCHA, never signs in and never works round a block: it stops and waits for the next run.
+CAPTCHA, never signs in (the site's robots.txt keeps automated readers out of its members' pages, so it does not read them) and never works round a block: it stops and waits for the next run.
 
 It takes its network, clock and sleep as arguments so the rules can be tested without any of them.
 """
@@ -49,7 +49,8 @@ def retry_after(value, now):
 
 
 class Scraper:
-    def __init__(self, store, site, get, budget, links="newest", now=time.time, sleep=time.sleep, stop=lambda: False, uniform=random.uniform, log=lambda text: None):
+    def __init__(self, store, site, get, budget, links="newest", now=time.time, sleep=time.sleep, stop=lambda: False, uniform=random.uniform, log=lambda text: None,
+                 comedy=(), comedy_pages=5):
         """get(url) -> Reply, raising OSError for a network failure. budget: the most requests this run may make."""
         self.store, self.site, self.get, self.budget, self.links = store, site.rstrip("/"), get, int(budget), links
         self.now, self.sleep, self.should_stop, self.uniform = now, sleep, stop, uniform
@@ -58,6 +59,7 @@ class Scraper:
         self.last = None
         self.log = log
         self.last_error = ""
+        self.comedy_names, self.comedy_pages = [n for n in (comedy or ()) if n], max(0, int(comedy_pages))
 
     # one request, with every rule -----------------------------------------------------------------------------
     def allowed(self, url):
@@ -173,6 +175,23 @@ class Scraper:
                 plan = {"source": rest[0], "page": 0, "done": plan["done"]}
             self.store.put("catchup", plan)
 
+    def comedy_read(self):
+        """The listing pages of the last category in the pair (Humor, by default), newest first, so the audiobooks that are also in the
+        other (Sci-Fi) are in the cache early. Listing pages show every category, so this needs no extra requests per audiobook.
+        Stops at a page it already knows, or at the page limit."""
+        if len(self.comedy_names) < 2 or not self.comedy_pages:
+            return
+        source = parse.category_slug(self.comedy_names[-1])
+        if not source:
+            return
+        for n in range(1, self.comedy_pages + 1):
+            got = self.page(self.listing_url(source, n), None)
+            if not got:
+                return
+            items, pages, known = got
+            if not items or all(i["slug"] in known for i in items) or n >= (pages or n):
+                return
+
     def find_categories(self):
         """The category names on the home page's menu, once, so the catch-up can go through them."""
         r = self.fetch(self.site + "/")
@@ -184,10 +203,11 @@ class Scraper:
 
     def details(self):
         """The info hash and the trackers, for the newest audiobooks that have none yet."""
-        if self.links == "never":
+        only = self.links == "never"  # then only the audiobooks in every category of the pair get a link
+        if only and len(self.comedy_names) < 2:
             return
-        end = self.requests + int((self.budget - self.requests) * (0.8 if self.links == "all" else 0.6))
-        for slug, url in self.store.without_links(self.budget):
+        end = self.requests + int((self.budget - self.requests) * (0.8 if self.links == "all" else 0.6 if not only else 0.3))
+        for slug, url in self.store.without_links(self.budget, self.comedy_names, only):
             if self.requests >= end:
                 break
             r = self.fetch(url)
@@ -208,6 +228,7 @@ class Scraper:
         try:
             self.read_robots()
             self.newest()
+            self.comedy_read()
             if not self.store.get("category_slugs"):
                 self.find_categories()
             self.details()

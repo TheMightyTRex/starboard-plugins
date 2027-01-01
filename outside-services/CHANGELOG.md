@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.7 (31 December 2026)
+
+### Changed
+- **Design system styles (DASH-1004):** Shared design system styles refreshed (the boards, search and reflow fixes of DASH-1004); nothing you use changes on screen except long words and large text wrapping.
+
 ## 2.1.6 (21 December 2026)
 
 ### Changed

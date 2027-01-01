@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (28 December 2026)
+## 0.3.0 (1 January 2027)
 
 ### Added
 - **Authors on each audiobook:** every audiobook has a button for each of its authors (up to four). Choose one to open that author's audiobooks in place of the list. **Back to the list** returns to where you were.
@@ -9,6 +9,11 @@
 ### Changed
 - **The Series view is now the tick.** The books show in a grid.
 - Needs Starboard with plug-in API 1.40 or later.
+
+## 0.2.0 (29 December 2026)
+
+### Added
+- **Sci-fi comedy:** a new view on Discover lists audiobooks that are in both Sci-Fi and Humor (you can change the pair in the settings). Each read now also reads the newest pages of the Humor listing, and these audiobooks are always given a download link first. It keeps the name after "Shared by" for each audiobook. It does not read members' lists: the site's robots.txt asks automated readers not to, so it never signs in.
 
 ## 0.1.4 (20 December 2026)
 

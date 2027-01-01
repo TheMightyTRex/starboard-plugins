@@ -175,6 +175,26 @@ class Cache(unittest.TestCase):
         r = self.s.db().execute("SELECT * FROM items WHERE slug=?", (slug,)).fetchone()
         self.assertEqual((r["narrator"], r["infohash"][:6]), ("Amber Dekkers", "c0497c"))
 
+    def test_the_name_after_shared_by_is_kept_and_never_a_link(self):
+        d = self.abb.parse.details(fixture("details-night-s-child.html"))
+        self.assertEqual(d["sharer"], "GSaunders")
+        self.assertEqual(self.abb.parse.sharer("no such thing"), "")
+        items, _ = self.abb.parse.listing(fixture("listing-home-page2.html"))
+        self.assertTrue(all(isinstance(i["sharer"], str) for i in items))
+        self.assertTrue(any(i["sharer"] for i in items))
+
+    def test_the_category_pair_finds_only_audiobooks_in_every_category(self):
+        s = self.abb.store()
+        for slug, cats in (("a-both", ["Sci-Fi", "Humor"]), ("b-one", ["Sci-Fi"]), ("c-other", ["Humor", "Adults"])):
+            s.upsert(SITE, {"slug": slug, "title": slug, "categories": cats, "posted": "2026-12-01", "sharer": "someone"}, 1000)
+        rows, total = s.comedy(["sci-fi", "HUMOR"])
+        self.assertEqual([r["slug"] for r in rows if r["slug"].startswith(("a-", "b-", "c-"))], ["a-both"])
+        self.assertEqual(s.comedy([])[1], 0)
+        self.assertEqual(s.db().execute("SELECT sharer FROM items WHERE slug='a-both'").fetchone()[0], "someone")
+        first = s.without_links(5, ["Sci-Fi", "Humor"])[0][0]
+        self.assertEqual(first, "a-both")
+        self.assertEqual([x[0] for x in s.without_links(5, ["Sci-Fi", "Humor"], only=True)], ["a-both"])
+
     def test_the_cache_stays_small(self):
         for n in range(3000):
             self.s.upsert(SITE, {"slug": f"book-{n}", "title": f"A Fairly Long Audiobook Title Number {n} - Some Author {n % 300}", "categories": ["Fantasy", "Adults"],
@@ -288,6 +308,21 @@ class Rules(unittest.TestCase):
         self.assertIn("mr-nightmare-book-1-joe-scipione", [r["slug"] for r in rows])
         self.assertTrue(all(len(r["infohash"]) == 40 for r in rows))
 
+    def test_the_humor_listing_is_read_for_the_pair_and_never_a_members_page(self):
+        pages = dict(PAGES)
+        pages[f"{SITE}/audio-books/type/humor/"] = fixture("listing-home-page2.html")
+        site = FakeSite(self.abb, pages)
+        sc, out = self.run_reader(site, links="never", budget=12, comedy=["Sci-Fi", "Humor"], comedy_pages=2)
+        self.assertIn(f"{SITE}/audio-books/type/humor/", site.urls)
+        self.assertFalse([u for u in site.urls if "/member/" in u])
+        sc2, out2 = self.run_reader(FakeSite(self.abb), links="never", budget=12, comedy=["Sci-Fi", "Humor"], comedy_pages=0)
+        self.assertFalse([u for u in sc2.get.urls if "humor" in u])
+
+    def test_a_members_page_is_refused_by_the_robots_rules(self):
+        sc = reader(self.abb, FakeSite(self.abb))
+        sc.read_robots()
+        self.assertFalse(sc.allowed(f"{SITE}/member/users/index?&mode=userinfo&username=someone"))
+
     def test_an_update_stops_the_run_between_requests(self):
         site = FakeSite(self.abb)
         sc, out = self.run_reader(site, stop=lambda: True)
@@ -363,6 +398,17 @@ class Answers(unittest.TestCase):
         d = json.load(open(os.path.join(os.path.dirname(__file__), "..", "audiobookbay", "starboard-plugin.json")))["discover"]
         self.assertEqual([t["id"] for t in d["toggles"]], ["series"])
         self.assertNotIn("series", [v["id"] for v in d["views"]])
+
+    def test_discover_sci_fi_comedy_lists_the_pair_and_the_setting_changes_it(self):
+        self.abb.store().upsert(SITE, {"slug": "z-funny", "title": "Z Funny", "categories": ["Sci-Fi", "Humor"], "posted": "2026-12-02"}, 1000)
+        out = self.abb.discover({"view": "comedy"})
+        self.assertEqual(out["kind"], "items")
+        self.assertIn("Z Funny", [i["title"] for i in out["items"]])
+        view = next(v for v in manifest()["discover"]["views"] if v["id"] == "comedy")
+        self.assertEqual(view["kind"], "items")
+        by = {s["key"]: s for s in manifest()["settings"]}
+        self.assertEqual(by["comedy_cats"]["default"], "Sci-Fi, Humor")
+        self.assertEqual(self.abb.comedy_names(), ["Sci-Fi", "Humor"])
 
     def test_discover_ignores_a_rubbish_page_number(self):
         self.assertEqual(self.abb.discover({"view": "newest", "page": "x"})["page"], 1)

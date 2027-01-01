@@ -64,13 +64,16 @@ class Collection(unittest.TestCase):
                  "single-sign-on": ">=1.21 <2.0",
                  "lingarr": ">=1.21 <2.0",  # Lingarr 0.1.0: three containers with entrypoint and files, written against API 1.21 (22 December 2026)
                  "convert": ">=1.35 <2.0",  # Convert 0.2.0: resources:more, API 1.35 (DASH-885) type for its hours, API 1.24 (22 December 2026)
+                 "radio": ">=1.16 <2.0",  # Radio 0.1.0: a published lan container started when needed, API 1.16 (30 December 2026)
+                 "radio-station": ">=1.16 <2.0",  # 0.1.0: a published lan container with the media folders, API 1.16 (31 December 2026)
+                 "radio-speakers": ">=1.16 <2.0",  # Radio speakers 0.1.0: a published lan container started when needed, API 1.16 (31 December 2026)
                  "audiobook-server": ">=1.16 <2.0",  # Audiobook server 0.1.0: STARBOARD_HOME_ADDRESS for a published lan container, API 1.16 (22 December 2026)
                  "posterizarr": ">=1.21 <2.0",  # Posterizarr 0.1.0: the switch key, off until turned on, API 1.21 (22 December 2026)  # Single sign-on 0.1.0: the switch key and needs_plugins checks, API 1.21
                  "backups-watch": ">=1.17 <2.0",  # Backups watch 0.1.0: the sparkline card and alerts:send, API 1.17
                  "outside-services": ">=1.17 <2.0",  # Uptime and status 2.0.0: the sparkline card and alerts:send, API 1.17
                  "calibre-web": ">=1.20 <2.0",  # Calibre-Web 1.2.0: first_sign_in, the password Starboard shows once, API 1.20
                  "soulseek": ">=1.15 <2.0",
-                 "audiobookbay": ">=1.29 <2.0",
+                 "audiobookbay": ">=1.40 <2.0",  # AudioBookBay 0.3.0: the Only audiobooks in a series tick (toggles, API 1.40)
                  "line-speed": ">=1.32 <2.0",  # Line speed 1.2.0: settings-schema and task-progress, API 1.32 (DASH-858)
                  # 1.2.0 of these: buttons that run in their own app, through Starboard (own-app-operations, API 1.34, DASH-865)
                  "kavita": ">=1.34 <2.0", "seerr": ">=1.34 <2.0", "maintainerr": ">=1.34 <2.0",
