@@ -8,13 +8,14 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence. It is not made by or connec
 
 This plug-in is optional. Nothing in Starboard needs it. What it keeps, for each audiobook, in its own folder on your server:
 
+- the name of the member who shared it (the name after "Shared by", nothing more);
 - title, author, narrator, series, language, categories, format, size and date;
 - the torrent's info hash and trackers (so Add can make a magnet link), once its page has been read;
 - the cover's web address and the page's address.
 
 It keeps no account, no password, no descriptions, no pictures and no files. At most 25,000 audiobooks are kept (you can change that), about 40 MB, and the oldest go first. **Empty the cache** on the plug-in's page removes everything.
 
-## No sign-in
+## No sign-in, and no members' pages
 
 On 16 December 2026 the listings, the info hash and the trackers were all shown without signing in. So the plug-in has no account setting and never signs in. If the site ever asks for a sign-in, the plug-in stops and waits. It never signs in, solves a CAPTCHA or works round a block.
 
@@ -39,12 +40,12 @@ On 16 December 2026 the listings, the info hash and the trackers were all shown 
 ## On the dashboard and in Starboard
 
 - **AudioBookBay (cached)**: a status card.
-- **Discover, AudioBookBay**: newest, categories, authors, series and search, with Add.
+- **Discover, AudioBookBay**: newest, **Sci-fi comedy** (in every category you choose, Sci-Fi and Humor by default), categories, authors, series and search, with Add.
 - **Search the sites**: under **Audiobooks**, Starboard asks the cache first and names its matches "AudioBookBay (cached)". When the cache has nothing for the words, is turned off or does not answer, Starboard searches the sites through Reelix instead and says so. **Get** sends a cached book to Reelix the same way as **Add**. This needs the Starboard release after 0.46.3.
 
 ## Settings
 
-- **Site address**, **How it reaches the site**, **How often it reads the site** and **Most requests in one read**. Also **Download links**, **Most audiobooks kept**, **What is in the cache**.
+- **Site address**, **How it reaches the site**, **How often it reads the site** and **Most requests in one read**. Also **Download links**, **Sci-fi comedy categories**, **Most Humor pages in one read**, **Most audiobooks kept**, **What is in the cache**.
 
 ## Add it
 
