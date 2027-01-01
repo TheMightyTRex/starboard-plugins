@@ -4,7 +4,7 @@ Add AudioBookBay (cached) from Starboard's **Catalogue**, where it is listed und
 
 ## Before you begin
 
-- Starboard with plug-in API 1.29 or later, and the VPN (Gluetun) that Starboard sets up in **Install apps**. The plug-in reads the site through your VPN, the way Reelix reaches its sites.
+- Starboard with plug-in API 1.40 or later, and the VPN (Gluetun) that Starboard sets up in **Install apps**. The plug-in reads the site through your VPN, the way Reelix reaches its sites.
 - Reelix, with at least one torrent site turned on, if you want **Add** to send a book to your downloads.
 - Your Starboard password. Adding and removing a plug-in ask for it.
 - You need no AudioBookBay account. The plug-in has nowhere to type one and never signs in.

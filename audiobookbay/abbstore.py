@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS items (
   id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT UNIQUE NOT NULL, title TEXT NOT NULL, author TEXT DEFAULT '', narrator TEXT DEFAULT '',
   series TEXT DEFAULT '', series_no REAL, language TEXT DEFAULT '', categories TEXT DEFAULT '', format TEXT DEFAULT '', bitrate TEXT DEFAULT '',
   abridged TEXT DEFAULT '', size INTEGER DEFAULT 0, posted TEXT DEFAULT '', infohash TEXT DEFAULT '', trackers TEXT DEFAULT '',
-  cover TEXT DEFAULT '', url TEXT DEFAULT '', seen INTEGER DEFAULT 0, detail INTEGER DEFAULT 0);
+  cover TEXT DEFAULT '', url TEXT DEFAULT '', seen INTEGER DEFAULT 0, detail INTEGER DEFAULT 0, sharer TEXT DEFAULT '');
 CREATE INDEX IF NOT EXISTS items_posted ON items (posted DESC, id);
 CREATE INDEX IF NOT EXISTS items_series ON items (series);
 CREATE TABLE IF NOT EXISTS people (item INTEGER NOT NULL, name TEXT NOT NULL, PRIMARY KEY (item, name)) WITHOUT ROWID;
@@ -54,6 +54,8 @@ class Store:
         self._local = threading.local()
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         self.db().executescript(SCHEMA)
+        if "sharer" not in [r["name"] for r in self.db().execute("PRAGMA table_info(items)")]:
+            self.db().execute("ALTER TABLE items ADD COLUMN sharer TEXT DEFAULT ''")  # a cache made before 0.2.0
 
     def db(self):
         c = getattr(self._local, "c", None)
@@ -94,7 +96,7 @@ class Store:
                   "categories": "|".join(cats), "format": it.get("format") or (row["format"] if row else ""),
                   "bitrate": it.get("bitrate") or (row["bitrate"] if row else ""), "abridged": it.get("abridged") or (row["abridged"] if row else ""),
                   "size": it.get("size") or (row["size"] if row else 0), "posted": it.get("posted") or (row["posted"] if row else ""),
-                  "cover": it.get("cover") or (row["cover"] if row else ""), "url": f"{site}/abss/{it['slug']}/"}
+                  "cover": it.get("cover") or (row["cover"] if row else ""), "sharer": it.get("sharer") or (row["sharer"] if row else ""), "url": f"{site}/abss/{it['slug']}/"}
         if row and (not author or (row["detail"] and not it.get("author"))):
             fields["author"] = row["author"]  # a listing's guess never replaces the author a details page gave
         if "infohash" in it:
@@ -142,10 +144,29 @@ class Store:
             c.execute("DELETE FROM meta WHERE key IN ('cursor', 'catchup')")
         self.db().execute("VACUUM")
 
-    def without_links(self, limit):
-        """The newest audiobooks with no details fetched yet: (slug, url)."""
+    def all_of(self, names):
+        """SQL for 'in every one of these categories' (names matched without regard to capitals): (sql, args). Empty names match nothing."""
+        names = [n.lower() for n in names if n]
+        if not names:
+            return "0", []
+        marks = ",".join("?" * len(names))
+        return (f"items.id IN (SELECT item FROM cats WHERE lower(name) IN ({marks}) GROUP BY item HAVING COUNT(DISTINCT lower(name)) = {len(names)})", names)
+
+    def without_links(self, limit, names=None, only=False):
+        """The newest audiobooks with no details fetched yet: (slug, url). Those in every category of `names` come first;
+        with `only`, only those."""
+        cond, args = self.all_of(names or [])
+        where = f"detail=0{' AND ' + cond if only else ''}"
         return [(r["slug"], r["url"]) for r in self.db().execute(
-            "SELECT slug, url FROM items WHERE detail=0 ORDER BY posted DESC, id ASC LIMIT ?", (limit,))]
+            f"SELECT slug, url FROM items WHERE {where} ORDER BY CASE WHEN {cond} THEN 1 ELSE 0 END DESC, posted DESC, id ASC LIMIT ?",
+            [*args, *args, limit] if only else [*args, limit])]
+
+    def comedy(self, names, limit=24, offset=0):
+        """(rows, total) of the audiobooks in every category of `names`, newest first."""
+        cond, args = self.all_of(names)
+        total = self.db().execute(f"SELECT COUNT(*) FROM items WHERE {cond}", args).fetchone()[0]
+        rows = self.db().execute(f"SELECT * FROM items WHERE {cond} ORDER BY posted DESC, id LIMIT ? OFFSET ?", [*args, int(limit), int(offset)]).fetchall()
+        return rows, total
 
     def by_id(self, item_id):
         return self.db().execute("SELECT * FROM items WHERE id=?", (item_id,)).fetchone()
@@ -161,8 +182,9 @@ class Store:
             parts[-1] = f'"{ws[-1]}"*'
         return " AND ".join(parts)
 
-    def find(self, q="", author="", series="", category="", order="newest", limit=24, offset=0):
-        """(rows, total). With words: best match first. Without: newest first, or by series number inside a series."""
+    def find(self, q="", author="", series="", category="", order="newest", limit=24, offset=0, series_only=False):
+        """(rows, total). With words: best match first. Without: newest first, or by series number inside a series.
+        series_only keeps only audiobooks that belong to a series."""
         where, args, join = [], [], ""
         expr = self.match(q) if q else ""
         if q and not expr:
@@ -177,6 +199,8 @@ class Store:
         if series:
             where.append("items.series = ?")
             args.append(series)
+        elif series_only:
+            where.append("items.series != ''")
         if category:
             where.append("items.id IN (SELECT item FROM cats WHERE name = ?)")
             args.append(category)
@@ -191,12 +215,14 @@ class Store:
         rows = self.db().execute(f"SELECT items.* FROM items{join}{sql_where} ORDER BY {sort} LIMIT ? OFFSET ?", [*args, int(limit), int(offset)]).fetchall()
         return rows, total
 
-    def groups(self, kind, limit=60, offset=0, q=""):
-        """Categories, authors or series with how many audiobooks each has: (rows of (name, count), total)."""
+    def groups(self, kind, limit=60, offset=0, q="", series_only=False):
+        """Categories, authors or series with how many audiobooks each has: (rows of (name, count), total).
+        series_only counts only audiobooks that belong to a series."""
+        mine = " WHERE item IN (SELECT id FROM items WHERE series != '')" if series_only else ""
         if kind == "categories":
-            base, name = "SELECT name, COUNT(*) AS n FROM cats", "name"
+            base, name = f"SELECT name, COUNT(*) AS n FROM cats{mine}", "name"
         elif kind == "authors":
-            base, name = "SELECT name, COUNT(*) AS n FROM people", "name"
+            base, name = f"SELECT name, COUNT(*) AS n FROM people{mine}", "name"
         else:
             base, name = "SELECT series AS name, COUNT(*) AS n FROM items WHERE series != ''", "series"
         cond = ""

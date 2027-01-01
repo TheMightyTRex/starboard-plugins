@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "radio-station",
  "name": "Create your own radio station",
- "version": "0.3.1",
+ "version": "0.3.2",
  "description": "A radio station of your own from your music, with jingles, time blocks, shows by tags, a spoken top of the hour with weather and tube status, and announcements. Plays only while someone listens.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -101,10 +101,17 @@
  },
  "changes": [
   {
+   "version": "0.3.2",
+   "date": "2027-01-01",
+   "changed": [
+    "**Needs Radio, said properly:** the manifest now lists Radio in `needs_plugins` (plug-in API 1.41) instead of `needs`, so Starboard installs Radio first, shows it before you install, and will not remove Radio while this plug-in needs it."
+   ]
+  },
+  {
    "version": "0.3.1",
    "date": "2026-12-31",
    "changed": [
-    "**Needs Radio, said properly:** the manifest now lists Radio in `needs_plugins` (plug-in API 1.41) instead of `needs`, so Starboard installs Radio first, shows it before you install, and will not remove Radio while this plug-in needs it."
+    "**Design system styles:** Shared design system styles refreshed (DASH-1004): long words and large text wrap inside their column."
    ]
   },
   {

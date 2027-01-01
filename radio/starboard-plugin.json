@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "radio",
  "name": "Radio",
- "version": "0.5.0",
+ "version": "0.5.1",
  "description": "Radio finds internet radio stations, keeps your own list and plays them in a web page on your home network. Stations that use a plain web address play too, and a Chromecast can take them.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -121,6 +121,13 @@
   "alt": "Radio logo"
  },
  "changes": [
+  {
+   "version": "0.5.1",
+   "date": "2026-12-31",
+   "changed": [
+    "**Design system styles:** Shared design system styles refreshed (DASH-1004): long words and large text wrap inside their column."
+   ]
+  },
   {
    "version": "0.5.0",
    "date": "2026-12-31",

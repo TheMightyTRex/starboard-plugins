@@ -1,18 +1,36 @@
 # AudioBookBay (cached): Updates
 
-AudioBookBay (cached) 0.1.4 is the latest version. It needs Starboard with plug-in API 1.29 or later.
+AudioBookBay (cached) 0.3.0 is the latest version. It needs Starboard with plug-in API 1.40 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 0.3.0 | 1.40 or later | 1 January 2027 |
+| 0.2.0 | 1.29 or later | 29 December 2026 |
 | 0.1.4 | 1.29 or later | 20 December 2026 |
 | 0.1.3 | 1.29 or later | 17 December 2026 |
 | 0.1.2 | 1.29 or later | 17 December 2026 |
 | 0.1.1 | 1.29 or later | 17 December 2026 |
 | 0.1.0 | 1.29 or later | 16 December 2026 |
 
-## What is new in 0.1.4
+## What is new in 0.3.0
+
+Added:
+
+- **Authors on each audiobook:** each audiobook has a button for each of its authors. Choose one to open that author's audiobooks.
+- **Only audiobooks in a series:** a tick beside **Show** that works with **Newest**, **Categories**, **Authors** and search.
+
+Changed:
+
+- The **Series** view is now that tick. The audiobooks show in a grid.
+## What was new in 0.2.0
+
+Added:
+
+- **Sci-fi comedy:** a new view on Discover lists audiobooks that are in both Sci-Fi and Humor (you can change the pair in the settings). Each read also reads the newest pages of the Humor listing, and these audiobooks are always given a download link first. It does not read members' lists: the site's robots.txt asks automated readers not to, so it never signs in.
+
+## What was new in 0.1.4
 
 Changed:
 

@@ -7,7 +7,8 @@ descriptions, no pictures and no files. At most `max_items` audiobooks, the newe
 It runs inside the VPN network, so the reader goes out the way Reelix's downloads do. An optional direct route goes out through
 Starboard instead (the site then sees your home address). Starboard asks this program for cards, buttons, the Discover page
 (POST /discover), one audiobook's link for Add (POST /item) and a search (POST /search). No sign-in is needed anywhere on the
-site for what is kept (checked 16 December 2026).
+site for what is kept (checked 16 December 2026). It does not read the members' pages (robots.txt disallows /member/users/): it keeps only the
+name after 'Shared by' on listing and details pages.
 """
 import base64
 import http.client
@@ -24,7 +25,7 @@ import abbparse as parse
 import sbplugin as sb
 import abbscraper as scraper
 from sbplugin import band, serve, setting
-from abbstore import Store
+from abbstore import Store, people
 
 DEFAULT_SITE = "https://audiobookbay.lu"
 HOSTS = ("audiobookbay.lu", "audiobookbay.is", "audiobookbay.se", "audiobookbay.fi", "audiobookbay.ws")  # the manifest's `fetch` list too
@@ -92,6 +93,12 @@ def number(key, default, low, high):
         return max(low, min(high, int(float(setting(key, default)))))
     except (TypeError, ValueError):
         return default
+
+
+def comedy_names():
+    """The category pair for Sci-fi comedy: names as the site shows them, 2 or 3 of them (every one must match)."""
+    raw = str(setting("comedy_cats", "Sci-Fi, Humor") or "")
+    return [n for n in (" ".join(p.split())[:40] for p in raw.replace(";", ",").split(",")) if n][:3]
 
 
 def every_days():
@@ -171,7 +178,8 @@ def run_now():
     """One run, in this thread. Keeps the outcome."""
     s = store()
     links = {"all": "all", "added": "never"}.get(setting("links", "newest"), "newest")
-    sc = scraper.Scraper(s, site(), getter(), number("max_requests", 150, 20, 500), links=links, stop=sb.holding, log=log)
+    sc = scraper.Scraper(s, site(), getter(), number("max_requests", 150, 20, 500), links=links, stop=sb.holding, log=log,
+                         comedy=comedy_names(), comedy_pages=number("comedy_pages", 5, 0, 20))
     log(f"run started: {site()}, route {'direct from home' if setting('route', 'vpn') == 'direct' else 'through the VPN'}")
     out = sc.run()
     dropped = s.trim(number("max_items", 25000, 1000, 100000))
@@ -304,27 +312,34 @@ def row(r):
     more = [x for x in (r["format"], megabytes(r["size"]) if r["size"] else "", r["posted"]) if x]
     return {"id": str(r["id"]), "title": r["title"], "detail": " · ".join(bits), "extra": " · ".join(more), "image": cover(r["cover"]),
             "link": r["url"], "categories": [c for c in r["categories"].split("|") if c][:4], "has_link": bool(r["infohash"]),
-            "language": r["language"]}
+            "language": r["language"],
+            # API 1.40: each author opens the Authors view for that person
+            "links": [{"label": p, "view": "authors", "key": p} for p in people(r["author"])[:4]]}
 
 
 def discover(body):
-    """Starboard's Discover page: view `newest`, `search`, `categories`, `authors` or `series`; `key` picks one group."""
+    """Starboard's Discover page: view `newest`, `search`, `categories` or `authors`; `key` picks one group.
+    The tick `series` (API 1.40) keeps only audiobooks that belong to a series, in every view and in the counts."""
     body = body or {}
     view, q, key = str(body.get("view") or "newest"), " ".join(str(body.get("q") or "").split())[:100], str(body.get("key") or "")[:120]
     page = max(1, min(int(body.get("page") or 1), 10_000)) if str(body.get("page") or "1").isdigit() else 1
     s = store()
-    if view in ("categories", "authors", "series") and not key:
-        entries, total = s.groups(view, GROUP_PAGE, (page - 1) * GROUP_PAGE, q)
+    ticks = body.get("toggles") if isinstance(body.get("toggles"), list) else []
+    only = "series" in ticks
+    if view == "comedy":
+        rows, total = s.comedy(comedy_names(), PER_PAGE, (page - 1) * PER_PAGE)
+        return {"kind": "items", "items": [row(r) for r in rows], "page": page, "pages": max(1, -(-total // PER_PAGE)), "total": total,
+                "note": "" if total or len(comedy_names()) >= 2 else "Choose at least two categories in the plug-in's settings."}
+    if view in ("categories", "authors") and not key:
+        entries, total = s.groups(view, GROUP_PAGE, (page - 1) * GROUP_PAGE, q, series_only=only)
         return {"kind": "entries", "entries": [{"key": n, "label": n, "count": c} for n, c in entries], "page": page,
                 "pages": max(1, -(-total // GROUP_PAGE)), "total": total}
     args = {"q": q if view in ("search", "newest") else "", "limit": PER_PAGE, "offset": (page - 1) * PER_PAGE,
-            "order": "match" if q and view == "search" else "newest"}
+            "order": "match" if q and view == "search" else "newest", "series_only": only}
     if view == "categories":
         args["category"] = key
     elif view == "authors":
         args["author"] = key
-    elif view == "series":
-        args["series"] = key
     if view == "search" and not q:
         return {"kind": "items", "items": [], "page": 1, "pages": 1, "total": 0, "note": "Type words to search for."}
     rows, total = s.find(**args)

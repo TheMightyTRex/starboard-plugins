@@ -1,9 +1,14 @@
 # Changelog
 
-## 0.3.1 (31 December 2026)
+## 0.3.2 (1 January 2027)
 
 ### Changed
 - **Needs Radio, said properly:** the manifest now lists Radio in `needs_plugins` (plug-in API 1.41) instead of `needs`, so Starboard installs Radio first, shows it before you install, and will not remove Radio while this plug-in needs it.
+
+## 0.3.1 (31 December 2026)
+
+### Changed
+- **Design system styles (DASH-1004):** Shared design system styles refreshed (the boards, search and reflow fixes of DASH-1004); nothing you use changes on screen except long words and large text wrapping.
 
 ## 0.3.0 (31 December 2026)
 

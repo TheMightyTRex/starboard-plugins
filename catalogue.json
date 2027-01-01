@@ -105,8 +105,8 @@
     "network:vpn",
     "fetch"
    ],
-   "version": "0.1.4",
-   "starboard_api": ">=1.29 <2.0",
+   "version": "0.3.0",
+   "starboard_api": ">=1.40 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/audiobookbay/starboard-plugin.json",
    "published": true,
    "recommended": false,
@@ -791,7 +791,7 @@
     "network:port",
     "alerts:send"
    ],
-   "version": "2.1.6",
+   "version": "2.1.7",
    "starboard_api": ">=1.17 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/outside-services/starboard-plugin.json",
    "published": true,
@@ -801,11 +801,11 @@
    "logo_alt": "Uptime and status logo",
    "versions": [
     {
-     "version": "2.1.6",
+     "version": "2.1.7",
      "starboard_api": ">=1.17 <2.0",
-     "released": "2026-12-21",
+     "released": "2026-12-31",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/outside-services/starboard-plugin.json",
-     "changelog": "Status page on the design system's status page part: the page header, the group cards and the footer are the design system's own, so its own style sheet is gone. The page is otherwise the same."
+     "changelog": "Design system styles: Shared design system styles refreshed (DASH-1004): long words and large text wrap inside their column."
     },
     {
      "version": "1.1.4",
@@ -894,7 +894,7 @@
     "network:lan",
     "network:port"
    ],
-   "version": "0.5.0",
+   "version": "0.5.1",
    "starboard_api": ">=1.16 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/radio/starboard-plugin.json",
    "published": false,
@@ -913,7 +913,7 @@
     "network:lan",
     "network:port"
    ],
-   "version": "0.1.1",
+   "version": "0.1.2",
    "starboard_api": ">=1.41 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/radio-speakers/starboard-plugin.json",
    "published": false,
@@ -932,7 +932,7 @@
     "network:lan",
     "network:port"
    ],
-   "version": "0.3.1",
+   "version": "0.3.2",
    "starboard_api": ">=1.41 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/radio-station/starboard-plugin.json",
    "published": false,
@@ -1191,7 +1191,7 @@
     "network:port",
     "handoff:receive"
    ],
-   "version": "1.1.2",
+   "version": "1.1.3",
    "starboard_api": ">=1.25 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/tv-station/starboard-plugin.json",
    "published": true,

@@ -2,13 +2,13 @@
  "manifest_version": 1,
  "id": "audiobookbay",
  "name": "AudioBookBay (cached)",
- "version": "0.1.4",
+ "version": "0.3.0",
  "description": "An optional, searchable copy of AudioBookBay's listings, read gently every few days through your VPN.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/audiobookbay",
  "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
- "starboard_api": ">=1.29 <2.0",
+ "starboard_api": ">=1.40 <2.0",
  "replaces_or_adds": "Adds to Discover: a page for AudioBookBay's audiobooks, kept on your server. Optional.",
  "icon": "headphones",
  "permissions": [
@@ -58,6 +58,11 @@
     "kind": "items"
    },
    {
+    "id": "comedy",
+    "label": "Sci-fi comedy",
+    "kind": "items"
+   },
+   {
     "id": "categories",
     "label": "Categories",
     "kind": "groups"
@@ -66,11 +71,12 @@
     "id": "authors",
     "label": "Authors",
     "kind": "groups"
-   },
+   }
+  ],
+  "toggles": [
    {
     "id": "series",
-    "label": "Series",
-    "kind": "groups"
+    "label": "Only audiobooks in a series"
    }
   ],
   "image_hosts": [
@@ -170,6 +176,24 @@
    "hint": "A download link is on each audiobook's own page, so it takes one request each. Only when I add one makes the fewest requests."
   },
   {
+   "key": "comedy_cats",
+   "label": "Sci-fi comedy categories",
+   "type": "text",
+   "group": "Sci-fi comedy",
+   "default": "Sci-Fi, Humor",
+   "hint": "An audiobook is in Sci-fi comedy when it is in every category named here, as the site spells them. Two or three names, separated by commas. Those audiobooks are read first and always get a download link."
+  },
+  {
+   "key": "comedy_pages",
+   "label": "Most Humor pages in one read",
+   "type": "number",
+   "group": "Sci-fi comedy",
+   "default": 5,
+   "min": 0,
+   "max": 20,
+   "hint": "How many listing pages of the last category it reads each time, newest first, to find sci-fi comedy early. Each page is one request. 0 turns it off."
+  },
+  {
    "key": "max_items",
    "label": "Most audiobooks kept",
    "type": "number",
@@ -231,6 +255,25 @@
   "alt": "AudioBookBay (cached) logo"
  },
  "changes": [
+  {
+   "version": "0.3.0",
+   "date": "2027-01-01",
+   "added": [
+    "**Discover shows the books in a grid, and you can search for an author:** each audiobook has a button for each of its authors that opens that author's books. **Only audiobooks in a series** is now a tick beside **Show**, so you can combine it with **Newest**, **Categories**, **Authors** and search."
+   ],
+   "changed": [
+    "The **Series** view is now the **Only audiobooks in a series** tick. It needs Starboard with plug-in API 1.40 or later."
+   ]
+  },
+  {
+   "version": "0.2.0",
+   "date": "2026-12-29",
+   "added": [
+    "**Sci-fi comedy:** a new view on Discover lists audiobooks that are in both Sci-Fi and Humor. You can change the pair in the settings.",
+    "Each read now also reads the newest pages of the Humor listing, and these audiobooks are always given a download link first. It keeps the name after \"Shared by\" for each audiobook.",
+    "It does not read members' lists: the site's robots.txt asks automated readers not to, so it never signs in."
+   ]
+  },
   {
    "version": "0.1.4",
    "date": "2026-12-20",
