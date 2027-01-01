@@ -30,7 +30,7 @@ jobs:
       - id: version
         run: echo "v=$(python3 -c "import json;print(json.load(open('radio-speakers/starboard-plugin.json'))['version'])")" >> "$GITHUB_OUTPUT"
       - id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: radio-speakers
           build-contexts: shared=_shared

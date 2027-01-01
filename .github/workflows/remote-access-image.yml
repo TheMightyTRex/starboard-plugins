@@ -28,7 +28,7 @@ jobs:
       - id: version
         run: echo "v=$(python3 -c "import json;print(json.load(open('remote-access/starboard-plugin.json'))['version'])")" >> "$GITHUB_OUTPUT"
       - id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: remote-access
           platforms: linux/amd64,linux/arm64
