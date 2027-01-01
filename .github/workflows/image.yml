@@ -28,7 +28,7 @@ jobs:
         run: |
           echo "v=$(python3 -c "import sys;sys.path.insert(0,'tools');import examples_src;print(examples_src.IMAGE_VERSION)")" >> "$GITHUB_OUTPUT"
       - id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64,linux/arm64,linux/arm/v7
