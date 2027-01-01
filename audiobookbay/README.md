@@ -35,12 +35,12 @@ On 16 December 2026 the listings, the info hash and the trackers were all shown 
 
 ## You need
 
-- Starboard with plug-in API 1.29 or later, Reelix for Add, and your VPN (Gluetun) from Install apps.
+- Starboard with plug-in API 1.40 or later, Reelix for Add, and your VPN (Gluetun) from Install apps.
 
 ## On the dashboard and in Starboard
 
 - **AudioBookBay (cached)**: a status card.
-- **Discover, AudioBookBay**: newest, **Sci-fi comedy** (in every category you choose, Sci-Fi and Humor by default), categories, authors, series and search, with Add.
+- **Discover, AudioBookBay**: newest, **Sci-fi comedy** (in every category you choose, Sci-Fi and Humor by default), categories, authors and search, with Add. The audiobooks show in a grid. Each one has a button for each of its authors that opens that author's audiobooks. The tick **Only audiobooks in a series**, beside **Show**, works with every view and with search, and the category and author lists then count only audiobooks in a series.
 - **Search the sites**: under **Audiobooks**, Starboard asks the cache first and names its matches "AudioBookBay (cached)". When the cache has nothing for the words, is turned off or does not answer, Starboard searches the sites through Reelix instead and says so. **Get** sends a cached book to Reelix the same way as **Add**. This needs the Starboard release after 0.46.3.
 
 ## Settings

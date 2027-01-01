@@ -73,7 +73,7 @@ class Collection(unittest.TestCase):
                  "outside-services": ">=1.17 <2.0",  # Uptime and status 2.0.0: the sparkline card and alerts:send, API 1.17
                  "calibre-web": ">=1.20 <2.0",  # Calibre-Web 1.2.0: first_sign_in, the password Starboard shows once, API 1.20
                  "soulseek": ">=1.15 <2.0",
-                 "audiobookbay": ">=1.29 <2.0",
+                 "audiobookbay": ">=1.40 <2.0",  # AudioBookBay 0.3.0: the Only audiobooks in a series tick (toggles, API 1.40)
                  "line-speed": ">=1.32 <2.0",  # Line speed 1.2.0: settings-schema and task-progress, API 1.32 (DASH-858)
                  # 1.2.0 of these: buttons that run in their own app, through Starboard (own-app-operations, API 1.34, DASH-865)
                  "kavita": ">=1.34 <2.0", "seerr": ">=1.34 <2.0", "maintainerr": ">=1.34 <2.0",
