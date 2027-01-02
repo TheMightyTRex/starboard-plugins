@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "radio",
  "name": "Radio",
- "version": "0.6.0",
+ "version": "0.7.0",
  "description": "Radio finds internet radio stations, keeps your own list and plays them in a web page on your home network. Stations that use a plain web address play too, and a Chromecast can take them.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -122,7 +122,7 @@
  },
  "changes": [
   {
-   "version": "0.6.0",
+   "version": "0.7.0",
    "date": "2027-01-02",
    "added": [
     "**Set-up wizard (plug-in API 1.42):** Set up on Radio's page asks for the few things Radio needs, finds the addresses itself and tests each one. Create your own radio station and Radio speakers can fill Radio in for you."
