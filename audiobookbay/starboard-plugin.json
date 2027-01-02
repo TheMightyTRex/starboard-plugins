@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "audiobookbay",
  "name": "AudioBookBay (cached)",
- "version": "0.3.0",
+ "version": "0.3.1",
  "description": "An optional, searchable copy of AudioBookBay's listings, read gently every few days through your VPN.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -255,6 +255,13 @@
   "alt": "AudioBookBay (cached) logo"
  },
  "changes": [
+  {
+   "version": "0.3.1",
+   "date": "2027-01-02",
+   "fixed": [
+    "A read that stopped early, for example after three errors in a row, now starts again once its wait is over, not three days later."
+   ]
+  },
   {
    "version": "0.3.0",
    "date": "2027-01-01",

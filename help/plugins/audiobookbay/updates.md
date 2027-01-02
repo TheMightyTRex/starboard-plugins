@@ -1,11 +1,12 @@
 # AudioBookBay (cached): Updates
 
-AudioBookBay (cached) 0.3.0 is the latest version. It needs Starboard with plug-in API 1.40 or later.
+AudioBookBay (cached) 0.3.1 is the latest version. It needs Starboard with plug-in API 1.40 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 0.3.1 | 1.40 or later | 2 January 2027 |
 | 0.3.0 | 1.40 or later | 1 January 2027 |
 | 0.2.0 | 1.29 or later | 29 December 2026 |
 | 0.1.4 | 1.29 or later | 20 December 2026 |
@@ -14,7 +15,13 @@ AudioBookBay (cached) 0.3.0 is the latest version. It needs Starboard with plug-
 | 0.1.1 | 1.29 or later | 17 December 2026 |
 | 0.1.0 | 1.29 or later | 16 December 2026 |
 
-## What is new in 0.3.0
+## What is new in 0.3.1
+
+Fixed:
+
+- A read that stopped early, for example after three errors in a row, starts again once its wait is over, not three days later.
+
+## What was new in 0.3.0
 
 Added:
 
