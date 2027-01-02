@@ -16,7 +16,7 @@
  "containers": [
   {
    "name": "main",
-   "image": "ghcr.io/themightytrex/starboard-plugin-radio:0.1.0",
+   "image": "ghcr.io/themightytrex/starboard-plugin-radio@sha256:b561c6ffea8f33ad037f7f0563b1392d29a93daa01be82ddabe8222268e04929",
    "port": 8080,
    "network": "lan",
    "publish": true,
