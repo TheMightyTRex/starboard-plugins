@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 (2 January 2027)
+
+### Added
+- **Set-up wizard:** sets up Radio first if needed, then asks for the name, music, jingles, speech and weather, tests each answer and builds the station. You can skip it or run it again. Needs Starboard 1.42.
+
 ## 0.3.2 (1 January 2027)
 
 ### Changed

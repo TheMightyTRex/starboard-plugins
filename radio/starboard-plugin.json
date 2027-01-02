@@ -2,13 +2,13 @@
  "manifest_version": 1,
  "id": "radio",
  "name": "Radio",
- "version": "0.5.1",
+ "version": "0.6.0",
  "description": "Radio finds internet radio stations, keeps your own list and plays them in a web page on your home network. Stations that use a plain web address play too, and a Chromecast can take them.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/radio",
  "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
- "starboard_api": ">=1.16 <2.0",
+ "starboard_api": ">=1.42 <2.0",
  "permissions": [
   "network:lan",
   "network:port"
@@ -122,6 +122,13 @@
  },
  "changes": [
   {
+   "version": "0.6.0",
+   "date": "2027-01-02",
+   "added": [
+    "**Set-up wizard (plug-in API 1.42):** Set up on Radio's page asks for the few things Radio needs, finds the addresses itself and tests each one. Create your own radio station and Radio speakers can fill Radio in for you."
+   ]
+  },
+  {
    "version": "0.5.1",
    "date": "2026-12-31",
    "changed": [
@@ -168,5 +175,106 @@
     "**Plain http:// stations play** inside an https:// page, and a Chromecast gets an https:// address, because every station plays through this plug-in's own address."
    ]
   }
- ]
+ ],
+ "setup_wizard": {
+  "title": "Set up Radio",
+  "finish": "Finish set-up",
+  "run_on_install": true,
+  "steps": [
+   {
+    "id": "lan",
+    "title": "Home network",
+    "question": "Should Radio play stations on your home network?",
+    "hint": "Turn this on for your own station, such as Create your own radio station, or an Icecast server at home. Off, Radio refuses a station whose address is inside your network.",
+    "kind": "choice",
+    "essential_for": [
+     "radio-station"
+    ],
+    "saves": {
+     "setting": "lan_stations"
+    },
+    "options": [
+     {
+      "id": "yes",
+      "label": "Yes",
+      "recommended": true
+     },
+     {
+      "id": "no",
+      "label": "No"
+     }
+    ]
+   },
+   {
+    "id": "casting",
+    "title": "Casting",
+    "question": "Should the listen page have a Cast button?",
+    "hint": "Selecting it loads Google's Cast script, so Google learns that the page was opened. Off, nothing is loaded from Google.",
+    "kind": "choice",
+    "saves": {
+     "setting": "casting"
+    },
+    "options": [
+     {
+      "id": "yes",
+      "label": "Yes"
+     },
+     {
+      "id": "no",
+      "label": "No",
+      "recommended": true
+     }
+    ]
+   },
+   {
+    "id": "jellyfin",
+    "title": "Jellyfin",
+    "question": "What address does Jellyfin use to reach Radio?",
+    "hint": "Jellyfin reads the channel list at this address plus /livetv.m3u. Starboard found it from this server's address and Radio's port. Skip it if you do not use Jellyfin Live TV.",
+    "kind": "address",
+    "label": "Address Jellyfin uses to reach Radio",
+    "optional": true,
+    "detect": "own_address",
+    "check": "reach",
+    "saves": {
+     "setting": "jellyfin_address"
+    }
+   },
+   {
+    "id": "speakers",
+    "title": "Speakers",
+    "question": "Where is Radio speakers?",
+    "hint": "Optional. Radio's player then links to Radio speakers, to play a station on a Chromecast, a Sonos or another DLNA speaker.",
+    "kind": "address",
+    "label": "Address of Radio speakers",
+    "optional": true,
+    "detect": "plugin_address:radio-speakers",
+    "check": "reach",
+    "saves": {
+     "setting": "speakers_address"
+    }
+   }
+  ],
+  "checks": {
+   "reach": {
+    "built_in": "reach"
+   }
+  },
+  "share": {
+   "lan_stations": {
+    "setting": "lan_stations",
+    "read": "*",
+    "write": [
+     "radio-station"
+    ]
+   },
+   "speakers_address": {
+    "setting": "speakers_address",
+    "read": "*",
+    "write": [
+     "radio-speakers"
+    ]
+   }
+  }
+ }
 }

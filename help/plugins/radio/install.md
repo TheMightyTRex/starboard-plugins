@@ -2,6 +2,15 @@
 
 Add Radio from Starboard's **Catalogue**, where it is listed under **Home**. Starboard shows what it may do and tests it before anything is added. At the end, Radio is active and plays nothing until you choose a station.
 
+## Set-up wizard
+
+The first time you add Radio, Starboard opens a set-up wizard. Radio's wizard asks for the address of your Radio, whether you cast to speakers, your Jellyfin address and where Radio speakers runs. It tests each answer, and you can skip any step.
+
+- Every step tests itself and says what it found. Continue anyway if a test fails and you know better.
+- Skip set-up for now, and come back later with **Run set-up again** on the plug-in page. Your answers are kept.
+- Answers are saved for Radio, Radio speakers and Create your own radio station, so you are never asked twice. Keys and passwords are never shared.
+- The wizard works with a keyboard and a screen reader. Focus moves to each new step.
+
 ## Before you begin
 
 - Starboard with plug-in API 1.16 or later.

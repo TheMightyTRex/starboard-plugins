@@ -2,6 +2,15 @@
 
 Add Radio speakers from Starboard's **Catalogue**, where it is listed under **Home**. It needs the Radio plug-in. Starboard shows what it may do and tests it before anything is added. At the end, it is active and plays nothing until you choose **Play**.
 
+## Set-up wizard
+
+The first time you add Radio speakers, Starboard opens a set-up wizard. The wizard finds Radio, finds this plug-in's own address, tells Radio where the speakers are and offers to set up Radio first if it was never set up.
+
+- Every step tests itself and says what it found. Continue anyway if a test fails and you know better.
+- Skip set-up for now, and come back later with **Run set-up again** on the plug-in page. Your answers are kept.
+- Answers are saved for Radio and Radio speakers, so you are never asked twice. Keys and passwords are never shared.
+- The wizard works with a keyboard and a screen reader. Focus moves to each new step.
+
 ## Before you begin
 
 - The Radio plug-in, added and turned on, with at least one station in its list.

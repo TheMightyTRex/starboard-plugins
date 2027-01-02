@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from helpers import ROOT  # noqa: E402
 
 DIR = os.path.join(ROOT, "radio-station")
-MINE = ("sbplugin", "voices", "weather", "tfl", "example_pack", "shows", "blocks", "roots", "config", "library", "planner", "render", "engine", "app", "page", "safepath", "speak")
+MINE = ("sbplugin", "setup_api", "voices", "weather", "tfl", "example_pack", "shows", "blocks", "roots", "config", "library", "planner", "render", "engine", "app", "page", "safepath", "speak")
 
 
 def forget():
@@ -1080,6 +1080,54 @@ class App(unittest.TestCase):
         n = self.get("/api/station")[1]["library"]
         self.assertGreaterEqual((n["jingles"], n["beds"]), (3, 2))
         self.assertEqual(os.listdir(os.path.join(self.radio, "big-cheese-fm", "beds")).count("example-bed-long.mp3"), 1)
+
+    def test_9d_the_setup_wizard_makes_the_station_from_its_answers(self):
+        """Plug-in API 1.42: Starboard saved the addresses and the key; /setup/apply makes the station and says how each part went."""
+        from http.server import BaseHTTPRequestHandler
+        from unittest import mock
+        seen = []
+
+        class R(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_POST(self):  # noqa: N802
+                seen.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+                self.send_response(200)
+                self.send_header("Content-Length", "2")
+                self.end_headers()
+                self.wfile.write(b"{}")
+        rs = ThreadingHTTPServer(("127.0.0.1", 0), R)
+        threading.Thread(target=rs.serve_forever, daemon=True).start()
+        calls = []
+
+        def starboard(path, body, timeout=15):
+            calls.append((path, body))
+            return {"ok": True, "shared": {"radio.lan_stations": False}}
+        try:
+            with open(os.path.join(self.app._run, "settings.json"), "w") as f:
+                json.dump({"radio_address": f"http://127.0.0.1:{rs.server_address[1]}", "station_address": "http://192.168.1.20:8800", "tfl_key": "made-up"}, f)
+            self.assertEqual(self.post("/setup/apply", {"answers": {"name": "  "}})[0], 400)
+            answers = {"name": "Jazz Hour", "slogan": "Smooth", "music": ["music:Jazz", "music:../outside"], "speech": "both", "weather": "Leeds",
+                       "jingles": "own", "add_radio": "yes"}
+            self.assertEqual(self.post("/setup/apply", {"answers": answers})[0], 400)  # a place outside the shared folders is refused in words
+            answers["music"] = ["music:Big Cheese"]
+            with mock.patch.object(self.app.setup_api, "call", side_effect=starboard):
+                code, d = self.post("/setup/apply", {"answers": answers})
+            self.assertEqual(code, 200, d)
+            self.assertEqual([c["ok"] for c in d["checks"]], [True, True, True, True, True])
+            st = self.get("/api/station")[1]["station"]
+            self.assertEqual((st["name"], st["folder"], st["music"], st["speech"], st["weather"], st["weather_place"], st["transport"]),
+                             ("Jazz Hour", "radio:jazz-hour", ["music:Big Cheese"], "both", True, "Leeds", True))
+            for sub in ("jingles", "beds", "pips", "toh"):
+                self.assertTrue(os.path.isdir(os.path.join(self.radio, "jazz-hour", sub)), sub)
+            self.assertEqual(calls[-1], ("/plugin/setup/write", {"owner": "radio", "name": "lan_stations", "value": "yes"}))  # Radio was told to accept it
+            self.assertEqual(seen[-1][0], "/api/stations/add")
+            self.assertEqual(seen[-1][1]["url"], "http://192.168.1.20:8800/live.mp3")
+            with mock.patch.object(self.app.setup_api, "call", side_effect=starboard):
+                self.assertEqual(self.post("/setup/apply", {"answers": {**answers, "add_radio": "no"}})[0], 200)  # again: the same folders, nothing lost
+        finally:
+            rs.shutdown()
 
     def test_7_the_page_and_the_files(self):
         with urllib.request.urlopen(self.url + "/", timeout=10) as r:

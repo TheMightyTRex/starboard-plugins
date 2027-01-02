@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 (2 January 2027)
+
+### Added
+- **Set-up wizard:** first run asks for your Radio address, casting, Jellyfin and speakers, tests each answer, and saves them for Radio, Radio speakers and Create your own radio station. Run it again any time. Needs Starboard 1.42.
+
 ## 0.5.1 (31 December 2026)
 
 ### Changed

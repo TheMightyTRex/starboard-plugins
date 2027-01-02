@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (2 January 2027)
+
+### Added
+- **Set-up wizard:** finds Radio and your own address, tells Radio where the speakers are, and can set Radio up first if it never was. Run it again any time. Needs Starboard 1.42.
+
 ## 0.1.2 (1 January 2027)
 
 ### Changed

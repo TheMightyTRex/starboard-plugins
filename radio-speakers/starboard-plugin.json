@@ -2,13 +2,13 @@
  "manifest_version": 1,
  "id": "radio-speakers",
  "name": "Radio speakers",
- "version": "0.1.2",
+ "version": "0.2.0",
  "description": "Radio speakers sends a station from Radio to a Chromecast, a Sonos or another DLNA speaker on your home network. You add each speaker by its IP address, and nothing plays until you choose Play.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/radio-speakers",
  "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
- "starboard_api": ">=1.41 <2.0",
+ "starboard_api": ">=1.42 <2.0",
  "permissions": [
   "network:lan",
   "network:port"
@@ -91,6 +91,13 @@
  },
  "changes": [
   {
+   "version": "0.2.0",
+   "date": "2027-01-02",
+   "added": [
+    "**Set-up wizard (plug-in API 1.42):** Set up on the page finds Radio's address, tests it, links Radio to Radio speakers and takes Music Assistant's address. It can be skipped and run again."
+   ]
+  },
+  {
    "version": "0.1.2",
    "date": "2027-01-01",
    "changed": [
@@ -116,5 +123,61 @@
  ],
  "needs_plugins": [
   "radio >=0.5.0"
- ]
+ ],
+ "setup_wizard": {
+  "title": "Set up Radio speakers",
+  "finish": "Finish set-up",
+  "run_on_install": true,
+  "steps": [
+   {
+    "id": "radio",
+    "title": "Radio",
+    "question": "Where is Radio?",
+    "hint": "Radio speakers asks Radio for the station to play. Starboard found the address from this server and Radio's port.",
+    "kind": "address",
+    "label": "Radio's address",
+    "required": true,
+    "detect": "plugin_address:radio",
+    "check": "reach",
+    "saves": {
+     "setting": "radio_address"
+    }
+   },
+   {
+    "id": "tell",
+    "title": "Link from Radio",
+    "question": "What address should Radio link to for Radio speakers?",
+    "hint": "Radio's player then links here, so you can play a station on a speaker. Skip it to leave Radio as it is.",
+    "kind": "address",
+    "label": "Address of Radio speakers",
+    "optional": true,
+    "detect": "own_address",
+    "check": "reach",
+    "saves": {
+     "share": "radio.speakers_address"
+    }
+   },
+   {
+    "id": "assistant",
+    "title": "Music Assistant",
+    "question": "Do you use Music Assistant for AirPlay and rooms?",
+    "hint": "Optional. Its address is such as http://192.168.1.20:8095. Starboard cannot find it for you.",
+    "kind": "address",
+    "label": "Music Assistant's address",
+    "optional": true,
+    "check": "reach",
+    "saves": {
+     "setting": "music_assistant_address"
+    }
+   }
+  ],
+  "checks": {
+   "reach": {
+    "built_in": "reach"
+   }
+  },
+  "uses": [
+   "radio.speakers_address:write"
+  ]
+ }
 }

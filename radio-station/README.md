@@ -20,6 +20,10 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence. Needs the Radio plug-in.
 4. Put your jingles and beds in those folders, choose your music folder, and select **Scan the music**.
 5. Select **Add to Radio**.
 
+## Set-up wizard
+
+From 0.4.0 Starboard opens a set-up wizard on first run (plug-in API 1.42). It sets up Radio first if needed, asks for the station details, tests each answer and calls `/setup/apply` to build the folders and config. Run it again from the plug-in page.
+
 ## The rules
 
 - **Jingle every N songs**, at least some minutes after the last one.

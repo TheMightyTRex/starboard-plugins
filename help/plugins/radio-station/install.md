@@ -2,6 +2,15 @@
 
 Add Create your own radio station from Starboard's **Catalogue**, where it is listed under **Home**. It needs the Radio plug-in. Starboard shows what it may do and tests it before anything is added. At the end, it is active and plays nothing until someone listens.
 
+## Set-up wizard
+
+The first time you add Create your own radio station, Starboard opens a set-up wizard. The wizard sets up Radio first if it was never set up, then asks for the station name, slogan, music folders, jingles, speech, weather and a Transport for London key. It builds the station from your answers and can add it to Radio.
+
+- Every step tests itself and says what it found. Continue anyway if a test fails and you know better.
+- Skip set-up for now, and come back later with **Run set-up again** on the plug-in page. Your answers are kept.
+- Answers are saved for Radio and the station, so you are never asked twice. Keys and passwords are never shared.
+- The wizard works with a keyboard and a screen reader. Focus moves to each new step.
+
 ## Before you begin
 
 - The Radio plug-in, added and turned on.
