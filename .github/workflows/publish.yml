@@ -46,7 +46,12 @@ jobs:
         run: |
           python3 -m pip install --quiet --disable-pip-version-check pillow
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          python3 -m unittest discover -s tests
+          # One process for each test file: plug-ins share module names (page, pool), which clash in one process.
+          failed=0
+          for f in tests/test_*.py; do
+            python3 -m unittest "tests.$(basename "$f" .py)" || failed=1
+          done
+          test "$failed" = 0
           python3 tools/check_help.py
           python3 tools/make_zips.py --check
       - name: Open a pull request
