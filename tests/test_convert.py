@@ -16,7 +16,7 @@ import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import NEXT_TAG, ROOT, manifest, starboard_cleaners  # noqa: E402
+from helpers import ROOT, manifest, starboard_cleaners  # noqa: E402
 
 FAKE_FFPROBE = '''
 import json, os, sys
@@ -104,7 +104,8 @@ class InTheManifest(unittest.TestCase):
         self.assertEqual(m["switch"], "enabled")
         self.assertIs(next(s for s in m["settings"] if s["key"] == "enabled")["default"], False)
         (main,) = m["containers"]
-        self.assertRegex(main["image"], NEXT_TAG, "its own image, built by hand at release and then pinned")
+        self.assertRegex(main["image"], r"^ghcr\.io/themightytrex/starboard-plugin-convert(:\d+\.\d+\.\d+|@sha256:[0-9a-f]{64})$",
+                         "its own image, built by hand at release, then pinned by digest")
         self.assertEqual((main["user"], main["volumes"]), ("media", ["data", "media:holding"]))
         self.assertEqual(main.get("network", "default"), "default", "it reaches nothing but Starboard")
         self.assertLessEqual(m["resources"]["main"]["memory"], 2048, "the app ceiling, with resources:more")
