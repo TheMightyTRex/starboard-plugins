@@ -169,8 +169,11 @@ def getter():
 def due(now=None):
     now = now or time.time()
     last = store().get("last_run") or {}
-    if now < (store().get("wait_until") or 0):
+    wait = store().get("wait_until") or 0
+    if now < wait:
         return False
+    if wait and last.get("stopped"):
+        return True  # a run that stopped early tries again once its wait is over, not a full schedule later
     return now - (last.get("began") or 0) >= every_days() * 86400 - 3600
 
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **A read that stopped early tries again sooner:** after a stop (for example three errors in a row) the next read starts once the wait is over, not three days later.
+
 ## 0.3.0 (1 January 2027)
 
 ### Added
