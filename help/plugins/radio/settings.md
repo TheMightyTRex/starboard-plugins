@@ -6,12 +6,31 @@ Radio's settings are on its page in Settings. Starboard draws them and keeps the
 
 | Setting | What it does | Default |
 |---|---|---|
+| **Saved station directory** | A link to the player page's **Station directory** section, where you choose which languages, countries and genres the saved copy keeps. The next section says how. | Filled in |
 | **Player** | The address of the player page. Open it on a phone or computer on your home network. | Filled in |
 | **Web address of this plug-in** | The `https://` address you reach Radio at, such as `https://radio.example.com`. Stations with a plain `http://` address inside an `https://` page, and a Chromecast, need it. Leave it empty if you only use the player at home on `http://`. | Empty |
 | **Most listeners at once** | Each listener holds one connection to a station. From 1 to 32. | 8 |
 | **Allow casting** | On, the listen page shows a **Cast to a speaker** button. Selecting it loads Google's Cast script, so Google learns that the page was opened. Off, there is no button and nothing is loaded from Google. | On |
 | **Address of Radio speakers** | Optional. The address of the [Radio speakers](../radio-speakers/install.md) plug-in, such as `http://192.168.1.20:8799`. The player then links to it, to play a station on a speaker. | Empty |
 | **Stations on your home network** | Off, a station whose address is inside your network is refused. Turn on for your own station, such as an Icecast server at home. | Off |
+
+## Station directory
+
+Radio keeps a small saved copy of the station directory (Radio Browser), so a search is fast and works when the internet does not. The copy is a file on disk, and Radio holds none of it in memory.
+
+1. On the player page, go to **Station directory**. It says when the copy was last read and how many stations it holds.
+2. Under **What to keep**, tick the **Languages**, **Countries** and **Genres** you want. You can tick several of each. A station must match one of each kind you choose, and a kind with nothing ticked allows any. At first the copy keeps English stations in the United Kingdom and the United States, of any genre.
+3. Select **Save and read the directory**. Radio reads the directory again for your new choice.
+
+Radio reads the directory about once a week on its own. To read it sooner, select **Read the directory now**. You can read it at most once every 30 seconds. If a read fails, Radio keeps the last good copy and says so. The copy holds at most 5,000 stations.
+
+**Search** reads the saved copy first. If nothing is saved yet, or you select **Search the live directory instead**, Radio asks the directory itself.
+
+## Favourites and the last 10 stations
+
+Select **Favourite** on any station to keep it under **Favourites**. Select it again, or **Remove**, to take it out. Use **Move up** and **Move down** to change the order, and **Play** to listen. Favourites stay when you update or restart Radio.
+
+**Last 10 stations** lists the last ten different stations you played, newest first. Select **Clear the list** to empty it.
 
 ## The listen page
 

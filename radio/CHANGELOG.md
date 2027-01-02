@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 (2 January 2027)
+
+### Added
+- **Saved station directory:** search reads a small on-disk copy, fast and offline. Read once a week or on demand, it keeps the last good copy if a read fails. Choose several languages, countries and genres (English, United Kingdom and United States at first).
+- **Favourites:** a Favourite button on every station, and a list you can reorder, remove from and play.
+- **Last 10 stations:** the last ten different stations played, newest first, with **Clear the list**.
+
+### Changed
+- **The player page** follows the design system in full: its buttons, fields, rows, chips, empty states and sortable list.
+
 ## 0.5.1 (31 December 2026)
 
 ### Changed

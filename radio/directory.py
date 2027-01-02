@@ -8,7 +8,7 @@ import urllib.parse
 
 import stations
 
-AGENT = "Starboard-Radio/0.1 (+https://github.com/TheMightyTRex/starboard-plugins)"
+AGENT = "Starboard-Radio/0.6 (+https://github.com/TheMightyTRex/starboard-plugins)"
 SERVERS = ["https://de1.api.radio-browser.info", "https://de2.api.radio-browser.info", "https://fi1.api.radio-browser.info",
            "https://at1.api.radio-browser.info"]
 VOTE_EVERY = 600  # seconds
@@ -20,10 +20,12 @@ class DirectoryError(Exception):
     pass
 
 
-def _get(fetch, path, servers=None):
+def _get(fetch, path, servers=None, limit=None):
     last = None
     for base in (servers or SERVERS):
         try:
+            if limit:  # a long list: more time and room
+                return fetch(base + path, headers={"User-Agent": AGENT}, timeout=40, limit=limit)
             return fetch(base + path, headers={"User-Agent": AGENT}, timeout=10)
         except Exception as e:  # noqa: BLE001 - the next server is tried
             last = e

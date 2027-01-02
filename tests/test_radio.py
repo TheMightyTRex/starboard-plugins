@@ -75,7 +75,7 @@ def load():
         json.dump({}, f)
     os.environ.update(PLUGIN_RUN=run, PLUGIN_DATA=data, ALLOW_LOOPBACK="1")
     sys.path.insert(0, RADIO)
-    for name in ("sbplugin", "stations", "proxy", "directory", "lists", "page", "listen", "app"):
+    for name in ("sbplugin", "stations", "proxy", "directory", "cache", "favourites", "lists", "page", "listen", "app"):
         sys.modules.pop(name, None)
     app = importlib.import_module("app")
     sys.path.remove(RADIO)

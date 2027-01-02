@@ -2,7 +2,7 @@
  "manifest_version": 1,
  "id": "radio",
  "name": "Radio",
- "version": "0.5.1",
+ "version": "0.6.0",
  "description": "Radio finds internet radio stations, keeps your own list and plays them in a web page on your home network. Stations that use a plain web address play too, and a Chromecast can take them.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
@@ -42,6 +42,13 @@
    "type": "custom",
    "choices": "/player-link",
    "group": "Player"
+  },
+  {
+   "key": "directory",
+   "label": "Saved station directory",
+   "type": "custom",
+   "choices": "/directory-link",
+   "group": "Station directory"
   },
   {
    "key": "address",
@@ -121,6 +128,18 @@
   "alt": "Radio logo"
  },
  "changes": [
+  {
+   "version": "0.6.0",
+   "date": "2027-01-02",
+   "added": [
+    "**Saved station directory:** search reads a small on-disk copy, read weekly or on demand, and it keeps the last good copy if a read fails. Choose languages, countries and genres (English, UK and US at first).",
+    "**Favourites:** a Favourite button on every station, and a list you can reorder, remove from and play.",
+    "**Last 10 stations:** the last ten different stations you played, newest first, with Clear the list."
+   ],
+   "changed": [
+    "**The player page** now follows the design system in full."
+   ]
+  },
   {
    "version": "0.5.1",
    "date": "2026-12-31",
