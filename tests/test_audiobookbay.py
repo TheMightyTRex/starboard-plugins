@@ -488,6 +488,14 @@ class Answers(unittest.TestCase):
         self.abb.store().put("last_run", {"began": int(time.time()) - 4 * 86400})
         self.assertTrue(self.abb.due())
 
+    def test_a_run_that_stopped_early_is_due_again_when_its_wait_is_over(self):
+        began = int(time.time()) - 7 * 3600
+        self.abb.store().put("last_run", {"began": began, "stopped": "3 errors in a row", "wait_until": began + 1800})
+        self.abb.store().put("wait_until", began + 1800)
+        self.assertTrue(self.abb.due())
+        self.abb.store().put("wait_until", int(time.time()) + 600)
+        self.assertFalse(self.abb.due())
+
     def test_emptying_the_cache(self):
         self.assertIn("empty", self.abb.empty()["said"])
         self.assertEqual(self.abb.store().count(), 0)
