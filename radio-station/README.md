@@ -16,7 +16,7 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence. Needs the Radio plug-in.
 
 1. Add Radio, then add this plug-in, under Settings, Plug-ins.
 2. Set **Address of this plug-in** and **Radio's address**.
-3. Open the station page, enter a name and select **Set up station**. It makes `media/radio/<name>/` with `jingles`, `beds`, `pips` and `toh` folders.
+3. Open the station page, enter a name and select **Set up station**. It makes `media/radio/<name>/` with `jingles`, `beds` and `pips` folders.
 4. Put your jingles and beds in those folders, choose your music folder, and select **Scan the music**.
 5. Select **Add to Radio**.
 

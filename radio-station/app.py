@@ -34,7 +34,7 @@ from sbplugin import BadRequest, before_update, after_update, fetch, keep, read_
 STATIC = {"/ds-tokens.css": ("ds-tokens.css", "text/css"), "/ds-components.css": ("ds-components.css", "text/css"),
           "/theme.js": ("theme.js", "text/javascript")}
 HERE = os.path.dirname(os.path.abspath(__file__))
-SUBFOLDERS = ("jingles", "beds", "pips", "toh")
+SUBFOLDERS = ("jingles", "beds", "pips")
 _cache_lock = threading.Lock()
 _lib = {"tracks": [], "jingles": [], "beds": [], "pips": None, "blocks": {}, "at": 0}
 HUB = engine.Hub(most=int(os.environ.get("MOST_LISTENERS", "16")))

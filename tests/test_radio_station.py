@@ -918,7 +918,7 @@ class App(unittest.TestCase):
         self.assertEqual(self.post("/api/setup", {"name": "  !! "})[0], 400)
         code, d = self.post("/api/setup", {"name": "Big Cheese FM!", "slogan": "All cheese"})
         self.assertEqual(code, 200, d)
-        for sub in ("jingles", "beds", "pips", "toh"):
+        for sub in ("jingles", "beds", "pips"):
             self.assertTrue(os.path.isdir(os.path.join(self.radio, "big-cheese-fm", sub)), sub)
         st = d["station"]
         self.assertEqual((st["folder"], st["jingles"], st["beds"]), ("radio:big-cheese-fm", ["radio:big-cheese-fm/jingles"], ["radio:big-cheese-fm/beds"]))
@@ -1119,7 +1119,7 @@ class App(unittest.TestCase):
             st = self.get("/api/station")[1]["station"]
             self.assertEqual((st["name"], st["folder"], st["music"], st["speech"], st["weather"], st["weather_place"], st["transport"]),
                              ("Jazz Hour", "radio:jazz-hour", ["music:Big Cheese"], "both", True, "Leeds", True))
-            for sub in ("jingles", "beds", "pips", "toh"):
+            for sub in ("jingles", "beds", "pips"):
                 self.assertTrue(os.path.isdir(os.path.join(self.radio, "jazz-hour", sub)), sub)
             self.assertEqual(calls[-1], ("/plugin/setup/write", {"owner": "radio", "name": "lan_stations", "value": "yes"}))  # Radio was told to accept it
             self.assertEqual(seen[-1][0], "/api/stations/add")

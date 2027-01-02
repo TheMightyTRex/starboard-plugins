@@ -14,7 +14,7 @@ Starboard keeps the plug-in's settings. The station's own settings are on the st
 
 1. Open the station page.
 2. Enter a name and, if you like, a slogan, then select **Set up station**.
-3. It makes a folder for the station in the radio folder, such as `radio:my-station`, with four folders inside it for your files: `jingles`, `beds`, `pips` and `toh`.
+3. It makes a folder for the station in the radio folder, such as `radio:my-station`, with three folders inside it for your files: `jingles`, `beds` and `pips`.
 4. Put your files in them with your usual file tools or the shared folder.
 5. Under **Folders and files**, choose your music folder. Select **Choose a folder or file** and use the picker. It lists only the music folder and the radio folder.
 6. Select **Scan the music**. The page says how many songs, jingles and beds it found, and how many songs have no year.
