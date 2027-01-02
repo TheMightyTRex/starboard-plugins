@@ -23,6 +23,7 @@ import library
 import planner
 import roots
 import safepath
+import setup_api
 import shows
 import tfl
 import voices
@@ -226,6 +227,53 @@ def register():
     return {"said": "Added to Radio"}
 
 
+def apply_setup(body):
+    """The last step of the setup wizard (plug-in API 1.42): Starboard has saved the addresses and the key; this makes the station from the
+    answers. Every part says how it went, in words, so a failure in one does not hide the rest: {"said", "checks": [{name, ok, message}]}."""
+    a = body.get("answers") if isinstance(body.get("answers"), dict) else {}
+    checks = []
+
+    def did(name, ok, message):
+        checks.append({"name": name, "ok": ok, "message": message})
+
+    name = config.clean_name(a.get("name"), 60)
+    if not name:
+        raise BadRequest("Give the station a name")
+    old = station()
+    if old["folder"] and config.slug(name) == old["folder"].partition(":")[2]:
+        keep("station", config.check({"name": name, "slogan": a.get("slogan", "")}, old))  # the same station again: its folders are there
+    else:
+        setup({"name": name, "slogan": a.get("slogan", "")})
+    did("Station folders", True, f"{name} has its folders in {station()['folder']}")
+    place = config.clean_name(a.get("weather"), 80)
+    music = [m for m in (a.get("music") or []) if isinstance(m, str)]
+    c = config.check({"music": music, "speech": a.get("speech") or "none", "weather": bool(place), "weather_place": place,
+                      "transport": bool(setting("tfl_key"))}, station())
+    keep("station", c)
+    did("Music", True, "All of your music" if "music:" in c["music"] else f"{len(c['music'])} folder(s) chosen")
+    if a.get("jingles") == "example":
+        try:
+            n = example_pack.make(roots.resolve(c["folder"] + "/jingles"), roots.resolve(c["folder"] + "/beds"))
+            did("Example pack", True, f"{n} example files made" if n else "The example pack is already there")
+        except (OSError, subprocess.SubprocessError, roots.PlaceError):
+            did("Example pack", False, "The example pack could not be made. Check that the station's folders can be written to")
+    threading.Thread(target=rescan, daemon=True).start()
+    did("Scan", True, "Your music is being read in the background. It can take a while the first time")
+    if a.get("add_radio") == "yes":
+        try:
+            if setup_api.radio_accepts_home_stations() is False:
+                setup_api.turn_on_home_stations()
+                did("Radio", True, "Turned on Stations on your home network in Radio, as the station is on your home network")
+        except Exception:  # noqa: BLE001
+            did("Radio", False, "Could not check Stations on your home network in Radio. Turn it on in Radio's settings if Radio refuses the station")
+        try:
+            did("Added to Radio", True, register()["said"])
+        except BadRequest as e:
+            did("Added to Radio", False, str(e))
+    bad = [x for x in checks if not x["ok"]]
+    return {"said": f"{name} is set up" + (", with something to check" if bad else ""), "checks": checks}
+
+
 class Handler(BaseHTTPRequestHandler):
     timeout = 60
     protocol_version = "HTTP/1.0"
@@ -312,6 +360,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, (before_update if path.endswith("before") else after_update)(read_json_body(self.headers, self.rfile)))
             body = read_json_body(self.headers, self.rfile)
             try:
+                if path == "/setup/apply":  # from Starboard's setup wizard (plug-in API 1.42)
+                    return self._json(200, apply_setup(body))
                 if path == "/api/setup":
                     c = setup(body)
                     threading.Thread(target=rescan, daemon=True).start()

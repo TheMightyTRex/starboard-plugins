@@ -2,13 +2,13 @@
  "manifest_version": 1,
  "id": "radio-station",
  "name": "Create your own radio station",
- "version": "0.3.2",
+ "version": "0.4.0",
  "description": "A radio station of your own from your music, with jingles, time blocks, shows by tags, a spoken top of the hour with weather and tube status, and announcements. Plays only while someone listens.",
  "author": "TheMightyTRexUK",
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/radio-station",
  "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
- "starboard_api": ">=1.41 <2.0",
+ "starboard_api": ">=1.42 <2.0",
  "permissions": [
   "network:lan",
   "network:port"
@@ -101,6 +101,13 @@
  },
  "changes": [
   {
+   "version": "0.4.0",
+   "date": "2027-01-02",
+   "added": [
+    "**Set-up wizard (plug-in API 1.42):** Set up finds both addresses, asks for the name, your music, the speech and weather, tests each step, makes the station with the example pack and adds it to Radio. It sets Radio up first when Radio was never set up."
+   ]
+  },
+  {
    "version": "0.3.2",
    "date": "2027-01-01",
    "changed": [
@@ -149,5 +156,167 @@
  ],
  "needs_plugins": [
   "radio >=0.5.0"
- ]
+ ],
+ "setup_wizard": {
+  "title": "Set up your radio station",
+  "finish": "Make the station",
+  "run_on_install": true,
+  "apply": "/setup/apply",
+  "steps": [
+   {
+    "id": "station_address",
+    "title": "This station",
+    "question": "What is this station's address?",
+    "hint": "Radio and your players reach the station here. Starboard found it from this server's address and the port it gave this plug-in. The stream is this address plus /live.mp3.",
+    "kind": "address",
+    "label": "Address of this plug-in",
+    "required": true,
+    "detect": "own_address",
+    "check": "reach",
+    "saves": {
+     "setting": "station_address"
+    }
+   },
+   {
+    "id": "radio_address",
+    "title": "Radio",
+    "question": "Where is Radio?",
+    "hint": "Radio plays the station. Starboard found the address from this server and Radio's port.",
+    "kind": "address",
+    "label": "Radio's address",
+    "required": true,
+    "detect": "plugin_address:radio",
+    "check": "reach",
+    "saves": {
+     "setting": "radio_address"
+    }
+   },
+   {
+    "id": "name",
+    "title": "Name",
+    "question": "What is your station called?",
+    "hint": "Up to 60 characters. The station's folders are made from the name.",
+    "kind": "text",
+    "label": "Station name",
+    "required": true,
+    "error": "Give the station a name"
+   },
+   {
+    "id": "slogan",
+    "title": "Slogan",
+    "question": "Does it have a slogan?",
+    "kind": "text",
+    "label": "Slogan",
+    "optional": true
+   },
+   {
+    "id": "music",
+    "title": "Music",
+    "question": "Which music should the station play?",
+    "hint": "Starboard found these folders in your music folder. Choose one or more, or all of it.",
+    "kind": "multi",
+    "required": true,
+    "error": "Choose some music",
+    "detect": "media_folders:music",
+    "option_prefix": "music:",
+    "all_label": "All my music",
+    "check": "folder"
+   },
+   {
+    "id": "jingles",
+    "title": "Jingles",
+    "question": "Where do the jingles and beds come from?",
+    "hint": "The example pack is three jingles and two beds the plug-in makes itself. You can add your own in the station's folders at any time.",
+    "kind": "choice",
+    "options": [
+     {
+      "id": "example",
+      "label": "Make the example pack",
+      "recommended": true
+     },
+     {
+      "id": "own",
+      "label": "I will add my own"
+     }
+    ]
+   },
+   {
+    "id": "speech",
+    "title": "Speech",
+    "question": "What should be spoken at the top of the hour?",
+    "hint": "eSpeak NG is built in, so any of these works at once. Nothing is spoken in the 2 minutes before the hour.",
+    "kind": "choice",
+    "options": [
+     {
+      "id": "none",
+      "label": "Nothing"
+     },
+     {
+      "id": "time",
+      "label": "The time",
+      "recommended": true
+     },
+     {
+      "id": "song",
+      "label": "The song name"
+     },
+     {
+      "id": "both",
+      "label": "The song name and the time"
+     }
+    ]
+   },
+   {
+    "id": "weather",
+    "title": "Weather",
+    "question": "Which place should the weather be for?",
+    "hint": "Optional. Such as Leeds. The weather comes from Open-Meteo, and only when you give a place. Leave it empty for no weather.",
+    "kind": "text",
+    "label": "Place",
+    "optional": true
+   },
+   {
+    "id": "tfl_key",
+    "title": "Tube status",
+    "question": "What is your Transport for London app key?",
+    "hint": "Optional. Giving a key turns on the tube status at the hour. It is kept as a secret in this plug-in's settings and never shown again.",
+    "kind": "secret",
+    "label": "Transport for London app key",
+    "optional": true,
+    "saves": {
+     "setting": "tfl_key"
+    }
+   },
+   {
+    "id": "add_radio",
+    "title": "Add to Radio",
+    "question": "Add the station to Radio?",
+    "hint": "Radio then lists it, and so does Jellyfin Live TV when Radio is linked to it. Radio accepts a station on your home network only when Stations on your home network is on in Radio: Starboard turns it on for you if it is off.",
+    "kind": "choice",
+    "options": [
+     {
+      "id": "yes",
+      "label": "Yes",
+      "recommended": true
+     },
+     {
+      "id": "no",
+      "label": "No, I will do it later"
+     }
+    ]
+   }
+  ],
+  "checks": {
+   "reach": {
+    "built_in": "reach"
+   },
+   "folder": {
+    "built_in": "folder"
+   }
+  },
+  "uses": [
+   "radio.lan_stations:read",
+   "radio.lan_stations:write"
+  ]
+ }
 }
