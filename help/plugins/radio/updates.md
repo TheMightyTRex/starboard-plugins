@@ -14,6 +14,8 @@ If an update goes wrong, select **Roll back** on its page. Starboard puts the ol
 
 | Version | Date | What changed |
 |---|---|---|
+| 0.6.0 | 2 January 2027 | A saved copy of the station directory you choose (language, country, genre), favourites, and the last 10 stations |
+| 0.5.1 | 31 December 2026 | Shared design system styles refreshed |
 | 0.5.0 | 31 December 2026 | A setting for the address of Radio speakers, so the player links to it |
 | 0.4.0 | 30 December 2026 | A listen page with every station and a Cast button, and a setting to turn casting off |
 | 0.3.0 | 30 December 2026 | Your stations as radio channels in Jellyfin Live TV |

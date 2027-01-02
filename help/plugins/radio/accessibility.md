@@ -12,9 +12,12 @@ Radio's player page uses the design system's colours, focus ring and light and d
 - **The lock page and media keys** show the station and song title, and play and pause work from them.
 - **Its logo,** a radio with a dial and an aerial, has the text description "Radio logo".
 
-## Not yet checked
+## Checked
 
-- The full accessibility check (axe, the reading order, a keyboard walk and a screen reader) has not been run on this first version. This page will say what was checked once it has.
+- **Version 0.6.0** was checked with axe in Light, Dark, High contrast and High contrast dark, on a wide screen, at 375 pixels and at 175 percent text, with no problems found and no sideways scrolling.
+- **The keyboard:** Tab follows the reading order, every control shows a focus ring, **Move up** and **Move down** keep focus on the button, and after **Remove** or **Clear the list** focus lands on a control that is still there.
+- **Spoken status:** adding or removing a favourite, moving one, clearing the list and reading the directory are each announced. **Favourite** says whether it is pressed.
+- A screen reader check is still to do.
 
 ## Find out more
 

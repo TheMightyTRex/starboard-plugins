@@ -10,10 +10,13 @@ import json
 import os
 import re
 import threading
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import cache
 import directory
+import favourites
 import lists
 import proxy
 import stations
@@ -81,6 +84,19 @@ def player_page():
                        "actions": []}]}
 
 
+def directory_page():
+    """The setting's row: where the saved directory is chosen (on the player page), and when it was last read."""
+    home = os.environ.get("STARBOARD_HOME_ADDRESS", "").rstrip("/")
+    st = cache.status()
+    when = time.strftime("%-d %B %Y, %H:%M", time.localtime(st["read_at"])) if st["read_at"] else ""
+    label = {"ok": f"Read {when}", "problem": "Could not update", "reading": "Reading now"}.get(st["state"], "Not read yet")
+    tone = {"ok": "ok", "problem": "warning", "reading": "working"}.get(st["state"], "waiting")
+    return {"type": "list", "title": "Saved station directory",
+            "intro": "Choose which languages, countries and genres the saved copy keeps on the player page, under Station directory. It is read once a week.",
+            "items": [{"id": "directory", "title": f"{st['count']} stations saved", "address": (address() or home or "") , "state": tone,
+                       "state_label": label, "actions": []}]}
+
+
 def stream_url(sid, host=""):
     """An address of this plug-in for a station: the Web address when it is set, else the address the request came to."""
     base = address() or (f"http://{host}" if host else "")
@@ -88,16 +104,24 @@ def stream_url(sid, host=""):
 
 
 def card():
+    if cache.due():
+        cache.start(fetch)
     n = len(mine())
     return {"value": n, "label": "stations" if n != 1 else "station",
             "note": f"{proxy.listeners()} listening now" if proxy.listeners() else "Nobody is listening",
             "status": "running" if proxy.listeners() else "idle", "status_label": "Playing" if proxy.listeners() else "Ready"}
 
 
+def find(sid):
+    """A station by id: yours, a favourite, a recent one, one just found, else one in the saved directory."""
+    return (stations.lookup(sid, mine() + favourites.favourites() + favourites.recent())
+            or cache.lookup(sid))
+
+
 def add_station(body):
     sid = str(body.get("id") or "")
     if sid:
-        s = stations.lookup(sid, mine())
+        s = find(sid)
         if not s:
             raise BadRequest("That station is no longer in the search. Search again")
     else:
@@ -113,11 +137,28 @@ def add_station(body):
 
 
 def search(q):
+    """The saved directory first (fast, works offline); the live directory when nothing is saved yet or when asked for."""
     f = lambda k: (q.get(k) or [""])[0]  # noqa: E731
+    if f("live") != "1" and cache.has_rows():
+        if cache.due():
+            cache.start(fetch)
+        return {"stations": cache.search(f("name"), f("country"), f("tag")), "source": "saved", "read_at": cache.meta().get("read_at")}
     try:
-        return {"stations": directory.search(fetch, f("name"), f("country"), f("tag"))}
+        return {"stations": directory.search(fetch, f("name"), f("country"), f("tag")), "source": "live"}
     except (directory.DirectoryError, ValueError) as e:
         raise BadRequest(str(e)) from None
+
+
+def lists_answer():
+    fav = favourites.favourites()
+    return {"favourites": fav, "recent": favourites.recent(), "favourite_ids": [s["id"] for s in fav]}
+
+
+def station_of(body):
+    s = find(str(body.get("id") or ""))
+    if not s:
+        raise BadRequest("That station is no longer in the search. Search again")
+    return s
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -194,6 +235,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._bytes(200, ctype, body.encode())
             if path == "/player-link":
                 return self._json(200, player_page())
+            if path == "/directory-link":
+                return self._json(200, directory_page())
             if path == "/card":
                 return self._json(200, card())
             if path == "/api/stations":
@@ -201,6 +244,12 @@ class Handler(BaseHTTPRequestHandler):
                                        "casting": casting(), "stream_base": address(), "speakers": speakers_link()})
             if path == "/api/search":
                 return self._json(200, search(q))
+            if path == "/api/lists":
+                return self._json(200, lists_answer())
+            if path == "/api/directory":
+                if cache.due():
+                    cache.start(fetch)
+                return self._json(200, cache.status())
             m = re.fullmatch(r"/now/([0-9a-f]{12})", path)
             if m:
                 with _lock:
@@ -236,8 +285,37 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/stations/group":
                 keep("stations", stations.regroup(mine(), str(body.get("id") or ""), body.get("group")))
                 return self._json(200, {"said": "Group changed"})
+            if path == "/api/favourites/add":
+                s = station_of(body)
+                try:
+                    favourites.add(s)
+                except stations.StationError as e:
+                    raise BadRequest(str(e)) from None
+                return self._json(200, {"said": f"{s['name']} added to your favourites"})
+            if path == "/api/favourites/remove":
+                s = station_of(body) if find(str(body.get("id") or "")) else {"name": "The station"}
+                favourites.remove(str(body.get("id") or ""))
+                return self._json(200, {"said": f"{s['name']} removed from your favourites"})
+            if path == "/api/favourites/move":
+                s = station_of(body)
+                try:
+                    place, total = favourites.move(s["id"], str(body.get("direction") or ""))
+                except stations.StationError as e:
+                    raise BadRequest(str(e)) from None
+                return self._json(200, {"said": f"{s['name']} is number {place} of {total}", "place": place})
+            if path == "/api/recent":
+                favourites.played(station_of(body))
+                return self._json(200, {"said": "Noted"})
+            if path == "/api/recent/clear":
+                favourites.clear_recent()
+                return self._json(200, {"said": "The list of recent stations is clear"})
+            if path == "/api/directory/choice":
+                cache.save_choice(body)
+                return self._json(200, {"said": cache.start(fetch, defer=True)})
+            if path == "/api/directory/refresh":
+                return self._json(200, {"said": cache.start(fetch)})
             if path == "/api/vote":
-                s = stations.lookup(str(body.get("id") or ""), mine())
+                s = find(str(body.get("id") or ""))
                 try:
                     return self._json(200, {"said": directory.vote(fetch, s and s.get("uuid"))})
                 except directory.DirectoryError as e:
@@ -249,7 +327,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(502, {"error": f"{e}"[:200]})
 
     def stream(self, sid):
-        s = stations.lookup(sid, mine())
+        s = find(sid)
         if not s:
             return self._json(404, {"error": "That station is not in your list or the search"})
         if not proxy.join(sid, most()):
