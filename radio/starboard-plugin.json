@@ -132,7 +132,7 @@
    "version": "0.6.0",
    "date": "2027-01-02",
    "added": [
-    "**Saved station directory:** search reads a small copy of the station directory, fast and offline. It is read once a week, or when you choose Read the directory now, and it keeps the last good copy if a read fails. Choose several languages, countries and genres (English, United Kingdom and United States at first).",
+    "**Saved station directory:** search reads a small on-disk copy, read weekly or on demand, and it keeps the last good copy if a read fails. Choose languages, countries and genres (English, UK and US at first).",
     "**Favourites:** a Favourite button on every station, and a list you can reorder, remove from and play.",
     "**Last 10 stations:** the last ten different stations you played, newest first, with Clear the list."
    ],
